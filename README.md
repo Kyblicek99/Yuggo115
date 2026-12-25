@@ -1,0 +1,52 @@
+# Jugoslávská 115 – 3D model okolí
+
+Interaktivní 3D prohlížeč nástavby domu Jugoslávská 671/115 (Brno-Černá Pole) v okolní zástavbě.
+
+## Spuštění na GitHub Pages
+1. Nahraj obsah této složky do repozitáře na GitHubu.
+2. V repozitáři otevři **Settings → Pages**.
+3. V části **Build and deployment** zvol **Source: Deploy from a branch**, větev `main`, složku `/ (root)` a ulož.
+4. Za 1–2 minuty bude stránka na adrese `https://<uživatel>.github.io/<repozitář>/`.
+
+## Spuštění lokálně
+Prohlížeč neumí načíst modely ze souboru otevřeného dvojklikem. Ve složce spusť:
+
+    python3 -m http.server 8000
+
+a otevři http://localhost:8000.
+
+## Obsah
+| Soubor | Co obsahuje |
+|---|---|
+| `index.html` | celý prohlížeč (three.js 0.170 z CDN jsDelivr) |
+| `modely/zaklad.glb` | celé okolí a dům v hrubé verzi s malými texturami – načte se jako první |
+| `modely/dum_detail.glb` | dům s nástavbou v plném detailu |
+| `modely/dlazdice/*.glb` | detail okolí po dlaždicích 50 × 50 m (terén, ulice, budovy, ploty, keře) |
+| `modely/textury/*.webp` | textury v plném rozlišení |
+| `modely/lod.json` | seznam dlaždic s jejich rozsahem a seznam textur k materiálům |
+| `modely/auta_lo.glb`, `modely/auta.glb` | auta v jednoduché a detailní verzi |
+| `modely/stromy.json` | stromy podle pasportu zeleně Brna (stromy se generují v prohlížeči) |
+| `modely/oslun_zahrady.json` | předpočítané oslunění zahrady |
+| `hlaseni.json` | dosavadní hlášení chyb |
+| `nastroje/` | skripty, kterými se z původních modelů vyrábí dlaždice a úrovně detailu |
+
+## Jak se model načítá
+1. Úvodní obrazovka čeká jen na hrubou verzi okolí, dům v detailu, stromy a jednoduchá auta (asi 10 MB).
+2. Potom prohlížeč čtyřikrát za vteřinu zjistí, které dlaždice jsou v záběru do 150 m nebo blíž než 40 m,
+   a dočte jejich detail. Textury v plném rozlišení se dočítají jen pro materiály, které jsou v záběru do 70 m.
+3. Co se 20 s nepoužije, prohlížeč z paměti uvolní a vrátí hrubou verzi.
+4. Stromy mají tři úrovně (detail do 45 m, zjednodušená koruna, z dálky jen listí), zaparkovaná auta
+   se kreslí v detailu jen do 14 m od kamery, Superb před domem do 45 m.
+5. Studie oslunění a výpočet světla si před spuštěním dočtou celou scénu v detailu.
+6. Kamera při otáčení nesjede pod terén ani do budov (kontrola paprskem nahoru a dolů, se zrychlujícím indexem BVH).
+
+## Rostliny
+Kliknutím na strom se ukáže druh, výška, koruna a zdroj údaje (pasport zeleně Brna, tvoje zadání, nebo jen digitální model povrchu – pak druh není určený).
+Kliknutím na záhon, truhlík nebo živý plot se ukáže, co tam je; konkrétní druhy trvalek zatím zadané nejsou.
+Na kartě je tlačítko **Upravit / doplnit** (název, latinský název, poznámka). Úpravy se ukládají v prohlížeči;
+chceš-li je mít natrvalo pro všechny, stáhni z karty `rostliny.json` a nahraj ho do repozitáře místo stávajícího.
+
+## Hlášení chyb
+Hlášení se ukládají jen v prohlížeči, ve kterém je vytvoříš. Pro opravu je stáhni tlačítkem
+**Stáhnout hlášení pro opravu (hlaseni.json)** v okně s broučkem a soubor nahraď v repozitáři,
+nebo ho pošli dál. Při dalším otevření stránky se hlášení ze souboru načtou a sloučí s místními.
