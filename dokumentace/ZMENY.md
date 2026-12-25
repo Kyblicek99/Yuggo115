@@ -10,6 +10,7 @@ Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json
 - Hlášení jde na kartě Testování označit jako opravené nebo vrátit. Hlášení z chůze se otevře znovu v pohledu chodce.
 - Panáček má vlastní nabídku ikon: pět pohledů, výška a objektiv, myš jako ve hře, křížek pro konec.
 - Dokumentace, seznam změn a soupis preferencí.
+- Složka `zdroje/`: vstupní data a skripty, ze kterých se model sestavuje.
 
 ### Změněno
 - Nastavení chůze a pohledy chodce se přesunuly z bočního menu k panáčkovi.
@@ -17,6 +18,7 @@ Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json
 - Smazání všech hlášení se potvrzuje druhým klepnutím.
 
 ### Opraveno
+- Z modelu domu zmizely zbytky interiéru (útržky příček a vybavení), které zvenku nebyly vidět. Vzhled se nemění.
 - Špatně otexturovaný pruh pod cihlovou zídkou u rampy.
 - Obrubníky podél cest a záhonů jsou cortenové místo cihlových (hlášení 99).
 

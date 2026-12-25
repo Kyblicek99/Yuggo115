@@ -7,7 +7,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Každá změna se zapíše do `ZMENY.md`, nová preference sem.
 - Aplikace je samostatná: žádné prvky Claude, bubliny chatu ani sdílení.
 - Mapy Google, Street View a letecké snímky Googlu se nepoužívají jako textury.
-- Repozitář je veřejný, nepatří do něj osobní údaje.
+- Repozitář je veřejný. Nepatří do něj osobní údaje, projektová dokumentace ani interiér domu.
+- Zdrojové modely a skripty se ukládají do složky `zdroje/`.
 
 ## Vzhled a ovládání
 - Ikony a okna ve stylu iOS.

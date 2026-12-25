@@ -51,15 +51,8 @@ Při otevření stránky se načte `hlaseni.json`. Neznámá hlášení se přid
 Když stav změníš tlačítkem na kartě Testování, má tvoje změna přednost, dokud soubor neobsahuje novější.
 
 ## Úprava modelu
-Dlaždice se vyrábějí ze dvou celých modelů (okolí a dům), které v repozitáři nejsou. Postup s Node.js a balíčky
-`@gltf-transform/core`, `@gltf-transform/extensions`, `@gltf-transform/functions`, `meshoptimizer`, `sharp`:
-
-    node nastroje/dedup.mjs okoli.glb okoli_ciste.glb        # odstraní zdvojené fasády
-    node nastroje/corten.mjs dum.glb dum_corten.glb          # cortenové obrubníky zahrady
-    node nastroje/lodbuild.mjs okoli_ciste.glb dum_corten.glb vystup
-    node nastroje/compress.mjs vystup/zaklad.glb vystup/dum_detail.glb vystup/dlazdice/*.glb
-
-Obsah složky `vystup` se zkopíruje do `modely/`. Zjednodušená auta vyrábí `carlo.mjs`.
+Vstupní data, skripty a celý postup sestavení jsou ve složce [`zdroje/`](../zdroje/README.md).
+Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/`; zjednodušená auta `carlo.mjs`.
 
 ## Známá omezení
 - Zkoušeno jen v automatickém prohlížeči bez grafické karty; plynulost na konkrétním počítači a mobilu ověřená není.

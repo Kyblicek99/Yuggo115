@@ -1,0 +1,56 @@
+# Zdroje modelu
+
+Vstupní data a skripty, ze kterých se sestavují soubory ve složce `modely/`. Prohlížeč tuto složku nepotřebuje.
+
+**Interiér tu není.** Z modelu domu je ponechaný jen plášť, předprostor a zahrada. Původní STEP s interiérem, projektová
+dokumentace a fotky do veřejného repozitáře nepatří.
+
+## Co je uvnitř
+| Soubor | Obsah |
+|---|---|
+| `house_v3.pkl.xz` | dům a zahrada ze SolidWorks převedené na trojúhelníky (mm), bez interiéru |
+| `i3s/` | budovy z 3D modelu města Brna |
+| `dmt.tif`, `dmp/` | terén 2019, povrch 2025 a z něj odvozené komíny a vikýře |
+| `orto_near_clean.jpg`, `orto_far_clean.jpg` | ortofoto ČÚZK na terén |
+| `trees_v3.json` | stromy: pasport zeleně Brna, model povrchu, vlastní zadání |
+| `ruian/`, `dl_kn/`, `parcely/`, `streetdata/` | adresy, obrysy budov, hranice parcel, chodníky |
+| `garden_*.npy` | výšky a rozdělení ploch zahrady |
+| `textures/` | textury (generují je `make_textures*.py`) |
+| `parked_car.pkl` | jednoduché zaparkované auto |
+| `model_okoli/` | dnešní dům z modelu Brna; sem se ukládají i výstupy pro SolidWorks |
+
+## Sestavení
+Všechno se spouští z této složky. Potřeba je Python 3 a Node.js.
+
+    pip install -r requirements.txt
+    npm install
+
+    python3 scripts/build_house_v6.py
+    python3 scripts/build_v4.py . ./model_okoli ./viz
+    python3 scripts/trees_real.py
+
+    npx gltf-transform optimize viz/house_v6.glb viz/dum.glb --compress meshopt --texture-compress webp --texture-size 2048 --simplify false --palette false
+    cp ../nastroje/*.mjs .
+    node corten.mjs viz/dum.glb viz/dum_corten.glb
+    node dedup.mjs viz/context_v4.glb viz/okoli.glb
+    node lodbuild.mjs viz/okoli.glb viz/dum_corten.glb viz/vystup
+    node compress.mjs viz/vystup/zaklad.glb
+    node compress.mjs viz/vystup/dum_detail.glb
+    node compress.mjs viz/vystup/dlazdice/*.glb
+
+Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../modely/stromy.json`.
+
+## Které skripty co dělají
+| Skript | Účel |
+|---|---|
+| `build_v4.py` | okolí: budovy, fasády, ulice, ploty, terén. Většina oprav z hlášení je tady |
+| `build_house_v6.py` | dům a zahrada: materiály, trvalky, okna |
+| `trees_real.py` | stromy |
+| `car_v4.py`, `parked_cars.py` | auta |
+| `fetch_i3s.py`, `build_buildings.py` | stažení budov z 3D modelu Brna |
+| `dsm_feat.py`, `dsm_rast.py` | komíny a vikýře z modelu povrchu |
+| `step_tess.py` | převod STEP na trojúhelníky. **Výstup obsahuje interiér, nenahrávej ho.** |
+
+## Co tu chybí
+- Originály detailních aut (stažené modely třetích stran), hotová jsou v `modely/auta.glb`.
+- Výpočet oslunění zahrady, hotový výsledek je v `modely/oslun_zahrady.json`.

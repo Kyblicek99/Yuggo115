@@ -3,5 +3,6 @@
 - Před úpravou přečti `dokumentace/PREFERENCE.md` a `dokumentace/DOKUMENTACE.md`.
 - Každou změnu zapiš do `dokumentace/ZMENY.md`, novou preferenci majitele do `dokumentace/PREFERENCE.md`.
   Když se změní chování nebo postup, uprav i `README.md` a `dokumentace/DOKUMENTACE.md`.
-- Repozitář je veřejný: žádné osobní údaje.
+- Repozitář je veřejný: žádné osobní údaje, projektová dokumentace ani interiér domu.
+- Model se upravuje ve skriptech ve `zdroje/` (postup je v `zdroje/README.md`), ne přímo v `modely/`.
 - Texty v aplikaci i dokumentaci jsou česky.

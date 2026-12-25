@@ -31,6 +31,7 @@ a otevři http://localhost:8000.
 | `modely/oslun_zahrady.json` | předpočítané oslunění zahrady |
 | `hlaseni.json` | dosavadní hlášení chyb |
 | `dokumentace/` | [dokumentace](dokumentace/DOKUMENTACE.md), [seznam změn](dokumentace/ZMENY.md), [preference](dokumentace/PREFERENCE.md) |
+| `zdroje/` | [vstupní data a skripty](zdroje/README.md), ze kterých se model sestavuje |
 | `nastroje/` | skripty, kterými se z původních modelů vyrábí dlaždice a úrovně detailu |
 
 ## Jak se model načítá

@@ -1,2 +1,15 @@
 node_modules/
 .DS_Store
+
+# zdroje: vystupy sestaveni
+zdroje/viz/*
+!zdroje/viz/.gitkeep
+zdroje/node_modules/
+zdroje/*.mjs
+zdroje/package-lock.json
+zdroje/model_okoli/*
+!zdroje/model_okoli/stavajici_dum_671_LOD2_Brno.stl
+zdroje/house*.pkl
+__pycache__/
+*.step
+*.stp

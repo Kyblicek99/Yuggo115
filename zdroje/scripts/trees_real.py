@@ -1,0 +1,130 @@
+"""Realistic tree layout: crown = clumps (sub-spheres) + trunk + main branches, per species.
+Writes viz/trees_real.json (for the viewer, which dresses clumps with leaf cards) and SolidWorks STL massing."""
+import lzma, json, pickle, numpy as np, trimesh, sys
+W = "."; OUT = "./model_okoli"
+trees = json.load(open(f"{W}/trees_v3.json"))
+P = pickle.load(lzma.open(f"{W}/house_v3.pkl.xz"))
+
+def species(t, rnd):
+    d = (t.get("druh") or "").lower()
+    if "lípa" in d: return "lipa"
+    if "třeše" in d: return "tresen"
+    if "šácholan" in d or "magnolie" in d: return "magnolie"
+    if "cypřiš" in d: return "jehlican"
+    if d.startswith("ořech"): return "orech"
+    if t["h"] / (2 * t["r"]) > 1.6 and rnd.random() < 0.5 and np.hypot(t["x"] - 4.3, t["z"] - 4) > 25: return "jehlican"
+    return "listnac"
+
+items = []
+for t in trees:
+    items.append(dict(x=t["x"], y=t["y"], z=t["z"], h=t["h"], r=t["r"], druh=t["druh"], zdroj=t["zdroj"]))
+# garden trees of the user's model (draped positions)
+for path, V, F in P:
+    n = path[-1].upper()
+    if not (len(path) > 2 and path[2] == "NAUO638" and n.startswith("STROM")): continue
+    V = V.astype(float) / 1000; mn, mx = V.min(0), V.max(0); c = (mn + mx) / 2
+    fc = V[F].mean(1); rr = np.hypot(fc[:, 0] - c[0], fc[:, 2] - c[2])
+    cbot = fc[rr > 0.6, 1].min() - mn[1]
+    items.append(dict(x=round(c[0], 2), y=round(mn[1], 2), z=round(c[2], 2), h=round(mx[1] - mn[1], 2), r=round((mx - mn)[[0, 2]].mean() / 2, 2),
+                      cb=round(cbot, 2), druh="ořech (tvůj model)" if "O" in n[6:] and len(n) > 7 else "strom z tvého modelu", zdroj="tvůj model"))
+
+# the owner's garden model was moved 0.30 m towards the street together with the house
+for t in items:
+    if t["zdroj"] == "tvůj model": t["z"] = round(t["z"] - 0.30, 2)
+# owner's notes from the viewer (bug reports #18-#27): species, sizes, missing / extra trees
+def _near(x, z, d=1.2):
+    c = sorted(((np.hypot(t["x"] - x, t["z"] - z), k) for k, t in enumerate(items)))
+    return items[c[0][1]] if c and c[0][0] < d else None
+for (x, z) in ((13.07, 15.58), (-12.74, 16.89), (21.53, 46.48)):            # conifers
+    t = _near(x, z); t["druh"] = "jehličnan (podle tebe)"; t["r"] = round(min(t["r"], 0.3 * t["h"]), 2); t["sp_fix"] = "jehlican"
+t = _near(7.12, 47.56); t.update(r=6.0, h=11.5, cb=2.6, druh="ořech (tvůj, velká koruna)")
+items.remove(_near(8.83, 44.1))                                               # no tree there
+t = _near(7.58, 19.42); t.update(h=8.0, r=2.6, cb=1.2, druh="bříza himálajská, vícekmenná (plán)", sp_fix="briza")
+for t in [u for u in items if u["zdroj"] == "tvůj model" and np.hypot(u["x"] - 1.45, u["z"] - 12.52) < 1.6]:
+    t.update(h=5.6, r=2.0, cb=2.0, druh="habr, tvarovaný na kmínku (plán, větší koruna podle tebe)", sp_fix="habr")
+t = _near(7.03, 28.8); t.update(h=6.0, r=2.8, cb=1.6, druh="třešeň (plán)", sp_fix="tresen")
+t = _near(1.12, 35.67); t.update(h=5.0, r=2.3, cb=1.4, druh="švestka (plán)", sp_fix="svestka")
+items.append(dict(x=12.5, y=1.42, z=20.89, h=7.0, r=3.2, cb=1.8, druh="třešeň (podle tebe)", zdroj="hlášení", sp_fix="tresen"))
+t = _near(9.35, -4.15); t.update(x=8.8, y=1.9, z=-4.6)                               # #75: tree of 113 stands right by the 115 boundary
+items.append(dict(x=15.1, y=1.65, z=26.77, h=4.2, r=1.6, cb=0.3, druh="tis červený (podle tebe)", zdroj="hlášení", sp_fix="jehlican"))   # #84
+for (bx, by, bz) in ((0.72, 1.50, 16.05), (0.72, 1.59, 19.09)):                      # #92, #93: two birches by the north fence
+    items.append(dict(x=bx, y=by, z=bz, h=7.0, r=2.0, cb=1.3, druh="bříza (podle tebe, u severního plotu)", zdroj="hlášení", sp_fix="briza"))
+out = []; meshes = []
+for i, t in enumerate(items):
+    rnd = np.random.default_rng(1000 + i)
+    sp = t.get("sp_fix") or ("orech" if t["druh"].startswith("ořech") else species(t, rnd))
+    h, r = float(t["h"]), float(t["r"])
+    if "cb" in t: cb = t["cb"]
+    else: cb = {"lipa": 0.33, "tresen": 0.28, "magnolie": 0.12, "jehlican": 0.12, "listnac": 0.28, "orech": 0.25, "briza": 0.2, "habr": 0.45, "svestka": 0.28}[sp] * h
+    cb = float(np.clip(cb, 0.4, 5.5)); ch = h - cb
+    rt = float(np.clip(0.05 + 0.016 * h, 0.08, 0.38)) * (0.7 if sp in ("magnolie", "briza") else 1)
+    clumps, br = [], []
+    lean = rnd.normal(0, 0.04 * r, 2)
+    if sp == "jehlican":
+        br.append([0, 0, 0, rt, lean[0], h * 0.97, lean[1], 0.03])
+    else:
+        cy = cb + ch * (0.52 if sp == "lipa" else 0.5)
+        ry = ch / 2; ctr = np.array([lean[0], cy, lean[1]])
+        nC = int(np.clip(round(4 + r * 1.6 + rnd.integers(0, 3)), 5, 14))
+        # top clump + clumps around the envelope
+        for k in range(nC):
+            if k == 0: d = np.array([0, 1, 0.0])
+            else:
+                phi = rnd.uniform(0, 2 * np.pi); cth = rnd.uniform(-0.55, 0.85)
+                d = np.array([np.sqrt(1 - cth ** 2) * np.cos(phi), cth, np.sqrt(1 - cth ** 2) * np.sin(phi)])
+            R = rnd.uniform(0.42, 0.58) * min(r, ry) * (1.0 if k else 0.85)
+            pos = ctr + d * np.array([r - R, ry - R, r - R]) * rnd.uniform(0.85, 1.0)
+            clumps.append([*pos, R])
+        clumps.append([*ctr, 0.55 * min(r, ry)])        # core
+        # trunk and main branches
+        top = cb + 0.35 * ch
+        stems = 3 if sp == "magnolie" else (4 if sp == "briza" else 1)
+        bases = []
+        for s in range(stems):
+            off = np.array([0, 0, 0.0]) if stems == 1 else np.array([np.cos(2 * np.pi * s / stems + 0.4), 0, np.sin(2 * np.pi * s / stems + 0.4)]) * 0.15
+            tip = ctr * [1, 0, 1] + np.array([0, top, 0]) + (off * 6 if stems > 1 else 0)
+            br.append([*off, rt, *tip, rt * 0.55]); bases.append((off, tip))
+        for c in clumps[:-1]:
+            off, tip = bases[rnd.integers(0, len(bases))]
+            s = rnd.uniform(0.15, 1.0); a = off + (tip - off) * s
+            if a[1] < cb * 0.9: a[1] = cb * 0.9 + rnd.uniform(0, 0.2 * ch)
+            b = np.array(c[:3]) * 0.9 + a * 0.1
+            r0 = rt * rnd.uniform(0.35, 0.5)
+            br.append([*a, r0, *b, r0 * 0.3])
+            for _ in range(2):
+                e = np.array(c[:3]) + rnd.normal(0, 0.45, 3) * c[3]
+                br.append([*b, r0 * 0.3, *e, 0.02])
+    out.append(dict(x=t["x"], y=t["y"], z=t["z"], h=h, r=r, cb=round(cb, 2), sp=sp, druh=t["druh"], zdroj=t["zdroj"], seed=1000 + i,
+                    cl=[[round(float(v), 2) for v in c] for c in clumps], br=[[round(float(v), 2) for v in b] for b in br]))
+    # SolidWorks massing (metres -> later mm)
+    parts = []
+    for b in br:
+        p0, p1 = np.array(b[:3]), np.array(b[4:7])
+        if np.linalg.norm(p1 - p0) < 0.05: continue
+        cyl = trimesh.creation.cylinder(radius=1, segment=[p0, p1], sections=6)
+        # taper: scale vertices radially by interpolating radius
+        ax = (p1 - p0) / np.linalg.norm(p1 - p0); tt = np.clip((cyl.vertices - p0) @ ax / np.linalg.norm(p1 - p0), 0, 1)
+        foot = p0 + np.outer(tt * np.linalg.norm(p1 - p0), ax); rad = b[3] + (b[7] - b[3]) * tt
+        cyl.vertices = foot + (cyl.vertices - foot) * rad[:, None]
+        parts.append(cyl)
+    if sp == "jehlican":
+        for k in range(4):
+            y0 = cb + k * ch * 0.22; hh = ch - k * ch * 0.22; rr0 = r * (1 - k * 0.22)
+            cone = trimesh.creation.cone(radius=rr0, height=hh, sections=10)
+            cone.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0])); cone.apply_translation([lean[0], y0, lean[1]])
+            parts.append(cone)
+    else:
+        for c in clumps:
+            s = trimesh.creation.icosphere(subdivisions=1, radius=c[3])
+            s.vertices *= rnd.uniform(0.86, 1.12, (len(s.vertices), 1))
+            s.apply_translation(c[:3]); parts.append(s)
+    m = trimesh.util.concatenate(parts); m.apply_translation([t["x"], t["y"], t["z"]]); meshes.append((t["zdroj"], m))
+
+json.dump(out, open(f"{W}/viz/trees_real.json", "w"), ensure_ascii=False, separators=(",", ":"))
+ctx = trimesh.util.concatenate([m for z, m in meshes if z != "tvůj model"]); ctx.apply_scale(1000); ctx.export(f"{OUT}/stromy.stl")
+gar = trimesh.util.concatenate([m for z, m in meshes if z == "tvůj model"]); gar.apply_scale(1000); gar.export(f"{OUT}/stromy_zahrada_realisticke.stl")
+with open(f"{OUT}/stromy_umisteni.csv", "w", encoding="utf-8-sig") as f:
+    f.write("c;druh;typ_koruny;zdroj;x_mm;y_mm;z_mm;vyska_m;koruna_prumer_m;nasazeni_koruny_m\n")
+    for i, q in enumerate(out, 1):
+        f.write(f"{i};{q['druh']};{q['sp']};{q['zdroj']};{round(q['x']*1000)};{round(q['y']*1000)};{round(q['z']*1000)};{q['h']};{2*q['r']:.1f};{q['cb']}\n")
+import collections; print(len(out), collections.Counter(q["sp"] for q in out), len(ctx.faces), len(gar.faces))

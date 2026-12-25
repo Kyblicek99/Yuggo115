@@ -1,0 +1,15 @@
+numpy==2.5.3
+scipy==1.18.1
+shapely==2.2.0
+trimesh==5.2.5
+pillow==13.0.0.post1
+tifffile==2026.12.12
+DracoPy==2.2.0
+fast_simplification==0.2.0
+scikit-image==0.26.0
+matplotlib==3.11.2
+mapbox_earcut==2.1.0
+networkx==3.7
+rtree==1.4.1
+# jen pro step_tess.py (prevod STEP):
+# cadquery-ocp==8.0.1.1.0
