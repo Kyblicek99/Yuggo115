@@ -27,9 +27,13 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | Co | Kde v kódu |
 |---|---|
 | načítání dlaždic a textur podle záběru | `LODM`, `lodTick` |
+| úvodní načítání | blok `// ---- start ----`; `LODM.start` = běží úvodní obrazovka, `LODM.wait` = kolik detailů zbývá |
+| hlavní nabídka a její okna | `#menu`, `#cards`, `menuOpen`, `menuCard` |
 | připravené pohledy | pole `views` (poslední položka `1` = pohled chodce) |
 | ikony pohledů chodce | `WKI` |
 | chůze, skok, kolize | `walk`, `walkStep`, `wJump` |
+| přelet kamery mezi pohledem a chůzí | `fly`, `flyStep`, `walkTo`, `viewTo` |
+| volné místo na zemi pod kamerou | `walkDown`, `groundUnder`, `freeGround` |
 | nabídka panáčka | `#wkMenu`, `wkOpen` |
 | okno s broučkem a jeho karty | `#bugPanel`, `bugShow`, `bugTab` |
 | kreslení, barvy a tloušťky | `rdStart`, `rdPaint`, `PENC`, `PENW` |
@@ -48,7 +52,7 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 Tato data zůstávají jen v daném prohlížeči. Do repozitáře se dostanou až nahráním `hlaseni.json` a `rostliny.json`.
 
 ### Verze
-Číslo verze je v `index.html` v `<meta name="version">`. Ukazuje se v bočním panelu a ukládá se ke každému hlášení (`s.verze`).
+Číslo verze je v `index.html` v `<meta name="version">`. Ukazuje se v nabídce v okně O modelu a ukládá se ke každému hlášení (`s.verze`).
 Před nahráním ho zvedne `node nastroje/verze.mjs`, který zároveň založí oddíl v `ZMENY.md`.
 
 ### Odesílání hlášení

@@ -2,6 +2,21 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.2 · 26. 12. 2026
+### Přidáno
+- Plynulý přelet kamery dolů při přechodu do chůze a nahoru při jejím ukončení (hlášení 106).
+- Hlavní nabídka jsou samostatné ikony, každá s vlastním oknem: pohledy, slunce a stíny, stín před a po nástavbě, slunce na zahradě, vrstvy, o modelu (hlášení 107).
+- K hlášení se přidává i doba načítání.
+
+### Změněno
+- Úvodní obrazovka zůstane, dokud nejsou načtené detaily okolí, textury a auta a scéna není připravená na grafické kartě (hlášení 104).
+- Na počítači zůstává okolí do 110 m v detailu stále načtené, na telefonu se dál načítá podle záběru.
+- Klik na panáčka postaví chodce kolmo pod kameru, nad domem nebo autem na nejbližší volné místo (hlášení 105).
+- Velký boční panel je zrušený.
+
+### Opraveno
+- Na telefonu se tlačítko skoku nekryje s nabídkou panáčka.
+
 ## 1.0.1 · 26. 12. 2026
 ### Přidáno
 - Hlášení se odesílají rovnou z prohlížeče na GitHub (Issues). Nic se nestahuje ani nepřikládá, stačí jednou na zařízení vložit klíč.

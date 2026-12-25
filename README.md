@@ -35,10 +35,11 @@ a otevři http://localhost:8000.
 | `nastroje/` | skripty, kterými se z původních modelů vyrábí dlaždice a úrovně detailu |
 
 ## Jak se model načítá
-1. Úvodní obrazovka čeká jen na hrubou verzi okolí, dům v detailu, stromy a jednoduchá auta (asi 10 MB).
-2. Potom prohlížeč čtyřikrát za vteřinu zjistí, které dlaždice jsou v záběru do 150 m nebo blíž než 40 m,
+1. Úvodní obrazovka zmizí, až je načtený dům, okolí do 110 m v detailu (na telefonu jen to, co je v záběru), textury
+   a detailní auta, a až je scéna připravená na grafické kartě. Na detaily čeká nejvýš 60 s, zbytek se dočte potom.
+2. Potom prohlížeč čtyřikrát za vteřinu zjistí, které dlaždice jsou v záběru do 150 m nebo blíž než 110 m (telefon 40 m),
    a dočte jejich detail. Textury v plném rozlišení se dočítají jen pro materiály, které jsou v záběru do 70 m.
-3. Co se 20 s nepoužije, prohlížeč z paměti uvolní a vrátí hrubou verzi.
+3. Co se 2 minuty nepoužije (na telefonu 20 s), prohlížeč z paměti uvolní a vrátí hrubou verzi.
 4. Stromy mají tři úrovně (detail do 45 m, zjednodušená koruna, z dálky jen listí), zaparkovaná auta
    se kreslí v detailu jen do 14 m od kamery, Superb před domem do 45 m.
 5. Studie oslunění a výpočet světla si před spuštěním dočtou celou scénu v detailu.
@@ -50,8 +51,13 @@ Kliknutím na záhon, truhlík nebo živý plot se ukáže, co tam je; konkrétn
 Na kartě je tlačítko **Upravit / doplnit** (název, latinský název, poznámka). Úpravy se ukládají v prohlížeči;
 chceš-li je mít natrvalo pro všechny, stáhni z karty `rostliny.json` a nahraj ho do repozitáře místo stávajícího.
 
+## Nabídka
+Tlačítko vpravo nahoře vysune ikony: pohledy, slunce a stíny, stín před a po nástavbě, slunce na zahradě, vrstvy a o modelu.
+Každá ikona otevře vlastní okno, vždy je otevřené jen jedno. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
+
 ## Chůze
-Klikni na panáčka vpravo dole (nebo ho přetáhni na místo). Z ikony se vysunou další: připravené pohledy,
+Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.
+Panáčka jde i přetáhnout na konkrétní místo. Při ukončení kamera zase vyjede nahoru. Z ikony se vysunou další: připravené pohledy,
 výška a objektiv, myš jako ve hře a křížek pro konec. Dalším klikem na panáčka nabídku schováš.
 Klávesy: W A S D, Shift běh, mezerník skok, B hlášení chyby, Esc konec.
 

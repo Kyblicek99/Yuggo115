@@ -14,9 +14,11 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 
 ## Vzhled a ovládání
 - Ikony a okna ve stylu iOS.
-- Na začátku je boční panel skrytý a ve scéně nejsou zbytečné popisky.
+- Na začátku je nabídka zavřená a ve scéně nejsou zbytečné popisky.
+- Hlavní nabídka jsou samostatné ikony s malými okny, stejně jako u panáčka. Žádný velký boční panel.
 - Úvodní obrazovka: krémové pozadí, skica domu, nápis „Jugoslávská 115“ a ukazatel načítání. Skládání modelu není vidět.
-- Hlášení chyb patří pod ikonu broučka, ne do bočního menu ani na pravé tlačítko myši.
+- Úvodní načítání smí trvat déle, po vstupu do modelu se už nesmí nic sekat.
+- Hlášení chyb patří pod ikonu broučka, ne do hlavní nabídky ani na pravé tlačítko myši.
 - Brouček je vlevo dole, při nečinnosti v neutrální barvě.
 - Hlášení se posílají přímo z prohlížeče, bez předávání souborů. Obsahují všechna data, která pomůžou chybu najít.
 - Brouček má tři karty: kreslení tužkou, napsat, testování. Vše k řešení hlášení je na kartě testování.
@@ -26,6 +28,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 ## Chůze
 - Výchozí výška postavy 175 cm, objektiv 24 mm.
 - Při chůzi jde skákat.
+- Klik na panáčka postaví chodce kolmo pod kameru, ne tam, kam se kamera dívá.
+- Přechod do chůze a zpět je plynulý pohyb kamery dolů a nahoru.
 
 ## Model
 - Superb před domem: rok 2024, hnědá barva. Auta mají vypadat jako nová.
