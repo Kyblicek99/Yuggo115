@@ -216,10 +216,12 @@ ct2 = g2 + 0.12
 s_out2 = ct2 + 0.02 + 0.02 * 3.4 * 0.5           # opposite sidewalk: 1 % cross fall up to the fence
 # driveways: curb lowered, strip paved
 DRIVE = [(2.4, 8.2), (14.8, 17.0), (24.0, 29.0)]
+KERB_LOW = [(2.4, 17.0), (24.0, 29.0)]           # owner #96: one continuous lowered kerb from our garage to the end of 111
+GRASS1 = [(-6.5, 1.0)]                           # owner #97: grass strip with the lime tree and the lamp in front of 117/115
 PAVED_STRIP1 = [(-80.0, 17.0)]                   # in front of 113/115 the sidewalk runs to the curb (photo)
 def inr(x, rr): return np.any([(x > a) & (x < b) for a, b in rr], axis=0)
 # profile points our side -> opposite side: (z, y(xs))
-drv = inr(xs, DRIVE).astype(float); drv = np.clip(ndimage.uniform_filter1d(drv, 3), 0, 1)
+drv = inr(xs, KERB_LOW).astype(float); drv = np.clip(ndimage.uniform_filter1d(drv, 3), 0, 1)
 ct1_eff = ct1 - drv * 0.09
 prof = [
     (-5.30, s_out1), (-6.00, s_out1 - 0.014), (-6.30, s_out1 - 0.020), (-6.60, s_out1 - 0.026),
@@ -230,6 +232,7 @@ seg_mat1 = ["dlazba", "dlazba_pas", "dlazba", "pas1", "zula", "zula", "asfalt", 
 def seg_mat(i, x):
     m = seg_mat1[i]
     if m == "pas1":
+        if inr(np.array([x]), GRASS1)[0]: return "trava"
         return "dlazba" if (inr(np.array([x]), PAVED_STRIP1)[0] or inr(np.array([x]), DRIVE)[0]) else "trava"
     return m
 zs_ = np.array([p[0] for p in prof]); Ys = np.stack([p[1] for p in prof], 1)   # (nx, nprof)
@@ -362,7 +365,7 @@ for x0 in np.arange(XS0 + 1.0, XS1 - 1.0, 2.6):
     for k, yy in enumerate((0.35, 0.65, 0.95)):
         dadd("plot_prkna", obox(np.array([x0, 0, ZF_]), np.array([1.0, 0, 0]), np.array([0, 0, -1.0]), 0.15, 2.45, yb + yy, yb + yy + 0.2, -0.02, 0.02))
 # street lamps (our side by the curb; one stands at the 115/117 boundary per photo)
-for lx in (-1.8, -31.8, 28.2, 58.2):
+for lx in (0.42, -31.8, 28.2, 58.2):      # owner #98: ours stands in front of the tower, not further north
     yb = float(street_y(lx, -7.55))
     dadd("lampa", cyl([lx, yb - 0.3, -7.55], [lx, yb + 7.6, -7.55], 0.075, 12))
     dadd("lampa", cyl([lx, yb + 7.6, -7.55], [lx, yb + 8.1, -8.6], 0.05, 8))

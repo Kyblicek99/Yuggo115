@@ -26,6 +26,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 ## Model
 - Superb před domem: rok 2024, hnědá barva. Auta mají vypadat jako nová.
 - Obrubníky podél cest a záhonů: cortenová ocel. Zídky a jejich vršky: cihla.
+- V předprostoru u plotu je trvalkový záhon, ne keře. U ulice je širší, k domu se zužuje.
+- Mezi garáží a sjezdem u domu 111 je všude snížený obrubník (nájezd). Kolem lípy a lampy před domem je tráva.
 - Vyvýšené plochy v zahradě jsou trvalkové záhony, kolem ohniště je mlat.
 - Bříza himálajská je vícekmenná.
 - Zadní hranice pozemku je šikmá.

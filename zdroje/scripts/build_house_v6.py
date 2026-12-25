@@ -182,7 +182,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
     "truhlik": (None, [0.16, 0.16, 0.17], 0.1, 0.6), "kvet_cerv": (None, [0.78, 0.06, 0.10], 0, 0.7), "kvet_ruz": (None, [0.92, 0.38, 0.62], 0, 0.7), "kvet_fial": (None, [0.48, 0.24, 0.70], 0, 0.7),
     "kvet_bila": (None, [0.92, 0.91, 0.88], 0, 0.7), "kvet_zluta": (None, [0.95, 0.76, 0.12], 0, 0.7), "trava_okras": (None, [0.62, 0.58, 0.36], 0, 0.9), "trava_okras2": (None, [0.33, 0.42, 0.20], 0, 0.9),
     "plech": ("plech", [0.78, 0.78, 0.78], 0.3, 0.5), "sedum": ("sedum", [1, 1, 1], 0, 1), "trava": ("trava", [1, 1, 1], 0, 1),
-    "zemina": ("zemina", [1, 1, 1], 0, 1), "dlazba": ("dlazba_user", [1, 1, 1], 0, 0.88), "vrata": (None, [0.022, 0.023, 0.025], 0.1, 0.55), "vrata_spara": (None, [0.006, 0.006, 0.007], 0, 0.9),
+    "corten": (None, [0.40, 0.16, 0.06], 0.35, 0.78), "zemina": ("zemina", [1, 1, 1], 0, 1), "dlazba": ("dlazba_user", [1, 1, 1], 0, 0.88), "vrata": (None, [0.022, 0.023, 0.025], 0.1, 0.55), "vrata_spara": (None, [0.006, 0.006, 0.007], 0, 0.9),
     "drevo": ("drevo", [1, 1, 1], 0, 0.85), "solar": ("solar", [1, 1, 1], 0.2, 0.25),
     "cihla_kus0": ("cihla_kus", [0.95, 0.9, 0.88], 0, 0.9), "cihla_kus1": ("cihla_kus", [0.84, 0.76, 0.75], 0, 0.9),
     "cihla_kus2": ("cihla_kus", [1.0, 1.0, 1.0], 0, 0.9), "cihla_kus3": ("cihla_kus", [0.92, 0.84, 0.8], 0, 0.9),
@@ -200,6 +200,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
 }
 
 import fast_simplification
+from scipy import ndimage
 def slice_axis(mesh, axis, val):
     nrm = np.zeros(3); nrm[axis] = 1; org = np.zeros(3); org[axis] = val
     a = trimesh.intersections.slice_mesh_plane(mesh, nrm, org, cap=False)
@@ -444,36 +445,55 @@ def house_dz(z):          # full shift at/behind the facade, fading to 0 at the 
     z = np.asarray(z, float); return z + DZ_HOUSE * np.clip((z + 5.3) / 5.1, 0, 1)
 _cz = np.mean([w[2] for w in CAR_WHEELS]); CAR_WHEELS = [(x, y, z + (house_dz(_cz) - _cz)) for x, y, z in CAR_WHEELS]
 for nm_, b_ in car_v3.plates(CAR_WHEELS): extra.append((nm_, b_))
-rng_h = np.random.default_rng(115); ico_h = trimesh.creation.icosphere(subdivisions=2)
-extra.append(("zemina", box(0.12, 0.44, 0.88, 0.915, -4.30, -0.78)))       # narrow bed behind the railing
-def hedge_mesh(x0, x1, y0, z0, z1, rng):
-    """trimmed boxwood row: superellipse section, wavy (ball-like) top, foliage noise"""
-    zs = np.linspace(z0, z1, int((z1 - z0) / 0.035) + 1); th = np.linspace(0, np.pi, 25)
-    xc, a0 = (x0 + x1) / 2, (x1 - x0) / 2
-    ph = rng.uniform(0, 6.3, 6)
-    def nz(x, y, z):
-        return (0.012 * np.sin(31 * x + 17 * y + ph[0]) * np.sin(23 * z + ph[1]) + 0.010 * np.sin(41 * z + 13 * y + ph[2])
-                + 0.008 * np.sin(57 * x - 29 * z + ph[3]) + 0.006 * np.sin(71 * y + 47 * z + ph[4]))
-    V = []
-    for z in zs:
-        e = min(z - z0, z1 - z) / 0.16; tp = np.sqrt(np.clip(e, 0.05, 1))
-        top = 1.50 + 0.055 * np.cos(2 * np.pi * (z - z0) / 0.62) + 0.012 * np.sin(2 * np.pi * (z - z0) / 1.9)
-        a = a0 * (0.6 + 0.4 * tp); h = (top - y0) * (0.75 + 0.25 * tp)
-        c, sn = np.cos(th), np.sin(th)
-        x = xc + a * np.sign(c) * np.abs(c) ** 0.5; y = y0 + h * np.abs(sn) ** 0.45
-        r = 1 + nz(x, y, np.full_like(x, z)) / 0.1
-        V += list(zip(xc + (x - xc) * r, y0 + (y - y0) * (1 + nz(y, x, np.full_like(x, z)) / 0.25), np.full_like(x, z)))
-    V = np.array(V); n = len(th); F = []
-    for i in range(len(zs) - 1):
-        for j in range(n - 1):
-            p0 = i * n + j; F += [[p0, p0 + n, p0 + 1], [p0 + 1, p0 + n, p0 + n + 1]]
-    # end caps
-    for i, flip in ((0, True), (len(zs) - 1, False)):
-        cidx = len(V); V = np.vstack([V, [[xc, y0 + 0.25, zs[i]]]])
-        for j in range(n - 1):
-            f = [cidx, i * n + j, i * n + j + 1]; F.append(f[::-1] if not flip else f)
-    m = trimesh.Trimesh(V, np.array(F), process=False); m.fix_normals(); return m
-extra.append(("zelen", hedge_mesh(0.13, 0.43, 0.9, -4.26, -0.80, rng_h)))
+# perennial bed behind the railing instead of the shrubs, outline drawn by the owner = planter outline in the STEP (#95):
+# wider by the street, narrowing to the house; corten edging as along the garden paths
+FB_X0, FB_Z0, FB_Z1 = 0.13, -4.25, -0.56
+_fz = np.linspace(FB_Z0, FB_Z1, 38)
+def fb_x(z): return np.interp(z, [-4.25, -3.70, -3.40, -3.10, -2.75, -2.40, -2.05, -0.56], [0.76, 0.76, 0.735, 0.68, 0.595, 0.53, 0.505, 0.50])
+_fx = ndimage.gaussian_filter1d(fb_x(_fz), 1.5, mode="nearest")
+_fv, _ff = [], []
+for _k in range(len(_fz)):                                # soil, slightly domed, on top of the paving
+    for _t, _dy in ((0.0, 0.975), (0.5, 1.0), (1.0, 0.975)): _fv.append([FB_X0 + (_fx[_k] - FB_X0) * _t, _dy, _fz[_k]])
+    if _k:
+        for _c in (0, 1): a_, b_ = 3 * (_k - 1) + _c, 3 * _k + _c; _ff += [[a_, b_, a_ + 1], [a_ + 1, b_, b_ + 1]]
+extra.append(("zemina", trimesh.Trimesh(np.array(_fv), np.array(_ff), process=False)))
+def _strip(P, y0, y1, th):                                # vertical steel strip along the polyline P (x, z), thickness th to the +x side
+    V, F = [], []
+    for k, (x, z) in enumerate(P):
+        V += [[x, y0, z], [x, y1, z], [x + th, y1, z], [x + th, y0, z]]
+        if k:
+            a, b = 4 * (k - 1), 4 * k
+            for q in range(3): F += [[a + q, b + q, a + q + 1], [a + q + 1, b + q, b + q + 1]]
+    n = 4 * (len(P) - 1); F += [[0, 1, 2], [0, 2, 3], [n, n + 2, n + 1], [n, n + 3, n + 2]]
+    return trimesh.Trimesh(np.array(V), np.array(F), process=False)
+extra.append(("corten", _strip(list(zip(_fx, _fz)), 0.86, 1.01, 0.012)))
+for _z in (FB_Z0, FB_Z1): extra.append(("corten", box(FB_X0, float(fb_x(_z)) + 0.012, 0.86, 1.01, _z - 0.006, _z + 0.006)))
+_rq = np.random.default_rng(95); _fc = {}
+def _fadd(k, m): _fc.setdefault(k, []).append(m)
+_z = FB_Z0 + 0.14; _n = 0
+while _z < FB_Z1 - 0.10:
+    _w = float(fb_x(_z)) - FB_X0; _rows = [0.30, 0.74] if _w > 0.5 else [0.5]
+    for _q, _t in enumerate(_rows):
+        _x = FB_X0 + _w * _t + _rq.uniform(-0.03, 0.03); _zz = _z + _rq.uniform(-0.03, 0.03) + 0.10 * _q; _y = 0.985
+        if _zz > FB_Z1 - 0.10: continue
+        kind = ("kvet", "trava", "kvet", "list")[(_n + _q) % 4]; _n += 1
+        if kind == "trava":
+            gm = "trava_okras" if _rq.random() < 0.5 else "trava_okras2"; hh = _rq.uniform(0.42, 0.62)
+            for _b in range(_rq.integers(26, 38)):
+                a_ = _rq.uniform(0, 6.283); r0 = _rq.uniform(0, 0.05)
+                _fadd(gm, _blade(np.array([_x + r0 * np.cos(a_), _y - 0.02, _zz + r0 * np.sin(a_)]), hh * _rq.uniform(0.6, 1.05), 0.014, (a_, _rq.uniform(0.12, 0.42)), _rq))
+            continue
+        _r = _rq.uniform(0.11, 0.15); _h = _rq.uniform(0.7, 1.0); _vv = _ico.vertices.copy(); _vv[:, 1] = np.maximum(_vv[:, 1], -0.35)
+        _fadd(_rq.choice(["trvalky1", "trvalky2"] if kind == "kvet" else ["trvalky1", "trvalky2", "trvalky3", "trvalky4"]),
+              trimesh.Trimesh(_vv * _r * np.array([1, _h, 1]) * (1 + _rq.uniform(-0.2, 0.2, (len(_vv), 1))) + [_x, _y + _r * _h * 0.3, _zz], _ico.faces.copy(), process=False))
+        if kind == "kvet":
+            fc = ("kvet_fial", "kvet_ruz", "kvet_bila", "kvet_fial", "kvet_cerv", "kvet_zluta")[_n // 2 % 6]
+            for _f in range(_rq.integers(10, 17)):
+                a_ = _rq.uniform(0, 6.283); rr = _rq.uniform(0, _r)
+                _fadd(fc, trimesh.Trimesh(_ico0.vertices * _rq.uniform(0.018, 0.032) * np.array([1, 0.7, 1]) + [_x + rr * np.cos(a_), _y + _r * _h * 1.15 + _rq.uniform(0.02, 0.16), _zz + rr * np.sin(a_)], _ico0.faces.copy(), process=False))
+    _z += 0.215
+for _k, _l in _fc.items(): extra.append((_k, trimesh.util.concatenate(_l)))
+print("front perennial bed plants", _n)
 # sectional garage door, black, set flush right behind the reveal (closes the opening, no see-through gap)
 for k in range(4):
     y0_, y1_ = -0.02 + k * 0.48, -0.02 + (k + 1) * 0.48 - 0.012

@@ -21,6 +21,10 @@ Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json
 - Z modelu domu zmizely zbytky interiéru (útržky příček a vybavení), které zvenku nebyly vidět. Vzhled se nemění.
 - Špatně otexturovaný pruh pod cihlovou zídkou u rampy.
 - Obrubníky podél cest a záhonů jsou cortenové místo cihlových (hlášení 99).
+- V předprostoru je místo keřů trvalkový záhon s cortenovým obrubníkem (hlášení 95).
+- Snížený obrubník vede souvisle od garáže až za sjezd u domu 111 (hlášení 96).
+- Kolem lípy a lampy před domem je travnatý pás místo dlažby (hlášení 97).
+- Lampa před domem stojí asi o 2,2 m jižněji (hlášení 98).
 
 ## Před 25. 12. 2026
 Souhrn dřívějších úprav, bez přesných dat:
@@ -35,7 +39,4 @@ Souhrn dřívějších úprav, bez přesných dat:
 - Opravená hlášení 1–94 (19.–22. 12. 2026).
 
 ## Otevřené
-- 95: místo keřů trvalkový záhon
-- 96: nájezd na chodník místo obrubníku
-- 97: místo dlažby tráva
-- 98: poloha lampy
+- Žádné hlášení v repozitáři. Hlášení uložená jen v prohlížeči tu nejsou, dokud se nenahraje `hlaseni.json`.
