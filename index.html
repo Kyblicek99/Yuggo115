@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
+<meta name="version" content="1.0.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -27,11 +28,11 @@ aside{position:fixed;z-index:4;top:14px;right:14px;bottom:14px;width:360px;borde
 body.closed aside{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
 #panelBtn{position:fixed;z-index:5;top:14px;right:386px;width:44px;height:44px;border-radius:22px;padding:0;display:grid;place-items:center;font-size:20px;transition:right .35s cubic-bezier(.2,.8,.2,1)}
 body.closed #panelBtn{right:14px}
-#bugPanel[hidden]{display:none}body:not(.closed) #bugPanel{right:448px}#bugPanel{position:fixed;z-index:8;right:76px;bottom:14px;width:min(360px,calc(100vw - 100px));max-height:min(70vh,640px);overflow:auto;border-radius:20px;padding:14px 16px}
+#bugPanel[hidden]{display:none}#bugPanel{position:fixed;z-index:8;left:76px;bottom:14px;width:min(360px,calc(100vw - 100px));max-height:min(70vh,640px);overflow:auto;border-radius:20px;padding:14px 16px}
 #bugPanel .bph{display:flex;align-items:center;justify-content:space-between}#bugPanel .bph h2{margin:0}#bugClose{border-radius:14px;width:30px;height:30px;padding:0}
 #bugPanel .bpn{margin-top:10px}#bugPanel section{background:none;box-shadow:none;border:0;padding:0;margin:0}
-#bugBtn{position:fixed;z-index:6;bottom:76px;right:386px;width:52px;height:52px;border-radius:26px;padding:0;display:grid;place-items:center;color:#ff3b30;transition:right .35s cubic-bezier(.2,.8,.2,1),background .2s}
-body.closed #bugBtn{right:14px}body.drawing #bugBtn{background:#ff3b30;color:#fff}
+#bugBtn{position:fixed;z-index:6;bottom:14px;left:14px;padding:0;display:grid;place-items:center;transition:background .2s,color .2s}
+body.drawing #bugBtn{background:#ff3b30;color:#fff}
 #repDraw[hidden]{display:none}#repDraw{position:absolute;inset:0;z-index:5;cursor:crosshair;touch-action:none}
 #repBar[hidden]{display:none}#repBar{position:absolute;z-index:7;bottom:14px;left:50%;transform:translateX(-50%);border-radius:18px;padding:10px 12px;display:flex;gap:8px;align-items:center;max-width:calc(100% - 28px);flex-wrap:wrap;justify-content:center}
 #repBar span{font-size:14px;margin-right:4px}#repBar button{border-radius:12px;padding:8px 12px}
@@ -77,7 +78,7 @@ input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18)}
 .big{font-size:28px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
 .mute{color:var(--mute);font-size:13px}
-#probe[hidden]{display:none}#probe{position:absolute;left:14px;bottom:14px;border-radius:16px;padding:10px 14px;max-width:calc(100% - 412px)}
+#probe[hidden]{display:none}body.bugon #probe{display:none}#probe{position:absolute;left:76px;bottom:14px;border-radius:16px;padding:10px 14px;max-width:calc(100% - 474px)}body.closed #probe{max-width:calc(100% - 152px)}
 #probe b{font-size:20px}
 #probe .pl{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}#probe .pl svg{flex:none;width:30px;height:30px;margin-top:2px}
 #probe .pl b{font-size:18px;display:block;line-height:1.2}#probe .pl i{display:block;font-size:13px;opacity:.7}
@@ -106,13 +107,13 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .ra{grid-column:2;color:var(--mute);font-size:13px}
 #repDone summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:36px;display:flex;align-items:center;font-size:14px}
 .empty{color:var(--mute);font-size:14px;padding:6px 0 10px}
-@media(max-width:760px){header{right:14px;max-width:none}aside{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:46%;border-radius:22px}body.closed aside{transform:translateY(calc(100% + 24px))}#panelBtn{top:auto;bottom:calc(46% + 16px);right:14px}body.closed #panelBtn{bottom:14px}#probe{max-width:calc(100% - 80px);bottom:calc(46% + 16px)}body.closed #probe{bottom:14px}#svBtn{bottom:calc(46% + 68px);right:14px}body.closed #svBtn{bottom:66px;right:14px}}
+@media(max-width:760px){header{right:14px;max-width:none}aside{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:46%;border-radius:22px}body.closed aside{transform:translateY(calc(100% + 24px))}#panelBtn{top:auto;bottom:calc(46% + 16px);right:14px}body.closed #panelBtn{bottom:14px}#bugBtn{bottom:calc(46% + 16px)}body.closed #bugBtn{bottom:14px}#probe,body.closed #probe{left:14px;max-width:calc(100% - 80px);bottom:calc(46% + 78px)}body.closed #probe{bottom:76px}#svBtn{bottom:calc(46% + 68px);right:14px}body.closed #svBtn{bottom:66px;right:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* iOS-style round buttons: one size, one glass, SF-like line symbols */
 #panelBtn,#bugBtn,#svBtn{width:50px;height:50px;border-radius:25px;color:#1c1c1e;box-shadow:0 4px 16px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06)}
 #panelBtn{width:44px;height:44px;border-radius:22px}
-#bugBtn{color:#ff3b30}#svBtn{color:#ff9500}
+#bugBtn{color:#6e6e73}#svBtn{color:#ff9500}
 #panelBtn:active,#bugBtn:active,#svBtn:active,#jumpBtn:active{transform:scale(.92)}
 body.walking #svBtn{background:#ff9500;color:#fff}
 #bugBtn.on{background:#ff3b30;color:#fff}
@@ -167,8 +168,10 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn{display:none}
 body.closed #wkMenu{right:14px;bottom:190px;flex-direction:row;align-items:flex-end}#wkMenu .wkr{flex-direction:column}
 #wkMenu button::after{display:none}
 body.closed #wkSet{right:14px;left:14px;width:auto;top:14px;bottom:auto}
-body.closed.walking #bugPanel,body.closed #bugPanel{right:8px;left:8px;width:auto;bottom:8px;max-height:62vh}
-body.closed #svBtn{bottom:66px}body.closed #bugBtn{bottom:126px}}
+#bugPanel{right:8px;left:8px;width:auto;bottom:8px;max-height:62vh}
+body.closed #svBtn{bottom:66px}}
+.bsent{font-size:13px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(52,199,89,.14)}.bsent.bad{background:rgba(255,59,48,.14)}.bsent button{margin-top:8px;width:100%}
+#ghBox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:14px}#ghBox[hidden]{display:none}#ghBox .mute{font-size:12px}#ghBox a{color:var(--acc);font-weight:600;min-height:32px;display:flex;align-items:center}#ghBox input{font:inherit;font-size:16px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);padding:10px;width:100%}#ghErr{color:#d70015}#ghErr:empty{display:none}.lnk{background:none;border:0;padding:0;min-height:0;color:var(--acc);font:inherit;cursor:pointer}
 </style>
 </head>
 <body class="closed">
@@ -186,25 +189,35 @@ body.closed #svBtn{bottom:66px}body.closed #bugBtn{bottom:126px}}
 </div>
 <div class="bt" data-tab="write" hidden>
 <textarea id="bugTxt" rows="4" placeholder="Co je tady špatně?" aria-label="Popis chyby"></textarea>
-<div class="mute" style="font-size:12px;margin:0 0 8px">Uloží se k místu uprostřed obrazovky.</div>
-<button type="button" id="bugWrite" class="pri" style="width:100%">Uložit hlášení</button>
+<div class="mute" style="font-size:12px;margin:0 0 8px">Patří k místu uprostřed obrazovky. Snímek a údaje o scéně se přidají samy.</div>
+<button type="button" id="bugWrite" class="pri" style="width:100%">Odeslat</button>
 </div>
+<div id="bugSent" class="bsent" role="status" hidden></div>
 <div class="bt" data-tab="test" hidden>
 <label class="t"><span>Zobrazit ve scéně</span><input type="checkbox" id="repShow"></label>
 <div id="repOpenH" class="mute" style="font-weight:600;margin-bottom:6px">Otevřená</div>
 <ol id="repList"></ol>
 <details id="repDone"><summary>Opravená (<span id="repDoneN">0</span>)</summary><ol id="repDoneList"></ol></details>
 <div class="views" style="margin-top:10px"><button id="repCopy" disabled>Zkopírovat</button><button id="repDl" disabled>Stáhnout .txt</button></div>
-<button id="repJson" style="margin-top:8px;width:100%">Stáhnout hlášení pro opravu (hlaseni.json)</button>
+<button id="repJson" style="margin-top:8px;width:100%">Stáhnout zálohu (hlaseni.json)</button>
 <button id="repClear" disabled style="margin-top:8px;width:100%;color:#ff3b30">Smazat všechna hlášení</button>
 <textarea id="repTxt" readonly hidden style="width:100%;height:120px;margin-top:8px;font:12px monospace"></textarea>
+<div id="ghOn" class="mute" style="font-size:12px;margin-top:10px" hidden>Odesílání na GitHub je zapnuté. <button type="button" id="ghOff" class="lnk">Odpojit</button></div>
 </div>
+<form id="ghBox" hidden autocomplete="off">
+<b>Zapnout odesílání</b>
+<div class="mute">Stačí jednou na každém zařízení. Na GitHubu vyber u klíče jen repozitář Yuggo115, vytvoř ho a vlož sem.</div>
+<a id="ghNew" target="_blank" rel="noopener">Vytvořit klíč na GitHubu</a>
+<input id="ghKey" type="password" placeholder="github_pat_…" aria-label="Klíč z GitHubu" autocomplete="off" spellcheck="false">
+<button type="submit" class="pri">Zapnout</button>
+<div id="ghErr" class="mute" role="alert"></div>
+</form>
 </section></div>
 <form id="repForm" class="glass" hidden>
 <label for="repIn" style="font-weight:600">Hlášení chyby <span id="repNo"></span></label>
 <textarea id="repIn" rows="3" placeholder="Co je tady špatně?"></textarea>
 <div class="mute" id="repWhere" style="font-size:12px;margin-bottom:6px"></div>
-<div class="views"><button type="submit" class="pri">Uložit</button><button type="button" id="repCancel">Zrušit</button></div>
+<div class="views"><button type="submit" class="pri">Odeslat</button><button type="button" id="repCancel">Zrušit</button></div>
 </form>
 <div id="probe" class="glass" hidden></div>
 </div>
@@ -223,6 +236,7 @@ body.closed #svBtn{bottom:66px}body.closed #bugBtn{bottom:126px}}
 <aside class="glass">
 <section class="mute" style="font-size:13px">
 <h2 style="color:var(--ink)">Jugoslávská 115</h2>
+<div id="appV" style="margin:-4px 0 6px"></div>
 <details><summary>O modelu a zdrojích dat</summary><p>Nástavba ze SolidWorks s materiály podle vizualizace (cihla, omítka, plechová mansarda, zelená střecha) v barevném 3D modelu Brna, terén DMT 2019 s ortofotem ČÚZK a stromy podle pasportu zeleně Brna a výšek z modelu povrchu ČÚZK, koruny z listových shluků podle druhu. Zahrada kopíruje skutečný terén, ploty podle fotky. Ulice (vozovka, obrubníky, chodníky) je dopočtená z ortofota a DMT, barvy a okna sousedních fasád v ulici jsou přiřazené k adresám (RÚIAN) a odhadnuté z fotek Street View a vašich fotek – barvy, okna, vstupy a vikýře jsou přibližné; podrobněji 113 a 117. Otáčej tažením, přibližuj kolečkem nebo dvěma prsty.</p></details>
 </section>
 <section>
@@ -307,6 +321,11 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
 const Y0 = 239.83, PM0 = 242.00, LAT = 49.2075, LON = 16.618;
 const view = document.getElementById('view');
+const APPV=document.querySelector('meta[name=version]').content;document.getElementById('appV').textContent='Verze '+APPV;
+const ERRS=[],errLog=m=>{ERRS.push(String(m).slice(0,300));if(ERRS.length>10)ERRS.shift();};   // page errors, attached to a report
+addEventListener('error',e=>errLog(e.message?`${e.message} (${(e.filename||'').split('/').pop()}:${e.lineno})`:'načtení: '+((e.target&&(e.target.src||e.target.href))||'?').slice(-80)),true);
+addEventListener('unhandledrejection',e=>errLog(e.reason&&e.reason.message||e.reason));
+for(const k of ['warn','error']){const o=console[k].bind(console);console[k]=(...a)=>{errLog(k+': '+a.map(v=>v&&v.message||v).join(' '));o(...a);};}
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
@@ -961,6 +980,9 @@ function lodPill(){lodPillEl.hidden=!((LODM.busy>0||LODM.tbusy>0)&&!document.get
 
 // click to probe height
 const ray=new THREE.Raycaster(), pt=new THREE.Vector2(); let down=null;
+// last clicks in the scene and on the controls, attached to a report (labels only, never typed text)
+const ACT=[],actLog=o=>{ACT.push({t:Date.now(),...o});if(ACT.length>15)ACT.shift();};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,summary,select,input');if(b)actLog({ui:b.id||b.dataset.tab||'',popis:(b.getAttribute('aria-label')||(b.tagName==='BUTTON'||b.tagName==='SUMMARY'?b.textContent:b.type)||'').trim().slice(0,40)});},true);
 renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
 renderer.domElement.addEventListener('pointerup',e=>{
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
@@ -969,6 +991,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   const objs=Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible);
   const hit=ray.intersectObjects(objs,true)[0];
   const p=document.getElementById('probe');
+  actLog(hit?{p:hit.point.toArray().map(v=>+v.toFixed(3)),o:hit.object.name||'–',m:(hit.object.material&&hit.object.material.name)||'–',d:+hit.distance.toFixed(2)}:{o:'obloha'});
   if(!hit){p.hidden=true;plantMark(null);return;}p.hidden=false;clearTimeout(p._t);
   const bpv=hit.point.y+Y0, rel=bpv-PM0;
   const pc=plantCard(hit);
@@ -1334,10 +1357,13 @@ const REP=[];let repPending=null,rdown=null;const repGroup=new THREE.Group();sce
 try{const sv=JSON.parse(localStorage.getItem('jug115_hlaseni')||'[]');if(Array.isArray(sv))REP.push(...sv);}catch(e){}
 REP.forEach(r=>{if(!r.id)r.id='r'+Date.parse(r.d||0).toString(36)+Math.random().toString(36).slice(2,6);});
 
-function repSave(changed){try{localStorage.setItem('jug115_hlaseni',JSON.stringify(REP));}catch(e){}}
+// pictures of reports that are in hlaseni.json need not be kept here; they come back with the file on the next visit
+const REPK=new Set();let repFull=false,repReady=false;
+function repSave(changed){const put=L=>{try{localStorage.setItem('jug115_hlaseni',JSON.stringify(L));return true;}catch(e){return false;}};
+  repFull=!put(REP)&&!put(REP.map(r=>REPK.has(r.id)||r.ghok?{...r,img:'',s:undefined}:r));}
 fetch('hlaseni.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(L=>{if(!Array.isArray(L))return;const have=new Map(REP.map(r=>[r.id,r]));
-    for(const r of L){if(!r||!r.id)continue;const l=have.get(r.id);if(!l){REP.push(r);have.set(r.id,r);}else if(!l.sd||(r.sd||'')>=l.sd){l.stav=r.stav;l.odp=r.odp;}}
-    REP.sort((a,b)=>(a.d||'').localeCompare(b.d||''));REP.forEach((r,i)=>r.n=i+1);repSave();repRender();}).catch(()=>{});
+    for(const r of L){if(!r||!r.id)continue;REPK.add(r.id);const l=have.get(r.id);if(l&&!l.img&&r.img)l.img=r.img;if(!l){REP.push(r);have.set(r.id,r);}else if(!l.sd||(r.sd||'')>=l.sd){l.stav=r.stav;l.odp=r.odp;}}
+    REP.sort((a,b)=>(a.d||'').localeCompare(b.d||''));REP.forEach((r,i)=>r.n=i+1);repSave();repRender();repReady=true;ghUI();ghSync();}).catch(()=>{});
 const f2=v=>v.toFixed(2).replace('.',',');
 function repMarker(r){const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle=r.stav==='opraveno'?'#2e8b57':'#d62d20';g.beginPath();g.arc(32,32,28,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=4;g.stroke();
   g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(r.n),32,34);
@@ -1345,13 +1371,13 @@ function repMarker(r){const cv=document.createElement('canvas');cv.width=cv.heig
   const dot=new THREE.Mesh(new THREE.SphereGeometry(0.08,12,8),new THREE.MeshBasicMaterial({color:0xd62d20,depthTest:false}));dot.position.set(...r.p);dot.renderOrder=10;
   const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...r.p),new THREE.Vector3(r.p[0],r.p[1]+0.45,r.p[2])]),new THREE.LineBasicMaterial({color:0xd62d20,depthTest:false}));
   const g2=new THREE.Group();g2.add(sp,dot,ln);return g2;}
-function repText(){return REP.map(r=>`#${r.n} – ${r.t}\n   bod v modelu: X ${f2(r.p[0])} · Y ${f2(r.p[1])} · Z ${f2(r.p[2])} m = ${f2(r.p[1]+Y0)} m n. m. (${r.p[1]+Y0-PM0>=0?'+':''}${f2(r.p[1]+Y0-PM0)} od ±0)\n   objekt: ${r.o} · materiál: ${r.m}${r.img?' · s obrázkem':''}\n   kamera: [${r.c.map(v=>v.toFixed(2)).join(', ')}] → [${r.g.map(v=>v.toFixed(2)).join(', ')}]`).join('\n\n');}
+function repText(){return REP.map(r=>`#${r.n} – ${r.t}\n   bod v modelu: X ${f2(r.p[0])} · Y ${f2(r.p[1])} · Z ${f2(r.p[2])} m = ${f2(r.p[1]+Y0)} m n. m. (${r.p[1]+Y0-PM0>=0?'+':''}${f2(r.p[1]+Y0-PM0)} od ±0)\n   objekt: ${r.o} · materiál: ${r.m}${r.img?' · s obrázkem':''}${r.s&&r.s.datum?`\n   ${r.s.verze?`verze ${r.s.verze} · `:''}scéna: ${r.s.datum} ${f2(r.s.hodina)} h · objektiv ${r.s.fov}° · ${r.s.chuze?'chůze':'přelet'} · kliknutí ${(r.s.kliky||[]).length} · chyby ${(r.s.chyby||[]).length}`:''}\n   kamera: [${r.c.map(v=>v.toFixed(2)).join(', ')}] → [${r.g.map(v=>v.toFixed(2)).join(', ')}]`).join('\n\n');}
 const repShow=document.getElementById('repShow');let repFocus=-1;
 function repVis(){repGroup.visible=repShow.checked||repFocus>=0;repGroup.children.forEach((m,i)=>m.visible=repShow.checked||i===repFocus);}
 repShow.addEventListener('change',()=>{repFocus=-1;repVis();});
 function repRender(){repGroup.clear();REP.forEach(r=>repGroup.add(repMarker(r)));repVis();
   const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const item=(r,i)=>`<li><button data-i="${i}" class="${r.stav==='opraveno'?'ok':''}"><span class="rn">${r.stav==='opraveno'?'✓':'#'+r.n}</span><span>${esc(r.t)}</span>${r.img?`<img src="${r.img}" alt="" loading="lazy">`:''}${r.odp?`<span class="ra">Odpověď: ${esc(r.odp)}</span>`:''}</button><button type="button" class="rs" data-s="${i}">${r.stav==='opraveno'?'Není opraveno, vrátit':'Označit jako opravené'}</button></li>`;
+  const item=(r,i)=>`<li><button data-i="${i}" class="${r.stav==='opraveno'?'ok':''}"><span class="rn">${r.stav==='opraveno'?'✓':'#'+r.n}</span><span>${esc(r.t)}</span>${r.img?`<img src="${r.img}" alt="" loading="lazy">`:''}${!REPK.has(r.id)?`<span class="ra">${r.ghok?'Odesláno':'Čeká na odeslání'}</span>`:''}${r.odp?`<span class="ra">Odpověď: ${esc(r.odp)}</span>`:''}</button><button type="button" class="rs" data-s="${i}">${r.stav==='opraveno'?'Není opraveno, vrátit':'Označit jako opravené'}</button></li>`;
   const open=REP.map((r,i)=>[r,i]).filter(([r])=>r.stav!=='opraveno'),done=REP.map((r,i)=>[r,i]).filter(([r])=>r.stav==='opraveno');
   document.getElementById('repCnt').textContent=open.length;document.getElementById('repDoneN').textContent=done.length;
   document.getElementById('repDone').hidden=!done.length;
@@ -1393,13 +1419,60 @@ bugBtn.addEventListener('click',()=>{if(RD){rdEnd();return;}bugShow(bugPanel.hid
 document.getElementById('bugClose').addEventListener('click',()=>bugShow(false));
 document.getElementById('bugTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)bugTab(b.dataset.tab);});
 document.getElementById('bugDraw').addEventListener('click',()=>{bugShow(false);rdStart();});
-const bugTxt=document.getElementById('bugTxt');bugTxt.addEventListener('keydown',e=>{if(e.key==='Escape')bugShow(false);if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))document.getElementById('bugWrite').click();});
+const bugTxt=document.getElementById('bugTxt');bugTxt.addEventListener('keydown',e=>{if(e.key==='Escape')bugShow(false);if(repEnter(e))document.getElementById('bugWrite').click();});
+bugTxt.addEventListener('input',()=>{const b=document.getElementById('bugSent');b._on=false;b.hidden=true;});
 document.getElementById('bugWrite').addEventListener('click',()=>{const t=bugTxt.value.trim();if(!t){bugTxt.focus();return;}
   pt.set(0,0);ray.setFromCamera(pt,cam);const objs=Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible);const hit=ray.intersectObjects(objs,true)[0];
   const P=hit?hit.point:ray.ray.at(20,new THREE.Vector3());
-  repAdd(t,{p:P.toArray(),o:hit?(hit.object.name||'–'):'–',m:hit&&hit.object.material?(hit.object.material.name||'–'):'–',img:''});
-  bugTxt.value='';bugTxt.blur();bugTab('test');});
-function repAdd(t,o){const nr={n:REP.length+1,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,...o,...repView(),d:new Date().toISOString()};REP.push(nr);repSave(nr);repRender();}
+  repAdd(t,{p:P.toArray(),o:hit?(hit.object.name||'–'):'–',m:hit&&hit.object.material?(hit.object.material.name||'–'):'–',img:repShot(),h:repHit(hit)});
+  bugTxt.value='';repSent();});
+// Enter sends on a computer, Shift+Enter makes a new line; on a phone Enter stays a new line
+function repEnter(e){if(e.key!=='Enter'||e.isComposing||e.shiftKey)return false;if(!(e.ctrlKey||e.metaKey)&&matchMedia('(pointer:coarse)').matches)return false;e.preventDefault();return true;}
+// ---- sending: every report becomes an issue in the public repository (owner: no files to pass on) ----
+// The key may only write issues of this one repository; it stays in this browser and is never part of a report.
+const GH={api:'https://api.github.com/repos/Kyblicek99/Yuggo115/issues',key:'',busy:false,err:''};
+try{GH.key=localStorage.getItem('jug115_klic')||'';}catch(e){}
+document.getElementById('ghNew').href='https://github.com/settings/personal-access-tokens/new?name='+encodeURIComponent('Jugoslávská 115 – hlášení')+'&description='+encodeURIComponent('Odesílání hlášení z 3D modelu')+'&target_name=Kyblicek99&expires_in=366&issues=write';
+const GHPART=60000;   // an issue or a comment holds 65 536 characters, the picture goes to comments in parts
+async function ghCall(url,body,key){let q;try{q=await fetch(url,{method:body?'POST':'GET',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+(key||GH.key),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});}
+  catch(e){throw new Error('Není spojení s GitHubem.');}
+  if(q.status===401)throw Object.assign(new Error('Klíč neplatí nebo mu vypršela platnost.'),{key:1});
+  if(q.status===403||q.status===404)throw Object.assign(new Error(q.headers.get('x-ratelimit-remaining')==='0'?'GitHub teď další odeslání nedovolí, zkusím to později.':'Klíč nesmí zapisovat hlášení. Při vytváření vyber repozitář Yuggo115 a oprávnění Issues: Read and write.'),{key:q.headers.get('x-ratelimit-remaining')!=='0'});
+  if(!q.ok)throw new Error('GitHub odpověděl chybou '+q.status+'.');return q.json();}
+const ghWait=()=>REP.filter(r=>!REPK.has(r.id)&&!r.ghok);
+async function ghSendOne(r){const {img,gh,ghi,ghok,...d}=r,parts=[];for(let i=0;i<(img||'').length;i+=GHPART)parts.push(img.slice(i,i+GHPART));
+  if(!r.gh){let js=JSON.stringify(d);if(js.length>50000)js=JSON.stringify({...d,s:{...d.s,kliky:[],chyby:[]}});
+    const o=await ghCall(GH.api,{title:'Hlášení: '+r.t.split('\n')[0].slice(0,80),body:r.t.slice(0,8000).replace(/@/g,'@\u200b')+`\n\nObjekt: ${r.o} · materiál: ${r.m} · částí obrázku: ${parts.length}\n\n\`\`\`json\n${js.replace(/`/g,'\\u0060')}\n\`\`\``});r.gh=o.number;r.ghi=0;repSave(r);}
+  while(r.ghi<parts.length){await ghCall(`${GH.api}/${r.gh}/comments`,{body:`obrázek ${r.ghi+1}/${parts.length}\n\n\`\`\`\n${parts[r.ghi]}\n\`\`\``});r.ghi++;repSave(r);}
+  r.ghok=1;repSave(r);}
+async function ghSync(){if(!GH.key||GH.busy||!repReady)return;GH.busy=true;GH.err='';ghUI();
+  try{for(let r;(r=ghWait()[0]);)await ghSendOne(r);}catch(e){GH.err=e.message;if(e.key)GH.bad=true;}
+  GH.busy=false;ghUI();repRender();}
+function ghUI(){const b=document.getElementById('bugSent'),n=ghWait().length;document.getElementById('ghBox').hidden=!!GH.key&&!GH.bad;document.getElementById('ghOn').hidden=!GH.key||!!GH.bad;
+  document.getElementById('ghErr').textContent=GH.bad?GH.err:'';
+  if(!b._on)return;b.hidden=false;b.classList.toggle('bad',repFull||(!!GH.err&&!GH.busy));
+  b.textContent=GH.busy?'Odesílám…':!n?'Odesláno, děkuju.':GH.err?`${GH.err} Hlášení je uložené a pošle se znovu.`:!GH.key?`Uloženo v tomto prohlížeči, čeká na odeslání: ${n}. Odesílání zapneš níže.`:'Odesílám…';
+  if(repFull&&n)b.textContent+=' Paměť prohlížeče je plná: dokud se hlášení neodešle, nezavírej stránku.';}
+function repSent(){document.getElementById('bugSent')._on=true;ghUI();ghSync();const g=document.getElementById('ghBox');if(!g.hidden)g.scrollIntoView({block:'end',behavior:'smooth'});}
+document.getElementById('ghBox').addEventListener('submit',async e=>{e.preventDefault();const k=document.getElementById('ghKey').value.trim(),er=document.getElementById('ghErr');if(!k)return;er.textContent='Ověřuji…';
+  try{await ghCall(GH.api+'?per_page=1',null,k);}catch(x){er.textContent=x.message;return;}
+  GH.key=k;GH.bad=false;GH.err='';document.getElementById('ghKey').value='';try{localStorage.setItem('jug115_klic',k);}catch(_){}
+  const b=document.getElementById('bugSent');b._on=true;if(ghWait().length)repSent();else{ghUI();b.textContent='Odesílání je zapnuté.';}});
+document.getElementById('ghOff').addEventListener('click',()=>{GH.key='';GH.err='';GH.bad=false;try{localStorage.removeItem('jug115_klic');}catch(e){}ghUI();});
+addEventListener('online',()=>ghSync());setInterval(()=>{if(GH.key&&!GH.bad&&ghWait().length)ghSync();},60000);
+// ---- 103: everything that helps to find the error: picture, hit surface, scene state, last clicks, page errors ----
+function repShot(){try{composer.render();const s=renderer.domElement,k=Math.min(1,960/s.width),o=document.createElement('canvas');o.width=Math.round(s.width*k);o.height=Math.round(s.height*k);o.getContext('2d').drawImage(s,0,0,o.width,o.height);return o.toDataURL('image/jpeg',0.72);}catch(e){return '';}}
+const r3=a=>a.map(v=>+v.toFixed(3));
+function repHit(h){if(!h)return null;const o={d:+h.distance.toFixed(2)},m=h.object.material;if(h.face)o.n=r3(h.face.normal.clone().transformDirection(h.object.matrixWorld).toArray());
+  if(h.uv)o.uv=r3(h.uv.toArray());if(h.faceIndex!=null)o.f=h.faceIndex;if(m&&m.map)o.tx=m.map.name||'ano';const u=h.object.userData||{};if(u.tile)o.tile=u.tile;if(u.lo)o.lod='hrubý';
+  const c=[];for(let q=h.object;q;q=q.parent)if(q.name)c.push(q.name);if(c.length)o.cesta=c.slice(0,5).join(' < ');return o;}
+function repScene(){const i=renderer.info,g=renderer.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),now=Date.now();
+  const s={verze:APPV,datum:dIn.value,hodina:+hIn.value,fov:+cam.fov.toFixed(1),obraz:[innerWidth,innerHeight,+devicePixelRatio.toFixed(2)],dotyk:matchMedia('(pointer:coarse)').matches,
+    chuze:WALK?{vyska:WK_CFG.h,mm:WK_CFG.mm,smer:r3([WS.yaw,WS.pitch]),skok:WS.air}:null,vrstvy:Object.entries(groups).filter(([,q])=>q.obj&&q.obj.visible).map(([k])=>k),
+    studie:SH.mode||null,zahrada:garOn.checked,dlazdice:LODM.tiles.size,nacita:LODM.busy,textury:i.memory.textures,
+    gpu:x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'',prohlizec:navigator.userAgent,stranka:document.lastModified,
+    kliky:ACT.map(({t,...q})=>({pred:Math.round((now-t)/1000),...q})),chyby:ERRS.slice()};return s;}
+function repAdd(t,o){try{o.s=repScene();}catch(e){o.s={chyby:['repScene: '+e.message]};}const nr={n:REP.length+1,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,...o,...repView(),d:new Date().toISOString()};REP.push(nr);repSave(nr);repRender();}
 const rdXY=e=>{const r=repDraw.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
 repDraw.addEventListener('pointerdown',e=>{if(!RD)return;e.preventDefault();repDraw.setPointerCapture(e.pointerId);RD.cur=[rdXY(e)];RD.cur.c=PEN.c;RD.cur.w=PEN.w;RD.strokes.push(RD.cur);rdPaint();});
 repDraw.addEventListener('pointermove',e=>{if(!RD||!RD.cur)return;RD.cur.push(rdXY(e));rdPaint();});
@@ -1417,16 +1490,16 @@ document.getElementById('repDrawOk').addEventListener('click',()=>{if(!RD)return
   // picture for the report: view + drawing, at most 960 px wide
   const sc=Math.min(1,960/repDraw.width),o=document.createElement('canvas');o.width=Math.round(repDraw.width*sc);o.height=Math.round(repDraw.height*sc);o.getContext('2d').drawImage(repDraw,0,0,o.width,o.height);
   let img='';try{img=o.toDataURL('image/jpeg',0.72);}catch(e){}
-  repPending={p:P.toArray(),o:hit?(hit.object.name||'–'):'–',m:hit&&hit.object.material?(hit.object.material.name||'–'):'–',img};
+  repPending={p:P.toArray(),o:hit?(hit.object.name||'–'):'–',m:hit&&hit.object.material?(hit.object.material.name||'–'):'–',img,h:repHit(hit)};
   rdEnd();
   document.getElementById('repNo').textContent='#'+(REP.length+1);document.getElementById('repWhere').textContent=hit?`${f2(P.y+Y0)} m n. m. · ${repPending.o}`:'Obrázek s kresbou se uloží k hlášení.';
   const vr=view.getBoundingClientRect();repForm.style.left=Math.max(8,Math.min(cx,vr.width-308))+'px';repForm.style.top=Math.max(8,Math.min(cy,vr.height-200))+'px';
   repForm.hidden=false;repIn.value='';repIn.focus();});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&RD){rdEnd();e.stopImmediatePropagation();}});
 repForm.addEventListener('submit',e=>{e.preventDefault();if(!repPending)return;const t=repIn.value.trim()||'(bez popisu)';
-  repAdd(t,repPending);repPending=null;repForm.hidden=true;});
+  repAdd(t,repPending);repPending=null;repForm.hidden=true;bugTab('draw');bugShow(true);repSent();});
 document.getElementById('repCancel').addEventListener('click',()=>{repPending=null;repForm.hidden=true;});
-repIn.addEventListener('keydown',e=>{if(e.key==='Escape'){repPending=null;repForm.hidden=true;}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))repForm.requestSubmit();});
+repIn.addEventListener('keydown',e=>{if(e.key==='Escape'){repPending=null;repForm.hidden=true;}if(repEnter(e))repForm.requestSubmit();});
 document.getElementById('repCopy').addEventListener('click',async()=>{const t=repText();
   try{await navigator.clipboard.writeText(t);document.getElementById('repCopy').textContent='Zkopírováno';setTimeout(()=>document.getElementById('repCopy').textContent='Zkopírovat seznam',1500);}
   catch(e){repTxt.hidden=false;repTxt.value=t;repTxt.select();}});

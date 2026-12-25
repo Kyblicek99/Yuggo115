@@ -59,6 +59,11 @@ Klávesy: W A S D, Shift běh, mezerník skok, B hlášení chyby, Esc konec.
 Okno s broučkem (i při chůzi) má tři karty: **Kreslení** (12 barev, 3 tloušťky), **Napsat** a **Testování**
 se seznamem hlášení, kde se dají označit jako opravená nebo vrátit.
 
-Hlášení se ukládají jen v prohlížeči, ve kterém je vytvoříš. Pro opravu je stáhni tlačítkem
-**Stáhnout hlášení pro opravu (hlaseni.json)** na kartě Testování a soubor nahraď v repozitáři,
-nebo ho pošli dál. Při dalším otevření stránky se hlášení ze souboru načtou a sloučí s místními.
+Tlačítko **Odeslat** pošle hlášení i se snímkem a údaji o scéně do [Issues](https://github.com/Kyblicek99/Yuggo115/issues) tohoto repozitáře.
+Na každém zařízení se to jednou zapne:
+1. Pod broučkem klepni na **Vytvořit klíč na GitHubu**. Název a oprávnění jsou předvyplněné.
+2. U *Repository access* zvol *Only select repositories* a vyber Yuggo115. Klíč vytvoř a zkopíruj.
+3. Vlož ho do okna broučka a klepni na **Zapnout**.
+
+Klíč zůstává jen v tom prohlížeči a smí pouze zapisovat Issues. Odesílání vypneš na kartě Testování, klíč zrušíš v nastavení GitHubu.
+Odeslaná hlášení jsou veřejná, stejně jako celý repozitář.

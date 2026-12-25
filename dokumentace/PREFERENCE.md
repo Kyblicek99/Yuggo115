@@ -4,6 +4,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 
 ## Vývoj
 - Hlavní a jediná dál rozvíjená verze je ta na GitHub Pages.
+- Ovládání se zkouší na stránce bez 3D modelů, s modely jen krátká závěrečná kontrola.
+- Aplikace má verze od 1.0.1 (1.0.2, 1.0.3 …), poslední číslo se zvedne s každým nahráním.
 - Každá změna se zapíše do `ZMENY.md`, nová preference sem.
 - Aplikace je samostatná: žádné prvky Claude, bubliny chatu ani sdílení.
 - Mapy Google, Street View a letecké snímky Googlu se nepoužívají jako textury.
@@ -15,6 +17,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Na začátku je boční panel skrytý a ve scéně nejsou zbytečné popisky.
 - Úvodní obrazovka: krémové pozadí, skica domu, nápis „Jugoslávská 115“ a ukazatel načítání. Skládání modelu není vidět.
 - Hlášení chyb patří pod ikonu broučka, ne do bočního menu ani na pravé tlačítko myši.
+- Brouček je vlevo dole, při nečinnosti v neutrální barvě.
+- Hlášení se posílají přímo z prohlížeče, bez předávání souborů. Obsahují všechna data, která pomůžou chybu najít.
 - Brouček má tři karty: kreslení tužkou, napsat, testování. Vše k řešení hlášení je na kartě testování.
 - Vše k chůzi patří k ikoně panáčka, ne do hlavního menu.
 - Prohlížeč načítá jen to, co je v záběru, a používá úrovně detailu.

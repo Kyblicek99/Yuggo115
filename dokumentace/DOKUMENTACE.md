@@ -40,11 +40,22 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | Klíč | Obsah |
 |---|---|
 | `jug115_hlaseni` | hlášení chyb |
+| `jug115_klic` | klíč pro odesílání hlášení na GitHub |
 | `jug115_rostliny` | úpravy karet rostlin |
 | `jug115_chodec` | výška a objektiv chodce |
 | `jug115_tuzka` | poslední barva a tloušťka tužky |
 
 Tato data zůstávají jen v daném prohlížeči. Do repozitáře se dostanou až nahráním `hlaseni.json` a `rostliny.json`.
+
+### Verze
+Číslo verze je v `index.html` v `<meta name="version">`. Ukazuje se v bočním panelu a ukládá se ke každému hlášení (`s.verze`).
+Před nahráním ho zvedne `node nastroje/verze.mjs`, který zároveň založí oddíl v `ZMENY.md`.
+
+### Odesílání hlášení
+Každé hlášení je jedno issue: text a blok JSON (místo `p`, kamera `c` a `g`, zasažená plocha `h`, stav scény `s`).
+Snímek je v komentářích po částech nejvýš 60 000 znaků. Pole `gh`, `ghi` a `ghok` drží číslo issue, počet odeslaných částí a dokončení, takže přerušené odeslání naváže.
+Do `hlaseni.json` je doplní `node nastroje/nacti_hlaseni.mjs`; bere jen issue založená vlastníkem repozitáře.
+Údaje obsahují typ prohlížeče a grafiky, klíč nikdy.
 
 ### Slučování hlášení
 Při otevření stránky se načte `hlaseni.json`. Neznámá hlášení se přidají, u známých se převezme stav a odpověď ze souboru.

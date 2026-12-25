@@ -2,6 +2,18 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.1 · 26. 12. 2026
+### Přidáno
+- Hlášení se odesílají rovnou z prohlížeče na GitHub (Issues). Nic se nestahuje ani nepřikládá, stačí jednou na zařízení vložit klíč.
+- Neodeslaná hlášení se pošlou sama po obnovení spojení nebo při dalším otevření stránky.
+- Ke každému hlášení se přidá snímek, místo, stav scény, posledních 15 kliknutí a chyby stránky (hlášení 103).
+- `nastroje/nacti_hlaseni.mjs` stáhne odeslaná hlášení do `hlaseni.json`.
+- Číslo verze: v bočním panelu, v seznamu změn a u každého hlášení.
+
+### Změněno
+- Brouček je vlevo dole a při nečinnosti šedý (hlášení 100).
+- Tlačítko „Uložit hlášení“ je „Odeslat“, po odeslání zůstane otevřená stejná karta. Na počítači odesílá Enter, nový řádek je Shift+Enter (hlášení 102).
+
 ## 25. 12. 2026
 ### Přidáno
 - Brouček je dostupný i při chůzi, také klávesou B. Kreslení chůzi neukončí.
