@@ -1,0 +1,30 @@
+# Preference a rozhodnutí
+
+Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zrušené se odstraní a poznamená do seznamu změn.
+
+## Vývoj
+- Hlavní a jediná dál rozvíjená verze je ta na GitHub Pages.
+- Každá změna se zapíše do `ZMENY.md`, nová preference sem.
+- Aplikace je samostatná: žádné prvky Claude, bubliny chatu ani sdílení.
+- Mapy Google, Street View a letecké snímky Googlu se nepoužívají jako textury.
+- Repozitář je veřejný, nepatří do něj osobní údaje.
+
+## Vzhled a ovládání
+- Ikony a okna ve stylu iOS.
+- Na začátku je boční panel skrytý a ve scéně nejsou zbytečné popisky.
+- Úvodní obrazovka: krémové pozadí, skica domu, nápis „Jugoslávská 115“ a ukazatel načítání. Skládání modelu není vidět.
+- Hlášení chyb patří pod ikonu broučka, ne do bočního menu ani na pravé tlačítko myši.
+- Brouček má tři karty: kreslení tužkou, napsat, testování. Vše k řešení hlášení je na kartě testování.
+- Vše k chůzi patří k ikoně panáčka, ne do hlavního menu.
+- Prohlížeč načítá jen to, co je v záběru, a používá úrovně detailu.
+
+## Chůze
+- Výchozí výška postavy 175 cm, objektiv 24 mm.
+- Při chůzi jde skákat.
+
+## Model
+- Superb před domem: rok 2024, hnědá barva. Auta mají vypadat jako nová.
+- Obrubníky podél cest a záhonů: cortenová ocel. Zídky a jejich vršky: cihla.
+- Vyvýšené plochy v zahradě jsou trvalkové záhony, kolem ohniště je mlat.
+- Bříza himálajská je vícekmenná.
+- Zadní hranice pozemku je šikmá.

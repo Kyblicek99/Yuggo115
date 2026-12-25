@@ -2,6 +2,8 @@
 
 Interaktivní 3D prohlížeč nástavby domu Jugoslávská 671/115 (Brno-Černá Pole) v okolní zástavbě.
 
+Stránka: https://kyblicek99.github.io/Yuggo115/ (v adrese záleží na velkém Y)
+
 ## Spuštění na GitHub Pages
 1. Nahraj obsah této složky do repozitáře na GitHubu.
 2. V repozitáři otevři **Settings → Pages**.
@@ -28,6 +30,7 @@ a otevři http://localhost:8000.
 | `modely/stromy.json` | stromy podle pasportu zeleně Brna (stromy se generují v prohlížeči) |
 | `modely/oslun_zahrady.json` | předpočítané oslunění zahrady |
 | `hlaseni.json` | dosavadní hlášení chyb |
+| `dokumentace/` | [dokumentace](dokumentace/DOKUMENTACE.md), [seznam změn](dokumentace/ZMENY.md), [preference](dokumentace/PREFERENCE.md) |
 | `nastroje/` | skripty, kterými se z původních modelů vyrábí dlaždice a úrovně detailu |
 
 ## Jak se model načítá
@@ -46,7 +49,15 @@ Kliknutím na záhon, truhlík nebo živý plot se ukáže, co tam je; konkrétn
 Na kartě je tlačítko **Upravit / doplnit** (název, latinský název, poznámka). Úpravy se ukládají v prohlížeči;
 chceš-li je mít natrvalo pro všechny, stáhni z karty `rostliny.json` a nahraj ho do repozitáře místo stávajícího.
 
+## Chůze
+Klikni na panáčka vpravo dole (nebo ho přetáhni na místo). Z ikony se vysunou další: připravené pohledy,
+výška a objektiv, myš jako ve hře a křížek pro konec. Dalším klikem na panáčka nabídku schováš.
+Klávesy: W A S D, Shift běh, mezerník skok, B hlášení chyby, Esc konec.
+
 ## Hlášení chyb
+Okno s broučkem (i při chůzi) má tři karty: **Kreslení** (12 barev, 3 tloušťky), **Napsat** a **Testování**
+se seznamem hlášení, kde se dají označit jako opravená nebo vrátit.
+
 Hlášení se ukládají jen v prohlížeči, ve kterém je vytvoříš. Pro opravu je stáhni tlačítkem
-**Stáhnout hlášení pro opravu (hlaseni.json)** v okně s broučkem a soubor nahraď v repozitáři,
+**Stáhnout hlášení pro opravu (hlaseni.json)** na kartě Testování a soubor nahraď v repozitáři,
 nebo ho pošli dál. Při dalším otevření stránky se hlášení ze souboru načtou a sloučí s místními.

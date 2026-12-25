@@ -1,0 +1,39 @@
+# Seznam změn
+
+Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
+
+## 25. 12. 2026
+### Přidáno
+- Brouček je dostupný i při chůzi, také klávesou B. Kreslení chůzi neukončí.
+- Okno s broučkem má tři karty: Kreslení, Napsat, Testování.
+- Tužka má 12 barev a 3 tloušťky, barvu jde měnit i během kreslení.
+- Hlášení jde na kartě Testování označit jako opravené nebo vrátit. Hlášení z chůze se otevře znovu v pohledu chodce.
+- Panáček má vlastní nabídku ikon: pět pohledů, výška a objektiv, myš jako ve hře, křížek pro konec.
+- Dokumentace, seznam změn a soupis preferencí.
+
+### Změněno
+- Nastavení chůze a pohledy chodce se přesunuly z bočního menu k panáčkovi.
+- Klik na panáčka při chůzi otevírá a zavírá nabídku; chůzi ukončí křížek nebo Esc.
+- Smazání všech hlášení se potvrzuje druhým klepnutím.
+
+### Opraveno
+- Špatně otexturovaný pruh pod cihlovou zídkou u rampy.
+- Obrubníky podél cest a záhonů jsou cortenové místo cihlových (hlášení 99).
+
+## Před 25. 12. 2026
+Souhrn dřívějších úprav, bez přesných dat:
+- První verze na GitHub Pages.
+- Karta stromu a záhonu po kliknutí, s možností úpravy a doplnění.
+- Kamera nesjede pod terén ani do budov.
+- Odstraněné zdvojené fasády, kvůli kterým textury z některých úhlů prosvítaly.
+- Úrovně detailu a načítání jen toho, co je v záběru; první načtení asi 10 MB místo asi 46 MB.
+- Detailní auta, Superb před domem v hnědé barvě.
+- Úvodní obrazovka se skicou domu, boční panel na začátku skrytý, ikony ve stylu iOS, skok při chůzi.
+- Studie oslunění před a po nástavbě, slunce pro rostliny v zahradě.
+- Opravená hlášení 1–94 (19.–22. 12. 2026).
+
+## Otevřené
+- 95: místo keřů trvalkový záhon
+- 96: nájezd na chodník místo obrubníku
+- 97: místo dlažby tráva
+- 98: poloha lampy

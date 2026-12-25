@@ -1,0 +1,7 @@
+# Pravidla pro úpravy
+
+- Před úpravou přečti `dokumentace/PREFERENCE.md` a `dokumentace/DOKUMENTACE.md`.
+- Každou změnu zapiš do `dokumentace/ZMENY.md`, novou preferenci majitele do `dokumentace/PREFERENCE.md`.
+  Když se změní chování nebo postup, uprav i `README.md` a `dokumentace/DOKUMENTACE.md`.
+- Repozitář je veřejný: žádné osobní údaje.
+- Texty v aplikaci i dokumentaci jsou česky.
