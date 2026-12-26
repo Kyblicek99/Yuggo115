@@ -14,10 +14,12 @@ Související: [seznam změn](ZMENY.md) · [preference a rozhodnutí](PREFERENCE
 | Dům s nástavbou, zahrada | vlastní model ze SolidWorks (STEP) a vizualizace |
 | Okolní budovy | 3D model města Brna |
 | Terén | digitální model terénu 2019 |
-| Střechy a zahrady okolí | ortofoto ČÚZK |
+| Povrchy okolí | hranice: katastr ČÚZK, chodníky a pasport zeleně Brna; druh povrchu uvnitř zahrad a dvorů je odhad z barvy ortofota a výšek. Snímek se v modelu nepoužívá |
+| Keře, kůlny, auta v okolí, stromy nad 150 m | rozdíl výškových modelů (DMP 2025 − DMT 2019), tvary jsou obecné |
+| Lavičky, koše, kontejnery, hřiště, koleje | otevřená data Brna, tvary jsou obecné |
 | Stromy | pasport zeleně města Brna, výšky z modelu povrchu ČÚZK, vlastní zadání |
 | Přiřazení fasád k adresám | RÚIAN |
-| Ulice | dopočtená z ortofota a terénu, upravená podle fotek a hlášení |
+| Ulice Jugoslávská | dopočtená z terénu, upravená podle fotek a hlášení |
 
 Barvy, okna, vstupy a vikýře sousedních domů jsou odhadnuté z fotek, nejsou zaměřené.
 
@@ -69,6 +71,11 @@ Když stav změníš tlačítkem na kartě Testování, má tvoje změna předno
 ## Úprava modelu
 Vstupní data, skripty a celý postup sestavení jsou ve složce [`zdroje/`](../zdroje/README.md).
 Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/`; zjednodušená auta `carlo.mjs`.
+
+## Okolí
+- `modely/zelen_dal.json`: `stromy` [x, y, z, výška, poloměr, typ, druh] a `kere` [x, y, z, výška, poloměr]. Kreslí je `addFar` v `index.html` z tvarů blízkých stromů.
+- `modely/auta_dal.json`: auta mimo Jugoslávskou [model, x, y, z, 1, barva, natočení]. Na telefonu se kreslí jen do 45 m.
+- Povrchy, okna a mobiliář jsou v dlaždicích. Hrubý terén pro pohled zdálky má vlastní síť (`teren_lo_*`), 3D okna jsou jen v detailu.
 
 ## Trvalkové záhony
 - `modely/zahony.json`: seznam `zahony`; každý má `plan`, `misto`, `slunce` (hodiny denně), `plocha`, `okraj` (body x, y, z) a `rostliny` (klíč druhu, x, y, z).

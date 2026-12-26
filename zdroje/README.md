@@ -11,7 +11,8 @@ dokumentace a fotky do veřejného repozitáře nepatří.
 | `house_v3.pkl.xz` | dům a zahrada ze SolidWorks převedené na trojúhelníky (mm), bez interiéru |
 | `i3s/` | budovy z 3D modelu města Brna |
 | `dmt.tif`, `dmp/` | terén 2019, povrch 2025 a z něj odvozené komíny a vikýře |
-| `orto_near_clean.jpg`, `orto_far_clean.jpg` | ortofoto ČÚZK na terén |
+| `orto_near_clean.jpg`, `orto_far_clean.jpg` | ortofoto ČÚZK, jen pro odhad druhu povrchu, v modelu se nezobrazuje |
+| `geodata/` | zmenšená otevřená data Brna a ČÚZK: plochy, stromy, mobiliář, výškové modely 0,25 m |
 | `trees_v3.json` | stromy: pasport zeleně Brna, model povrchu, vlastní zadání |
 | `ruian/`, `dl_kn/`, `parcely/`, `streetdata/` | adresy, obrysy budov, hranice parcel, chodníky |
 | `garden_*.npy` | výšky a rozdělení ploch zahrady |
@@ -26,6 +27,8 @@ Všechno se spouští z této složky. Potřeba je Python 3 a Node.js.
     npm install
 
     python3 scripts/build_house_v6.py
+    python3 scripts/povrchy.py
+    python3 scripts/okoli_zelen.py
     python3 scripts/build_v4.py . ./model_okoli ./viz
     python3 scripts/trees_real.py
 
@@ -45,7 +48,12 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 |---|---|
 | `build_v4.py` | okolí: budovy, fasády, ulice, ploty, terén. Většina oprav z hlášení je tady |
 | `build_house_v6.py` | dům a zahrada: materiály, trvalky, okna |
-| `trees_real.py` | stromy |
+| `povrchy.py`, `teren.py` | rozdělení okolí na plochy a síť terénu s obrubníky |
+| `okoli_zelen.py` | stromy nad 150 m, keře a kůlny z výškového modelu |
+| `veci.py` | okna a římsy okolních domů, haly, mobiliář, koleje, auta |
+| `geodata.py` | zmenší stažená otevřená data do `geodata/` |
+| `zahony.py` | rozmístění trvalkových záhonů (potřebuje plány majitele, v repozitáři nejsou) |
+| `trees_real.py` | stromy do 150 m |
 | `car_v4.py`, `parked_cars.py` | auta |
 | `fetch_i3s.py`, `build_buildings.py` | stažení budov z 3D modelu Brna |
 | `dsm_feat.py`, `dsm_rast.py` | komíny a vikýře z modelu povrchu |

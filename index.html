@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.5">
+<meta name="version" content="1.0.6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -328,7 +328,7 @@ Třešeň a bříza stojí na jižní straně, takže v poledne stíní přímo 
 <section class="mute" style="font-size:13px">
 <div class="mh"><h2 style="color:var(--ink)">Jugoslávská 115</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div id="appV" style="margin:-4px 0 6px"></div>
-<details><summary>O modelu a zdrojích dat</summary><p>Nástavba ze SolidWorks s materiály podle vizualizace (cihla, omítka, plechová mansarda, zelená střecha) v barevném 3D modelu Brna, terén DMT 2019 s ortofotem ČÚZK a stromy podle pasportu zeleně Brna a výšek z modelu povrchu ČÚZK, koruny z listových shluků podle druhu. Zahrada kopíruje skutečný terén, ploty podle fotky. Ulice (vozovka, obrubníky, chodníky) je dopočtená z ortofota a DMT, barvy a okna sousedních fasád v ulici jsou přiřazené k adresám (RÚIAN) a odhadnuté z fotek Street View a vašich fotek – barvy, okna, vstupy a vikýře jsou přibližné; podrobněji 113 a 117. Otáčej tažením, přibližuj kolečkem nebo dvěma prsty.</p></details>
+<details><summary>O modelu a zdrojích dat</summary><p>Nástavba ze SolidWorks s materiály podle vizualizace (cihla, omítka, plechová mansarda, zelená střecha) v barevném 3D modelu Brna, terén DMT 2019 rozdělený na skutečné plochy (vozovky, chodníky, trávníky, dvory, hřiště) podle katastru a dat města a stromy podle pasportu zeleně Brna a výšek z modelu povrchu ČÚZK, koruny z listových shluků podle druhu. Zahrada kopíruje skutečný terén, ploty podle fotky. Druh povrchu uvnitř zahrad a dvorů je odhad, stejně jako tvar keřů, oken a mobiliáře v okolních ulicích. Ulice (vozovka, obrubníky, chodníky) je dopočtená z terénu, barvy a okna sousedních fasád v ulici jsou přiřazené k adresám (RÚIAN) a odhadnuté z fotek Street View a vašich fotek – barvy, okna, vstupy a vikýře jsou přibližné; podrobněji 113 a 117. Otáčej tažením, přibližuj kolečkem nebo dvěma prsty.</p></details>
 </section>
 <section class="mute">
 <h2 style="color:var(--ink)">Jak je model usazený</h2>
@@ -377,12 +377,14 @@ ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.495;
 // post processing: ambient occlusion (GTAO) for contact shading in corners, under eaves and around plants
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, {type:THREE.HalfFloatType, samples:4}));
 composer.addPass(new RenderPass(scene, cam));
-const gtao = new GTAOPass(scene, cam, 4, 4);
+const gtao = new GTAOPass(scene, cam, 4, 4);gtao.normalMaterial.side=THREE.DoubleSide;   // walls whose back faces out must hide what is behind them too
 gtao.updateGtaoMaterial({radius:0.9, distanceExponent:1.6, thickness:1.2, scale:1.0, samples:16, distanceFallOff:1.0, screenSpaceRadius:false});
 gtao.updatePdMaterial({lumaPhi:10, depthPhi:2, normalPhi:3, radius:6, rings:2, samples:16});
 gtao.blendIntensity = 0.85;
 // alpha-tested foliage would render as solid quads in the AO normal/depth pass and blacken trunks: hide it there
-{const ov=gtao.overrideVisibility.bind(gtao);gtao.overrideVisibility=function(){ov();this.scene.traverse(o=>{const m=o.material;if(o.isMesh&&m&&((o.name||'').startsWith('stromy')||(Array.isArray(m)?m.some(x=>x.alphaTest>0||x.transparent):m.alphaTest>0||m.transparent)))o.visible=false;});};}
+{const ov=gtao.overrideVisibility.bind(gtao);const rv=gtao.restoreVisibility.bind(gtao);let bg=null;gtao.restoreVisibility=function(){rv();this.scene.background=bg;};
+  gtao.overrideVisibility=function(){ov();bg=this.scene.background;this.scene.background=null;   // three.js draws the sky as a box around the camera, it must not count as a surface
+  this.scene.traverse(o=>{const m=o.material;if(o.isMesh&&m&&((o.name||'').startsWith('stromy')||(Array.isArray(m)?m.some(x=>x.alphaTest>0||x.transparent):m.alphaTest>0||m.transparent)))o.visible=false;});};}
 composer.addPass(gtao);
 composer.addPass(new OutputPass());
 // ambient light comes from the sky (image based lighting, see skyEnv); the hemisphere light is only a weak fill
@@ -412,7 +414,7 @@ const groups = {
   near: {label:'Okolní budovy do 80 m', color:'#d8c7ad', obj:null, on:true},
   far: {label:'Budovy 80–300 m', color:'#cdbfa8', obj:null, on:true},
   trees: {label:'Stromy', color:'#557a40', obj:null, on:true},
-  terrain: {label:'Terén s ortofotem', color:'#7d8a66', obj:null, on:true},
+  terrain: {label:'Terén a povrchy', color:'#7d8a66', obj:null, on:true},
   lod2: {label:'Dnešní dům podle Brna', color:'#d9402b', obj:null, on:false},
   shadows: {label:'Stíny', color:null, on:true},
   ao: {label:'Zastínění v koutech (AO)', color:null, on:true}
@@ -499,7 +501,7 @@ cam.position.set(...views[0][1]);ctl.target.set(...views[0][2]);ctl.update();vb.
 const lb = document.getElementById('layers');
 lb.innerHTML = Object.entries(groups).map(([k,g])=>`<label class="t"><input type="checkbox" id="l-${k}" ${g.on?'checked':''}>${g.color?`<span class="sw" style="background:${g.color}"></span>`:''}${g.label}</label>`).join('');
 lb.addEventListener('change',e=>{const k=e.target.id.slice(2);groups[k].on=e.target.checked;apply();});
-function apply(){for(const [k,g] of Object.entries(groups)){if(g.obj)g.obj.visible=g.on&&!(PT.on&&k==='far');}if(PT.on)PT.rebuild();renderer.shadowMap.enabled=groups.shadows.on;sun.castShadow=groups.shadows.on;gtao.enabled=groups.ao.on;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}
+function apply(){for(const [k,g] of Object.entries(groups)){if(g.obj)g.obj.visible=g.on&&!(PT.on&&k==='far');}if(DAL.grp)DAL.grp.visible=!PT.on;if(PT.on)PT.rebuild();renderer.shadowMap.enabled=groups.shadows.on;sun.castShadow=groups.shadows.on;gtao.enabled=groups.ao.on;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}
 
 // sun position (NOAA approximation)
 function pragueOffset(d){const y=d.getFullYear();const last=(m)=>{const t=new Date(Date.UTC(y,m+1,0));return t.getUTCDate()-t.getUTCDay();};const s=Date.UTC(y,2,last(2),1),e=Date.UTC(y,9,last(9),1);const u=d.getTime();return (u>=s&&u<e)?2:1;}
@@ -571,7 +573,7 @@ function leafAtlas(){
   const needleTwig=(x0,y0,x1,y1,L0,w)=>{const dx=x1-x0,dy=y1-y0,n=Math.hypot(dx,dy),ux=dx/n,uy=dy/n,px=-uy,py=ux;
     g.strokeStyle='rgb(92,74,52)';g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();
     for(let t=0;t<1;t+=1.6/n){const x=x0+dx*t,y=y0+dy*t,L=L0*(1-0.45*t);
-      for(const sg of [-1,1]){const l=26+R()*22+t*12;g.strokeStyle=`hsl(${128+R()*22},${30+R()*18}%,${l}%)`;g.lineWidth=1.6;
+      for(const sg of [-1,1]){const l=26+R()*22+t*12;g.strokeStyle=`hsl(${84+R()*26},${20+R()*14}%,${l}%)`;g.lineWidth=1.6;
         g.beginPath();g.moveTo(x,y);g.lineTo(x+sg*px*L+ux*L*0.55,y+sg*py*L+uy*L*0.55);g.stroke();}}};
   for(let r=0;r<3;r++){const xb=384+(r-1)*40,yb=252,xt=384+(r-1)*70+(R()-.5)*30,yt=14+R()*20;
     needleTwig(xb,yb,xt,yt,13,3);
@@ -582,7 +584,7 @@ function leafAtlas(){
   // bleed leaf colour into transparent texels (no dark fringes in mipmaps), flip rows for DataTexture
   const im=g.getImageData(0,0,W,H).d||g.getImageData(0,0,W,H).data, out=new Uint8Array(W*H*4);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,o=((H-1-y)*W+x)*4,a=im[i+3];
-    if(a<200){out[o]=x<W/2?66:52;out[o+1]=x<W/2?92:82;out[o+2]=x<W/2?44:50;}else{out[o]=im[i];out[o+1]=im[i+1];out[o+2]=im[i+2];}
+    if(a<200){out[o]=x<W/2?66:62;out[o+1]=x<W/2?92:80;out[o+2]=44;}else{out[o]=im[i];out[o+1]=im[i+1];out[o+2]=im[i+2];}
     out[o+3]=a;}
   const t=new THREE.DataTexture(out,W,H,THREE.RGBAFormat);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
   t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.needsUpdate=true;return t;
@@ -717,12 +719,12 @@ function buildTrees(list){TREES=list;
         for(let k=0;k<3;k++){const q=p.clone().add(v3((rnd()-.5)*1.1,(rnd()-.2)*0.8,(rnd()-.5)*1.1).multiplyScalar(rc));polyTube([p.clone(),q],[0.009,0.004],3,buf,bk);}
         // leaves: a clump of cards around the tip, darker inside the crown (self shading)
         const out=p.clone().sub(ctr);const od=Math.min(1,out.length()/Math.max(1,t.r));out.normalize();
-        const hf=(p.y-O.y-t.cb)/Math.max(1,t.h-t.cb),nc=7+Math.round(rnd()*5);
+        const hf=(p.y-O.y-t.cb)/Math.max(1,t.h-t.cb),nc=PHONE?7+Math.round(rnd()*5):13+Math.round(rnd()*8);
         for(let k=0;k<nc;k++){const u=rnd()*2-1,a=rnd()*6.28,q=Math.sqrt(1-u*u),rr=rc*Math.pow(rnd(),0.6);
           const lp=p.clone().add(v3(q*Math.cos(a)*rr,u*rr*0.8,q*Math.sin(a)*rr));
           const nn=out.clone().multiplyScalar(0.6).add(v3(q*Math.cos(a),u,q*Math.sin(a)).multiplyScalar(0.4));nn.y+=0.2;nn.normalize();
           const l=(0.62+0.38*od)*(0.82+0.3*hf)*(0.88+rnd()*0.24);
-          card(lp,nn,s*(0.75+rnd()*0.45),[base[0]*l,base[1]*l,base[2]*l],0,rnd);cards++;}}}
+          card(lp,nn,s*(PHONE?1:0.82)*(0.75+rnd()*0.45),[base[0]*l,base[1]*l,base[2]*l],0,rnd);cards++;}}}
   }
   CR.forEach((r,i)=>r[1]=i+1<CR.length?CR[i+1][0]:nv/4);
   const m=new THREE.MeshStandardMaterial({map:tex,vertexColors:true,alphaTest:0.5,side:THREE.DoubleSide,roughness:0.8,metalness:0});
@@ -756,13 +758,44 @@ function buildTrees(list){TREES=list;
     for(const lo of [false,true]){const g=new THREE.Group();
       const lg=leafGeo(trees,lo,cx,cy,cz);if(lg){const lm=new THREE.Mesh(lg,m);lm.name='stromy_listi'+(lo?'_lo':'');lm.customDepthMaterial=dm;lm.castShadow=true;lm.receiveShadow=true;lm.userData.lo=lo;g.add(lm);leafMeshes.push(lm);if(lo)loLeaf=lm;}
       B.forEach((b,i)=>{if(!bms[i])return;const wg=woodGeo(b,set,lo,cx,cy,cz);if(!wg)return;const w=new THREE.Mesh(wg,bms[i]);w.name='stromy_drevo'+(i?'_briza':'')+(lo?'_lo':'');w.castShadow=true;w.receiveShadow=true;w.userData.lo=lo;g.add(w);});
-      lod.addLevel(g,lo?45:0,0.1);}
+      lod.addLevel(g,lo?(PHONE?45:75):0,0.1);}
     {const g=new THREE.Group(),lm0=loLeaf;if(lm0){const lm=new THREE.Mesh(lm0.geometry,m);lm.name='stromy_listi_lo2';lm.customDepthMaterial=dm;lm.castShadow=true;lm.receiveShadow=true;lm.userData.lo=true;g.add(lm);leafMeshes.push(lm);}
       lod.addLevel(g,130,0.1);}
     grp.add(lod);}
   const lv={_v:true,get visible(){return this._v;},set visible(v){this._v=v;leafMeshes.forEach(o=>o.visible=v);}};
-  grp.userData.cards=cards;grp.userData.leaves=lv;return grp;
+  grp.userData.cards=cards;grp.userData.leaves=lv;
+  // building blocks for distant trees and shrubs (addFar): leaves and wood of one tree around its foot
+  grp.userData.casti={m,dm,bm:bms[0],leafMeshes,list:(i,every,k)=>{const t=list[i],p=[],n=[],u=[],c=[],ix=[];let v=0;const [c0,c1]=CR[i];
+      for(let q=c0;q<c1;q+=every){const s0=q*4;let mx=0,my=0,mz=0;for(let j=0;j<4;j++){mx+=P[(s0+j)*3]/4;my+=P[(s0+j)*3+1]/4;mz+=P[(s0+j)*3+2]/4;}
+        for(let j=0;j<4;j++){const a=s0+j;p.push(mx+(P[a*3]-mx)*k-t.x,my+(P[a*3+1]-my)*k-t.y,mz+(P[a*3+2]-mz)*k-t.z);n.push(N[a*3],N[a*3+1],N[a*3+2]);u.push(U[a*2],U[a*2+1]);c.push(C[a*3],C[a*3+1],C[a*3+2]);}
+        ix.push(v,v+1,v+2,v,v+2,v+3);v+=4;}return geo(p,n,u,c,ix);},kmen:i=>woodGeo(B[0],new Set([i]),true,list[i].x,list[i].y,list[i].z),geo,card:n=>{ // shrub: cards on a low dome
+      const p=[],no=[],u=[],c=[],ix=[];let sd=77;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;},a=v3(0,0,0),e1=v3(0,0,0),e2=v3(0,0,0);let v=0;const big=n<14?1.05:.62;
+      for(let i=0;i<n;i++){const f=i*2.39996,h=.12+.88*((i+.5)/n),rr=Math.sqrt(Math.max(.05,1-(h*2-1)**2*.75))*(.6+R()*.3),x=Math.cos(f)*rr,z=Math.sin(f)*rr,y=h*.92;a.set(x+(R()-.5)*.7,(h-.35)*1.1+(R()-.5)*.6,z+(R()-.5)*.7).normalize();e1.set(R()-.5,R()-.5,R()-.5).cross(a).normalize();e2.crossVectors(a,e1);const q=big*(.8+R()*.4)/2,l=.62+.42*h;
+        for(const [s1,s2,uu,vv] of [[-1,-1,0,0],[1,-1,.5,0],[1,1,.5,1],[-1,1,0,1]]){p.push(x+(e1.x*s1+e2.x*s2)*q,Math.max(-.03,y+(e1.y*s1+e2.y*s2)*q*.8),z+(e1.z*s1+e2.z*s2)*q);const nn=Math.hypot(x,h*.8+.2,z);no.push(x/nn,(h*.8+.2)/nn,z/nn);u.push(uu,vv);c.push(l*.92,l*.95,l*.85);}
+        ix.push(v,v+1,v+2,v,v+2,v+3);v+=4;}return geo(p,no,u,c,ix);}};
+  return grp;
 }
+
+// ---- distant trees (150-300 m) and garden shrubs from the height model (modely/zelen_dal.json): drawn as instances ----
+const DAL={trees:[],T:[],K:[],px:1e9,pz:1e9};
+function addFar(d){const g=groups.trees.obj,K=g.userData.casti,L=TREES,grp=new THREE.Group();grp.name='stromy_dal';DAL.grp=grp;
+  const mx=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),p=new THREE.Vector3(),s=new THREE.Vector3(),col=new THREE.Color();let sd=5;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+  const best=(sp,h,r)=>{let b=-1,bd=1e9;for(let i=0;i<L.length;i++){const t=L[i];if(t.sp!==sp||t.sp==='briza')continue;const e=Math.abs(Math.log((t.h/t.r)/(h/r)))+.25*Math.abs(Math.log(t.r/r));if(e<bd){bd=e;b=i;}}return b;};
+  // at most three model trees for a species, chosen from slim to wide
+  const groupsBy={};d.stromy.forEach((t,i)=>{const sp=L.some(x=>x.sp===t[5]&&x.sp!=='briza')?t[5]:'listnac',a=t[3]/t[4],k=sp+(a<2.6?0:a<4?1:2);(groupsBy[k]=groupsBy[k]||{sp,I:[]}).I.push(i);});
+  DAL.trees=d.stromy.map((t,i)=>({x:t[0],y:t[1],z:t[2],h:t[3],r:t[4],cb:t[3]*.25,sp:t[5],druh:t[6],zdroj:t[6]?'pasport':'model povrchu',seed:900000+i,dal:1}));
+  for(const G of Object.values(groupsBy)){const med=[...G.I].sort((a,b)=>d.stromy[a][3]/d.stromy[a][4]-d.stromy[b][3]/d.stromy[b][4])[G.I.length>>1],i0=best(G.sp,d.stromy[med][3],d.stromy[med][4]);if(i0<0)continue;const t0=L[i0];
+    const I=G.I.map(i=>{const t=d.stromy[i];return {t,m:new THREE.Matrix4().compose(p.set(t[0],t[1]-.05,t[2]),q.setFromAxisAngle(Y,R()*6.283),s.set(t[4]/t0.r,t[3]/t0.h,t[4]/t0.r)),c:col.setRGB(.86+R()*.28,.88+R()*.2,.82+R()*.24).clone()};});
+    const con=G.sp==='jehlican',mk=(geo,mat,nm)=>{const im=new THREE.InstancedMesh(geo,mat,I.length);im.name=nm;im.count=0;im.castShadow=im.receiveShadow=true;im.userData.lo=true;im.frustumCulled=false;if(mat===K.m){im.customDepthMaterial=K.dm;K.leafMeshes.push(im);}grp.add(im);return im;};
+    const kg=K.kmen(i0),P_={I,near:[mk(K.list(i0,PHONE?4:1,PHONE?1.9:1),K.m,'stromy_listi_dal'),kg&&mk(kg,K.bm,'stromy_drevo_dal')],far:[mk(K.list(i0,con?5:7,con?1.9:2.5),K.m,'stromy_listi_dal')]};DAL.T.push(P_);}
+  // shrubs: one draw per 60 m tile
+  const gh=K.card(26),gl=K.card(9),by={};for(const k of d.kere){const id=Math.floor(k[0]/60)+'_'+Math.floor(k[2]/60);(by[id]=by[id]||[]).push(k);}
+  for(const L2 of Object.values(by)){const im=new THREE.InstancedMesh(gl,K.m,L2.length);im.name='kere_dal';let X=0,Z=0;L2.forEach((k,i)=>{X+=k[0]/L2.length;Z+=k[2]/L2.length;const r=k[4]*1.15;im.setMatrixAt(i,mx.compose(p.set(k[0],k[1]-.05,k[2]),q.setFromAxisAngle(Y,R()*6.283),s.set(r*(.9+R()*.25),k[3]*(.92+R()*.16),r*(.9+R()*.25))));const w=R(),l=.72+R()*.34;im.setColorAt(i,col.setRGB(l*(.82+w*.3),l*(.94+w*.08),l*(.72+R()*.3)));});
+    im.computeBoundingSphere();im.customDepthMaterial=K.dm;im.castShadow=im.receiveShadow=true;im.userData.lo=true;im.raycast=()=>{};K.leafMeshes.push(im);grp.add(im);DAL.K.push({im,x:X,z:Z,gh,gl});}
+  g.add(grp);farTick(true);}
+function farTick(force){if(!DAL.grp)return;const p=cam.position;if(!force&&Math.hypot(p.x-DAL.px,p.z-DAL.pz)<6)return;DAL.px=p.x;DAL.pz=p.z;const rn=PHONE?45:75;
+  for(const G of DAL.T){const nI=[],fI=[];for(const i of G.I)(Math.hypot(i.t[0]-p.x,i.t[2]-p.z)<rn?nI:fI).push(i);for(const [A,ims] of [[nI,G.near],[fI,G.far]])for(const im of ims){if(!im)continue;A.forEach((i,j)=>{im.setMatrixAt(j,i.m);im.setColorAt(j,i.c);});im.count=A.length;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.boundingSphere=null;}}
+  for(const k of DAL.K){const dd=Math.hypot(k.x-p.x,k.z-p.z);k.im.geometry=dd<(PHONE?0:75)?k.gh:k.gl;k.im.userData.pryc=PHONE&&dd>120;k.im.count=k.im.userData.pryc?0:k.im.instanceMatrix.count;}}
 
 
 function makeEnv(){
@@ -918,17 +951,22 @@ const parse=b=>new Promise((res,rej)=>loader.parse(b,'',res,rej));
 // Start: low detail of every tile (zaklad.glb, small textures) + the house in full. Then, every quarter second, the tiles
 // close to the camera or in view get their detail geometry, and materials seen up close get their full-size textures.
 // Tiles and textures nobody has looked at for a while are released again.
-const LODM={man:null,tiles:new Map(),mats:new Map(),tex:new Map(),busy:0,tbusy:0,start:true,wait:0,freeze:false,fr:new THREE.Frustum(),pm:new THREE.Matrix4(),last:0,carsHi:null};
+const LODM={frR:new Set(),man:null,tiles:new Map(),mats:new Map(),tex:new Map(),busy:0,tbusy:0,start:true,wait:0,freeze:false,fr:new THREE.Frustum(),pm:new THREE.Matrix4(),last:0,carsHi:null};
 // a computer gets the whole neighbourhood before the curtain lifts and keeps it (#104); a phone only what is in view
 const PHONE=matchMedia('(pointer:coarse)').matches;
 const LOD_NEAR=PHONE?40:110, LOD_VIEW=150, TEX_NEAR=70, KEEP_MS=PHONE?20000:120000;
 const showMesh=(o,v)=>{o.visible=v;if(v)o.layers.enable(0);else o.layers.disable(0);};   // hidden meshes are skipped by raycasts too
 const ctxKind=n=>{n=n.toLowerCase();return n.includes('lod2')?'lod2':(n.includes('teren')||n.includes('ulice'))?'terrain':n.includes('stromy')?'trees':n.includes('far')?'far':'near';};
+// ground textures: second, rotated and larger sample breaks the repetition, far away the pattern fades to its mean colour
+function antiTile(m,mix){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`
+  {vec4 a=texture2D(map,vMapUv);float ds=length(vViewPosition);${mix?'vec4 b=texture2D(map,mat2(.8,-.6,.6,.8)*vMapUv*.29+.37);a=mix(a,b,.25+.35*smoothstep(6.,60.,ds));':''}
+  a=mix(a,texture2D(map,vMapUv*.5,12.),.65*smoothstep(25.,140.,ds));diffuseColor*=a;}`);};m.customProgramCacheKey=()=>'zem'+(mix?1:0);}
 function prepCtxMesh(o,k){
   if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
   const n=o.name.toLowerCase(),m=o.material,mn=(m.name||'').toLowerCase();
   if(!m.userData.prep){m.userData.prep=1;m.side=THREE.DoubleSide;const textured=!!m.map;
     if(!textured&&!/^(detail|zahrada)/.test(mn)){m.metalness=0;m.roughness=1;}
+    if(k==='terrain'&&m.map)antiTile(m,/trava|zemina|mlat|mulc|asfalt|vozovka|pas_zelene|pisek|tartan|hriste/.test(mn));
     if(k==='terrain'||k==='near')patchStudy(m);
     if((k==='near'||k==='far')&&o.geometry.attributes.color){m.vertexColors=true;if(!textured){m.flatShading=true;m.color.set(0xffffff);}}
     if(/sklo|lampa|pletivo|sloupek/.test(mn)){m.envMapIntensity=mn.includes('okno_sklo')?0.6:mn.includes('sklo')?1.5:0.7;}
@@ -967,7 +1005,7 @@ async function loadTile(t){
   LODM.busy--;lodPill();}
 function unloadTile(t){if(t.state!=='hi')return;
   for(const o of t.hi){o.parent&&o.parent.remove(o);o.geometry.dispose();}t.hi=null;for(const o of t.lo)showMesh(o,true);t.state='lo';}
-async function loadAllTiles(){LODM.freeze=true;const all=[...LODM.tiles.values()].filter(t=>t.state==='lo');
+async function loadAllTiles(R=1e9){LODM.freeze=true;const c0=new THREE.Vector3(4,5,5),all=[...LODM.tiles.values()].filter(t=>t.state==='lo'&&t.box.distanceToPoint(c0)<R);LODM.frR=new Set(all.map(t=>t.id));
   for(let i=0;i<all.length;i+=10)await Promise.all(all.slice(i,i+10).map(loadTile));
   while(LODM.busy)await new Promise(r=>setTimeout(r,100));}
 window.__lodAll=loadAllTiles;
@@ -998,7 +1036,7 @@ function lodTick(force){const now=performance.now();if(!LODM.man||(!force&&now-L
   cam.updateMatrixWorld();LODM.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);LODM.fr.setFromProjectionMatrix(LODM.pm);
   const p=cam.position,want=[];
   for(const t of LODM.tiles.values()){const d=t.box.distanceToPoint(p),inF=LODM.fr.intersectsBox(t.boxX);t.d=d;t.inF=inF;
-    const w=LODM.freeze||d<LOD_NEAR||(inF&&d<LOD_VIEW)||(t.id==='dum'&&d<120);
+    const w=(LODM.freeze&&(t.state==='hi'||LODM.frR.has(t.id)))||!LODM.freeze&&(d<LOD_NEAR||(inF&&d<LOD_VIEW)||(t.id==='dum'&&d<120));
     if(w){t.seen=now;if(t.state==='lo'&&(t.fail||0)<3)want.push(t);}
     else if(t.state==='hi'&&now-t.seen>KEEP_MS&&d>LOD_NEAR*1.5)unloadTile(t);
     if(t.state==='hi'&&(inF||!PHONE)&&d<TEX_NEAR)for(const k of t.keys)texNeed(k,now);}
@@ -1016,8 +1054,8 @@ function lodPill(){lodPillEl.hidden=!((LODM.busy>0||LODM.tbusy>0)&&!document.get
 const T_LOAD=performance.now();let loadSec=0;const barTo=(p,t)=>{const b=document.getElementById('loadBar');if(b)b.style.width=(p*100).toFixed(1)+'%';ld.textContent=`${t} ${Math.round(p*100)} %`;};
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{try{
-  const [man,base,tl,clo,zd]=await Promise.all([fetch('modely/lod.json').then(r=>r.json()),getBuf('modely/zaklad.glb').then(parse),
-    getBuf('modely/stromy.json').then(b=>JSON.parse(new TextDecoder().decode(b))),getBuf('modely/auta_lo.glb').then(parse).catch(e=>{console.warn('auta',e);return null;}),fetch('modely/zahony.json').then(r=>r.json()).catch(e=>{console.warn('záhony',e);return null;})]);
+  const [man,base,tl,clo,zd,dal,ad]=await Promise.all([fetch('modely/lod.json').then(r=>r.json()),getBuf('modely/zaklad.glb').then(parse),
+    getBuf('modely/stromy.json').then(b=>JSON.parse(new TextDecoder().decode(b))),getBuf('modely/auta_lo.glb').then(parse).catch(e=>{console.warn('auta',e);return null;}),fetch('modely/zahony.json').then(r=>r.json()).catch(e=>{console.warn('záhony',e);return null;}),fetch('modely/zelen_dal.json').then(r=>r.json()).catch(e=>{console.warn('zeleň',e);return null;}),fetch('modely/auta_dal.json').then(r=>r.json()).catch(()=>[])]);PARK.push(...ad);
   LODM.man=man;
   for(const [id,t] of Object.entries(man.tiles)){const box=new THREE.Box3(new THREE.Vector3(...t.b[0]),new THREE.Vector3(...t.b[1]));
     LODM.tiles.set(id,{id,f:t.f,box,boxX:box.clone().expandByScalar(4),lo:[],hi:null,keys:new Set(),state:'lo',seen:0});}
@@ -1026,7 +1064,7 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   for(const o of ms){const ex=o.userData||{};placeMesh(o,ex.tile||'dum',true);}
   for(const [key,files] of Object.entries(man.mats)){const m=LODM.mats.get(key);if(!m)continue;const nm=(m.name||'').toLowerCase();
     const r=RELIEF.find(([re])=>re.test(nm));LODM.tex.set(key,{mat:m,files,state:'lo',need:0,relief:r&&!files.normalMap?r[1]:0});}
-  await LEAFIMG.decode().catch(()=>{});groups.trees.obj=buildTrees(tl);scene.add(groups.trees.obj);
+  await LEAFIMG.decode().catch(()=>{});groups.trees.obj=buildTrees(tl);scene.add(groups.trees.obj);if(dal)addFar(dal);
   if(clo){addParked(clo,'lo');addHero(clo,'lo');}
   // the house is what the page is about: wait for its detail before lifting the curtain
   await loadTile(LODM.tiles.get('dum'));
@@ -1095,7 +1133,7 @@ const PLANTS=[
 const plantRing=new THREE.Mesh(new THREE.RingGeometry(0.94,1,64),new THREE.MeshBasicMaterial({color:0x34c759,transparent:true,opacity:0.9,depthTest:false,side:THREE.DoubleSide}));
 plantRing.rotation.x=-Math.PI/2;plantRing.renderOrder=999;plantRing.visible=false;scene.add(plantRing);
 function plantMark(t){if(!t){plantRing.visible=false;return;}const r=t.r&&t.r<.6?t.r:Math.max(1,t.r||1.5);plantRing.scale.set(r,r,1);plantRing.position.set(t.x,t.y+0.08,t.z);plantRing.visible=true;}
-function treeAt(P){let best=null,bd=1e9;for(const t of TREES){if(P.y<t.y-0.5||P.y>t.y+t.h+1.5)continue;const d=Math.hypot(P.x-t.x,P.z-t.z),r=Math.max(1.2,(t.r||2)*1.15);if(d<r&&d/r<bd){bd=d/r;best=t;}}return best;}
+function treeAt(P){let best=null,bd=1e9;for(const t of DAL.trees.length?[...TREES,...DAL.trees]:TREES){if(P.y<t.y-0.5||P.y>t.y+t.h+1.5)continue;const d=Math.hypot(P.x-t.x,P.z-t.z),r=Math.max(1.2,(t.r||2)*1.15);if(d<r&&d/r<bd){bd=d/r;best=t;}}return best;}
 function isTreeObj(o){for(;o;o=o.parent)if(o===groups.trees.obj)return true;return false;}
 const f1=v=>v.toFixed(1).replace('.',',');
 // ---- owner's additions to trees and plants: every one is a report, worked into the model and its data later ----
@@ -1214,8 +1252,8 @@ function addParked(cr,lvl){
   const fl=(a,n)=>{const c=a.count,out=new Float32Array(c*n);for(let i=0;i<c;i++){out[i*n]=a.getX(i);out[i*n+1]=a.getY(i);if(n>2)out[i*n+2]=a.getZ(i);}return new THREE.BufferAttribute(out,n);};
   if(!PARKL.pg){PARKL.pg=new THREE.Group();PARKL.pg.name='parkauta';grp('near').add(PARKL.pg);
     const Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),S=new THREE.Vector3(1,1,1);
-    const slope=i=>{const a=PARK[Math.max(0,i-1)],b=PARK[Math.min(PARK.length-1,i+1)];return (b[2]-a[2])/(b[1]-a[1]||1);};
-    PARK.forEach((s,i)=>{const [,x,y,z,hd,ci]=s;E.set(0,hd>0?0:Math.PI,hd*Math.atan(slope(i)));Q.setFromEuler(E);V.set(x,y,z);PARKL.M[i]=new THREE.Matrix4().compose(V,Q,S);PARKL.C[i]=new THREE.Color().setRGB(...PCOLS[ci]);});}
+    const n0=PARK.findIndex(q=>q.length>6),nP=n0<0?PARK.length:n0,slope=i=>{const a=PARK[Math.max(0,i-1)],b=PARK[Math.min(nP-1,i+1)];return (b[2]-a[2])/(b[1]-a[1]||1);};
+    PARK.forEach((s,i)=>{const [,x,y,z,hd,ci,ang]=s;if(ang!==undefined)E.set(0,-ang,0);else E.set(0,hd>0?0:Math.PI,hd*Math.atan(slope(i)));Q.setFromEuler(E);V.set(x,y,z);PARKL.M[i]=new THREE.Matrix4().compose(V,Q,S);PARKL.C[i]=new THREE.Color().setRGB(...PCOLS[ci]);});}
   ['p_octavia','p_combi','p_superb','p_superb3'].forEach((nm,mi)=>{const root=src[nm];if(!root)return;
     const idx=PARK.map((s,i)=>i).filter(i=>PARK[i][0]===mi);if(!idx.length)return;const by=new Map();
     root.traverse(o=>{if(!o.isMesh)return;const s=o.geometry,g=new THREE.BufferGeometry();g.setAttribute('position',fl(s.attributes.position,3));
@@ -1230,7 +1268,7 @@ function addParked(cr,lvl){
     const md=PARKL.models[nm]||(PARKL.models[nm]={idx,lo:[],hi:[]});md[lvl]=set;});
   PARKL.ready=true;PARKL.near='x';parkAssign();}
 function parkAssign(){const p=cam.position,hasHi=Object.values(PARKL.models).some(m=>m.hi.length);
-  const dd=PARK.map(s=>Math.hypot(s[1]-p.x,s[3]-p.z)),near=dd.map(d=>hasHi&&(PT.on||LODM.freeze||d<PARK_NEAR)),gone=dd.map(d=>d>160&&!PT.on);
+  const dd=PARK.map(s=>Math.hypot(s[1]-p.x,s[3]-p.z)),near=dd.map(d=>hasHi&&(PT.on||LODM.freeze||d<PARK_NEAR)),gone=dd.map((d,i)=>(d>160||PHONE&&d>45&&PARK[i].length>6)&&!PT.on);
   const sig=near.map((b,i)=>b?1:gone[i]?2:0).join('');if(sig===PARKL.near)return;PARKL.near=sig;
   for(const md of Object.values(PARKL.models)){const nI=md.idx.filter(i=>near[i]),fI=md.idx.filter(i=>!near[i]&&!gone[i]);
     for(const [list,ims] of [[nI,md.hi],[fI,md.lo]])for(const im of ims){list.forEach((i,j)=>{im.setMatrixAt(j,PARKL.M[i]);if(im.instanceColor)im.setColorAt(j,PARKL.C[i]);});
@@ -1278,7 +1316,7 @@ const GX0=-75,GX1=45,GZ0=-55,GZ1=65,GS=0.25, NXg=Math.round((GX1-GX0)/GS)+1, NZg
 const HB={x0:-0.4,x1:9.0,z0:-1.0,z1:9.6};
 const inHouse=(x,z)=>x>HB.x0&&x<HB.x1&&z>HB.z0&&z<HB.z1;
 function trisOf(objs,filt,bbox){const out=[];const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
-  for(const root of objs)root.traverse(o=>{if(!o.isMesh||o.userData.lo||!filt(o))return;o.updateMatrixWorld();const g=o.geometry,P=g.attributes.position,I=g.index,mw=o.matrixWorld;
+  for(const root of objs)root.traverse(o=>{if(!o.isMesh||(o.userData.lo&&!(o.userData.tile&&o.visible))||!filt(o))return;o.updateMatrixWorld();const g=o.geometry,P=g.attributes.position,I=g.index,mw=o.matrixWorld;
     const n=I?I.count:P.count;for(let i=0;i<n;i+=3){const i0=I?I.getX(i):i,i1=I?I.getX(i+1):i+1,i2=I?I.getX(i+2):i+2;
       a.fromBufferAttribute(P,i0).applyMatrix4(mw);b.fromBufferAttribute(P,i1).applyMatrix4(mw);c.fromBufferAttribute(P,i2).applyMatrix4(mw);
       if(bbox){const cx=(a.x+b.x+c.x)/3,cz=(a.z+b.z+c.z)/3;if((bbox==='out')===inHouse(cx,cz))continue;}
@@ -1287,18 +1325,19 @@ function trisOf(objs,filt,bbox){const out=[];const a=new THREE.Vector3(),b=new T
 const tick=()=>new Promise(r=>setTimeout(r,0));
 async function shPrepare(){
   if(SH.rec)return true;
-  shStat.textContent='Načítám detaily celé scény…';await loadAllTiles();scene.updateMatrixWorld(true);
+  shStat.textContent='Načítám detaily okolí…';await loadAllTiles(120);   // the study covers 120 x 120 m, farther buildings cast shade in low detail
+  scene.updateMatrixWorld(true);
   const {MeshBVH}=await import('three-mesh-bvh');
   shStat.textContent='Připravuji geometrii (jednou, pár sekund)…';await tick();
   SH.bvhOld=new MeshBVH(trisOf([groups.lod2.obj],()=>true,true));
   const HM=/^(omitka|rimsa|cihla|plech|sedum|okno|sklo|klempir|solar|vrata|kov_cerny|zaclona|zaluzie)/;
   SH.bvhNew=new MeshBVH(trisOf([groups.house.obj],o=>HM.test((o.material.name||o.name).toLowerCase())&&!/^auto/.test(o.name.toLowerCase()),true));
   await tick();
-  SH.bvhRec=new MeshBVH(trisOf([groups.terrain.obj,groups.near.obj],o=>!/okno_sklo|zaclona|parkauto|lampa/.test((o.material.name||'').toLowerCase()),false));
+  SH.bvhRec=new MeshBVH(trisOf([groups.terrain.obj,groups.near.obj],o=>!/okno_sklo|zaclona|parkauto|lampa|okna_/.test((o.material.name||'').toLowerCase()),false));
   // the owner's garden (terrace, paving, lawn) is part of the house model: its surfaces receive the study too
   SH.bvhGar=new MeshBVH(trisOf([groups.house.obj],o=>{const n=(o.material.name||o.name).toLowerCase();return !HM.test(n)&&!/^auto|strom|listi|okno|sklo/.test(n);},false));
   // surroundings that cast their own shadow: neighbouring buildings, street, terrain (not our house, not parked cars or glass) + trees
-  SH.bvhEnv=new MeshBVH(trisOf([groups.terrain.obj,groups.near.obj],o=>!/okno_sklo|zaclona|parkauto|pletivo/.test((o.material.name||'').toLowerCase()),'out'));
+  SH.bvhEnv=new MeshBVH(trisOf([groups.terrain.obj,groups.near.obj],o=>!/okno_sklo|zaclona|parkauto|pletivo|okna_/.test((o.material.name||'').toLowerCase()),'out'));
   if(groups.trees.obj){const lf=[],wd=[];groups.trees.obj.traverse(o=>{if(o.isMesh&&!o.userData.lo)(/listi/.test(o.name)?lf:wd).push(o);});
     if(lf.length)SH.bvhLeaf=new MeshBVH(trisOf(lf,()=>true,false));if(wd.length)SH.bvhWood=new MeshBVH(trisOf(wd,()=>true,false));}
   await tick();
@@ -1794,7 +1833,7 @@ function camGuard(){if(WALK||FLY||PT.on||RD||!groups.terrain.obj)return;const p=
   if(!bad){const d=cgHit(p,CG.dn);if(d&&p.y-d.point.y<0.35)bad=true;
     const h=d?p.y-d.point.y:20,nr=Math.min(1.5,Math.max(0.12,h*0.06));if(Math.abs(nr-cam.near)>0.02){cam.near=nr;cam.updateProjectionMatrix();}}
   if(bad){if(CG.ok){p.copy(CG.p);ctl.target.copy(CG.t);cam.lookAt(ctl.target);CG.prev.copy(p);}}else{CG.p.copy(p);CG.t.copy(ctl.target);CG.ok=true;}}
-renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(!WALK&&!FLY){ctl.update();camGuard();} if(PT.on&&PT.pt)ptFrame(); else {fitShadow(); composer.render();}});
+renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);farTick();if(!WALK&&!FLY){ctl.update();camGuard();} if(PT.on&&PT.pt)ptFrame(); else {fitShadow(); composer.render();}});
 resize();
 }
 </script>

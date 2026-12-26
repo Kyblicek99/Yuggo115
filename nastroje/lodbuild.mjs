@@ -84,10 +84,12 @@ for(const node of ctx.getRoot().listNodes()){const mesh=node.getMesh();if(!mesh)
     const isTer=/teren|ulice/.test(nm),isDet=/_det_/.test(nm);
     for(const [id,tris] of byTile){const hi=subset(g,tris);const bb=bboxOf(hi);grow(id,bb);triHi+=tris.length;
       const tname=nm+'@'+id;
+      if(/^teren_lo_/.test(nm)){triLo+=hi.idx.length/3;addMesh(base,tname,hi,await matIn(base,src,key,true,256)).setExtras({tile:id,lo:1});tileDoc(id);continue;}   // ready-made coarse ground
       addMesh(tileDoc(id),tname,hi,await matIn(tileDoc(id),src,key,false));
+      if(/^(teren_|budovy_okna_)/.test(nm))continue;      // far away the facade texture shows the windows
       // low detail: terrain keeps its shape closely; buildings less; small details almost vanish
       const lo=simplify(hi,isTer?0.16:isDet?0.1:0.35,isTer?0.004:isDet?0.03:0.01,isDet);
-      if(lo.idx.length>=3){triLo+=lo.idx.length/3;addMesh(base,tname,lo,await matIn(base,src,key,true,/teren/.test(nm)?1024:256)).setExtras({tile:id,lo:1});}}}}
+      if(lo.idx.length>=3){triLo+=lo.idx.length/3;addMesh(base,tname,lo,await matIn(base,src,key,true,256)).setExtras({tile:id,lo:1});}}}}
 // ---------- house: one more "tile" with its own detail file ----------
 const hs=await io.read(HOUSE);const hd=newDoc();let hb=[[1e9,1e9,1e9],[-1e9,-1e9,-1e9]];let hHi=0,hLo=0;
 for(const node of hs.getRoot().listNodes()){const mesh=node.getMesh();if(!mesh)continue;const nm=node.getName();

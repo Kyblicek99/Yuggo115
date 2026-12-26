@@ -481,7 +481,7 @@ fence_line([-0.06, 0, 49.67], [8.66, 0, 48.24], "pletivo")
 
 # ---------- terrain: smooth junction + carved street ----------
 in_street = lambda x, z: (x > XS0 - 0.3) & (x < XS1 + 0.3) & (z > -24.3) & (z < -5.25)
-def terrain(step, outer, uvbox, fine=False):
+def terrain(step, fine=False):           # heights of the ground grid (lowered under the house, garden and the detailed street)
     if fine:     # 0.5 m grid from the 0.25 m DMT, lightly smoothed, blended to the 1 m model at the box edge
         ii, jj = np.meshgrid(np.arange(0, dmtF.shape[0], step), np.arange(0, dmtF.shape[1], step), indexing="ij")
         E = FX0 + (jj + 0.5) * FPS; N = FY1 - (ii + 0.5) * FPS
@@ -514,21 +514,27 @@ def terrain(step, outer, uvbox, fine=False):
     st = in_street(x, zw) & ~(body | front | garden)
     if st.any():
         sy = street_y(x[st], zw[st]); H[st] = np.minimum(H[st], Y0 + sy - 0.15)
-    nr, nc = E.shape
-    P = np.column_stack([E.ravel(), N.ravel(), H.ravel()])
-    idx = np.arange(nr * nc).reshape(nr, nc)
-    q = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1).reshape(-1, 4)
-    ctr = P[q].mean(1); q = q[outer(ctr[:, 0], ctr[:, 1])]
-    F = np.vstack([q[:, [0, 2, 1]], q[:, [0, 3, 2]]])
-    x0, y0, x1, y1 = uvbox
-    UV = np.column_stack([(P[:, 0] - x0) / (x1 - x0), (P[:, 1] - y0) / (y1 - y0)])
-    used = np.unique(F); remap = -np.ones(len(P), int); remap[used] = np.arange(len(used))
-    return trimesh.Trimesh(to_model(P[used]), remap[F], process=False), UV[used]
+    return E, N, H
+import pickle, shapely, teren
+from shapely.geometry import box as _box, Point as _Pt
 NEAR_BB = (-596985.0, -1158950.0, -596815.0, -1158780.0)
-in_near = lambda E, N: (E > NEAR_BB[0] + 1) & (E < NEAR_BB[2] - 1) & (N > NEAR_BB[1] + 1) & (N < NEAR_BB[3] - 1)
-t_near, uv_near = terrain(2, lambda E, N: (E > NEAR_BB[0] + 0.3) & (E < NEAR_BB[2] - 0.3) & (N > NEAR_BB[1] + 0.3) & (N < NEAR_BB[3] - 0.3), NEAR_BB, fine=True)
-far_ok = lambda E, N: (~in_near(E, N)) & (np.hypot(E - M[0], N - M[1]) <= R)
-t_far, uv_far = terrain(2, far_ok, (-597230.0, -1159195.0, -596570.0, -1158535.0))
+_pv = pickle.load(open(os.path.join(W, "viz/povrchy.pkl"), "rb"))                              # surfaces from povrchy.py
+_nb = _box(NEAR_BB[0] + 1, NEAR_BB[1] + 1, NEAR_BB[2] - 1, NEAR_BB[3] - 1); _disk = _Pt(*M).buffer(R, 48)
+_En, _Nn, _Hn = terrain(2, fine=True); _Ef, _Nf, _Hf = terrain(2)
+TER = {"near": teren.sit(_En, _Nn, _Hn, _pv["plochy"], _pv["domy"], _nb), "far": teren.sit(_Ef, _Nf, _Hf, _pv["plochy"], _pv["domy"], _disk.difference(_nb))}
+_po = lambda g: shapely.union_all([shapely.make_valid(p) for p in shapely.get_parts(shapely.get_parts(g)) if p.geom_type == "Polygon" and p.area > 0.5]).buffer(0)
+_lo = {}; _don = shapely.Polygon()       # simplified outlines must not overlap: streets first
+for _k in sorted(_pv["plochy"], key=lambda k: ["vozovka", "chodnik", "pas_zelene"].index(k) if k in ("vozovka", "chodnik", "pas_zelene") else 9):
+    _g = _po(_pv["plochy"][_k].simplify(0.5).buffer(0)); _lo[_k] = _po(_g.difference(_don)); _don = _don.union(_lo[_k]).buffer(0)
+_s4 = slice(None, None, 2); TER["lo"] = teren.sit(_Ef[_s4, _s4], _Nf[_s4, _s4], _Hf[_s4, _s4], _lo, _pv["domy"], _disk)   # 4 m grid for the overview
+def ter_h(e, n):                         # height of the drawn ground (S-JTSK, Bpv)
+    if np.ndim(e) == 0: return float(ter_h(np.array([e]), np.array([n]))[0])
+    e = np.asarray(e, float); n = np.asarray(n, float); g = lambda E_, N_, H_: ndimage.map_coordinates(H_, [(N_[0, 0] - n) / (E_[0, 1] - E_[0, 0]), (e - E_[0, 0]) / (E_[0, 1] - E_[0, 0])], order=1, mode="nearest")
+    nr_ = (e > NEAR_BB[0] + 1) & (e < NEAR_BB[2] - 1) & (n > NEAR_BB[1] + 1) & (n < NEAR_BB[3] - 1); return np.where(nr_, g(_En, _Nn, _Hn), g(_Ef, _Nf, _Hf))
+def _det_street(e, n):                   # the detailed Jugoslavska street has its own kerbs
+    d = np.column_stack([np.ravel(e) - M[0], np.ravel(n) - M[1]]); x = X0 + d @ u; z = Z0 + d @ v; return in_street(x, z - SH(x, z - SH(x, z)))
+_kerb = teren.obrubniky(_pv["plochy"]["vozovka"].intersection(_disk), _disk, ter_h, _det_street)
+print("ground", {t: {k: len(a) for k, a in v_.items()} for t, v_ in TER.items()}, "kerb", len(_kerb))
 
 # ---------- building textures + street facade detail ----------
 # facade colours: the Brno LOD2 colours are uniform, so each building gets a tone from the palette seen
@@ -611,6 +617,14 @@ def bld_textured(parts, tag, detail):
         wall = np.abs(n[:, 1]) < 0.3
         # coplanar wall groups
         key = np.round(np.column_stack([n[:, 0] * 10, n[:, 2] * 10, (T[:, 0] * n).sum(1) / 0.3]))
+        _c = T.mean(1); _far = ~(detail & (_c[:, 0] > XS0) & (_c[:, 0] < XS1 + 10) & (_c[:, 2] > -40) & (_c[:, 2] < 15))       # outside Jugoslavska: both windings of one wall belong together
+        _s = np.where(np.abs(n[:, 0]) > 0.35, np.sign(n[:, 0]), np.sign(n[:, 2])); _s[_s == 0] = 1; _n2 = n * _s[:, None]
+        _d2 = (T[:, 0] * _n2).sum(1); _cl = []                                     # planes matched with a tolerance (rounding used to tear walls apart)
+        for _i in np.nonzero(_far & wall & ok)[0]:
+            for _q, (_nn, _dd) in enumerate(_cl):
+                if _nn @ _n2[_i] > 0.998 and abs(_dd - _d2[_i]) < 0.2: break
+            else: _q = len(_cl); _cl.append((_n2[_i], _d2[_i]))
+            key[_i] = (1e6 + _q, 0, 0)
         for fi in range(len(F)):
             if not ok[fi]: continue
             p = T[fi]; c = col[F[fi]]
@@ -632,6 +646,7 @@ def bld_textured(parts, tag, detail):
             H = T[fl][:, :, 1].max() - ybase
             side = detail and abs(n0[0]) > 0.9 and -40 < ctr[2] < 15 and XS0 < ctr[0] < XS1 + 10   # gable/party walls of the street rows: no painted windows
             mat = "fasada_plna" if (street and H > 3) or side else "fasada_okna"
+            if mat == "fasada_okna" and L > 1.2 and abs(n0[1]) < 0.15: NWIN[0] += veci.okna(VECI, True, T[fl], _out(ctr, n0), t, smin, L, rep, ybase, _VRNG, _hidden)
             gy0, gy1 = T[fl][:, :, 1].min(), T[fl][:, :, 1].max()
             if detail and abs(n0[2]) > 0.9 and XS0 < ctr[0] < XS1 and bi not in SPECIAL and gy0 > ybase + 4.0 and L > 0.9 and gy1 - gy0 > 0.9 and (
                     (n0[2] < 0 and -6 < ctr[2] < 8) or (n0[2] > 0 and -36 < ctr[2] < -18.5)):          # LOD2 dormer front: give it a window
@@ -1135,6 +1150,20 @@ def mk(name, T, UV, mat, col=None):
     m.visual = TextureVisuals(uv=UV.reshape(-1, 2), material=mat)
     if col is not None: m.visual.vertex_attributes["color"] = col.reshape(-1, 4).astype(np.uint8)
     return m
+def mkw(name, T, UV, mat, col=None):     # like mk, equal corners merged (smooth shading, smaller file)
+    P = np.column_stack([np.round(T.reshape(-1, 3), 4), np.round(UV.reshape(-1, 2), 4)]); _, i, inv = np.unique(P, axis=0, return_index=True, return_inverse=True)
+    m = trimesh.Trimesh(P[i, :3], inv.reshape(-1, 3), process=False); m.visual = TextureVisuals(uv=P[i, 3:], material=mat)
+    if col is not None: m.visual.vertex_attributes["color"] = col.reshape(-1, 4)[i]
+    return m
+import veci
+VECI = veci.Veci(); _VRNG = np.random.default_rng(2025); NWIN = [0]
+_dp = np.cumsum(np.load(os.path.join(W, "geodata/dmp_025.npz"))["d"].astype(np.int32), 1) / 100.0 + 200 - Y0; _dt = np.cumsum(np.load(os.path.join(W, "geodata/dmt_025.npz"))["d"].astype(np.int32), 1) / 100.0 + 200 - Y0
+_dm = pickle.load(open(os.path.join(W, "viz/povrchy.pkl"), "rb"))["domy"]; shapely.prepare(_dm)
+def _out(c, n0):                         # outward normal checked against the cadastre footprints
+    a, b = (shapely.contains_xy(_dm, *world(c[0] + q * n0[0], c[2] + q * n0[2])) for q in (.7, -.7)); return -n0 if a and not b else n0
+def _hidden(x, z, y):                    # wall covered by the neighbouring building (footprint + surface model higher than y)
+    e, n = world(np.asarray(x, float), np.asarray(z, float)); i = np.clip(((-1158535.0 - n) / .25).astype(int), 0, 2639); j = np.clip(((e + 597230.0) / .25).astype(int), 0, 2639)
+    return shapely.contains_xy(_dm, e, n) & (_dp[i, j] > np.asarray(y) + .3)
 sc = trimesh.Scene(); stl_out = {}
 BMAT = {"fasada_okna": pbr("fasada_okna", "fasada_okna", rou=0.92), "fasada_plna": pbr("fasada_plna", "fasada_plna", rou=0.92),
         "strecha_tasky": pbr("strecha_tasky", "strecha_tasky", rou=0.85), "strecha_plocha": pbr("strecha_plocha", "strecha_plocha", rou=0.95)}
@@ -1189,6 +1218,17 @@ def solid(name, lst, prefix):
     c, met, rou = DMAT[name] if name in DMAT else DCOL[name]
     m.visual = TextureVisuals(material=PBRMaterial(name=prefix + name, baseColorFactor=np.array(list(c) + [1.0]), metallicFactor=met, roughnessFactor=rou, doubleSided=True))
     return m
+def _scn(E_, N_): d = np.column_stack([np.ravel(E_) - M[0], np.ravel(N_) - M[1]]); return X0 + d @ u, Z0 + d @ v
+_vek = json.load(open(os.path.join(W, "geodata/vektory.json"))); _kul = pickle.load(open(os.path.join(W, "viz/kulny.pkl"), "rb"))
+veci.okoli(VECI, _vek, _pv["haly"], _kul, _scn, lambda e, n: ter_h(e, n) - Y0, None)
+import povrchy_ras
+_cars = veci.auta(ndimage.median_filter(_dp - _dt, 3), _dt, povrchy_ras.ras(_pv["plochy"]["vozovka"].buffer(-.2)), povrchy_ras.ras(_pv["plochy"]["asfalt_dvur"].buffer(-.4)), -597230.0, -1158535.0, .25, _scn)
+_cars = [c for c in _cars if not (XS0 - 8 < c[1] < XS1 + 8 and -26 < c[2] < 0)]                   # Jugoslavska has its own cars
+json.dump([[c[4], round(c[1], 2), round(float(ter_h(*c[0])) - Y0 - teren.DROP * bool(_pv["plochy"]["vozovka"].contains(_Pt(c[0]))), 3), round(c[2], 2), 1, c[5], round(c[3], 3)] for c in _cars], open(os.path.join(W, "../modely/auta_dal.json"), "w"), separators=(",", ":"))
+print("windows", NWIN[0], "cars", len(_cars), {k: sum(len(a) for a in v_) for k, v_ in VECI.T.items()})
+for _k, _L in VECI.T.items():
+    _T = np.concatenate(_L); c, met, rou = veci.MAT[_k]; _nm = ("budovy_" if _k.startswith("okna") else "veci_") + _k
+    _m = trimesh.Trimesh(_T.reshape(-1, 3), np.arange(len(_T) * 3).reshape(-1, 3), process=False); _m.visual = TextureVisuals(material=PBRMaterial(name="detail_" + _k, baseColorFactor=np.array(list(c) + [1.0]), metallicFactor=met, roughnessFactor=rou, doubleSided=True)); sc.add_geometry(_m, node_name=_nm, geom_name=_nm)
 for name, lst in det.items():
     m = solid(name, lst, "detail_"); sc.add_geometry(m, node_name="budovy_near_det_" + name, geom_name="budovy_near_det_" + name); stl_out.setdefault("detail", []).append(m)
     print(name, len(m.faces))
@@ -1197,8 +1237,12 @@ for name, lst in fence.items():
     print(name, len(m.faces))
 def tex(mesh, uv, img):
     mesh = mesh.copy(); mesh.visual = TextureVisuals(uv=uv, material=PBRMaterial(baseColorTexture=Image.open(img), metallicFactor=0, roughnessFactor=1)); return mesh
-sc.add_geometry(tex(t_near, uv_near, os.path.join(W, "orto_near_clean.jpg")), node_name="teren_near", geom_name="teren_near")
-sc.add_geometry(tex(t_far, uv_far, os.path.join(W, "orto_far_clean.jpg")), node_name="teren_far", geom_name="teren_far")
+TMAT = {k: pbr("teren_" + k, a[0], rou=a[3]) for k, a in teren.MATS.items()}
+for _t, _d in TER.items():
+    for _k, _T in _d.items():
+        _T3 = to_model(_T.reshape(-1, 3)).reshape(-1, 3, 3); _nm = f"teren_{_t}_{_k}"
+        sc.add_geometry(mkw(_nm, _T3, _T3[:, :, [0, 2]] / teren.MATS[_k][1], TMAT[_k], teren.tint(_T[:, :, 0].ravel(), _T[:, :, 1].ravel(), _k)), node_name=_nm, geom_name=_nm)
+_K3 = to_model(_kerb.reshape(-1, 3)).reshape(-1, 3, 3); sc.add_geometry(mkw("teren_obrubnik", _K3, boxuv(_K3, 1.0), SMAT["zula"]), node_name="teren_obrubnik", geom_name="teren_obrubnik")
 l = trimesh.load(os.path.join(OUT, "stavajici_dum_671_LOD2_Brno.stl")); l.apply_scale(0.001)
 l.visual = TextureVisuals(material=PBRMaterial(baseColorFactor=[.85, .25, .17, 1], metallicFactor=0, roughnessFactor=1))
 sc.add_geometry(l, node_name="lod2_dnesni", geom_name="lod2_dnesni")
@@ -1206,7 +1250,8 @@ sc.export(os.path.join(VIEW, "context_v4.glb"))
 # SolidWorks STLs (mm)
 def mm(m):
     m2 = m.copy(); m2.apply_scale(1000.0); return m2
-mm(t_near).export(os.path.join(OUT, "teren_do_80m.stl")); mm(t_far).export(os.path.join(OUT, "teren_80-300m.stl"))
+for _t, _f in (("near", "teren_do_80m.stl"), ("far", "teren_80-300m.stl")):   # STL for SolidWorks
+    _a = to_model(np.concatenate(list(TER[_t].values())).reshape(-1, 3)); mm(trimesh.Trimesh(_a, np.arange(len(_a)).reshape(-1, 3))).export(os.path.join(OUT, _f))
 Vs = np.concatenate(allst); mm(trimesh.Trimesh(Vs.reshape(-1, 3), np.arange(len(Vs) * 3).reshape(-1, 3))).export(os.path.join(OUT, "ulice_vozovka_chodniky_obrubniky.stl"))
 mm(trimesh.util.concatenate(stl_out["detail"])).export(os.path.join(OUT, "okoli_detaily_fasad_ulice.stl"))
 mm(trimesh.util.concatenate(stl_out["plot"])).export(os.path.join(OUT, "ploty_zahrady.stl"))

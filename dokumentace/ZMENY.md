@@ -2,6 +2,24 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.6 · 26. 12. 2026
+### Přidáno
+- Celé okolí do 300 m je z 3D ploch místo leteckého snímku: vozovky, chodníky, zelené pásy, trávníky, hlína, dvory, hřiště a běžecká dráha, s obrubníky.
+- 640 stromů ve vzdálenosti 150–300 m a přes 10 000 keřů v zahradách a parcích podle výškového modelu.
+- 3D okna s rámy, parapety a závěsy, římsy, žlaby a sokly na všech okolních domech (přes 14 000 oken; jejich rozmístění je odhad).
+- Haly, které v katastru chybí, zahradní kůlny, lavičky, koše, kontejnery, dětské hřiště, tramvajové koleje a 115 aut v okolních ulicích.
+
+### Změněno
+- Hustší koruny stromů na počítači, jehličnany mají přirozenou zelenou.
+- Textury země se zdálky neopakují.
+- Studie stínu načítá v detailu jen okolí domu, výpočet začne dřív.
+
+### Opraveno
+- Přes některé zdi prosvítaly tmavé obrysy věcí za nimi.
+
+### Odstraněno
+- Ortofoto na terénu.
+
 ## 1.0.5 · 26. 12. 2026
 ### Přidáno
 - V zahradě je 20 trvalkových záhonů podle osazovacích plánů, které vybral majitel, a jeden zmenšený před domem. Každý záhon v zahradě má celý plán s přesným počtem rostlin.
