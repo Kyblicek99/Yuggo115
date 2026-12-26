@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.9 · 26. 12. 2026
+### Změněno
+- Habr na kmínku posunutý o 14 cm (#125) a listnatý strom u záhonu 6 o 71 cm (#126) podle přesunů z prohlížeče. Rostliny, které by byly v kmeni, uhnuly.
+- Mapa slunce na zahradě se kvůli těmto malým posunům nepřepočítávala.
+
+
 ## 1.0.8 · 26. 12. 2026
 ### Změněno
 - Přepracované úrovně detailu, aby se model při oddálení nesekal. Sítě se stejným materiálem se kreslí společně: z 500 m je to asi 165 kreslení na snímek místo 6 900.

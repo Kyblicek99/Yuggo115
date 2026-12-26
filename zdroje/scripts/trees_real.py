@@ -45,6 +45,8 @@ for t in [u for u in items if u["zdroj"] == "tvůj model" and np.hypot(u["x"] - 
 t = _near(7.03, 28.8); t.update(h=6.0, r=2.8, cb=1.6, druh="třešeň (plán)", sp_fix="tresen")
 t = _near(1.12, 35.67); t.update(h=5.0, r=2.3, cb=1.4, druh="švestka (plán)", sp_fix="svestka")
 items.append(dict(x=12.5, y=1.42, z=20.89, h=7.0, r=3.2, cb=1.8, druh="třešeň (podle tebe)", zdroj="hlášení", sp_fix="tresen"))
+t = _near(1.51, 12.12, .3); t.update(x=1.61, y=1.39, z=12.22)                            # moved by the owner in the viewer (#125)
+t = _near(.46, 22.72, .3); t.update(x=.18, y=1.70, z=22.07)                             # (#126)
 t = _near(9.35, -4.15); t.update(x=8.8, y=1.9, z=-4.6)                               # #75: tree of 113 stands right by the 115 boundary
 items.append(dict(x=15.1, y=1.65, z=26.77, h=4.2, r=1.6, cb=0.3, druh="tis červený (podle tebe)", zdroj="hlášení", sp_fix="jehlican"))   # #84
 for (bx, by, bz) in ((0.72, 1.50, 16.05), (0.72, 1.59, 19.09)):                      # #92, #93: two birches by the north fence
