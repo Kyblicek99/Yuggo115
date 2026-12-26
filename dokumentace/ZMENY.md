@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.4 · 26. 12. 2026
+### Změněno
+- Na počítači jsou ikony hlavní nabídky stále vidět, i při chůzi. Tlačítko pro vysunutí zůstává jen na dotykových zařízeních.
+
 ## 1.0.3 · 26. 12. 2026
 ### Změněno
 - Doplnění údajů k rostlině se odešle jako hlášení i se snímkem a současnými údaji rostliny. Podle něj se upraví data i model.

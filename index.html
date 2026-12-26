@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.3">
+<meta name="version" content="1.0.4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -175,13 +175,15 @@ body.drawing #joy,body.drawing #jumpBtn,body.bugon #joy,body.bugon #jumpBtn{disp
 #repBar{left:8px;right:8px;bottom:8px;transform:none;max-width:none;padding:10px;gap:8px;flex-wrap:wrap}
 #repBar .pens{width:100%;display:grid;grid-template-columns:repeat(8,1fr);justify-items:center;gap:7px 0}#repBar .pens button{width:27px;height:27px}
 #repBar>button{flex:1 1 auto;padding:6px 8px;min-height:38px;font-size:14px}
-body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn{display:none}
+body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #menu{display:none}
 #wkMenu{right:14px;bottom:106px;flex-direction:row;align-items:flex-end}#wkMenu .wkr{flex-direction:column}
 #wkMenu button::after{display:none}
 #wkSet{right:14px;left:14px;width:auto;top:72px;bottom:auto}
 #bugPanel{right:8px;left:8px;width:auto;bottom:8px;max-height:62vh}}
 .bsent{font-size:13px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(52,199,89,.14)}.bsent.bad{background:rgba(255,59,48,.14)}.bsent button{margin-top:8px;width:100%}
 #ghBox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:14px}#ghBox[hidden]{display:none}#ghBox .mute{font-size:12px}#ghBox a{color:var(--acc);font-weight:600;min-height:32px;display:flex;align-items:center}#ghBox input{font:inherit;font-size:16px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);padding:10px;width:100%}#ghErr{color:#d70015}#ghErr:empty{display:none}.lnk{background:none;border:0;padding:0;min-height:0;color:var(--acc);font:inherit;cursor:pointer}
+@media(hover:hover) and (pointer:fine){#panelBtn{display:none}#menu{top:14px}}
+@media(hover:hover) and (pointer:fine) and (max-width:760px),(hover:hover) and (pointer:fine) and (max-height:460px){#menu{right:14px}}
 </style>
 </head>
 <body>
@@ -1480,7 +1482,10 @@ const panelBtn=document.getElementById('panelBtn'),menuEl=document.getElementByI
 menuEl.querySelectorAll('button').forEach((b,i)=>b.style.transitionDelay=i*22+'ms');
 function menuCard(k){cards.hidden=!k;cards.querySelectorAll('[data-c]').forEach(c=>c.hidden=c.dataset.c!==k);cards.scrollTop=0;
   menuEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.m===k)));document.body.classList.toggle('mopen',!!k);if(k){bugShow(false);wkOpen(false);}}
-function menuOpen(on){menuEl.classList.toggle('on',on);panelBtn.setAttribute('aria-expanded',String(on));if(!on)menuCard(null);}
+// on a computer the icons stay on screen all the time, the button to unfold them is only on touch screens
+const PCM=matchMedia('(hover:hover) and (pointer:fine)');
+function menuOpen(on){if(PCM.matches){if(!on)menuCard(null);on=true;}menuEl.classList.toggle('on',on);panelBtn.setAttribute('aria-expanded',String(on));if(!on)menuCard(null);}
+PCM.addEventListener('change',()=>menuOpen(PCM.matches));if(PCM.matches)menuOpen(true);
 panelBtn.addEventListener('click',()=>menuOpen(!menuEl.classList.contains('on')));
 menuEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)menuCard(b.getAttribute('aria-expanded')==='true'?null:b.dataset.m);});
 cards.addEventListener('click',e=>{if(e.target.closest('.mx'))menuCard(null);});

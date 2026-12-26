@@ -53,7 +53,7 @@ stejné jako z broučka: přijde do Issues i se snímkem a současnými údaji r
 Do té doby je doplnění vidět na kartě v tvém prohlížeči se stavem „čeká na zapracování“. Hlášení je v seznamu na kartě Testování.
 
 ## Nabídka
-Tlačítko vpravo nahoře vysune ikony: pohledy, slunce a stíny, stín před a po nástavbě, slunce na zahradě, vrstvy a o modelu.
+Na počítači jsou ikony vpravo nahoře stále vidět, na telefonu je vysune tlačítko. Jsou to: pohledy, slunce a stíny, stín před a po nástavbě, slunce na zahradě, vrstvy a o modelu.
 Každá ikona otevře vlastní okno, vždy je otevřené jen jedno. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
 
 ## Chůze

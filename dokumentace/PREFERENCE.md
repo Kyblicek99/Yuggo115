@@ -14,7 +14,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 
 ## Vzhled a ovládání
 - Ikony a okna ve stylu iOS.
-- Na začátku je nabídka zavřená a ve scéně nejsou zbytečné popisky.
+- Na počítači je nabídka ikon stále vidět, na telefonu se vysouvá tlačítkem. Okna jsou na začátku zavřená a ve scéně nejsou zbytečné popisky.
 - Hlavní nabídka jsou samostatné ikony s malými okny, stejně jako u panáčka. Žádný velký boční panel.
 - Úvodní obrazovka: krémové pozadí, skica domu, nápis „Jugoslávská 115“ a ukazatel načítání. Skládání modelu není vidět.
 - Úvodní načítání smí trvat déle, po vstupu do modelu se už nesmí nic sekat.
