@@ -2,6 +2,19 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.7 · 26. 12. 2026
+### Přidáno
+- Květinu, strom z okolí do 150 m, lavičku, koš, kontejner, herní prvek nebo ohniště jde posunout: klik na věc, Posunout, klik na nové místo nebo šipky po 10 cm. Přesun zůstane uložený a odešle se jako hlášení (#119).
+- Oblázkové kamení pod balkonem po obou stranách rampy (#116, #117).
+
+### Opraveno
+- Komínky z plechu (#108), římsy na zadní fasádě v jednom materiálu (#109–#111), oplechovaná hrana střechy (#112), omítka místo plechu na boku (#113).
+- Terén zasahující do rampy (#114) a druhá deska pod balkonem (#115).
+- Dlažba přesahující za obrubník do trávy (#118).
+- Prosvítání přes zdi (#120–#124) ověřené ze stejných pohledů, opravila ho verze 1.0.6.
+- Květiny v záhonu 5 nerostou skrz kládovou lavičku, deset jich je posunutých nejvýš o 30 cm.
+
+
 ## 1.0.6 · 26. 12. 2026
 ### Přidáno
 - Celé okolí do 300 m je z 3D ploch místo leteckého snímku: vozovky, chodníky, zelené pásy, trávníky, hlína, dvory, hřiště a běžecká dráha, s obrubníky.

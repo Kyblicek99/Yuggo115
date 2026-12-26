@@ -10,8 +10,14 @@ MAT = {  # název: (barva, kovovost, drsnost)
     "hriste_cervena": ((.70, .10, .07), .1, .5), "hriste_zluta": ((.90, .65, .05), .1, .5), "hriste_modra": ((.06, .25, .60), .1, .5), "kolej": ((.42, .40, .38), .8, .35)}
 _F = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
 class Veci:
-    def __init__(s): s.T = {}
-    def add(s, m, T): s.T.setdefault(m, []).append(np.asarray(T, np.float32).reshape(-1, 3, 3))
+    def __init__(s): s.T = {}; s.obj = []; s._n = None
+    def add(s, m, T):
+        T = np.asarray(T, np.float32).reshape(-1, 3, 3); s.T.setdefault(m, []).append(T)
+        if s._n: s._p.append(T.reshape(-1, 3)); s._m.add("veci_" + m)
+    def predmet(s, n=None, x=0, y=0, z=0):     # začátek dalšího předmětu, který jde v prohlížeči posunout (None = konec)
+        if s._n:
+            P = np.concatenate(s._p); s.obj.append([s._n[0], *[round(float(q), 2) for q in s._n[1:]], [round(float(q), 2) for q in P.min(0)], [round(float(q), 2) for q in P.max(0)], sorted(s._m), "otevřená data Brna, tvar je obecný"])
+        s._n = (n, x, y, z) if n else None; s._p = []; s._m = set()
     def boxes(s, m, O, A, B, C, back=True):
         """hranoly: O (n,3) roh, A B C (n,3) hrany; back=False vynechá stěnu u zdi (C=0)"""
         O, A, B, C = (np.atleast_2d(np.asarray(q, float)) for q in (O, A, B, C)); P = np.stack([O + A * i + B * j + C * k for i in (0, 1) for j in (0, 1) for k in (0, 1)], 1)
@@ -68,11 +74,13 @@ def okoli(V, D, haly, kulny, to_scene, hy, inside, R=299):
         i = np.argsort((lx - x) ** 2 + (lz - z) ** 2)[:6]; q = np.stack([lx[i], lz[i]], 1); q = q - q.mean(0); w = np.linalg.svd(q)[2][0]; return np.arctan2(w[1], w[0])
     for f, x, z, y in pts("mobiliar_nabytek_a_vybaveni"):
         if "Lavi" not in f["typ_tid"]: continue
+        V.predmet("Lavička", x, y, z)
         a = smer(x, z); d = np.array([np.cos(a), np.sin(a)]); n = np.array([-d[1], d[0]]); c = np.array([x, z])
         for k in range(4): V.box("drevo_lavice", c + n * (k * .11 - .16), a, 1.8, .09, y + .43, y + .47)
         for k in range(3): V.box("drevo_lavice", c + n * (.24 + k * .03), a, 1.8, .035, y + .56 + k * .13, y + .66 + k * .13)
         for q in (-.7, .7): V.box("kov_tmavy", c + d * q, a, .06, .44, y - .05, y + .43); V.box("kov_tmavy", c + d * q + n * .24, a, .05, .05, y + .4, y + .92)
     for f, x, z, y in pts("odpadkove_kose"):
+        V.predmet("Odpadkový koš", x, y, z)
         if f["konstrukce_odpadkove_kose"] == "sloupek": V.cyl("kov_tmavy", (x, z), .03, y, y + 1.15, 6); V.cyl("kos", (x + .2, z), .17, y + .5, y + 1.0, 12)
         else: V.cyl("kos", (x, z), .24, y, y + .85, 14); V.cyl("kov_tmavy", (x, z), .26, y + .85, y + .93, 14)
     used = []
@@ -82,8 +90,9 @@ def okoli(V, D, haly, kulny, to_scene, hy, inside, R=299):
         for _ in range(12):
             if all(np.hypot(*(c - u[0])) > (l + u[1]) / 2 + .08 for u in used): break
             c = c + d * .35
-        used.append((c, l)); V.box(m, c, a, l, w, y + .12, y + h); V.box("kont_viko" if v > 240 and "Plast" not in k else m, c, a, l + .06, w + .06, y + h, y + h + .1); V.box("kov_tmavy", c, a, l * .8, w * .7, y, y + .14)
+        V.predmet("Kontejner na tříděný odpad", c[0], y, c[1]); used.append((c, l)); V.box(m, c, a, l, w, y + .12, y + h); V.box("kont_viko" if v > 240 and "Plast" not in k else m, c, a, l + .06, w + .06, y + h, y + h + .1); V.box("kov_tmavy", c, a, l * .8, w * .7, y, y + .14)
     for f, x, z, y in pts("mobiliar_hriste"):
+        V.predmet("Houpačky" if "Houpa" in f["popis"] else "Herní sestava", x, y, z)
         a = smer(x, z); d = np.array([np.cos(a), np.sin(a)]); n = np.array([-d[1], d[0]]); c = np.array([x, z])
         if "Houpa" in f["popis"]:
             for s in (-1.6, 1.6):
@@ -97,6 +106,7 @@ def okoli(V, D, haly, kulny, to_scene, hy, inside, R=299):
             V.box("drevo_lavice", c, a, 2.1, 2.1, y + 1.15, y + 1.22)
             for k in range(6): V.box("hriste_zluta", c - d * 1.02, a, .05, 2, y + .2 + k * .18, y + .25 + k * .18); V.box("hriste_zluta", c + n * 1.0, a, 2, .05, y + 1.4 + k * .12, y + 1.43 + k * .12) if k < 5 else None
             o_ = np.array([c[0] + d[0] * 1.05, y + 1.2, c[1] + d[1] * 1.05]); n3 = np.array([n[0], 0, n[1]]) * .5; V.boxes("hriste_cervena", o_ - n3 / 2, n3, np.array([d[0] * 2.0, -1.0, d[1] * 2.0]), [0, .05, 0])
+    V.predmet()
     # tramvaj: dvě kolejnice zapuštěné ve vozovce
     for f in D["z_tram"]:
         for p in f["paths"]:

@@ -30,6 +30,7 @@ a otevři http://localhost:8000.
 | `modely/stromy.json` | stromy podle pasportu zeleně Brna (stromy se generují v prohlížeči) |
 | `modely/oslun_zahrady.json` | předpočítané oslunění zahrady |
 | `modely/zelen_dal.json`, `modely/auta_dal.json` | vzdálené stromy a keře, auta v okolních ulicích |
+| `modely/objekty.json` | předměty, které jde v prohlížeči posunout |
 | `modely/zahony.json` | rozmístění rostlin v trvalkových záhonech |
 | `zahony.js`, `rostliny3d.js` | vykreslení záhonů a modely jednotlivých druhů |
 | `hlaseni.json` | dosavadní hlášení chyb |

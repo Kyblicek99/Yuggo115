@@ -1221,6 +1221,9 @@ def solid(name, lst, prefix):
 def _scn(E_, N_): d = np.column_stack([np.ravel(E_) - M[0], np.ravel(N_) - M[1]]); return X0 + d @ u, Z0 + d @ v
 _vek = json.load(open(os.path.join(W, "geodata/vektory.json"))); _kul = pickle.load(open(os.path.join(W, "viz/kulny.pkl"), "rb"))
 veci.okoli(VECI, _vek, _pv["haly"], _kul, _scn, lambda e, n: ter_h(e, n) - Y0, None)
+# movable objects for the viewer (#119): name, foot x y z, box min, box max, mesh names, source; the owner's garden pieces come from the STEP (z - 0.30)
+_own = [["Kládová lavička", 1.48, 1.59, 19.495, [1.19, 1.59, 18.51], [1.77, 1.79, 20.48], ["drevo"]], ["Lavička", 5.295, 2.16, 37.99, [4.52, 2.16, 37.62], [6.07, 2.56, 38.36], ["drevo"]], ["Ohniště", 4.995, 2.10, 36.2, [4.60, 2.10, 35.8], [5.39, 2.40, 36.6], ["kov_cerny"]]]
+json.dump([o + ["tvůj model"] for o in _own] + VECI.obj, open(os.path.join(W, "../modely/objekty.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 import povrchy_ras
 _cars = veci.auta(ndimage.median_filter(_dp - _dt, 3), _dt, povrchy_ras.ras(_pv["plochy"]["vozovka"].buffer(-.2)), povrchy_ras.ras(_pv["plochy"]["asfalt_dvur"].buffer(-.4)), -597230.0, -1158535.0, .25, _scn)
 _cars = [c for c in _cars if not (XS0 - 8 < c[1] < XS1 + 8 and -26 < c[2] < 0)]                   # Jugoslavska has its own cars

@@ -49,6 +49,7 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | `jug115_hlaseni` | hlášení chyb |
 | `jug115_klic` | klíč pro odesílání hlášení na GitHub |
 | `jug115_rostliny` | doplnění rostlin, která čekají na zapracování |
+| `jug115_posuny` | přesuny květin, stromů a předmětů, které čekají na zapracování |
 | `jug115_chodec` | výška a objektiv chodce |
 | `jug115_tuzka` | poslední barva a tloušťka tužky |
 
@@ -88,6 +89,18 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 ## Známá omezení
 - Zkoušeno jen v automatickém prohlížeči bez grafické karty; plynulost na konkrétním počítači a mobilu ověřená není.
 - U části stromů je zdrojem jen model povrchu, druh pak není určený. Modely trvalek jsou vytvořené podle fotek a údajů o odrůdách, skutečná rostlina se bude lišit.
+
+### Přesun věci
+Posouvání je v `index.html` (`POS`, `posStart` až `posEnd`). Předměty popisuje `modely/objekty.json`: [název, x, y, z, roh min, roh max, sítě, zdroj]. Do hlášení jde pole `posun`:
+
+| Pole | Obsah |
+|---|---|
+| `k` | `t` + `seed` stromu, `k_` + pořadí záhonu od nuly + `_` + pořadí rostliny, `o` + x + `_` + z předmětu |
+| `typ`, `druh` | `strom`, `kvetina` nebo `objekt`; u květiny klíč druhu |
+| `z`, `na` | původní a nové místo [x, y, z] v metrech |
+| `nahrazuje` | id předchozího hlášení o stejné věci, platí nejnovější |
+
+Zapracování: strom v `modely/stromy.json` a v `trees_real.py`, květina v `modely/zahony.json`, předmět z dat města ve `veci.py`, předmět v zahradě v `build_house_v6.py` a v seznamu `_own` v `build_v4.py`. Pak hlášení označit `stav: opraveno`, tím přesun z prohlížeče majitele zmizí a platí model. Po přesunu stromu platí i bod 4 níže.
 
 ### Doplnění rostliny
 Hlášení o rostlině má navíc pole `pl`:

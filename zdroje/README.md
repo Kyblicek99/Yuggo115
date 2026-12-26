@@ -53,6 +53,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `veci.py` | okna a římsy okolních domů, haly, mobiliář, koleje, auta |
 | `geodata.py` | zmenší stažená otevřená data do `geodata/` |
 | `zahony.py` | rozmístění trvalkových záhonů (potřebuje plány majitele, v repozitáři nejsou) |
+| `zahony_prekazky.py` | rozestoupí rostliny kolem kládové lavičky, spouští se po `zahony.py` |
 | `trees_real.py` | stromy do 150 m |
 | `car_v4.py`, `parked_cars.py` | auta |
 | `fetch_i3s.py`, `build_buildings.py` | stažení budov z 3D modelu Brna |

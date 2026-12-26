@@ -33,6 +33,11 @@ export function vytvorZahony(THREE,data,{near=5,mobil=false}={}){
   Z.pick=(ray,max)=>{let best=null,bd=max;const o=ray.origin,d=ray.direction;for(const s of Object.values(S)){if(!s.vid)continue;const D=DRUHY[s.k],small=cibule(s.k);for(const i of s.I){const h=D.h*i.sc,r=Math.max(small?.035:.05,D.w*i.sc*(small?.3:.42)),ox=o.x-i.x,oz=o.z-i.z,a=d.x*d.x+d.z*d.z,b=ox*d.x+oz*d.z,c=ox*ox+oz*oz-r*r;let t;
       if(a<1e-9){if(c>0)continue;t=(i.y+h-o.y)/d.y;}else{const q=b*b-a*c;if(q<0)continue;const w=Math.sqrt(q);t=(-b-w)/a;const t2=(-b+w)/a,y=o.y+d.y*t;if(y>i.y+h&&d.y<0){t=(i.y+h-o.y)/d.y;if(t>t2)continue;}else if(y<i.y||y>i.y+h)continue;}
       if(t>0&&t<bd){bd=t;best=i;best.k=s.k;}}}return best&&{...best,t:bd};};
+  // přesun jedné rostliny; původní místo zůstává v s.p0
+  const najdi=(bi,ri)=>{const r=beds[bi]&&beds[bi].rostliny[ri],s=r&&S[r[0]];return s&&s.I.find(i=>i.bi===bi&&i.ri===ri);};
+  Z.druh=(bi,ri)=>{const r=beds[bi]&&beds[bi].rostliny[ri];return r?r[0]:null;};
+  Z.puvodni=(bi,ri)=>{const i=najdi(bi,ri);return i?i.p0||[i.x,i.y,i.z]:null;};
+  Z.presun=(bi,ri,[x,y,z])=>{const i=najdi(bi,ri);if(!i)return;if(!i.p0)i.p0=[i.x,i.y,i.z];i.x=x;i.y=y;i.z=z;i.m.setPosition(x,y-.008,z);S[beds[bi].rostliny[ri][0]].sig='';px=1e9;};
   const inside=(L,x,z)=>{let c=false;for(let i=0,j=L.length-1;i<L.length;j=i++){const a=L[i],b=L[j];if((a[2]>z)!==(b[2]>z)&&x<(b[0]-a[0])*(z-a[2])/(b[2]-a[2])+a[0])c=!c;}return c;};
   Z.at=(x,z)=>{let i=beds.findIndex(b=>b.okraj.some(l=>inside(l,x,z)));if(i<0){let bd=.25;beds.forEach((b,k)=>b.okraj.forEach(l=>l.forEach(p=>{const d=Math.hypot(p[0]-x,p[2]-z);if(d<bd){bd=d;i=k;}})));}return i;};
   // zvýrazněný okraj: jasná linka viditelná i přes rostliny a svislý průsvitný pás

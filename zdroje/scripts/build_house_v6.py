@@ -56,6 +56,11 @@ def facade(T, n, c):
     m[(y > 11.35) & (ax > 0.97) & (x > 2.75) & (x < 8.6) & (z > 0.3) & (z < 3.0) & (m == "omitka")] = "plech"
     top = (y > 14.3) & (n[:, 1] > 0.97)
     m[top] = "plech"; m[top & (np.abs(y - 14.49) < 0.03)] = "sedum"
+    zmx = T[:, :, 2].max(1)                                                    # rear wall plane at z 10.20
+    m[(z > 10.212) & (zmx < 10.5) & (y > 3.0) & (y < 13.995)] = "rimsa"        # everything standing out of the rear wall is one cornice: front, underside and ends (#109-#111)
+    m[(z > 9.0) & (y > 14.0) & (y < 14.335) & (ay < 0.5)] = "omitka"           # box under the roof edge: plaster (#113)
+    m[(z > 1.0) & (y > 14.335) & (y < 14.545) & (ay < 0.5)] = "plech"          # roof edge flashed all round (#112)
+    m[(y > 15.012) & (x > 0.25) & (x < 2.3)] = "plech"                          # flue pots (#108)
     return m
 
 def thin_vertical(T, sel):
@@ -109,17 +114,31 @@ def thin_tops(T, n, c):
 
 GCODE = np.load(f"{W}/garden_code.npy").copy(); GX = np.arange(0.1, 8.45, 0.08); GZ = np.arange(9.05, 50, 0.08)
 _gx, _gz = np.meshgrid(GX, GZ)
-GCODE[(_gx > 4.3) & (_gz < 10.15)] = 1                                         # paved terrace under the balcony, no lawn (#38, #39)
-GCODE[(_gx > 5.95) & (_gx < 7.9) & (_gz > 10.1) & (_gz < 15.6)] = 1            # ramp between the brick walls: paving, no beds (#37)
+GCODE[(_gx > 4.3) & (_gz < 10.15)] = 4                                         # under the balcony, no lawn (#38, #39): river pebbles, too dry and shady for plants (#116, #117)
+GCODE[(_gx > 5.95) & (_gx < 7.9) & (_gz < 15.6)] = 1            # ramp between the brick walls: paving, no beds (#37)
 GCODE[(_gx > 0.6) & (_gx < 3.3) & (_gz < 11.0) & (GCODE == 1)] = 2             # bed in front of the basement window, not paving (#40)
 GCODE[(_gx > 0.2) & (_gx < 3.3) & (_gz < 10.2) & (GCODE == 0)] = 2             # perennial bed along the rear wall, no lawn strip (#86)
+def _majority(T, m, ay):                                  # single faces across the edging take over the surface of their neighbours (#118)
+    up = np.where(ay >= 0.5)[0]; E = {}
+    for i in up:
+        q = [tuple(np.round(p, 3)) for p in T[i]]
+        for a, b in ((0, 1), (1, 2), (2, 0)): E.setdefault(tuple(sorted((q[a], q[b]))), []).append(i)
+    N = {i: set() for i in up}
+    for l in E.values():
+        for i in l: N[i].update(k for k in l if k != i)
+    o = m.copy(); ch = 0
+    for i in up:
+        s = {m[k] for k in N[i]}
+        if len(s) == 1 and m[i] not in s: o[i] = s.pop(); ch += 1
+    print("garden faces matched to their neighbours", ch); return o
 def garden_mat(T, n, c):
     """owner's notes: S-path = same paving as the forecourt, raised edges = perennial beds, circle round the fire pit = hoggin"""
     j = np.clip(np.round((c[:, 0] - GX[0]) / 0.08).astype(int), 0, len(GX) - 1); i = np.clip(np.round((c[:, 2] - GZ[0]) / 0.08).astype(int), 0, len(GZ) - 1)
     k = GCODE[i, j]; ay = np.abs(n[:, 1])
-    m = np.array(["trava", "dlazba", "mulc", "mlat"], dtype=object)[k]
+    m = np.array(["trava", "dlazba", "mulc", "mlat", "kacirek"], dtype=object)[k]
     ramp = (c[:, 0] > 5.95) & (c[:, 0] < 7.9) & (c[:, 2] > 10.1) & (c[:, 2] < 15.6)
     m[ramp] = "dlazba"
+    m = _majority(T, m, ay)
     m[ay < 0.5] = "zidka"                                  # walls / edgings of the garden (#17)
     cap = ((c[:, 1] > 1.36) & (c[:, 2] < 11.1) & (((c[:, 0] > 0.6) & (c[:, 0] < 0.9)) | ((c[:, 0] > 3.1) & (c[:, 0] < 3.4)))) | \
           ((c[:, 2] < 15.6) & (c[:, 2] > 10.1) & (((c[:, 0] > 5.9) & (c[:, 0] < 6.2)) | ((c[:, 0] > 7.6) & (c[:, 0] < 7.95))) & (c[:, 1] > 1.3))
@@ -134,7 +153,9 @@ def classify(path, V, F):
     if nm.startswith("FAS"): return facade(T, n, c)
     if garden:
         if "CIHLA" in nm: return one(f"cihla_kus{zlib.crc32('/'.join(path).encode()) % 4}")
-        if nm.startswith("ZAHRADA"): return garden_mat(T, n, c)
+        if nm.startswith("ZAHRADA"):
+            m = garden_mat(T, n, c); m[(c[:, 1] > 2.0) & (c[:, 1] < 2.3) & (c[:, 2] < 10.6) & (c[:, 0] > 3.6)] = "_drop"      # second slab right under the balcony: left over from another version of the model (#115)
+            return m
         if len(path) > 3 and path[3] == "NAUO795": return one("kov_pozink" if "KOTVA" in nm else "drevo")
         if "LAVICE" in nm or (len(path) > 3 and path[3] == "NAUO801"): return one("drevo")
         if "OHNI" in nm: return one("kov_cerny")
@@ -196,7 +217,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
     "brzda": (None, [0.35, 0.34, 0.33], 0.9, 0.45), "trmen": (None, [0.08, 0.08, 0.09], 0.3, 0.5), "sklo_zrcatko": (None, [0.6, 0.62, 0.65], 1.0, 0.02),
     "svetlo_oranz": (None, [0.9, 0.42, 0.05], 0.1, 0.15), "klempir": (None, [0.42, 0.44, 0.46], 0.7, 0.35),
     "spz": ("spz", [1, 1, 1], 0, 0.5),
-    "zelen": (None, [0.2, 0.33, 0.14], 0, 0.9), "mlat": ("mlat", [1, 1, 1], 0, 0.95), "mulc": ("mulc", [1, 1, 1], 0, 0.97), "zidka": ("cihla", [1, 1, 1], 0, 0.92), "trvalky1": (None, [0.17, 0.25, 0.11], 0, 0.95), "trvalky2": (None, [0.28, 0.31, 0.16], 0, 0.95), "trvalky3": (None, [0.33, 0.29, 0.34], 0, 0.95), "trvalky4": (None, [0.50, 0.44, 0.28], 0, 0.95), "dlazba_balkon": ("dlazba_user", [1, 1, 1], 0, 0.88), "clovek": (None, [0.6, 0.6, 0.6], 0, 0.9), "ostatni": (None, [0.86, 0.85, 0.82], 0, 0.9),
+    "zelen": (None, [0.2, 0.33, 0.14], 0, 0.9), "mlat": ("mlat", [1, 1, 1], 0, 0.95), "kacirek": ("kacirek", [1, 1, 1], 0, 0.8), "kacirek1": (None, [0.62, 0.59, 0.54], 0, 0.75), "kacirek2": (None, [0.45, 0.43, 0.41], 0, 0.75), "kacirek3": (None, [0.72, 0.68, 0.60], 0, 0.75), "mulc": ("mulc", [1, 1, 1], 0, 0.97), "zidka": ("cihla", [1, 1, 1], 0, 0.92), "trvalky1": (None, [0.17, 0.25, 0.11], 0, 0.95), "trvalky2": (None, [0.28, 0.31, 0.16], 0, 0.95), "trvalky3": (None, [0.33, 0.29, 0.34], 0, 0.95), "trvalky4": (None, [0.50, 0.44, 0.28], 0, 0.95), "dlazba_balkon": ("dlazba_user", [1, 1, 1], 0, 0.88), "clovek": (None, [0.6, 0.6, 0.6], 0, 0.9), "ostatni": (None, [0.86, 0.85, 0.82], 0, 0.9),
 }
 
 import fast_simplification
@@ -263,7 +284,9 @@ for path, V, F in P:
         if "SUPERB BODY" in nmU: CARS[path[-3]]["body"] = (V, F)
         else: CARS[path[-3]]["wheels"].append((V, F))
         continue
+    if nmU.startswith("SLOUPEK"): V = V.copy(); V[(V[:, 1] > 2.05) & (V[:, 1] < 2.2), 1] = 2.205       # posts up to the balcony slab, the removed second slab filled the gap (#115)
     m = classify(path, V, F)
+    if len(path) > 2 and nmU.startswith("ZAHRADA"): _kt = V[F[(m == "kacirek") & (tri_info(V, F)[1][:, 1] > 0.5)]]
     for name in np.unique(m):
         if name == "_drop": continue
         buckets.setdefault(name, []).append((V, F[m == name]))
@@ -336,7 +359,7 @@ for tri in Tf[_sel]:
 xsd = max(max(p_[0], q_[0]) for p_, q_ in _E) if _E else None
 for p_, q_ in _E:
     d_ = q_ - p_; d_[0] = 0; L_ = np.linalg.norm(d_)
-    if L_ < 0.05 or abs(d_[1]) / L_ < 0.15 and p_[1] < 11.6: continue
+    if L_ < 0.05 or abs(d_[1]) / L_ < 0.15 and (p_[1] < 11.6 or (14.2 < p_[1] < 14.4 and p_[2] > 9.8)): continue
     dn = np.array([0, -d_[2], d_[1]]) / L_
     if dn[1] > 0: dn = -dn
     P0 = np.array([xsd, p_[1], p_[2]]); P1 = np.array([xsd, q_[1], q_[2]])
@@ -353,7 +376,7 @@ for tri in Tf[_sel]:
 xsm = min(min(p_[0], q_[0]) for p_, q_ in _E) if _E else None
 for p_, q_ in _E:
     d_ = q_ - p_; d_[0] = 0; L_ = np.linalg.norm(d_)
-    if L_ < 0.05 or abs(d_[1]) / L_ < 0.15 and p_[1] < 12.4: continue
+    if L_ < 0.05 or abs(d_[1]) / L_ < 0.15 and (p_[1] < 12.4 or (14.2 < p_[1] < 14.4 and p_[2] > 9.8)): continue
     dn = np.array([0, -d_[2], d_[1]]) / L_
     if dn[1] > 0: dn = -dn
     P0 = np.array([xsm, p_[1], p_[2]]); P1 = np.array([xsm, q_[1], q_[2]])
@@ -388,6 +411,16 @@ for wmn, wmx in windows:
         if cp_[2] < zf_: cp_[1] -= rgf.uniform(0.0, 0.12)
         extra.append((rgf.choice(["kvet_cerv", "kvet_ruz", "kvet_fial", "kvet_bila"], p=[0.4, 0.3, 0.15, 0.15]),
                       trimesh.Trimesh(_ico0.vertices * rgf.uniform(0.025, 0.04) + cp_, _ico0.faces.copy(), process=False)))
+# loose pebbles on the pebble bed under the balcony (#116, #117)
+_kr = np.random.default_rng(116); _ka = trimesh.triangles.area(_kt); _ks = {1: [], 2: [], 3: []}; _kn = int(_ka.sum() * 260)
+for _i in _kr.choice(len(_kt), _kn, p=_ka / _ka.sum()):
+    _r1, _r2 = np.sqrt(_kr.random()), _kr.random(); _p = _kt[_i][0] * (1 - _r1) + _kt[_i][1] * _r1 * (1 - _r2) + _kt[_i][2] * _r1 * _r2
+    _s = _kr.uniform(0.014, 0.034); _a = _kr.uniform(0, np.pi); _v = _ico0.vertices * [_s * _kr.uniform(1.0, 1.5), _s * 0.62, _s]
+    _v = np.column_stack([_v[:, 0] * np.cos(_a) - _v[:, 2] * np.sin(_a), _v[:, 1], _v[:, 0] * np.sin(_a) + _v[:, 2] * np.cos(_a)])
+    _ks[_kr.integers(1, 4)].append(trimesh.Trimesh(_v + _p + [0, _s * 0.3, 0], _ico0.faces.copy(), process=False))
+for _k, _l in _ks.items():
+    if _l: extra.append((f"kacirek{_k}", trimesh.util.concatenate(_l)))
+print("pebbles", _kn, "area", round(float(_ka.sum()), 2))
 # paving strip closing the 3.5 cm crack between the sidewalk (ends z -5.30) and the forecourt (starts z -5.265): walkers fell through it (#89)
 _GS = [[-0.1, 0.897], [0.15, 0.8923], [0.4, 0.8902], [0.65, 0.8894], [0.9, 0.8894], [1.15, 0.8947], [1.4, 0.9035], [1.65, 0.897], [1.9, 0.8802], [2.15, 0.8735], [2.4, 0.8735], [2.65, 0.8648], [2.9, 0.8527], [3.15, 0.8498], [3.4, 0.8469], [3.65, 0.8446], [3.9, 0.8446], [4.15, 0.8431], [4.4, 0.8406], [4.65, 0.8396], [4.9, 0.8395], [5.15, 0.8396], [5.4, 0.8392], [5.65, 0.8344], [5.9, 0.8309], [6.15, 0.828], [6.4, 0.8252], [6.65, 0.8223], [6.9, 0.8194], [7.15, 0.8165], [7.4, 0.8136], [7.65, 0.8107], [7.9, 0.8078], [8.15, 0.8049], [8.4, 0.8036], [8.65, 0.8065]]
 _gv, _gf = [], []

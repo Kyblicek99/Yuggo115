@@ -42,5 +42,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Klik na květinu zvýrazní okraj celého záhonu. Záhony mají počítadlo.
 - Osazovací plány jsou jen pro osobní potřebu majitele: samotné PDF, fotky ani texty z nich do repozitáře nepatří.
 - Povrchy okolí mají být 3D modely, ne ortofoto. Detail smí růst, dokud stačí paměť; na telefonu je nižší.
+- Římsy mají na všech plochách stejný materiál. Hrana střechy a komínky jsou plechové.
+- Pod balkonem je oblázkové kamení.
+- Květiny, stromy a objekty typu lavička má jít posunout přímo v prohlížeči.
 - Bříza himálajská je vícekmenná.
 - Zadní hranice pozemku je šikmá.
