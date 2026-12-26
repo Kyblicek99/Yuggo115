@@ -37,6 +37,7 @@ a otevři http://localhost:8000.
 | `travnik.js` | 3D trávník |
 | `vitr.js` | vítr pro květiny, trávu a listí |
 | `efekty.js` | sluneční paprsky, pyl, padající listí a motýli |
+| `noc.js` | večerní světla, rozsvícená okna, oheň, hvězdy, měsíc a světlušky |
 | `zahony.js`, `rostliny3d.js` | vykreslení záhonů a modely jednotlivých druhů |
 | `hlaseni.json` | dosavadní hlášení chyb |
 | `dokumentace/` | [dokumentace](dokumentace/DOKUMENTACE.md), [seznam změn](dokumentace/ZMENY.md), [preference](dokumentace/PREFERENCE.md) |

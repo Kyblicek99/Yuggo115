@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.11">
+<meta name="version" content="1.0.12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -263,8 +263,9 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 <div class="mh"><h2>Slunce a stíny</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="row"><input type="date" id="date" aria-label="Datum"></div>
 <label for="hour" class="mute" id="hourlbl">Čas</label>
-<input type="range" id="hour" min="5" max="21" step="0.25" value="12.5">
+<input type="range" id="hour" min="5" max="23.75" step="0.25" value="12.5">
 <div class="row"><span class="big" id="sunalt">–</span><span class="mute" id="sunaz"></span></div>
+<div class="row" style="margin-top:8px" id="casy"></div>
 <div class="row" style="margin-top:8px" id="presets"></div>
 </section>
 </div>
@@ -358,6 +359,7 @@ import {vytvorZahony,DRUHY,cibule,kveteni,MES} from './zahony.js';
 import {vytvorTravnik} from './travnik.js';
 import {vytvorVitr} from './vitr.js';
 import {vytvorPaprsky,vytvorCastice} from './efekty.js';
+import {vytvorNoc,mesicPos} from './noc.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
@@ -382,7 +384,7 @@ const ctl = new OrbitControls(cam, renderer.domElement);
 ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.495;
 // post processing: ambient occlusion (GTAO) for contact shading in corners, under eaves and around plants
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, {type:THREE.HalfFloatType, samples:4}));
-const VITR=vytvorVitr(THREE);   // wind shared by flowers, grass and foliage
+let NOC=null;const VITR=vytvorVitr(THREE);   // wind shared by flowers, grass and foliage
 const renderPass=new RenderPass(scene, cam);composer.addPass(renderPass);
 const gtao = new GTAOPass(scene, cam, 4, 4);gtao.normalMaterial.side=THREE.DoubleSide;gtao.normalMaterial.onBeforeCompile=s=>VITR.normaly(s);   // walls whose back faces out must hide what is behind them too
 gtao.updateGtaoMaterial({radius:0.9, distanceExponent:1.6, thickness:1.2, scale:1.0, samples:16, distanceFallOff:1.0, screenSpaceRadius:false});
@@ -431,7 +433,8 @@ const groups = {
   ao: {label:'Zastínění v koutech (AO)', color:null, on:true},
   vitr: {label:'Vítr', color:null, on:!KLID, fx:1},
   paprsky: {label:'Sluneční paprsky', color:null, on:!matchMedia('(pointer:coarse)').matches, fx:1},
-  castice: {label:'Pyl, listí a motýli', color:null, on:!KLID, fx:1}
+  castice: {label:'Pyl, listí, motýli a světlušky', color:null, on:!KLID, fx:1},
+  svetla: {label:'Večerní světla a oheň', color:null, on:true, fx:1}
 };
 
 function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(r.width,r.height);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();if(window.__wf)window.__wf();if(window.__ptCam)window.__ptCam();}
@@ -521,6 +524,7 @@ function apply(){for(const [k,g] of Object.entries(groups)){if(g.obj)g.obj.visib
 
 // sun position (NOAA approximation)
 function pragueOffset(d){const y=d.getFullYear();const last=(m)=>{const t=new Date(Date.UTC(y,m+1,0));return t.getUTCDate()-t.getUTCDay();};const s=Date.UTC(y,2,last(2),1),e=Date.UTC(y,9,last(9),1);const u=d.getTime();return (u>=s&&u<e)?2:1;}
+const DENM=new Map(),jenDen=m=>{DENM.set(m,m.emissiveIntensity);m.emissiveIntensity*=.05+.95*DENK;};   // materials with a slight glow of their own: only by day
 function sunPos(dateStr,hour){
   const [Y,M,D]=dateStr.split('-').map(Number);
   let utc=Date.UTC(Y,M-1,D,0,0)+hour*3600e3; const off=pragueOffset(new Date(utc)); utc-=off*3600e3;
@@ -532,7 +536,7 @@ function sunPos(dateStr,hour){
   const lat=LAT*Math.PI/180;
   const alt=Math.asin(Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(ha));
   const az=Math.atan2(-Math.sin(ha),Math.tan(dec)*Math.cos(lat)-Math.sin(lat)*Math.cos(ha));
-  return {alt, az:(az+2*Math.PI)%(2*Math.PI), off};
+  return {alt, az:(az+2*Math.PI)%(2*Math.PI), off, n, st:(gmst+LON)*Math.PI/180};
 }
 const dIn=document.getElementById('date'), hIn=document.getElementById('hour');
 const t=new Date(); dIn.value=`${t.getFullYear()}-06-21`;          // default: summer solstice (leafy trees, high sun)
@@ -540,6 +544,12 @@ const pr=document.getElementById('presets');
 const pres=[['21. 3.','03-21'],['21. 6.','06-21'],['21. 12.','12-21']];
 pr.innerHTML=pres.map(p=>`<button data-d="${p[1]}">${p[0]}</button>`).join('');
 pr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dIn.value=`${dIn.value.slice(0,4)||t.getFullYear()}-${b.dataset.d}`;upd();});
+// quick times of day: the sun's height decides when evening comes, so it fits every date
+const casVyska=d=>{let h=12;while(h<23.5&&sunPos(dIn.value,h).alt*180/Math.PI>d)h+=.25;return h;};
+const casy=document.getElementById('casy'),CASY={Den:()=>12.5,'Západ':()=>casVyska(5),'Večer':()=>casVyska(-5),Noc:()=>Math.max(casVyska(-13),21.5)};
+casy.innerHTML=Object.keys(CASY).map(k=>`<button type="button">${k}</button>`).join('');
+casy.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!dIn.value)return;hIn.value=CASY[b.textContent]();hIn.dispatchEvent(new Event('input',{bubbles:true}));hIn.dispatchEvent(new Event('change',{bubbles:true}));});
+const MESV=new THREE.Vector3(0,-1,0);let DENK=1;   // direction to the moon; DENK: 1 by day, 0 at night
 const dirs=['S','SV','V','JV','J','JZ','Z','SZ'];
 function upd(){
   if(!dIn.value)return;
@@ -550,15 +560,17 @@ function upd(){
   document.getElementById('sunalt').textContent=altd>0?`${altd.toFixed(0)}° nad obzorem`:'Slunce pod obzorem';
   document.getElementById('sunaz').textContent=altd>0?`azimut ${azd.toFixed(0)}° (${dirs[Math.round(azd/45)%8]})`:'';
   // ENU -> model (X=south, Y=up, Z=west); model is rotated ~5° vs. true north
-  const E=Math.sin(s.az)*Math.cos(s.alt), N=Math.cos(s.az)*Math.cos(s.alt), U=Math.sin(s.alt);
   const ux=-0.0892, uy=-0.9960;      // model +X in (E,N)
   const vx=-0.9960, vy=0.0892;       // model +Z in (E,N)
-  const v=new THREE.Vector3(E*ux+N*uy, U, E*vx+N*vy).normalize();
-  SUNV.copy(v); fitShadow(); sh.needsUpdate=true;
+  const smerM=(alt,az)=>{const E=Math.sin(az)*Math.cos(alt), N=Math.cos(az)*Math.cos(alt);return new THREE.Vector3(E*ux+N*uy, Math.sin(alt), E*vx+N*vy).normalize();};
+  const v=smerM(s.alt,s.az),ss=THREE.MathUtils.smoothstep;
+  {const m=mesicPos(s.n),ha=s.st-m.ra,lat=LAT*Math.PI/180,al=Math.asin(Math.sin(lat)*Math.sin(m.dec)+Math.cos(lat)*Math.cos(m.dec)*Math.cos(ha));MESV.copy(smerM(al,Math.atan2(-Math.sin(ha),Math.tan(m.dec)*Math.cos(lat)-Math.sin(lat)*Math.cos(ha))));}
+  const faze=(1-MESV.dot(v))/2,mesic=altd<-5&&MESV.y>.06?ss(MESV.y,.06,.25)*ss(-altd,5,10)*(.25+.75*faze):0;   // after dusk the light comes from the moon
+  SUNV.copy(mesic>0?MESV:v); fitShadow(); sh.needsUpdate=true;
   // low sun: weaker and warmer light (longer path through the atmosphere)
   const sa=Math.max(0,Math.sin(s.alt)), w=Math.max(0,1-sa/0.45);
-  sun.intensity=altd>0?3.6*Math.min(1,0.25+sa*1.6):0; sun.color.setRGB(1,0.95-0.22*w,0.88-0.45*w);
-  hemi.intensity=altd>0?0.15:0.35;
+  sun.intensity=altd>0?3.6*Math.min(1,0.25+sa*1.6)*ss(altd,-.5,2.5):mesic*.22; if(altd>0)sun.color.setRGB(1,0.95-0.22*w,0.88-0.45*w);else sun.color.setRGB(.62,.76,1);
+  DENK=ss(altd,-9,5); hemi.intensity=.05+.10*ss(altd,-9,4); VITR.uni.uDen.value=.06+.94*DENK; for(const [m,i] of DENM)m.emissiveIntensity=i*(.05+.95*DENK);
   PT.sunDir=v; PT.sunAlt=s.alt; if(PT.on)PT.env(); else skyEnvSoon();
 }
 dIn.addEventListener('input',upd); hIn.addEventListener('input',upd); upd();
@@ -705,10 +717,10 @@ function buildTrees(list){TREES=list;
   }
   CR.forEach((r,i)=>r[1]=i+1<CR.length?CR[i+1][0]:nv/4);
   const m=new THREE.MeshStandardMaterial({map:tex,vertexColors:true,alphaTest:0.5,side:THREE.DoubleSide,roughness:0.8,metalness:0});
-  m.onBeforeCompile=sh=>{VITR.listi(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replaceAll('normal *= faceDirection;',''))
+  m.onBeforeCompile=sh=>{VITR.listi(sh);sh.uniforms.uDen=VITR.uni.uDen;sh.fragmentShader='uniform float uDen;\n'+sh.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replaceAll('normal *= faceDirection;',''))
     // light passing through the leaves (translucency): back-lit leaves glow slightly yellow-green
     .replace('#include <alphatest_fragment>','{vec3 hp=normalize(vViewPosition);diffuseColor.a*=smoothstep(.04,.30,abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),hp)));}\n#include <alphatest_fragment>')   // větévky viděné z hrany se vynechají
-    .replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*vec3(0.9,1.0,0.55)*0.09;\n#include <opaque_fragment>');};
+    .replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*vec3(0.9,1.0,0.55)*0.09*uDen;\n#include <opaque_fragment>');};
   const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tex,alphaTest:0.5,side:THREE.DoubleSide});
   const bms=B.map((b,i)=>{if(!b.I.length)return null;const bt=barkTex(i);const bm=new THREE.MeshStandardMaterial({map:bt,vertexColors:true,roughness:0.95,metalness:0});bm.name='kura_'+KURA[i];
     const nm=normalFromMap(bt,0.8);if(nm){bm.normalMap=nm;bm.normalScale.set(1,1);}return bm;});
@@ -791,34 +803,42 @@ function makeEnv(){
 // ---- photorealistic mode: progressive GPU path tracing (three-gpu-pathtracer) ----
 function skyTexture(sd,alt,noDisc,W=1024,H=512){
   const d=new Float32Array(W*H*4);
-  const day=alt>0, warm=Math.max(0,1-Math.sin(Math.max(alt,0))/0.35);             // low sun -> warmer, dimmer
-  const zen=[0.16,0.33,0.78], hor=[0.72,0.80,0.90], gnd=[0.24,0.23,0.21];
+  const k=alt*180/Math.PI, ss=THREE.MathUtils.smoothstep, day=alt>0, warm=Math.max(0,1-Math.sin(Math.max(alt,0))/0.35);             // low sun -> warmer, dimmer
+  const gnd=[0.24,0.23,0.21];
+  // dusk: from sunset the sky darkens and turns blue, the glow stays low above the place where the sun went down, the night keeps a trace of city light
+  const mi=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t), a1=1-ss(k,-4,5), a2=1-ss(k,-14,-6);
+  const zen=mi(mi([0.16,0.33,0.78],[0.10,0.20,0.66],a1),[0.17,0.24,0.46],a2), hor=mi(mi([0.72,0.80,0.90],[0.50,0.58,0.82],a1),[0.50,0.49,0.56],a2);
+  const tw=ss(k,-13,-1)*(1-ss(k,1,8)), dg=ss(k,-5,3), sl=Math.hypot(sd.x,sd.z)||1, av=[0,0,0], ob=[0,0,0]; let aw=0, on=0;
   const sr=0.6*Math.PI/180, cr=Math.cos(sr), om=2*Math.PI*(1-cr);
   const sunE=day?3.2*Math.PI*Math.min(1,Math.sin(alt)/0.25+0.2):0;               // irradiance of the sun disc, relative to the sky
   const sc=[1.0,0.96-0.18*warm,0.90-0.42*warm], L=sunE/om;
-  const sky=day?1:0.08;
+  const sky=.11+.89*Math.pow(ss(k,-14,6),2.2), tws=tw*Math.pow(sky,.55);
   for(let j=0;j<H;j++){const th=((j+0.5)/H-0.5)*Math.PI, cy=Math.cos(th), y=Math.sin(th);
     for(let i=0;i<W;i++){const ph=((i+0.5)/W-0.5)*2*Math.PI, x=cy*Math.cos(ph), z=cy*Math.sin(ph);
       const mu=x*sd.x+y*sd.y+z*sd.z, o=(j*W+i)*4; let r,g,b;
       if(y>=0){const t=Math.pow(y,0.42); r=hor[0]+(zen[0]-hor[0])*t; g=hor[1]+(zen[1]-hor[1])*t; b=hor[2]+(zen[2]-hor[2])*t;
-        const glow=day?(0.55*Math.pow(Math.max(mu,0),6)+1.6*Math.pow(Math.max(mu,0),90)):0, hz=Math.pow(1-y,8)*0.25*warm;
-        r=(r+glow*sc[0]+hz)*sky; g=(g+glow*sc[1]+hz*0.6)*sky; b=(b+glow*sc[2]+hz*0.2)*sky;}
-      else {r=gnd[0]*sky; g=gnd[1]*sky; b=gnd[2]*sky;}
+        const glow=dg*(0.55*Math.pow(Math.max(mu,0),6)+1.6*Math.pow(Math.max(mu,0),90)), hz=Math.pow(1-y,8)*0.25*warm;
+        r=(r+glow*sc[0]+hz)*sky; g=(g+glow*sc[1]+hz*0.6)*sky; b=(b+glow*sc[2]+hz*0.2)*sky;
+        if(tws>.002){const ca=Math.max(0,(x*sd.x+z*sd.z)/(sl*cy+1e-6)), q=tws*Math.exp(-y*9)*(.10+.90*ca*ca*ca)*.85, p=tws*Math.exp(-y*3.4)*ca*ca*.30; r+=q*1.25+p*.9; g+=q*.50+p*.36; b+=q*.14+p*.46;}
+        const we=y*cy; av[0]+=r*we; av[1]+=g*we; av[2]+=b*we; aw+=we; if(y<.06){ob[0]+=r;ob[1]+=g;ob[2]+=b;on++;}}
+      else {const q=a1*.8;r=(gnd[0]+(hor[0]*.55-gnd[0])*q)*sky; g=(gnd[1]+(hor[1]*.55-gnd[1])*q)*sky; b=(gnd[2]+(hor[2]*.55-gnd[2])*q)*sky;}
       if(day&&mu>cr&&!noDisc){r+=L*sc[0]; g+=L*sc[1]; b+=L*sc[2];}
       d[o]=r; d[o+1]=g; d[o+2]=b; d[o+3]=1;}}
   const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat,THREE.FloatType);
-  t.mapping=THREE.EquirectangularReflectionMapping; t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearFilter; t.needsUpdate=true; return t;
+  t.userData={av:av.map(v=>v/aw),ob:ob.map(v=>v/on)}; t.mapping=THREE.EquirectangularReflectionMapping; t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearFilter; t.needsUpdate=true; return t;
 }
 // ---- raster mode: the same physically based sky lights the scene (IBL) and is the background ----
-var skyPM=null, skyT=null, skyBg=null;
+const AMB=new THREE.Color(.4,.45,.55),FXC=new THREE.Color();var skyPM=null, skyT=null, skyBg=null;
 function skyEnv(){ if(PT.on)return; skyT=null;
   if(!skyPM){skyPM=new THREE.PMREMGenerator(renderer);}
   const eq=skyTexture(PT.sunDir,PT.sunAlt,true,256,128); const rt=skyPM.fromEquirectangular(eq); eq.dispose();
   const bg=skyTexture(PT.sunDir,PT.sunAlt,true,1024,512);   // the disc is drawn separately (SLUNCE), in a texture it would be a rectangle
   const oldE=scene.environment, oldB=skyBg;
   scene.environment=rt.texture; scene.environment.userData.rt=rt; scene.background=bg; skyBg=bg;
-  scene.environmentIntensity=PT.sunAlt>0?0.45:0.25; scene.backgroundIntensity=1.0;
-  const hz=new THREE.Color().setRGB(0.70,0.78,0.88).multiplyScalar(PT.sunAlt>0?1:0.3); scene.fog.color.copy(hz);
+  const kk=PT.sunAlt*180/Math.PI,nk=1-THREE.MathUtils.smoothstep(kk,-10,2),{av,ob}=bg.userData;
+  scene.environmentIntensity=0.45+.1*nk; scene.backgroundIntensity=1.0; renderer.toneMappingExposure=0.8+.7*(1-THREE.MathUtils.smoothstep(kk,-8,2));   // the eye gets used to the dark
+  scene.fog.color.setRGB(0.70,0.78,0.88).lerp(FXC.setRGB(...ob),1-THREE.MathUtils.smoothstep(kk,0,6));
+  AMB.setRGB(...av).multiplyScalar(scene.environmentIntensity*.85).addScalar(hemi.intensity/Math.PI*.85);   // surrounding light on a white surface; the evening lamps read the colour of things from it
   if(oldE&&oldE.userData.rt)oldE.userData.rt.dispose(); if(oldB)oldB.dispose();}
 function skyEnvSoon(){ if(skyT)return; skyT=setTimeout(skyEnv,120); }
 const ptBtn=document.getElementById('ptBtn'), ptStat=document.getElementById('ptStat'), ptSave=document.getElementById('ptSave');
@@ -842,7 +862,7 @@ async function startPT(){
       p.renderScale=Math.min(1,1.5/renderer.getPixelRatio()); p.textureSize.set(2048,2048); PT.pt=p;}
     ptKeep.bg=scene.background; ptKeep.env=scene.environment; ptKeep.tm=renderer.toneMapping; ptKeep.ex=renderer.toneMappingExposure;
     if(scene.environment&&scene.environment.userData.rt){scene.environment.userData.rt.dispose();} if(skyBg){skyBg.dispose();skyBg=null;}
-    PT.on=true; btShow(false); sun.visible=false; hemi.visible=false;
+    PT.on=true; NOC.grp.visible=NOC.nebo.visible=CAST.grp.visible=SLUNCE.visible=false; btShow(false); sun.visible=false; hemi.visible=false;
     renderer.toneMapping=THREE.AgXToneMapping; renderer.toneMappingExposure=1.0;
     PT.env(); apply();
     ptBtn.textContent='Vypnout fotorealistický výpočet'; ptBtn.setAttribute('aria-pressed','true'); ptSave.disabled=false;
@@ -956,6 +976,7 @@ function prepCtxMesh(o,k){
     if(!textured&&!/^(detail|zahrada)/.test(mn)){m.metalness=0;m.roughness=1;}
     if(k==='terrain'&&m.map)antiTile(m,/trava|zemina|mlat|mulc|asfalt|vozovka|pas_zelene|pisek|tartan|hriste/.test(mn));
     if(k==='terrain'||k==='near')patchStudy(m);
+    if(mn.includes('fasada_okna'))NOC.fasada(m);
     if((k==='near'||k==='far')&&o.geometry.attributes.color){m.vertexColors=true;if(!textured){m.flatShading=true;m.color.set(0xffffff);}}
     if(/zivy_plot|tuje/.test(mn))listovka(m,/tuje/.test(mn)?14:3,/tuje/.test(mn)?1.5:1.25);
     if(/sklo|lampa|pletivo|sloupek/.test(mn)){m.envMapIntensity=mn.includes('okno_sklo')?0.6:mn.includes('sklo')?1.5:0.7;}
@@ -969,7 +990,7 @@ function prepHouseMesh(o){
   if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
   const m=o.material,nm=(m.name||o.name||'').toLowerCase();
   if(!m.userData.prep){m.userData.prep=1;m.side=THREE.DoubleSide;m.flatShading=nm.startsWith('ostatni');
-    if(nm.startsWith('svetlo_led')){m.emissive=m.color.clone();m.emissiveIntensity=0.7;}
+    if(nm.startsWith('svetlo_led')){m.emissive=m.color.clone();m.emissiveIntensity=0.7;jenDen(m);}
     patchStudy(m);
     if(/^(sklo|plech|kov|solar|vrata|okno|chrom|disk|svetlo|brzda|sklo_zrc)/.test(nm)){m.envMapIntensity=nm==='sklo'?0.7:nm.startsWith('sklo')?1.3:nm.startsWith('plech')?0.35:nm.startsWith('vrata')?0.15:0.8;}
     if(nm==='sklo'){m.transparent=true;m.opacity=0.55;m.depthWrite=false;}}
@@ -983,6 +1004,8 @@ function placeMesh(o,tileId,lo){   // shared by low detail (base) and detail til
   else{const k=ctxKind(o.name);prepCtxMesh(o,k);grp(k).add(o);}
   const t=LODM.tiles.get(tileId);if(t){(lo?t.lo:t.hi).push(o);if(key)t.keys.add(key);}
   posMesh(o);if(tileId==='dum'||/^(terrain|near)$/.test(ctxKind(o.name)))bvhAdd(o);}
+// window parts share one material per kind, so that they can light up in the evening
+const OKNOM=new Map();function oknaNoc(ms){NOC.priprav(ms);for(const o of ms){const d=o.userData.okno;if(!d)continue;const n=o.material.name+(o.userData.bk==='house'?'|d':'');if(!OKNOM.has(n)){NOC.okno(o.material,d);OKNOM.set(n,o.material);}o.material=OKNOM.get(n);}}
 const LOD_SHOW=PHONE?60:120,LOD_HIDE=PHONE?75:140;   // detail is drawn up to this distance (m); in between nothing changes, so it does not flicker
 function tileShow(t,hi){if(t.show===hi)return;t.show=hi;for(const o of t.lo)showMesh(o,!hi);if(t.hi)for(const o of t.hi)showMesh(o,hi);BT.dirty=true;}
 async function loadTile(t){
@@ -990,6 +1013,7 @@ async function loadTile(t){
   try{const g=await new Promise((res,rej)=>loader.load('modely/'+t.f,res,undefined,rej));
     const ms=[];g.scene.traverse(o=>{if(o.isMesh)ms.push(o);});t.hi=[];
     for(const o of ms)placeMesh(o,t.id,false);
+    oknaNoc(ms);
     btAddAll(t.hi);t.state='hi';t.seen=performance.now();t.show=null;tileShow(t,true);
     if(LODM.freeze||PT.on)dequantize();
   }catch(e){console.warn('dlaždice',t.id,e);t.state='lo';t.fail=(t.fail||0)+1;}
@@ -1055,6 +1079,7 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   groups.house.obj=new THREE.Group();scene.add(groups.house.obj);
   const ms=[];base.scene.traverse(o=>{if(o.isMesh)ms.push(o);});
   for(const o of ms){const ex=o.userData||{};placeMesh(o,ex.tile||'dum',true);}
+  oknaNoc(ms);
   for(const [key,files] of Object.entries(man.mats)){const m=LODM.mats.get(key);if(!m)continue;const nm=(m.name||'').toLowerCase();
     const r=RELIEF.find(([re])=>re.test(nm));LODM.tex.set(key,{mat:m,files,state:'lo',need:0,relief:r&&!files.normalMap?r[1]:0});}
   await Promise.all([LEAFIMG.decode().catch(()=>{}),BARKIMG.decode().catch(()=>{})]);groups.trees.obj=buildTrees(tl);scene.add(groups.trees.obj);if(dal)addFar(dal);
@@ -1063,11 +1088,12 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   await loadTile(LODM.tiles.get('dum'));
   addShadeCloth();
   if(zd){ZAH=vytvorZahony(THREE,zd,{near:PHONE?2.5:5,stred:PHONE?7:17,mobil:PHONE,vitr:VITR});scene.add(ZAH.grp);zahUI();garPlants();if(!PHONE)await ZAH.predem(nap,k=>barTo(0.55+0.05*k,'Sázím záhony…'));}
-  if(osoba){CLOVEK=osoba.scene;CLOVEK.name='clovek';CLOVEK.position.set(4.66,1.65,21.48);CLOVEK.rotation.y=Math.PI*.93;CLOVEK.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.raycast=()=>{};const m=o.material;m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.05;
+  if(osoba){CLOVEK=osoba.scene;CLOVEK.name='clovek';CLOVEK.position.set(4.66,1.65,21.48);CLOVEK.rotation.y=Math.PI*.93;CLOVEK.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.raycast=()=>{};const m=o.material;m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.05;jenDen(m);
         // the shadow map is redrawn only now and then: the moving figure looks up its light a bit towards the sun, so it never shades itself with an old pose
         m.onBeforeCompile=s=>{s.uniforms.uSl={value:SUNV};s.vertexShader='uniform vec3 uSl;\n'+s.vertexShader.replace('#include <shadowmap_vertex>','worldPosition.xyz+=uSl*.4;\n#include <shadowmap_vertex>');};}});scene.add(CLOVEK);
     if(osoba.animations.length){MIX=new THREE.AnimationMixer(osoba.scene);MIX.clipAction(osoba.animations[0]).play();MIX.setTime(3);}}   // člověk 175 cm na cestě v zahradě
   {const L=[];groups.house.obj.traverse(o=>{if(o.isMesh&&!o.userData.lo&&(o.material.name||'')==='trava')L.push(o);});TRAVA=L.length?vytvorTravnik(THREE,L,{mobil:PHONE,vitr:VITR}):null;if(TRAVA)scene.add(TRAVA.grp);}
+  NOC.postav({zem:freeGround});
   posInit();
   prepTextures(); leafVis(); apply();
   // detailed cars (owner's models): hero in front of the house, parked cars switch to detail near the camera
@@ -1289,7 +1315,7 @@ function addHero(cr,lvl='hi'){
     src.hero.traverse(o=>{if(!o.isMesh)return;const m=o.material;m.side=THREE.DoubleSide;o.receiveShadow=true;o.castShadow=!m.transparent;
       if(m.transparent)m.depthWrite=false;m.envMapIntensity=m.name==='auto_lak'?1.0:0.85;
       if(m.name==='auto_lak'&&m.isMeshPhysicalMaterial){m.clearcoat=1;m.clearcoatRoughness=0.05;}
-      if(/light_rear|E_Light/i.test(m.name)){m.emissive=m.color.clone();m.emissiveIntensity=0.25;}
+      if(/light_rear|E_Light/i.test(m.name)){m.emissive=m.color.clone();m.emissiveIntensity=0.25;jenDen(m);}
       patchStudy(m);});
     if(lvl==='lo')g.traverse(o=>{if(o.isMesh)o.userData.lo=true;});
     g.traverse(o=>{if(o.isMesh)o.userData.bk='house';});HERO[lvl]=g;groups.house.obj.add(g);heroAssign();if(BT.on){const L=[];g.traverse(o=>{if(o.isMesh)L.push(o);});btAddAll(L);}}}
@@ -1895,6 +1921,7 @@ function camGuard(){if(WALK||FLY||PT.on||RD||!groups.terrain.obj)return;const p=
 const BT={on:false,map:new Map(),ent:[],dirty:true,ver:0};
 const btTex=m=>!!(m.map||m.normalMap||m.roughnessMap||m.aoMap||m.alphaMap),btQ=v=>Math.round(v*5);
 function btKey(o){const m=o.material,k=o.userData.bk;if(o.isInstancedMesh||o.isBatchedMesh||!k||k==='lod2'||Array.isArray(m)||!m.isMeshStandardMaterial)return null;
+  if(m.userData.okn!==undefined)return k+'|'+(o.castShadow?1:0)+'|okno|'+m.uuid;
   const own=btTex(m)||(m.emissive&&m.emissive.getHex()!==0)||(m.isMeshPhysicalMaterial&&m.clearcoat>0);
   return k+'|'+(o.castShadow?1:0)+'|'+(own?m.uuid:['s',m.transparent?m.opacity.toFixed(2)+(m.depthWrite?1:0):0,m.polygonOffset?1:0,m.flatShading?1:0,m.side,btQ(m.roughness),btQ(m.metalness),btQ(m.envMapIntensity),m.userData.st?1:0,m.userData.listi?m.userData.listi.join('_'):0].join());}
 const _bm=new THREE.Matrix4(),_bn=new THREE.Matrix3(),_bv=new THREE.Vector3();
@@ -1907,12 +1934,13 @@ function btGeo(o,b){o.updateWorldMatrix(true,false);const g=o.geometry,P=g.attri
   if(b.uv){const U=g.attributes.uv,u=new Float32Array(n*2);if(U)for(let i=0;i<n;i++){u[2*i]=U.getX(i);u[2*i+1]=U.getY(i);}r.setAttribute('uv',new THREE.BufferAttribute(u,2));}
   if(b.col){const C=g.attributes.color,c=new Uint16Array(n*4).fill(65535),m=o.material,vc=C&&m.vertexColors,k=b.own?[1,1,1]:[m.color.r,m.color.g,m.color.b],f=v=>Math.max(0,Math.min(65535,Math.round(v*65535)));
     for(let i=0;i<n;i++){c[4*i]=f(k[0]*(vc?C.getX(i):1));c[4*i+1]=f(k[1]*(vc?C.getY(i):1));c[4*i+2]=f(k[2]*(vc?C.getZ(i):1));}r.setAttribute('color',new THREE.BufferAttribute(c,4,true));}
+  if(b.okn){const A=g.attributes.aO;r.setAttribute('aO',new THREE.BufferAttribute(A?new Float32Array(A.array):new Float32Array(n*3),3));}
   const I=g.index,m=I?I.count:n,ix=new Uint32Array(m),fl=M.determinant()<0;for(let i=0;i<m;i++){const j=fl?i-i%3+[0,2,1][i%3]:i;ix[i]=I?I.getX(j):j;}r.setIndex(new THREE.BufferAttribute(ix,1));return r;}
 function btBatch(o,key,nv,ni,nn){const m=o.material,own=!/^[a-z0-9]+\|\d\|s,/.test(key);let mat=m;
   if(!own){mat=m.clone();mat.userData={};mat.name='slouceno';mat.color.set(0xffffff);mat.vertexColors=true;if(m.userData.listi)listovka(mat,...m.userData.listi);if(m.userData.st)patchStudy(mat);}
   const bm=new THREE.BatchedMesh(nn,nv,ni,mat);bm.name=(o.userData.bk==='trees'?'stromy_':'')+'slouceno_'+(own?m.name:'barvy');bm.frustumCulled=false;bm.raycast=()=>{};bm.userData.lo=true;bm.castShadow=o.castShadow;bm.receiveShadow=o.receiveShadow;bm.matrixAutoUpdate=false;
   if(o.customDepthMaterial)bm.customDepthMaterial=o.customDepthMaterial;if(mat.transparent)bm.renderOrder=1;
-  const b={bm,key,own,uv:own&&btTex(m),col:!own||m.vertexColors,nv,ni,nn,uvn:0,uin:0,un:0,live:0};groups[o.userData.bk].obj.add(bm);BT.map.set(key,b);return b;}
+  const b={bm,key,own,okn:own&&!!m.userData.okn,uv:own&&btTex(m),col:!own||m.vertexColors,nv,ni,nn,uvn:0,uin:0,un:0,live:0};groups[o.userData.bk].obj.add(bm);BT.map.set(key,b);return b;}
 function btPut(o,b){const g=btGeo(o,b),v=g.attributes.position.count,i=g.index.count,bm=b.bm;
   if(b.uvn+v>b.nv||b.uin+i>b.ni){                                              // full: first close the gaps left by released tiles, then grow
     bm.optimize();b.uvn=bm._nextVertexStart;b.uin=bm._nextIndexStart;if(!b.live)b.uvn=b.uin=bm._nextVertexStart=bm._nextIndexStart=0;
@@ -1964,14 +1992,17 @@ const PAPR=vytvorPaprsky(THREE,{composer,renderPass,output:outPass,sun,cam,mobil
 const KVETY={m:-1,L:[]},kvetouci=()=>{if(!ZAH)return KVETY.L;const m=ZAH.mesic||0;if(KVETY.m!==m){KVETY.m=m;KVETY.L=[];for(const b of ZAH.beds)for(const [k,x,y,z] of b.rostliny){const d=DRUHY[k];if(d.kv&&!cibule(k)&&(!m||(m>=d.kv[0]&&m<=d.kv[1])))KVETY.L.push([x,y+d.h*.97,z]);}}return KVETY.L;};
 const LISTNATE={n:null,L:[]},listnate=()=>{if(LISTNATE.n!==TREES){LISTNATE.n=TREES;LISTNATE.L=TREES.filter(t=>t.h>2.5&&!/jehl|tuj|smrk|borov|tis/.test(t.sp+' '+(t.druh||'')));}return LISTNATE.L;};
 const CAST=vytvorCastice(THREE,{stin:PAPR.uniStin,stromy:listnate,kvety:kvetouci,mobil:PHONE});scene.add(CAST.grp);
+NOC=vytvorNoc(THREE,{output:outPass,stin:PAPR.uniStin,mobil:PHONE});NOC.grp.visible=false;scene.add(NOC.grp,NOC.nebo);
 const SLUNCE=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,uniforms:{b:{value:new THREE.Color()}},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform vec3 b;varying vec2 v;void main(){float r=length(v);float k=(1.-smoothstep(.058,.072,r))*7.+.55*exp(-r*r*60.)+.16*exp(-r*r*9.)*(1.-smoothstep(.7,1.,r));gl_FragColor=vec4(b*k,1.);}'}));SLUNCE.name='slunce';SLUNCE.raycast=()=>{};SLUNCE.frustumCulled=false;SLUNCE.renderOrder=-1;SLUNCE.scale.setScalar(2400*.19);scene.add(SLUNCE);
-const FX={t:performance.now(),c:new THREE.Color()};window.__v.FX={VITR,PAPR,CAST,get MIX(){return MIX;}};
-function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n;const v=groups.vitr.on&&!PT.on?+silaV.value:0,h=CG.h==null?0:CG.h,den=sun.visible&&SUNV.y>0?THREE.MathUtils.smoothstep(SUNV.y,.01,.12):0,ted=!SH.mode;
+const FX={t:performance.now(),c:new THREE.Color()};window.__v.FX={VITR,NOC,PAPR,CAST,get MIX(){return MIX;}};
+function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n;const v=groups.vitr.on&&!PT.on?+silaV.value:0,h=CG.h==null?0:CG.h,den=sun.visible&&PT.sunAlt>0?THREE.MathUtils.smoothstep(SUNV.y,.01,.12):0,ted=!SH.mode;
   VITR.tick(dt,v);SLUNCE.visible=!PT.on&&den>0;if(SLUNCE.visible){SLUNCE.position.copy(cam.position).addScaledVector(SUNV,2400);SLUNCE.quaternion.copy(cam.quaternion);SLUNCE.material.uniforms.b.value.copy(sun.color).multiplyScalar(den);}
   if(MIX&&CLOVEK&&CLOVEK.visible&&!KLID&&!PT.on&&CLOVEK.position.distanceToSquared(cam.position)<2500)MIX.update(dt);
   PAPR.stiny();PAPR.tick(groups.paprsky.on&&groups.shadows.on&&ted&&!PT.on&&QL.i<3?.017*(1+.6*(1-THREE.MathUtils.smoothstep(SUNV.y,.15,.6)))*den*(1-THREE.MathUtils.smoothstep(h,30,55)):0);
   CAST.grp.visible=groups.castice.on&&!PT.on&&ted&&h<40;
+  {const st=PT.sunAlt*180/Math.PI,n=groups.svetla.on&&!PT.on&&ted?1-THREE.MathUtils.smoothstep(st,-5,1.5):0;NOC.grp.visible=groups.svetla.on&&!PT.on&&cam.position.lengthSq()<48400;NOC.nebo.visible=!PT.on&&st<2;
+    NOC.tick(KLID?0:dt,{n,cam,hlb:n>.004?PAPR.hloubka():null,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),hod:+hIn.value,mes:new Date(dIn.value).getMonth()+1,stup:st,mv:MESV,sv:PT.sunDir,amb:AMB,mb:st<0&&groups.shadows.on?FX.c.copy(sun.color).multiplyScalar(sun.intensity/Math.PI):FX.c.setRGB(0,0,0),zap:groups.castice.on&&ted});}
   if(CAST.grp.visible)CAST.tick(dt,{cam,slunce:SUNV,barvaS:FX.c.copy(sun.color).multiplyScalar(sun.intensity),vitr:v,smer:VITR.uni.uVsmer.value,mes:ZAH&&ZAH.mesic||new Date(dIn.value).getMonth()+1,den,vyska:h,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))});}
 renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);farTick();if(CLOVEK)CLOVEK.visible=groups.house.on!==false&&CLOVEK.position.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick(); composer.render(); qlTick();}});
 resize();

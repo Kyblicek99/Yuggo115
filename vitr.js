@@ -1,7 +1,7 @@
 // Vítr: společný pohyb květin, trávy a listí. Všechno se řídí stejnými poryvy, které zahradou postupují po směru větru.
 // Posunuje se až hotová poloha na obrazovce (po project_vertex). Stíny se proto počítají z klidové polohy a neblikají.
 export function vytvorVitr(THREE){
-  const uni={uVcas:{value:0},uVsila:{value:0},uVsmer:{value:new THREE.Vector2(.94,.34)}};
+  const uni={uDen:{value:1},uVcas:{value:0},uVsila:{value:0},uVsmer:{value:new THREE.Vector2(.94,.34)}};
   const glsl=`uniform float uVcas,uVsila;uniform vec2 uVsmer;
 float vH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float vN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(vH(i),vH(i+vec2(1.,0.)),f.x),mix(vH(i+vec2(0.,1.)),vH(i+vec2(1.,1.)),f.x),f.y);}

@@ -36,7 +36,7 @@ ${vitr?'{float gq=vPoryv(gw)*uVsila;gp.xz+=uVsmer*gh*gb*gb*gq*(.22+.16*sin(uVcas
 vec3 objectNormal=normalize(vec3(gd2.x*.45*gl*gb,1.,gd2.y*.45*gl*gb)+normalize(gv)*.12);
 float gn=gN(gw*1.7)*.6+gN(gw*6.)*.4;vec3 gt=mix(vec3(.082,.150,.040),vec3(.105,.182,.074),step(.7,g2));gt*=.78+.5*gn;gt=mix(gt,vec3(.36,.31,.14),step(.965,g1)*.75);vT=gt*mix(mix(1.,.34,gf),1.28,pow(gb,.8));`)
         .replace('#include <begin_vertex>','vec3 transformed=gp;');
-      s.fragmentShader='varying vec3 vT;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vT;').replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*.10;\n#include <opaque_fragment>');};
+      s.uniforms.uDen=vitr?vitr.uni.uDen:{value:1};s.fragmentShader='varying vec3 vT;uniform float uDen;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vT;').replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*.10*uDen;\n#include <opaque_fragment>');};
     m.customProgramCacheKey=()=>'travnik'+(near?1:0);
     const o=new THREE.Mesh(g,m);o.name='travnik3d';o.frustumCulled=false;o.receiveShadow=true;o.castShadow=false;o.matrixAutoUpdate=false;o.raycast=()=>{};o.userData.lo=true;return {o,g,A,max,near:r0-S,far:r3+S};};
   const R=mobil?[ring(420,true,-2,-1,1.8,2.6,60),ring(210,false,1.8,2.6,4.2,7,260)]:[ring(1500,true,-2,-1,3,4.4,140),ring(640,false,3,4.4,9,15,900)];

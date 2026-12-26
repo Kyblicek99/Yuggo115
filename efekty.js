@@ -1,7 +1,7 @@
 // Prostředí zahrady: sluneční paprsky ve vzduchu, pyl a prach ve světle, padající listí a motýli.
 // Paprsky a částice čtou stejnou mapu stínů jako zbytek scény, takže světlo prochází přesně tam, kde ho pustí koruny a dům.
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
-const STIN=`#include <packing>
+export const STIN=`#include <packing>
 uniform sampler2D uStin;uniform mat4 uStinM;
 float svetlo(vec3 p){vec4 c=uStinM*vec4(p,1.);vec2 e=smoothstep(vec2(0.),vec2(.04),c.xy)*smoothstep(vec2(0.),vec2(.04),1.-c.xy);if(c.z>1.||e.x*e.y<=0.)return 1.;
 return mix(1.,step(c.z-.0004,unpackRGBAToDepth(texture2D(uStin,c.xy))),e.x*e.y);}
@@ -28,8 +28,9 @@ void main(){vec4 c=texture2D(t,vUv);vec3 s=vec3(0.);float w=0.;for(int y=-2;y<=2
   let mam=false;const hloubka=()=>{mam=true;for(const r of [composer.renderTarget1,composer.renderTarget2]){r.dispose();r.depthTexture=new THREE.DepthTexture(r.width,r.height,THREE.UnsignedIntType);}};
   const Z={sila:0,uniStin:{uStin:{value:bila},uStinM:{value:new THREE.Matrix4()}},
     stiny(){const s=sun.shadow,t=s.map&&s.map.texture;Z.uniStin.uStin.value=t&&sun.castShadow?t:bila;Z.uniStin.uStinM.value=s.matrix;return !!t;},
+    hloubka(){if(!mam)hloubka();return composer.readBuffer.depthTexture;},
     tick(sila){Z.sila=sila>0&&sun.shadow.map?sila:0;if(Z.sila&&!mam)hloubka();if(!Z.sila)om.uniforms.tPaprsky.value=black;}};
-  const rp=renderPass.render.bind(renderPass);renderPass.render=function(re,wb,rb,...a){rp(re,wb,rb,...a);if(!Z.sila||!sun.shadow.map||!rb.depthTexture)return;
+  const rp=renderPass.render.bind(renderPass);renderPass.render=function(re,wb,rb,...a){rp(re,wb,rb,...a);if(om.uniforms.tHl)om.uniforms.tHl.value=rb.depthTexture||null;if(!Z.sila||!sun.shadow.map||!rb.depthTexture)return;
     const w=Math.max(4,Math.round(Math.min(rb.width/2,mobil?420:960))),h=Math.max(4,Math.round(w*rb.height/rb.width));if(A.width!==w||A.height!==h){A.setSize(w,h);B.setSize(w,h);F.uniforms.px.value.set(1/w,1/h);}
     const u=M.uniforms;u.tHloub.value=rb.depthTexture;u.uStin.value=sun.shadow.map.texture;u.uStinM.value=sun.shadow.matrix;u.uPI.value.copy(cam.projectionMatrixInverse);u.uW.value.copy(cam.matrixWorld);u.uS.value.copy(sun.position).sub(sun.target.position).normalize();u.uB.value.copy(sun.color).multiplyScalar(sun.intensity);u.uSila.value=Z.sila;u.uCas.value=performance.now()/1000%3600;
     const ac=re.autoClear;re.autoClear=false;q.material=M;re.setRenderTarget(A);q.render(re);q.material=F;re.setRenderTarget(B);q.render(re);re.autoClear=ac;om.uniforms.tPaprsky.value=B.texture;};

@@ -53,3 +53,4 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Květiny, stromy a objekty typu lavička má jít posunout přímo v prohlížeči.
 - Bříza himálajská je vícekmenná.
 - Zadní hranice pozemku je šikmá.
+- Zahrada a dům mají být vidět i večer: světla v oknech, na terase a podél cesty, oheň v ohništi, světlušky.

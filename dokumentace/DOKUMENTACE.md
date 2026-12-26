@@ -118,7 +118,16 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 - `efekty.js`, `vytvorCastice`: pyl kolem kamery, listí z listnatých stromů do 38 m a motýli, kteří létají jen mezi rostlinami, co ten měsíc kvetou.
 - Všechno řídí `fxTick()` v `index.html`. Přepínače jsou ve Vrstvách (`vitr`, `paprsky`, `castice`), u nich `fx:1` znamená, že se kvůli nim nepřekládají materiály.
 
+### Večer a noc
+- `noc.js`, `vytvorNoc`: lampy nejsou světla three.js. V posledním průchodu se z hloubky spočítá místo a sklon povrchu, z jeho barvy v nočním šeru (`AMB`, měsíc) jeho odstín a přičte se světlo nejbližších lamp: 26 na počítači, 12 na telefonu. Ve dne se nic nepočítá a materiály se nepřekládají.
+- Čas: posuvník do 23:45. Tlačítka Den, Západ, Večer a Noc hledají čas podle výšky slunce, takže platí pro každé datum. `skyTexture` tmavne plynule od 6° nad obzorem do 14° pod ním, po setmění svítí měsíc ve správné poloze a fázi (`mesicPos`, přesnost asi 1°).
+- Okna: `priprav` dá každé tabuli střed a náhodné číslo (atribut `aO`), podle kterého svítí nebo je tma a jaká je místnost. Místnost za sklem je vymyšlená a počítá se v shaderu, skutečný interiér v repozitáři není. Vzdálené domy svítí přes texturu `fasada_okna`. Podíl rozsvícených oken klesá s hodinou (`uPodil`).
+- Zahrada: sloupky u cesty, žárovky pod pergolou, světlo pod balkonem a nad garáží, oheň v ohništi. Polohy jsou v `postav`. Je to návrh, ne projekt. Vypíná se ve Vrstvách (Večerní světla a oheň).
+- Světlušky létají v červnu a červenci po soumraku, patří k vrstvě částic.
+- Vlastní svit listí, květin a postavy se v noci tlumí společnou hodnotou `uDen`.
+
 ## Známá omezení
+- Lampy nevrhají stíny, světlo projde i tenkou stěnou v dosahu. Fotorealistický výpočet lampy, oheň ani rozsvícená okna neukazuje.
 - Zkoušeno jen v automatickém prohlížeči bez grafické karty; plynulost na konkrétním počítači a mobilu ověřená není.
 - U části stromů je zdrojem jen model povrchu, druh pak není určený. Modely trvalek jsou vytvořené podle fotek a údajů o odrůdách, skutečná rostlina se bude lišit.
 

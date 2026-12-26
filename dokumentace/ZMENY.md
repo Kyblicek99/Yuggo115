@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.12 · 26. 12. 2026
+### Přidáno
+- Večerní osvětlení: rozsvícená okna domu i okolí, sloupky podél cesty, žárovky pod pergolou, světlo pod balkonem a nad garáží, oheň v ohništi a pouliční lampy. Svítidla na zahradě jsou návrh, vypínají se ve Vrstvách (Večerní světla a oheň).
+- Soumrak a noc: obloha po západu plynule tmavne, vyjdou hvězdy a měsíc ve skutečné poloze a fázi.
+- Světlušky v červnu a červenci po setmění.
+- V kartě Slunce a stíny jsou tlačítka Den, Západ, Večer a Noc. Čas jde nastavit až do 23:45.
+
+### Změněno
+- Po západu slunce se obraz přizpůsobí tmě a květiny, listí ani postava už v noci samy nesvítí.
+
 ## 1.0.11 · 26. 12. 2026
 ### Přidáno
 - Postava v zahradě má klidovou animaci: přenáší váhu, dýchá a rozhlíží se. Pohyb pochází ze záznamu skutečného člověka.
