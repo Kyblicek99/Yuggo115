@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.8 · 26. 12. 2026
+### Změněno
+- Přepracované úrovně detailu, aby se model při oddálení nesekal. Sítě se stejným materiálem se kreslí společně: z 500 m je to asi 165 kreslení na snímek místo 6 900.
+- Detail okolí se kreslí jen do 120–140 m (telefon 60–75 m), detail domu do 100–115 m. Dřív zůstával zapnutý i z velké výšky.
+- Auta mají čtvrtou, nejjednodušší úroveň. Zdálky proto nemizí, jen se zjednoduší. Vzdálené keře se kreslí najednou.
+- Stíny se počítají znovu jen při změně, zastínění v koutech se nad 55 m vypne.
+- Během rychlého pohybu kamery se nic nenačítá, detaily se doplní po zastavení.
+- Když je počítač nebo telefon pomalý, sníží se samo rozlišení obrazu a při dostatku výkonu se vrátí.
+
+
 ## 1.0.7 · 26. 12. 2026
 ### Přidáno
 - Květinu, strom z okolí do 150 m, lavičku, koš, kontejner, herní prvek nebo ohniště jde posunout: klik na věc, Posunout, klik na nové místo nebo šipky po 10 cm. Přesun zůstane uložený a odešle se jako hlášení (#119).

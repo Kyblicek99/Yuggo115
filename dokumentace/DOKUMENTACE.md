@@ -29,6 +29,7 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | Co | Kde v kódu |
 |---|---|
 | načítání dlaždic a textur podle záběru | `LODM`, `lodTick` |
+| kreslení v dávkách, stíny, rozlišení | `BT` a `bt*`, `shadowTick`, `aoTick`, `QL` a `ql*` |
 | úvodní načítání | blok `// ---- start ----`; `LODM.start` = běží úvodní obrazovka, `LODM.wait` = kolik detailů zbývá |
 | hlavní nabídka a její okna | `#menu`, `#cards`, `menuOpen`, `menuCard` |
 | připravené pohledy | pole `views` (poslední položka `1` = pohled chodce) |
@@ -71,7 +72,15 @@ Když stav změníš tlačítkem na kartě Testování, má tvoje změna předno
 
 ## Úprava modelu
 Vstupní data, skripty a celý postup sestavení jsou ve složce [`zdroje/`](../zdroje/README.md).
-Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/`; zjednodušená auta `carlo.mjs`.
+Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/`; zjednodušená auta `carlo.mjs`, nejvzdálenější úroveň aut `automin.mjs`.
+
+### Úrovně detailu a kreslení
+- Každá síť z `modely/` zůstává ve scéně ve vrstvě `SRC`: nekreslí se, ale používá ji klikání, kolize, posouvání a studie stínů. Kreslí se jen dávky (`THREE.BatchedMesh`), jedna na materiál. Barevné materiály bez textury sdílejí jednu dávku a barvu mají ve vrcholech.
+- Viditelnost se řídí na zdrojových sítích (`showMesh`, `tileShow`), `btSync` ji každý snímek přenese do dávek. Po změně tvaru sítě zavolat `btMove`, novou síť přidat přes `btAdd`.
+- Materiál bez textury se po spuštění už nesmí měnit přímo, barva je v dávce zkopírovaná.
+- Vzdálenosti: `LOD_SHOW`/`LOD_HIDE` (okolí), `PARK_NEAR`/`PARK_LO` (auta), `lod.addLevel` (stromy), `farTick` (keře a vzdálené stromy).
+- Stíny se samy nepřekreslují (`sh.autoUpdate = false`). O překreslení si říká `shadowTick`, případně `sh.needsUpdate = true`.
+- Při měření a pořizování obrázků vypnout automatické rozlišení: `__v.QL.lock = true`.
 
 ## Okolí
 - `modely/zelen_dal.json`: `stromy` [x, y, z, výška, poloměr, typ, druh] a `kere` [x, y, z, výška, poloměr]. Kreslí je `addFar` v `index.html` z tvarů blízkých stromů.

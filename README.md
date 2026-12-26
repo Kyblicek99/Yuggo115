@@ -26,7 +26,7 @@ a otevři http://localhost:8000.
 | `modely/dlazdice/*.glb` | detail okolí po dlaždicích 50 × 50 m (terén, ulice, budovy, ploty, keře) |
 | `modely/textury/*.webp` | textury v plném rozlišení |
 | `modely/lod.json` | seznam dlaždic s jejich rozsahem a seznam textur k materiálům |
-| `modely/auta_lo.glb`, `modely/auta.glb` | auta v jednoduché a detailní verzi |
+| `modely/auta_min.glb`, `modely/auta_lo.glb`, `modely/auta.glb` | auta pro dálku, střední vzdálenost a zblízka |
 | `modely/stromy.json` | stromy podle pasportu zeleně Brna (stromy se generují v prohlížeči) |
 | `modely/oslun_zahrady.json` | předpočítané oslunění zahrady |
 | `modely/zelen_dal.json`, `modely/auta_dal.json` | vzdálené stromy a keře, auta v okolních ulicích |
@@ -41,7 +41,7 @@ a otevři http://localhost:8000.
 ## Jak se model načítá
 1. Úvodní obrazovka zmizí, až je načtený dům, okolí do 110 m v detailu (na telefonu jen to, co je v záběru), textury
    a detailní auta, a až je scéna připravená na grafické kartě. Na detaily čeká nejvýš 60 s, zbytek se dočte potom.
-2. Potom prohlížeč čtyřikrát za vteřinu zjistí, které dlaždice jsou v záběru do 150 m nebo blíž než 110 m (telefon 40 m),
+2. Potom prohlížeč čtyřikrát za vteřinu zjistí, které dlaždice jsou v záběru do 120 m nebo blíž než 110 m (telefon 40 m),
    a dočte jejich detail. Textury v plném rozlišení se dočítají jen pro materiály, které jsou v záběru do 70 m.
 3. Co se 2 minuty nepoužije (na telefonu 20 s), prohlížeč z paměti uvolní a vrátí hrubou verzi.
 4. Stromy mají tři úrovně (detail do 45 m, zjednodušená koruna, z dálky jen listí), zaparkovaná auta

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.7">
+<meta name="version" content="1.0.8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -364,7 +364,7 @@ addEventListener('error',e=>errLog(e.message?`${e.message} (${(e.filename||'').s
 addEventListener('unhandledrejection',e=>errLog(e.reason&&e.reason.message||e.reason));
 for(const k of ['warn','error']){const o=console[k].bind(console);console[k]=(...a)=>{errLog(k+': '+a.map(v=>v&&v.message||(v&&typeof v==='object'?v.type||JSON.stringify(v):v)).join(' '));o(...a);};}
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));   // later driven by QL (automatic resolution)
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.8;
@@ -393,14 +393,17 @@ const hemi = new THREE.HemisphereLight(0xf2f6fb, 0x8d8a7c, 0.15); scene.add(hemi
 const sun = new THREE.DirectionalLight(0xfff3e0, 3.0);
 sun.castShadow = true;
 const sh = sun.shadow; sh.mapSize.set(4096, 4096); sh.bias = -0.0002; sh.normalBias = 0.03;
+sh.autoUpdate = false; sh.needsUpdate = true;   // drawn again only when something changed (shadowTick)
 Object.assign(sh.camera, {left:-70, right:70, top:70, bottom:-70, near:1, far:900});
 const SUNV = new THREE.Vector3(0,1,0);
 // the shadow map follows the view: a tight frustum around what the camera looks at keeps shadow edges sharp
 let shR = 0;
+const SHR=[22,28,35,44,55,69,86,108,136,170];
 function fitShadow(){
   const d = cam.position.distanceTo(ctl.target);
-  const R = Math.min(170, Math.max(22, Math.ceil(d * 1.15 / 4) * 4));
-  const tx = Math.round(ctl.target.x / 2) * 2, tz = Math.round(ctl.target.z / 2) * 2;
+  // steps of a quarter: while zooming the shadows are drawn again only a few times, not in every frame
+  const R = SHR.find(r => r >= d * 1.05) || 170, q = Math.max(2, R / 14);
+  const tx = Math.round(ctl.target.x / q) * q, tz = Math.round(ctl.target.z / q) * q;
   if (R !== shR){ shR = R; Object.assign(sh.camera, {left:-R, right:R, top:R, bottom:-R}); sh.camera.updateProjectionMatrix(); sh.normalBias = 0.02 + R / 4096 * 1.5; }
   target.position.set(tx, 0, tz); sun.position.copy(target.position).addScaledVector(SUNV, 400); target.updateMatrixWorld();
 }
@@ -437,7 +440,8 @@ const views = [
   ['Chodec v zahradě', [4.6,0,30], [4.3,6.5,9], 1],
   ['Zahrada od plotu', [7.6,0,44], [4.3,6,9], 1]
 ];
-const _dr=new THREE.Raycaster();
+const SRC=5,newRay=()=>{const r=new THREE.Raycaster();r.layers.enable(SRC);return r;};   // layer of meshes that are drawn in batches: rays still meet them
+const _dr=newRay();
 function groundAt(x,z){const objs=['terrain','near','house'].map(k=>groups[k].obj).filter(Boolean);if(!objs.length)return null;
   _dr.set(new THREE.Vector3(x,200,z),new THREE.Vector3(0,-1,0));const h=_dr.intersectObjects(objs,true).find(h=>!/zelen|clovek|auto|strom/i.test(h.object.name+(h.object.material.name||'')));return h?h.point.y:null;}
 const vb = document.getElementById('views');
@@ -462,7 +466,7 @@ function walk(on,pos,dir){if(FLY){FLY=null;if(!on&&!WALK){cam.fov=50;cam.updateP
   else if(WALK){WALK=false;const d=new THREE.Vector3();cam.getWorldDirection(d);ctl.target.copy(cam.position).addScaledVector(d,8);ctl.enabled=true;
     if(document.pointerLockElement)document.exitPointerLock();if(cam.fov!==50){cam.fov=50;cam.updateProjectionMatrix();}ctl.update();}
   if(WALK!==WS.lite){WS.lite=WALK;gtao.enabled=WALK?false:groups.ao.on;                 // light rendering while walking (owner: heavy load)
-    renderer.setPixelRatio(WALK?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,2));resize();}
+    qlSet();}
   if(WALK!==document.body.classList.contains('walking'))wkOpen(WALK);
   document.body.classList.toggle('walking',WALK);
   wkMenu.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed','false'));}
@@ -539,7 +543,7 @@ function upd(){
   const ux=-0.0892, uy=-0.9960;      // model +X in (E,N)
   const vx=-0.9960, vy=0.0892;       // model +Z in (E,N)
   const v=new THREE.Vector3(E*ux+N*uy, U, E*vx+N*vy).normalize();
-  SUNV.copy(v); fitShadow();
+  SUNV.copy(v); fitShadow(); sh.needsUpdate=true;
   // low sun: weaker and warmer light (longer path through the atmosphere)
   const sa=Math.max(0,Math.sin(s.alt)), w=Math.max(0,1-sa/0.45);
   sun.intensity=altd>0?3.6*Math.min(1,0.25+sa*1.6):0; sun.color.setRGB(1,0.95-0.22*w,0.88-0.45*w);
@@ -762,7 +766,7 @@ function buildTrees(list){TREES=list;
       lod.addLevel(g,lo?(PHONE?45:75):0,0.1);}
     {const g=new THREE.Group(),lm0=loLeaf;if(lm0){const lm=new THREE.Mesh(lm0.geometry,m);lm.name='stromy_listi_lo2';lm.customDepthMaterial=dm;lm.castShadow=true;lm.receiveShadow=true;lm.userData.lo=true;g.add(lm);leafMeshes.push(lm);}
       lod.addLevel(g,130,0.1);}
-    grp.add(lod);}
+    lod.traverse(o=>{if(o.isMesh&&o.userData.lo)o.userData.bk='trees';});grp.add(lod);}
   const lv={_v:true,get visible(){return this._v;},set visible(v){this._v=v;leafMeshes.forEach(o=>o.visible=v);}};
   grp.userData.cards=cards;grp.userData.leaves=lv;
   // building blocks for distant trees and shrubs (addFar): leaves and wood of one tree around its foot
@@ -793,10 +797,13 @@ function addFar(d){const g=groups.trees.obj,K=g.userData.casti,L=TREES,grp=new T
   const gh=K.card(26),gl=K.card(9),by={};for(const k of d.kere){const id=Math.floor(k[0]/60)+'_'+Math.floor(k[2]/60);(by[id]=by[id]||[]).push(k);}
   for(const L2 of Object.values(by)){const im=new THREE.InstancedMesh(gl,K.m,L2.length);im.name='kere_dal';let X=0,Z=0;L2.forEach((k,i)=>{X+=k[0]/L2.length;Z+=k[2]/L2.length;const r=k[4]*1.15;im.setMatrixAt(i,mx.compose(p.set(k[0],k[1]-.05,k[2]),q.setFromAxisAngle(Y,R()*6.283),s.set(r*(.9+R()*.25),k[3]*(.92+R()*.16),r*(.9+R()*.25))));const w=R(),l=.72+R()*.34;im.setColorAt(i,col.setRGB(l*(.82+w*.3),l*(.94+w*.08),l*(.72+R()*.3)));});
     im.computeBoundingSphere();im.customDepthMaterial=K.dm;im.castShadow=im.receiveShadow=true;im.userData.lo=true;im.raycast=()=>{};K.leafMeshes.push(im);grp.add(im);DAL.K.push({im,x:X,z:Z,gh,gl});}
+  {const im=new THREE.InstancedMesh(gl,K.m,d.kere.length);im.name='kere_dal_vse';im.count=0;im.frustumCulled=false;im.customDepthMaterial=K.dm;im.castShadow=im.receiveShadow=true;im.userData.lo=true;im.raycast=()=>{};
+    im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(d.kere.length*3),3);K.leafMeshes.push(im);grp.add(im);DAL.Kall=im;}
   g.add(grp);farTick(true);}
-function farTick(force){if(!DAL.grp)return;const p=cam.position;if(!force&&Math.hypot(p.x-DAL.px,p.z-DAL.pz)<6)return;DAL.px=p.x;DAL.pz=p.z;const rn=PHONE?45:75;
+function farTick(force){if(!DAL.grp)return;const p=cam.position;if(!force&&Math.hypot(p.x-DAL.px,p.y-(DAL.py||0),p.z-DAL.pz)<6)return;DAL.px=p.x;DAL.py=p.y;DAL.pz=p.z;const rn=PHONE?45:75;
   for(const G of DAL.T){const nI=[],fI=[];for(const i of G.I)(Math.hypot(i.t[0]-p.x,i.t[2]-p.z)<rn?nI:fI).push(i);for(const [A,ims] of [[nI,G.near],[fI,G.far]])for(const im of ims){if(!im)continue;A.forEach((i,j)=>{im.setMatrixAt(j,i.m);im.setColorAt(j,i.c);});im.count=A.length;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.boundingSphere=null;}}
-  for(const k of DAL.K){const dd=Math.hypot(k.x-p.x,k.z-p.z);k.im.geometry=dd<(PHONE?0:75)?k.gh:k.gl;k.im.userData.pryc=PHONE&&dd>120;k.im.count=k.im.userData.pryc?0:k.im.instanceMatrix.count;}}
+  let sig='';for(const k of DAL.K){const dd=Math.hypot(k.x-p.x,p.y-20,k.z-p.z);k.st=dd<(PHONE?0:75)?1:PHONE&&dd>200?2:0;sig+=k.st;if(k.st===1)k.im.geometry=k.gh;k.im.count=k.st===1?k.im.instanceMatrix.count:0;}
+  if(sig!==DAL.sig){DAL.sig=sig;const A=DAL.Kall;let n=0;for(const k of DAL.K){if(k.st)continue;A.instanceMatrix.array.set(k.im.instanceMatrix.array,n*16);A.instanceColor.array.set(k.im.instanceColor.array,n*3);n+=k.im.instanceMatrix.count;}A.count=n;A.instanceMatrix.needsUpdate=true;A.instanceColor.needsUpdate=true;}}
 
 
 function makeEnv(){
@@ -845,7 +852,7 @@ const ptBtn=document.getElementById('ptBtn'), ptStat=document.getElementById('pt
 const ptKeep={};
 PT.env=()=>{const old=scene.environment; const t=skyTexture(PT.sunDir,PT.sunAlt); scene.environment=t; scene.background=t; if(PT.pt)PT.pt.updateEnvironment(); if(old&&old.isDataTexture&&old!==t)old.dispose();};
 function dequantize(){                       // path tracer needs plain float attributes (the models are stored quantized)
-  scene.traverse(o=>{if(!o.isMesh||o.userData.deq)return; o.userData.deq=true; const g=o.geometry;
+  scene.traverse(o=>{if(!o.isMesh||o.userData.deq||o.isBatchedMesh)return; o.userData.deq=true; const g=o.geometry;
     for(const [n,a] of Object.entries(g.attributes)){ if(!a.normalized&&a.array instanceof Float32Array&&!a.isInterleavedBufferAttribute)continue;
       const k=a.itemSize, f=new Float32Array(a.count*k), get=['getX','getY','getZ','getW'];
       for(let i=0;i<a.count;i++)for(let c=0;c<k;c++)f[i*k+c]=a[get[c]](i);
@@ -862,7 +869,7 @@ async function startPT(){
       p.renderScale=Math.min(1,1.5/renderer.getPixelRatio()); p.textureSize.set(2048,2048); PT.pt=p;}
     ptKeep.bg=scene.background; ptKeep.env=scene.environment; ptKeep.tm=renderer.toneMapping; ptKeep.ex=renderer.toneMappingExposure;
     if(scene.environment&&scene.environment.userData.rt){scene.environment.userData.rt.dispose();} if(skyBg){skyBg.dispose();skyBg=null;}
-    PT.on=true; sun.visible=false; hemi.visible=false;
+    PT.on=true; btShow(false); sun.visible=false; hemi.visible=false;
     renderer.toneMapping=THREE.AgXToneMapping; renderer.toneMappingExposure=1.0;
     PT.env(); apply();
     ptBtn.textContent='Vypnout fotorealistický výpočet'; ptBtn.setAttribute('aria-pressed','true'); ptSave.disabled=false;
@@ -870,7 +877,7 @@ async function startPT(){
   ptBtn.disabled=false;
 }
 function stopPT(){LODM.freeze=false;
-  PT.on=false; sun.visible=true; hemi.visible=true;
+  PT.on=false; btShow(true); sun.visible=true; hemi.visible=true;
   if('bg' in ptKeep){const e=scene.environment; if(e&&e.isDataTexture)e.dispose(); renderer.toneMapping=ptKeep.tm; renderer.toneMappingExposure=ptKeep.ex; skyBg=null; skyEnv();}
   apply(); ptBtn.textContent='Zapnout fotorealistický výpočet'; ptBtn.setAttribute('aria-pressed','false'); ptSave.disabled=true;
 }
@@ -955,8 +962,8 @@ const parse=b=>new Promise((res,rej)=>loader.parse(b,'',res,rej));
 const LODM={frR:new Set(),man:null,tiles:new Map(),mats:new Map(),tex:new Map(),busy:0,tbusy:0,start:true,wait:0,freeze:false,fr:new THREE.Frustum(),pm:new THREE.Matrix4(),last:0,carsHi:null};
 // a computer gets the whole neighbourhood before the curtain lifts and keeps it (#104); a phone only what is in view
 const PHONE=matchMedia('(pointer:coarse)').matches;
-const LOD_NEAR=PHONE?40:110, LOD_VIEW=150, TEX_NEAR=70, KEEP_MS=PHONE?20000:120000;
-const showMesh=(o,v)=>{o.visible=v;if(v)o.layers.enable(0);else o.layers.disable(0);};   // hidden meshes are skipped by raycasts too
+const LOD_NEAR=PHONE?40:110, LOD_VIEW=PHONE?60:120, TEX_NEAR=70, KEEP_MS=PHONE?20000:120000;
+const showMesh=(o,v)=>{o.visible=v;const l=o.userData.bt?SRC:0;if(v)o.layers.enable(l);else o.layers.disable(l);};   // hidden meshes are skipped by raycasts too
 const ctxKind=n=>{n=n.toLowerCase();return n.includes('lod2')?'lod2':(n.includes('teren')||n.includes('ulice'))?'terrain':n.includes('stromy')?'trees':n.includes('far')?'far':'near';};
 // ground textures: second, rotated and larger sample breaks the repetition, far away the pattern fades to its mean colour
 function antiTile(m,mix){m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`
@@ -990,23 +997,25 @@ const grp=k=>{const g=groups[k];if(!g.obj){g.obj=new THREE.Group();scene.add(g.o
 function placeMesh(o,tileId,lo){   // shared by low detail (base) and detail tiles
   const key=o.material&&o.material.userData.lodKey;
   if(key){const m=LODM.mats.get(key);if(m&&m!==o.material){o.material.dispose();o.material=m;}else if(!m)LODM.mats.set(key,o.material);}
-  o.userData.lo=lo;o.userData.tile=tileId;o.matrixAutoUpdate=false;o.updateMatrix();
+  o.userData.lo=lo;o.userData.tile=tileId;o.userData.bk=tileId==='dum'?'house':ctxKind(o.name);o.matrixAutoUpdate=false;o.updateMatrix();
   if(tileId==='dum'){prepHouseMesh(o);grp('house').add(o);}
   else{const k=ctxKind(o.name);prepCtxMesh(o,k);grp(k).add(o);}
   const t=LODM.tiles.get(tileId);if(t){(lo?t.lo:t.hi).push(o);if(key)t.keys.add(key);}
   posMesh(o);if(tileId==='dum'||/^(terrain|near)$/.test(ctxKind(o.name)))bvhAdd(o);}
+const LOD_SHOW=PHONE?60:120,LOD_HIDE=PHONE?75:140;   // detail is drawn up to this distance (m); in between nothing changes, so it does not flicker
+function tileShow(t,hi){if(t.show===hi)return;t.show=hi;for(const o of t.lo)showMesh(o,!hi);if(t.hi)for(const o of t.hi)showMesh(o,hi);BT.dirty=true;}
 async function loadTile(t){
   if(t.state!=='lo')return;t.state='loading';LODM.busy++;lodPill();
   try{const g=await new Promise((res,rej)=>loader.load('modely/'+t.f,res,undefined,rej));
     const ms=[];g.scene.traverse(o=>{if(o.isMesh)ms.push(o);});t.hi=[];
     for(const o of ms)placeMesh(o,t.id,false);
-    for(const o of t.lo)showMesh(o,false);t.state='hi';t.seen=performance.now();
+    btAddAll(t.hi);t.state='hi';t.seen=performance.now();t.show=null;tileShow(t,true);
     if(LODM.freeze||PT.on)dequantize();
   }catch(e){console.warn('dlaždice',t.id,e);t.state='lo';t.fail=(t.fail||0)+1;}
   LODM.busy--;lodPill();}
 function unloadTile(t){if(t.state!=='hi')return;
-  for(const o of t.hi){o.parent&&o.parent.remove(o);o.geometry.dispose();}t.hi=null;for(const o of t.lo)showMesh(o,true);t.state='lo';}
-async function loadAllTiles(R=1e9){LODM.freeze=true;const c0=new THREE.Vector3(4,5,5),all=[...LODM.tiles.values()].filter(t=>t.state==='lo'&&t.box.distanceToPoint(c0)<R);LODM.frR=new Set(all.map(t=>t.id));
+  tileShow(t,false);for(const o of t.hi){btDel(o);o.parent&&o.parent.remove(o);o.geometry.dispose();}t.hi=null;t.state='lo';}
+async function loadAllTiles(R=1e9){LODM.freeze=true;for(const t of LODM.tiles.values())if(t.state==='hi')tileShow(t,true);const c0=new THREE.Vector3(4,5,5),all=[...LODM.tiles.values()].filter(t=>t.state==='lo'&&t.box.distanceToPoint(c0)<R);LODM.frR=new Set(all.map(t=>t.id));
   for(let i=0;i<all.length;i+=10)await Promise.all(all.slice(i,i+10).map(loadTile));
   while(LODM.busy)await new Promise(r=>setTimeout(r,100));}
 window.__lodAll=loadAllTiles;
@@ -1037,15 +1046,17 @@ function lodTick(force){const now=performance.now();if(!LODM.man||(!force&&now-L
   cam.updateMatrixWorld();LODM.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);LODM.fr.setFromProjectionMatrix(LODM.pm);
   const p=cam.position,want=[];
   for(const t of LODM.tiles.values()){const d=t.box.distanceToPoint(p),inF=LODM.fr.intersectsBox(t.boxX);t.d=d;t.inF=inF;
-    const w=(LODM.freeze&&(t.state==='hi'||LODM.frR.has(t.id)))||!LODM.freeze&&(d<LOD_NEAR||(inF&&d<LOD_VIEW)||(t.id==='dum'&&d<120));
+    const w=(LODM.freeze&&(t.state==='hi'||LODM.frR.has(t.id)))||!LODM.freeze&&(d<LOD_NEAR||(inF&&d<LOD_VIEW)||(t.id==='dum'&&d<130));
+    if(t.state==='hi'&&!LODM.freeze)tileShow(t,d<(t.id==='dum'?(t.show?115:100):t.show?LOD_HIDE:LOD_SHOW));
     if(w){t.seen=now;if(t.state==='lo'&&(t.fail||0)<3)want.push(t);}
     else if(t.state==='hi'&&now-t.seen>KEEP_MS&&d>LOD_NEAR*1.5)unloadTile(t);
     if(t.state==='hi'&&(inF||!PHONE)&&d<TEX_NEAR)for(const k of t.keys)texNeed(k,now);}
   want.sort((a,b)=>(a.inF?0:1)-(b.inF?0:1)||a.d-b.d);
-  const par=LODM.start?8:3;LODM.wait=want.length+LODM.busy;
+  const mv=LODM.p0?p.distanceTo(LODM.p0):0;(LODM.p0||(LODM.p0=new THREE.Vector3())).copy(p);
+  const par=LODM.start?8:mv>2.5?0:3;LODM.wait=want.length+LODM.busy;
   for(const t of want){if(LODM.busy>=par)break;loadTile(t);}
   for(const e of LODM.tex.values()){
-    if(e.state==='lo'&&now-e.need<1000&&(e.fail||0)<3){LODM.wait++;if(LODM.tbusy<par)texUp(e);}
+    if(e.state==='lo'&&now-e.need<1000&&(e.fail||0)<3){LODM.wait++;if(LODM.tbusy<par)texUp(e);}   // par 0: nothing new is unpacked while the camera flies
     else if(e.state==='loading')LODM.wait++;
     else if(e.state==='hi'&&now-e.need>KEEP_MS*1.5&&!LODM.freeze)texDown(e);}
   if(PARKL.ready)parkAssign();heroAssign();}
@@ -1055,8 +1066,8 @@ function lodPill(){lodPillEl.hidden=!((LODM.busy>0||LODM.tbusy>0)&&!document.get
 const T_LOAD=performance.now();let loadSec=0;const barTo=(p,t)=>{const b=document.getElementById('loadBar');if(b)b.style.width=(p*100).toFixed(1)+'%';ld.textContent=`${t} ${Math.round(p*100)} %`;};
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{try{
-  const [man,base,tl,clo,zd,dal,ad]=await Promise.all([fetch('modely/lod.json').then(r=>r.json()),getBuf('modely/zaklad.glb').then(parse),
-    getBuf('modely/stromy.json').then(b=>JSON.parse(new TextDecoder().decode(b))),getBuf('modely/auta_lo.glb').then(parse).catch(e=>{console.warn('auta',e);return null;}),fetch('modely/zahony.json').then(r=>r.json()).catch(e=>{console.warn('záhony',e);return null;}),fetch('modely/zelen_dal.json').then(r=>r.json()).catch(e=>{console.warn('zeleň',e);return null;}),fetch('modely/auta_dal.json').then(r=>r.json()).catch(()=>[]),fetch('modely/objekty.json').then(r=>r.json()).then(posObj).catch(e=>console.warn('objekty',e))]);PARK.push(...ad);
+  const [man,base,tl,clo,zd,dal,ad,cmin]=await Promise.all([fetch('modely/lod.json').then(r=>r.json()),getBuf('modely/zaklad.glb').then(parse),
+    getBuf('modely/stromy.json').then(b=>JSON.parse(new TextDecoder().decode(b))),getBuf('modely/auta_lo.glb').then(parse).catch(e=>{console.warn('auta',e);return null;}),fetch('modely/zahony.json').then(r=>r.json()).catch(e=>{console.warn('záhony',e);return null;}),fetch('modely/zelen_dal.json').then(r=>r.json()).catch(e=>{console.warn('zeleň',e);return null;}),fetch('modely/auta_dal.json').then(r=>r.json()).catch(()=>[]),getBuf('modely/auta_min.glb').then(parse).catch(()=>null),fetch('modely/objekty.json').then(r=>r.json()).then(posObj).catch(e=>console.warn('objekty',e))]);PARK.push(...ad);
   LODM.man=man;
   for(const [id,t] of Object.entries(man.tiles)){const box=new THREE.Box3(new THREE.Vector3(...t.b[0]),new THREE.Vector3(...t.b[1]));
     LODM.tiles.set(id,{id,f:t.f,box,boxX:box.clone().expandByScalar(4),lo:[],hi:null,keys:new Set(),state:'lo',seen:0});}
@@ -1066,7 +1077,7 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   for(const [key,files] of Object.entries(man.mats)){const m=LODM.mats.get(key);if(!m)continue;const nm=(m.name||'').toLowerCase();
     const r=RELIEF.find(([re])=>re.test(nm));LODM.tex.set(key,{mat:m,files,state:'lo',need:0,relief:r&&!files.normalMap?r[1]:0});}
   await LEAFIMG.decode().catch(()=>{});groups.trees.obj=buildTrees(tl);scene.add(groups.trees.obj);if(dal)addFar(dal);
-  if(clo){addParked(clo,'lo');addHero(clo,'lo');}
+  if(clo){addParked(clo,'lo');addHero(clo,'lo');if(cmin)addParkedMin(cmin);}
   // the house is what the page is about: wait for its detail before lifting the curtain
   await loadTile(LODM.tiles.get('dum'));
   addShadeCloth();
@@ -1083,8 +1094,9 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   for(let i=0;BVHQ.length&&i<100;i++)await nap(50);
   barTo(0.96,'Připravuji scénu…');await nap(30);
   // one hidden frame with everything drawn: textures, geometry and shaders go to the graphics card now, not during the first moves
-  LODM.last=0;lodTick(true);{const cul=[];if(!PHONE)scene.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;cul.push(o);}});
-    try{await renderer.compileAsync(scene,cam);}catch(e){}fitShadow();composer.render();cul.forEach(o=>o.frustumCulled=true);if(ZAH)ZAH.tick(cam.position,true);composer.render();}
+  btStart();
+  LODM.last=0;lodTick(true);btSync();{const cul=[];if(!PHONE)scene.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;cul.push(o);}});
+    try{await renderer.compileAsync(scene,cam);}catch(e){}fitShadow();sh.needsUpdate=true;composer.render();cul.forEach(o=>o.frustumCulled=true);if(ZAH)ZAH.tick(cam.position,true);sh.needsUpdate=true;composer.render();}
   barTo(1,'Připravuji scénu…');LODM.start=false;loadSec=+((performance.now()-T_LOAD)/1000).toFixed(1);
   ptBtn.disabled=false; shBtns.forEach(b=>b.disabled=false);
   {const L=document.getElementById('load');requestAnimationFrame(()=>requestAnimationFrame(()=>{L.classList.add('out');setTimeout(()=>{L.remove();lodPill();},750);}));}
@@ -1092,7 +1104,7 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
 
 
 // click to probe height
-const ray=new THREE.Raycaster(), pt=new THREE.Vector2(); let down=null;
+const ray=newRay(), pt=new THREE.Vector2(); let down=null;
 // last clicks in the scene and on the controls, attached to a report (labels only, never typed text)
 const ACT=[],actLog=o=>{ACT.push({t:Date.now(),...o});if(ACT.length>15)ACT.shift();};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,summary,select,input');if(b)actLog({ui:b.id||b.dataset.tab||'',popis:(b.getAttribute('aria-label')||(b.tagName==='BUTTON'||b.tagName==='SUMMARY'?b.textContent:b.type)||'').trim().slice(0,40)});},true);
@@ -1178,7 +1190,7 @@ const posAt=o=>POS[o.k]?POS[o.k].na:o.z;
 function posShift(o,idx,d){const g=o.geometry;let a=g.attributes.position;
   if(a.isInterleavedBufferAttribute||!(a.array instanceof Float32Array)){const q=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){q[3*i]=a.getX(i);q[3*i+1]=a.getY(i);q[3*i+2]=a.getZ(i);}a=new THREE.BufferAttribute(q,3);g.setAttribute('position',a);}
   o.updateWorldMatrix(true,false);const l=posV.set(...d).applyMatrix3(posM3.setFromMatrix4(o.matrixWorld).invert());for(const i of idx)a.setXYZ(i,a.getX(i)+l.x,a.getY(i)+l.y,a.getZ(i)+l.z);
-  a.needsUpdate=true;g.computeBoundingSphere();g.computeBoundingBox();if(g.boundsTree){g.boundsTree=null;g.userData.bvhQ=0;bvhAdd(o);}}
+  a.needsUpdate=true;g.computeBoundingSphere();g.computeBoundingBox();btMove(g);if(g.boundsTree){g.boundsTree=null;g.userData.bvhQ=0;bvhAdd(o);}}
 // furniture is merged by material: the vertices inside the object's box belong to it
 function posMesh(o,only){if(!OBJ.length)return;const nm=posName(o),v=new THREE.Vector3();for(const e of OBJ){if(only?e!==only:!POS[e.k])continue;if(!e.m.includes(nm))continue;
   const S=o.userData.mv||(o.userData.mv={});let s=S[e.k];if(!s){o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,I=[];for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);if(v.x>e.a[0]-.03&&v.x<e.b[0]+.03&&v.y>e.a[1]-.03&&v.y<e.b[1]+.03&&v.z>e.a[2]-.03&&v.z<e.b[2]+.03)I.push(i);}s=S[e.k]={I,na:e.z};}
@@ -1196,7 +1208,7 @@ function objCard(hit){const e=objAt(hit);if(!e)return '';if(ZAH)ZAH.zvyrazni(nul
   PLCUR={k:e.k,kind:'objekt',p:na,ico:ICO_BENCH,hit,src:{n:e.n},def:{n:e.n,lat:'',note:'',un:false},rows:[['Zdroj',e.zdroj]],mv:{typ:'objekt',z:e.z}};return plRender();}
 const posLen=e=>Math.hypot(e.na[0]-e.z[0],e.na[2]-e.z[2]),posCm=d=>d<.995?Math.round(d*100)+' cm':d.toFixed(2).replace('.',',')+' m';
 // height of the ground at x, z (first level surface under y), the moved object itself is ignored
-const posRay=new THREE.Raycaster(),posN=new THREE.Vector3();
+const posRay=newRay(),posN=new THREE.Vector3();
 const posSelf=h=>MV.typ==='objekt'&&(e=>e&&e.k===MV.k)(objAt(h));
 const posUp=h=>h.face&&Math.abs(posN.copy(h.face.normal).transformDirection(h.object.matrixWorld).y)>.6;
 function posHits(){return posRay.intersectObjects(['terrain','near','house'].map(k=>groups[k].obj).filter(Boolean),true).filter(h=>h.object.visible&&!posSelf(h));}
@@ -1294,12 +1306,12 @@ function addHero(cr,lvl='hi'){
       if(/light_rear|E_Light/i.test(m.name)){m.emissive=m.color.clone();m.emissiveIntensity=0.25;}
       patchStudy(m);});
     if(lvl==='lo')g.traverse(o=>{if(o.isMesh)o.userData.lo=true;});
-    HERO[lvl]=g;groups.house.obj.add(g);heroAssign();}}
-function heroAssign(){const d=cam.position.distanceTo(_v.set(3.7,1,-3.1)),hi=!!HERO.hi&&(d<45||PT.on||LODM.freeze);
+    g.traverse(o=>{if(o.isMesh)o.userData.bk='house';});HERO[lvl]=g;groups.house.obj.add(g);heroAssign();if(BT.on){const L=[];g.traverse(o=>{if(o.isMesh)L.push(o);});btAddAll(L);}}}
+function heroAssign(){const d=cam.position.distanceTo(_v.set(3.7,1,-3.1)),hi=!!HERO.hi&&(d<(HERO.on?48:42)||PT.on||LODM.freeze);if(HERO.on===hi&&HERO.n===(HERO.hi?2:1))return;HERO.on=hi;HERO.n=HERO.hi?2:1;BT.dirty=true;
   if(HERO.hi)HERO.hi.traverse(o=>{if(o.isMesh)showMesh(o,hi);});if(HERO.lo)HERO.lo.traverse(o=>{if(o.isMesh)showMesh(o,!hi);});}
 // parked cars: per model and material one merged geometry, drawn instanced; each car is drawn from the detailed
 // set when the camera is near and from the simplified set otherwise (the two sets share the instance slots)
-const PARKL={ready:false,models:{},pg:null,M:[],C:[],near:''};const PARK_NEAR=14;
+const PARKL={ready:false,models:{},pg:null,M:[],C:[],near:''};const PARK_NEAR=14,PARK_LO=PHONE?28:60;
 function addParked(cr,lvl){
   const src={};cr.scene.children.slice().forEach(n=>src[n.name]=n);cr.scene.updateMatrixWorld(true);
   const fl=(a,n)=>{const c=a.count,out=new Float32Array(c*n);for(let i=0;i<c;i++){out[i*n]=a.getX(i);out[i*n+1]=a.getY(i);if(n>2)out[i*n+2]=a.getZ(i);}return new THREE.BufferAttribute(out,n);};
@@ -1317,15 +1329,19 @@ function addParked(cr,lvl){
       if(k==='p_lak'){mat=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0.5,roughness:0.32,clearcoat:1,clearcoatRoughness:0.08});}
       mat.side=THREE.DoubleSide;mat.envMapIntensity=0.9;if(mat.transparent)mat.depthWrite=false;
       const im=new THREE.InstancedMesh(geo,mat,idx.length);im.name='parkauto_'+nm+'_'+k+'_'+lvl;im.castShadow=!mat.transparent;im.receiveShadow=true;im.userData.lo=lvl==='lo';
-      if(k==='p_lak')im.setColorAt(0,PARKL.C[idx[0]]);im.count=0;PARKL.pg.add(im);set.push(im);}
-    const md=PARKL.models[nm]||(PARKL.models[nm]={idx,lo:[],hi:[]});md[lvl]=set;});
+      if(k==='p_lak')im.setColorAt(0,PARKL.C[idx[0]]);im.count=0;im.frustumCulled=false;PARKL.pg.add(im);set.push(im);}
+    const md=PARKL.models[nm]||(PARKL.models[nm]={idx,lo:[],hi:[],min:[]});md[lvl]=set;});
   PARKL.ready=true;PARKL.near='x';parkAssign();}
+// fourth level: one coloured mesh of a few hundred triangles per model, for all cars farther than PARK_LO
+function addParkedMin(cr){const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.42,metalness:.15,side:THREE.DoubleSide});m.name='auto_dal';
+  cr.scene.updateMatrixWorld(true);cr.scene.traverse(o=>{if(!o.isMesh)return;const md=PARKL.models[o.name]||PARKL.models[o.parent&&o.parent.name];if(!md)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);
+    const im=new THREE.InstancedMesh(g,m,md.idx.length);im.name='parkauto_dal';im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.userData.lo=true;im.count=0;im.setColorAt(0,PARKL.C[md.idx[0]]);PARKL.pg.add(im);md.min=[im];});PARKL.near='x';parkAssign();}
 function parkAssign(){const p=cam.position,hasHi=Object.values(PARKL.models).some(m=>m.hi.length);
-  const dd=PARK.map(s=>Math.hypot(s[1]-p.x,s[3]-p.z)),near=dd.map(d=>hasHi&&(PT.on||LODM.freeze||d<PARK_NEAR)),gone=dd.map((d,i)=>(d>160||PHONE&&d>45&&PARK[i].length>6)&&!PT.on);
+  const dd=PARK.map(s=>Math.hypot(s[1]-p.x,s[2]-p.y,s[3]-p.z)),mn=Object.values(PARKL.models).some(m=>m.min.length),near=dd.map(d=>hasHi&&(PT.on||LODM.freeze||d<PARK_NEAR)),gone=dd.map((d,i)=>(mn?d>PARK_LO:d>160||PHONE&&d>45&&PARK[i].length>6)&&!PT.on);
   const sig=near.map((b,i)=>b?1:gone[i]?2:0).join('');if(sig===PARKL.near)return;PARKL.near=sig;
-  for(const md of Object.values(PARKL.models)){const nI=md.idx.filter(i=>near[i]),fI=md.idx.filter(i=>!near[i]&&!gone[i]);
-    for(const [list,ims] of [[nI,md.hi],[fI,md.lo]])for(const im of ims){list.forEach((i,j)=>{im.setMatrixAt(j,PARKL.M[i]);if(im.instanceColor)im.setColorAt(j,PARKL.C[i]);});
-      im.count=list.length;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.computeBoundingSphere();}}}
+  for(const md of Object.values(PARKL.models)){const nI=md.idx.filter(i=>near[i]),fI=md.idx.filter(i=>!near[i]&&!gone[i]),mI=md.idx.filter(i=>gone[i]);
+    for(const [list,ims] of [[nI,md.hi],[fI,md.lo],[mI,md.min]])for(const im of ims){list.forEach((i,j)=>{im.setMatrixAt(j,PARKL.M[i]);if(im.instanceColor)im.setColorAt(j,PARKL.C[i]);});
+      im.count=list.length;im.visible=list.length>0;im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.computeBoundingSphere();}}}
 
 function mergeGeo(gs){let nv=0,ni=0;for(const g of gs){nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count;}
   const P=new Float32Array(nv*3),N=new Float32Array(nv*3),I=new Uint32Array(ni);let ov=0,oi=0;
@@ -1483,7 +1499,7 @@ dIn.addEventListener('change',()=>{leafByDate();shAgain();});dIn.addEventListene
 
 // green shade cloth on the southern neighbour's mesh fence, full height ~1.8 m (owner's description; lets ~12 % of the sun through)
 function addShadeCloth(){
-  const rc=new THREE.Raycaster(),gnd=[];
+  const rc=newRay(),gnd=[];
   groups.house.obj.traverse(o=>{if(o.isMesh&&/^(trava|mulc|mlat|dlazba|zidka)$/.test((o.material.name||'').toLowerCase()))gnd.push(o);});
   if(groups.terrain.obj)gnd.push(groups.terrain.obj);
   const gy=z=>{rc.set(new THREE.Vector3(8.3,60,z),new THREE.Vector3(0,-1,0));const h=rc.intersectObjects(gnd,true)[0];return h?h.point.y:null;};
@@ -1684,7 +1700,7 @@ document.getElementById('ghBox').addEventListener('submit',async e=>{e.preventDe
 document.getElementById('ghOff').addEventListener('click',()=>{GH.key='';GH.err='';GH.bad=false;try{localStorage.removeItem('jug115_klic');}catch(e){}ghUI();});
 addEventListener('online',()=>ghSync());setInterval(()=>{if(GH.key&&!GH.bad&&ghWait().length)ghSync();},60000);
 // ---- 103: everything that helps to find the error: picture, hit surface, scene state, last clicks, page errors ----
-function repShot(){try{composer.render();const s=renderer.domElement,k=Math.min(1,960/s.width),o=document.createElement('canvas');o.width=Math.round(s.width*k);o.height=Math.round(s.height*k);o.getContext('2d').drawImage(s,0,0,o.width,o.height);return o.toDataURL('image/jpeg',0.72);}catch(e){return '';}}
+function repShot(){try{sh.needsUpdate=true;composer.render();const s=renderer.domElement,k=Math.min(1,960/s.width),o=document.createElement('canvas');o.width=Math.round(s.width*k);o.height=Math.round(s.height*k);o.getContext('2d').drawImage(s,0,0,o.width,o.height);return o.toDataURL('image/jpeg',0.72);}catch(e){return '';}}
 const r3=a=>a.map(v=>+v.toFixed(3));
 function repHit(h){if(!h)return null;const o={d:+h.distance.toFixed(2)},m=h.object.material;if(h.face)o.n=r3(h.face.normal.clone().transformDirection(h.object.matrixWorld).toArray());
   if(h.uv)o.uv=r3(h.uv.toArray());if(h.faceIndex!=null)o.f=h.faceIndex;if(m&&m.map)o.tx=m.map.name||'ano';const u=h.object.userData||{};if(u.tile)o.tile=u.tile;if(u.lo)o.lod='hrubý';
@@ -1744,7 +1760,7 @@ async function walkPrep(){if(WS.ready||WS.busy)return;WS.busy=true;
   // one compact index of the street and gardens only; tiny detail (grass blades, flowers, curtains, window interiors) is left out
   const SKIP=/strom|listi|clovek|kvet|trvalk|trava_okras|zaclona|zaluzie|interier|klika|spz|auto0_(?!auto_lak)/i;
   const pos=[],flag=[];const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
-  for(const root of walkObjs())root.traverse(o=>{if(!o.isMesh)return;const nm=o.name+(o.material.name||'');if(SKIP.test(nm))return;const gnd=GSKIP.test(nm)?0:1;
+  for(const root of walkObjs())root.traverse(o=>{if(!o.isMesh||o.isBatchedMesh)return;const nm=o.name+(o.material.name||'');if(SKIP.test(nm))return;const gnd=GSKIP.test(nm)?0:1;
     o.updateMatrixWorld();const g=o.geometry,P=g.attributes.position,I=g.index,mw=o.matrixWorld,n=I?I.count:P.count;
     if(g.boundingBox==null)g.computeBoundingBox();const bb=g.boundingBox.clone().applyMatrix4(mw);if(bb.max.x<-45||bb.min.x>45||bb.max.z<-30||bb.min.z>60)return;
     for(let i=0;i<n;i+=3){a.fromBufferAttribute(P,I?I.getX(i):i).applyMatrix4(mw);b.fromBufferAttribute(P,I?I.getX(i+1):i+1).applyMatrix4(mw);c.fromBufferAttribute(P,I?I.getX(i+2):i+2).applyMatrix4(mw);
@@ -1877,16 +1893,87 @@ function bvhIdle(){if(!bvhApi||!BVHQ.length||bvhIdle.on)return;bvhIdle.on=1;cons
   ric(function step(dl){const t0=performance.now();while(BVHQ.length&&performance.now()-t0<(dl.timeRemaining?Math.max(4,dl.timeRemaining()):8)){const g=BVHQ.shift();
     try{if(g.attributes.position&&!g.boundsTree)g.boundsTree=new bvhApi.MeshBVH(g,{maxLeafTris:10});}catch(e){}}
     if(BVHQ.length)ric(step);else bvhIdle.on=0;});}
-const CG={ok:false,p:new THREE.Vector3(),t:new THREE.Vector3(),prev:new THREE.Vector3(1e9,0,0),ray:new THREE.Raycaster(),n:new THREE.Vector3(),up:new THREE.Vector3(0,1,0),dn:new THREE.Vector3(0,-1,0)};
+const CG={ok:false,p:new THREE.Vector3(),t:new THREE.Vector3(),prev:new THREE.Vector3(1e9,0,0),ray:newRay(),n:new THREE.Vector3(),up:new THREE.Vector3(0,1,0),dn:new THREE.Vector3(0,-1,0)};
 const CG_SKIP=/zelen|clovek|auto|strom|lamp|sloup|stin|plachta|markyz|stres?ka_vchod/i;
 function cgHit(p,dir){CG.ray.set(p,dir);CG.ray.far=150;const objs=['terrain','near','house'].map(k=>groups[k].obj).filter(Boolean);
   return CG.ray.intersectObjects(objs,true).find(h=>h.face&&!CG_SKIP.test(h.object.name+' '+(h.object.material.name||'')));}
 function camGuard(){if(WALK||FLY||PT.on||RD||!groups.terrain.obj)return;const p=cam.position;if(p.distanceToSquared(CG.prev)<1e-6)return;CG.prev.copy(p);if(BVHQ.length&&performance.now()-(CG.lt||0)<120)return;CG.lt=performance.now();
   const u=cgHit(p,CG.up);let bad=false;if(u){CG.n.copy(u.face.normal).transformDirection(u.object.matrixWorld);bad=CG.n.y>0.25;}
-  if(!bad){const d=cgHit(p,CG.dn);if(d&&p.y-d.point.y<0.35)bad=true;
+  if(!bad){const d=cgHit(p,CG.dn);CG.h=d?p.y-d.point.y:Math.max(0,p.y);if(d&&p.y-d.point.y<0.35)bad=true;
     const h=d?p.y-d.point.y:20,nr=Math.min(1.5,Math.max(0.12,h*0.06));if(Math.abs(nr-cam.near)>0.02){cam.near=nr;cam.updateProjectionMatrix();}}
   if(bad){if(CG.ok){p.copy(CG.p);ctl.target.copy(CG.t);cam.lookAt(ctl.target);CG.prev.copy(p);}}else{CG.p.copy(p);CG.t.copy(ctl.target);CG.ok=true;}}
-renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);farTick();if(!WALK&&!FLY){ctl.update();camGuard();} if(PT.on&&PT.pt)ptFrame(); else {fitShadow(); composer.render();}});
+// ================= drawing in batches =================
+// Thousands of small meshes cost the browser far more than their triangles. Meshes with the same material are therefore drawn together
+// (THREE.BatchedMesh, one draw call per material); plain coloured ones share a material and carry their colour in the vertices.
+// The source meshes stay in the scene on layer SRC: not drawn, but clicks, collisions, moving things and the shadow study use them as before.
+const BT={on:false,map:new Map(),ent:[],dirty:true,ver:0};
+const btTex=m=>!!(m.map||m.normalMap||m.roughnessMap||m.aoMap||m.alphaMap),btQ=v=>Math.round(v*5);
+function btKey(o){const m=o.material,k=o.userData.bk;if(o.isInstancedMesh||o.isBatchedMesh||!k||k==='lod2'||Array.isArray(m)||!m.isMeshStandardMaterial)return null;
+  const own=btTex(m)||(m.emissive&&m.emissive.getHex()!==0)||(m.isMeshPhysicalMaterial&&m.clearcoat>0);
+  return k+'|'+(o.castShadow?1:0)+'|'+(own?m.uuid:['s',m.transparent?m.opacity.toFixed(2)+(m.depthWrite?1:0):0,m.polygonOffset?1:0,m.flatShading?1:0,m.side,btQ(m.roughness),btQ(m.metalness),btQ(m.envMapIntensity),m.userData.st?1:0].join());}
+const _bm=new THREE.Matrix4(),_bn=new THREE.Matrix3(),_bv=new THREE.Vector3();
+// geometry in world coordinates, with the attributes of its batch
+function btGeo(o,b){o.updateWorldMatrix(true,false);const g=o.geometry,P=g.attributes.position,N=g.attributes.normal,n=P.count,M=o.matrixWorld,r=new THREE.BufferGeometry(),e=M.elements;_bn.getNormalMatrix(M);const q=_bn.elements;
+  const p=new Float32Array(n*3),no=new Int16Array(n*4);
+  for(let i=0;i<n;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);p[3*i]=e[0]*x+e[4]*y+e[8]*z+e[12];p[3*i+1]=e[1]*x+e[5]*y+e[9]*z+e[13];p[3*i+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+    x=N.getX(i);y=N.getY(i);z=N.getZ(i);const a=q[0]*x+q[3]*y+q[6]*z,c=q[1]*x+q[4]*y+q[7]*z,d=q[2]*x+q[5]*y+q[8]*z,l=32767/(Math.hypot(a,c,d)||1);no[4*i]=a*l;no[4*i+1]=c*l;no[4*i+2]=d*l;}
+  r.setAttribute('position',new THREE.BufferAttribute(p,3));r.setAttribute('normal',new THREE.BufferAttribute(no,4,true));
+  if(b.uv){const U=g.attributes.uv,u=new Float32Array(n*2);if(U)for(let i=0;i<n;i++){u[2*i]=U.getX(i);u[2*i+1]=U.getY(i);}r.setAttribute('uv',new THREE.BufferAttribute(u,2));}
+  if(b.col){const C=g.attributes.color,c=new Uint16Array(n*4).fill(65535),m=o.material,vc=C&&m.vertexColors,k=b.own?[1,1,1]:[m.color.r,m.color.g,m.color.b],f=v=>Math.max(0,Math.min(65535,Math.round(v*65535)));
+    for(let i=0;i<n;i++){c[4*i]=f(k[0]*(vc?C.getX(i):1));c[4*i+1]=f(k[1]*(vc?C.getY(i):1));c[4*i+2]=f(k[2]*(vc?C.getZ(i):1));}r.setAttribute('color',new THREE.BufferAttribute(c,4,true));}
+  const I=g.index,m=I?I.count:n,ix=new Uint32Array(m),fl=M.determinant()<0;for(let i=0;i<m;i++){const j=fl?i-i%3+[0,2,1][i%3]:i;ix[i]=I?I.getX(j):j;}r.setIndex(new THREE.BufferAttribute(ix,1));return r;}
+function btBatch(o,key,nv,ni,nn){const m=o.material,own=!/^[a-z0-9]+\|\d\|s,/.test(key);let mat=m;
+  if(!own){mat=m.clone();mat.userData={};mat.name='slouceno';mat.color.set(0xffffff);mat.vertexColors=true;if(m.userData.st)patchStudy(mat);}
+  const bm=new THREE.BatchedMesh(nn,nv,ni,mat);bm.name=(o.userData.bk==='trees'?'stromy_':'')+'slouceno_'+(own?m.name:'barvy');bm.frustumCulled=false;bm.raycast=()=>{};bm.userData.lo=true;bm.castShadow=o.castShadow;bm.receiveShadow=o.receiveShadow;bm.matrixAutoUpdate=false;
+  if(o.customDepthMaterial)bm.customDepthMaterial=o.customDepthMaterial;if(mat.transparent)bm.renderOrder=1;
+  const b={bm,key,own,uv:own&&btTex(m),col:!own||m.vertexColors,nv,ni,nn,uvn:0,uin:0,un:0,live:0};groups[o.userData.bk].obj.add(bm);BT.map.set(key,b);return b;}
+function btPut(o,b){const g=btGeo(o,b),v=g.attributes.position.count,i=g.index.count,bm=b.bm;
+  if(b.uvn+v>b.nv||b.uin+i>b.ni){                                              // full: first close the gaps left by released tiles, then grow
+    bm.optimize();b.uvn=bm._nextVertexStart;b.uin=bm._nextIndexStart;if(!b.live)b.uvn=b.uin=bm._nextVertexStart=bm._nextIndexStart=0;
+    if(b.uvn+v>b.nv||b.uin+i>b.ni){b.nv=Math.ceil(Math.max(b.uvn+v,b.nv)*1.4);b.ni=Math.ceil(Math.max(b.uin+i,b.ni)*1.4);bm.setGeometrySize(b.nv,b.ni);}
+    else{for(const a of [...Object.values(bm.geometry.attributes),bm.geometry.index]){a.clearUpdateRanges();a.needsUpdate=true;}}}
+  if(b.live>=b.nn){b.nn=Math.ceil(b.nn*1.5)+4;bm.setInstanceCount(b.nn);}
+  const gid=bm.addGeometry(g),iid=bm.addInstance(gid);b.uvn+=v;b.uin+=i;b.live++;return {b,gid,iid};}
+function btAdd(o){if(!BT.on||o.userData.bt||!o.geometry.attributes.normal)return;const key=btKey(o);if(!key)return;const g=o.geometry;let e=g.userData.bt;
+  if(!e||e.b.key!==key){const P=g.attributes.position.count,b=BT.map.get(key)||btBatch(o,key,Math.ceil(P*1.2)+64,Math.ceil((g.index?g.index.count:P)*1.2)+96,8);e=btPut(o,b);e.src=[];e.v=true;g.userData.bt=e;BT.ent.push(e);}
+  const vis=o.visible;e.src.push(o);o.userData.bt=e;o.layers.mask=vis?1<<SRC:0;BT.dirty=true;}
+function btAddAll(L){for(const o of L)btAdd(o);}
+function btDel(o){const e=o.userData.bt;if(!e)return;o.userData.bt=null;e.src.splice(e.src.indexOf(o),1);if(e.src.length)return;e.b.bm.deleteGeometry(e.gid);e.b.live--;e.dead=true;o.geometry.userData.bt=null;BT.ent.splice(BT.ent.indexOf(e),1);BT.dirty=true;}
+function btMove(g){const e=g.userData.bt;if(!e)return;e.b.bm.setGeometryAt(e.gid,btGeo(e.src[0],e.b));BT.ver++;}
+// everything loaded so far goes into batches of the right size at once
+function btStart(){const L=[],n=new Map();BT.on=true;for(const k of ['house','near','far','trees','terrain'])if(groups[k].obj)groups[k].obj.traverse(o=>{if(o.isMesh&&o.geometry.attributes.normal){const key=btKey(o);if(!key)return;L.push([o,key]);
+    if(n.has(o.geometry))return;n.set(o.geometry,1);const c=n.get(key)||[0,0,0,o];c[0]+=o.geometry.attributes.position.count;c[1]+=o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count;c[2]++;n.set(key,c);}});
+  const rez=PHONE?1.1:1.3;for(const [key,c] of n)if(typeof key==='string')btBatch(c[3],key,Math.ceil(c[0]*rez)+64,Math.ceil(c[1]*rez)+96,Math.ceil(c[2]*1.5)+8);
+  for(const [o] of L)btAdd(o);btSync(true);}
+// a batch part is drawn when one of its source meshes is switched on; cheap enough for every frame
+function btSync(){if(!BT.on||PT.on)return;let ch=0;if(!BT.lods){BT.lods=[];groups.trees.obj.traverse(o=>{if(o.isLOD){o.autoUpdate=false;BT.lods.push(o);}});}
+  for(const l of BT.lods)l.update(cam);                                        // tree levels first, so that batches and shadows match them in the same frame
+  for(const e of BT.ent){let v=false;for(const o of e.src){if(!o.visible)continue;let p=o.parent,ok=true;while(p&&p.parent!==scene){if(!p.visible){ok=false;break;}p=p.parent;}if(ok){v=true;break;}}
+    if(v!==e.v){e.v=v;e.b.bm.setVisibleAt(e.iid,v);ch++;}}
+  if(ch||BT.dirty){BT.dirty=false;BT.ver++;SHT.pend=true;for(const b of BT.map.values())b.n=0;for(const e of BT.ent)if(e.v)e.b.n++;for(const b of BT.map.values())b.bm.visible=b.n>0;}}
+// the path tracer reads the scene itself: it gets the source meshes, not the batches
+function btShow(on){for(const l of BT.lods||[])l.autoUpdate=!on;for(const b of BT.map.values())b.bm.visible=on;if(on)BT.dirty=true;}
+// ---- shadows are drawn again only when the light, its frame or a shadow caster changed ----
+const SHT={sig:0,i:0};
+function shadowTick(){const f=sh.camera.right*7+target.position.x*131+target.position.z*17+sun.position.x*3+sun.position.y*5;if(f!==SHT.f){SHT.f=f;sh.needsUpdate=true;}
+  // a level of detail switched somewhere: the old shadow is good enough for a moment, so at most four times a second
+  const n=performance.now();if(SHT.pend&&n-(SHT.t||0)>250){SHT.pend=false;sh.needsUpdate=true;}if(sh.needsUpdate)SHT.t=n;
+  if(SHT.i++%5)return;let h=BT.ver;const mix=v=>{h=(h*31+v)|0;};
+  scene.traverseVisible(o=>{if(!o.isMesh||!o.castShadow||o.isBatchedMesh||!(o.layers.mask&1))return;const g=o.geometry,e=o.matrixWorld.elements;mix(o.id);mix(g.id);mix(g.drawRange.count===Infinity?1:g.drawRange.count);mix(g.attributes.position.version||0);mix(e[12]*1000);mix(e[13]*1000);mix(e[14]*1000);if(o.isInstancedMesh){mix(o.count);mix(o.instanceMatrix.version);}});
+  if(h!==SHT.sig){SHT.sig=h;SHT.pend=true;}}
+// ---- shade in corners: from high above it is smaller than a pixel, so it fades out between 35 and 55 m and its passes are skipped ----
+function aoTick(){const a=1-THREE.MathUtils.smoothstep(CG.h==null?0:CG.h,35,55),on=groups.ao.on&&!WALK&&!FLY&&a>.02&&QL.i<3;if(gtao.enabled!==on)gtao.enabled=on;gtao.blendIntensity=.85*a;}
+// ---- automatic resolution: when frames take too long for a while, the picture is drawn in fewer pixels; back up when there is room ----
+const QL={i:0,L:[1,.8,.65,.65,.5],t:0,a:[],ok:0,max:0,lock:false};
+function qlSet(){const r=view.getBoundingClientRect(),cap=Math.sqrt((PHONE?2.2e6:5e6)/Math.max(1,r.width*r.height)),b=Math.min(devicePixelRatio,WALK?1:2,Math.max(1,cap));renderer.setPixelRatio(Math.max(.6,b*QL.L[QL.i]));resize();}
+function qlTick(){const n=performance.now(),d=n-QL.t;QL.t=n;if(QL.lock||document.hidden||d>400||LODM.busy||LODM.tbusy){if(d>400)QL.a.length=0;return;}
+  QL.a.push(d);if(QL.a.length<40)return;const m=QL.a.sort((a,b)=>a-b)[20];QL.a=[];
+  // fewer pixels did not help (a screen limited to 30 frames, or the processor is the limit): keep the sharp picture
+  if(QL.was){if(m>QL.was*.92&&m>26){QL.i=QL.was0;QL.lock=true;QL.was=0;qlSet();return;}QL.was=0;}
+  if(m>26&&QL.i<QL.L.length-1){QL.was=m;QL.was0=QL.i;if(QL.up){QL.max=QL.i+1;QL.up=0;}QL.i++;QL.ok=0;qlSet();}
+  else if(m<17.6&&QL.i>QL.max){if(++QL.ok>5){QL.ok=0;QL.i--;QL.up=1;qlSet();}}else{QL.ok=0;if(m<22)QL.up=0;}}
+qlSet();window.__v.QL=QL;window.__v.BT=BT;
+renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);farTick();if(!WALK&&!FLY){ctl.update();camGuard();} if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick(); composer.render(); qlTick();}});
 resize();
 }
 </script>
