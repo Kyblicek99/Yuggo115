@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.4">
+<meta name="version" content="1.0.5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -99,6 +99,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 #probe form.ple{display:grid;gap:6px;flex:1 1 380px;min-width:0}#probe form.ple label{display:grid;gap:2px;font-size:12px;opacity:.85}#probe form.ple input,#probe form.ple textarea{font:15px -apple-system,system-ui,sans-serif;padding:7px 9px;border-radius:10px;border:1px solid rgba(120,120,128,.3);background:rgba(255,255,255,.85);color:#111;resize:vertical}
 #probe form.ple .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}#probe form.ple .row button{padding:6px 12px;border-radius:999px;border:0;background:rgba(120,120,128,.16);font:600 13px -apple-system,system-ui,sans-serif;cursor:pointer;color:inherit}#probe form.ple .row .pri{background:#007aff;color:#fff}
 #probe form.ple .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#probe form.ple input{width:100%;box-sizing:border-box}#probe .pled[hidden]{display:none}#probe .pl .x{flex:none}#probe .pled.sec{margin-left:0}#probe .pled:not(.sec){margin-right:6px}
+#zahTab>details{border-top:1px solid rgba(120,120,128,.22)}#zahTab summary{display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer;list-style:none}#zahTab summary::-webkit-details-marker{display:none}#zahTab summary span{flex:1}#zahTab summary b{min-width:34px;text-align:center;padding:2px 8px;border-radius:999px;background:rgba(255,45,85,.14);color:#d70f3a;font-variant-numeric:tabular-nums}
+#zahTab button{display:flex;gap:10px;width:100%;align-items:center;text-align:left;margin:0 0 6px;padding:8px 10px;font:13px -apple-system,system-ui,sans-serif}#zahTab button b{flex:none;width:66px}#zahTab button[aria-pressed=true]{background:#ffcc00;color:#1c1c1e}
+.zl ul{margin:6px 0 0;padding:0;list-style:none;max-height:210px;overflow:auto;font-size:13px}.zl li{padding:3px 0;break-inside:avoid}.zl li b{display:inline-block;min-width:32px;font-variant-numeric:tabular-nums;font-size:13px!important}.zl li i{opacity:.6;display:inline!important}.zl li.on{background:rgba(255,204,0,.32);border-radius:6px;padding-left:4px}#probe .zl summary{cursor:pointer;font-size:13px;margin-top:8px}
 #probe .pl .x{margin-left:auto;background:none;border:0;padding:0 0 0 6px;font-size:20px;line-height:1;opacity:.5;cursor:pointer;color:inherit}
 #load{position:fixed;inset:0;z-index:100;background:#f3ecdf;display:grid;place-items:center;transition:opacity .7s ease}
 #load.out{opacity:0;pointer-events:none}
@@ -120,7 +123,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .ra{grid-column:2;color:var(--mute);font-size:13px}
 #repDone summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:36px;display:flex;align-items:center;font-size:14px}
 .empty{color:var(--mute);font-size:14px;padding:6px 0 10px}
-@media(max-width:760px){#probe{left:14px;max-width:calc(100% - 80px);bottom:76px}#menu{top:16px;right:66px;flex-direction:row-reverse;gap:6px}#menu button{width:40px;height:40px;transform:translateX(46px) scale(.3)}#menu button::after{display:none}aside{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:56dvh}#lodPill{top:72px!important}body.mopen #joy,body.mopen #jumpBtn{display:none!important}}
+@media(max-width:760px){#probe:has(.zl) .pl>svg{display:none}#probe .zl ul{max-height:120px}#probe{left:14px;max-width:calc(100% - 80px);bottom:76px}#menu{top:16px;right:66px;flex-direction:row-reverse;gap:6px}#menu button{width:40px;height:40px;transform:translateX(46px) scale(.3)}#menu button::after{display:none}aside{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:56dvh}#lodPill{top:72px!important}body.mopen #joy,body.mopen #jumpBtn{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* iOS-style round buttons: one size, one glass, SF-like line symbols */
@@ -281,6 +284,13 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 </section>
 </div>
 <div data-c="zahrada" hidden>
+<section id="zahSec" hidden>
+<div class="mh"><h2>Trvalkové záhony</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="zahSum" style="margin-bottom:8px"></div>
+<div id="zahTab"></div>
+<div class="row" style="margin:10px 0"><select id="zahMes" aria-label="Kvetení" style="flex:1"><option value="0">Všechno v květu najednou</option><option value="3">Kvete v březnu</option><option value="4">Kvete v dubnu</option><option value="5">Kvete v květnu</option><option value="6">Kvete v červnu</option><option value="7">Kvete v červenci</option><option value="8">Kvete v srpnu</option><option value="9">Kvete v září</option><option value="10">Kvete v říjnu</option></select></div>
+<details><summary>Seznam rostlin s počty</summary><div id="zahBuy" class="zl"></div></details>
+</section>
 <section id="garSec">
 <div class="mh"><h2>Zahrada: slunce pro rostliny</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="mute" style="margin-bottom:8px">Kolik hodin přímého slunce denně dostane každé místo zahrady ve vegetační sezóně. Počítá se po 20 minutách v polovině každého měsíce, se sousedními domy, ploty (jižní plot s pletivem a zelenou tkaninou do výšky asi 1,8 m propustí asi 12 % slunce), terénem, stromy (olistěná koruna propustí asi pětinu světla) a domem po nástavbě. Trávník: kde hrozí řídnutí a mech. Trvalkové záhony: slunné, polostinné a stinné.</div>
@@ -341,6 +351,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {vytvorZahony,DRUHY,cibule,kveteni,MES} from './zahony.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
@@ -1005,8 +1016,8 @@ function lodPill(){lodPillEl.hidden=!((LODM.busy>0||LODM.tbusy>0)&&!document.get
 const T_LOAD=performance.now();let loadSec=0;const barTo=(p,t)=>{const b=document.getElementById('loadBar');if(b)b.style.width=(p*100).toFixed(1)+'%';ld.textContent=`${t} ${Math.round(p*100)} %`;};
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{try{
-  const [man,base,tl,clo]=await Promise.all([fetch('modely/lod.json').then(r=>r.json()),getBuf('modely/zaklad.glb').then(parse),
-    getBuf('modely/stromy.json').then(b=>JSON.parse(new TextDecoder().decode(b))),getBuf('modely/auta_lo.glb').then(parse).catch(e=>{console.warn('auta',e);return null;})]);
+  const [man,base,tl,clo,zd]=await Promise.all([fetch('modely/lod.json').then(r=>r.json()),getBuf('modely/zaklad.glb').then(parse),
+    getBuf('modely/stromy.json').then(b=>JSON.parse(new TextDecoder().decode(b))),getBuf('modely/auta_lo.glb').then(parse).catch(e=>{console.warn('auta',e);return null;}),fetch('modely/zahony.json').then(r=>r.json()).catch(e=>{console.warn('záhony',e);return null;})]);
   LODM.man=man;
   for(const [id,t] of Object.entries(man.tiles)){const box=new THREE.Box3(new THREE.Vector3(...t.b[0]),new THREE.Vector3(...t.b[1]));
     LODM.tiles.set(id,{id,f:t.f,box,boxX:box.clone().expandByScalar(4),lo:[],hi:null,keys:new Set(),state:'lo',seen:0});}
@@ -1020,6 +1031,7 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   // the house is what the page is about: wait for its detail before lifting the curtain
   await loadTile(LODM.tiles.get('dum'));
   addShadeCloth();
+  if(zd){ZAH=vytvorZahony(THREE,zd,{near:PHONE?2.5:5,mobil:PHONE});scene.add(ZAH.grp);zahUI();garPlants();if(!PHONE)await ZAH.predem(nap,k=>barTo(0.55+0.05*k,'Sázím záhony…'));}
   prepTextures(); leafVis(); apply();
   // detailed cars (owner's models): hero in front of the house, parked cars switch to detail near the camera
   const cars=getBuf(CARS_URL).then(parse).then(cr=>{addHero(cr);addParked(cr,'hi');}).catch(e=>console.warn('auta',e));
@@ -1032,7 +1044,7 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   barTo(0.96,'Připravuji scénu…');await nap(30);
   // one hidden frame with everything drawn: textures, geometry and shaders go to the graphics card now, not during the first moves
   LODM.last=0;lodTick(true);{const cul=[];if(!PHONE)scene.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;cul.push(o);}});
-    try{await renderer.compileAsync(scene,cam);}catch(e){}fitShadow();composer.render();cul.forEach(o=>o.frustumCulled=true);composer.render();}
+    try{await renderer.compileAsync(scene,cam);}catch(e){}fitShadow();composer.render();cul.forEach(o=>o.frustumCulled=true);if(ZAH)ZAH.tick(cam.position,true);composer.render();}
   barTo(1,'Připravuji scénu…');LODM.start=false;loadSec=+((performance.now()-T_LOAD)/1000).toFixed(1);
   ptBtn.disabled=false; shBtns.forEach(b=>b.disabled=false);
   {const L=document.getElementById('load');requestAnimationFrame(()=>requestAnimationFrame(()=>{L.classList.add('out');setTimeout(()=>{L.remove();lodPill();},750);}));}
@@ -1050,10 +1062,11 @@ renderer.domElement.addEventListener('pointerup',e=>{
   const r=renderer.domElement.getBoundingClientRect(); pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   ray.setFromCamera(pt,cam);
   const objs=Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible);
-  const hit=ray.intersectObjects(objs,true)[0];
+  let hit=ray.intersectObjects(objs,true)[0];const zh=ZAH&&ZAH.grp.visible?ZAH.pick(ray.ray,hit?hit.distance:1e9):null;
+  if(zh)hit={point:ray.ray.at(zh.t,new THREE.Vector3()),distance:zh.t,zah:zh,object:{name:'zahon_'+zh.k,material:{name:DRUHY[zh.k].lat}}};
   const p=document.getElementById('probe');
   actLog(hit?{p:hit.point.toArray().map(v=>+v.toFixed(3)),o:hit.object.name||'–',m:(hit.object.material&&hit.object.material.name)||'–',d:+hit.distance.toFixed(2)}:{o:'obloha'});
-  if(!hit){p.hidden=true;plantMark(null);return;}p.hidden=false;clearTimeout(p._t);
+  if(!hit){p.hidden=true;plantMark(null);if(ZAH)ZAH.zvyrazni(null);return;}p.hidden=false;clearTimeout(p._t);
   const bpv=hit.point.y+Y0, rel=bpv-PM0;
   const pc=plantCard(hit);
   p.innerHTML=(pc||`<b>${bpv.toFixed(2).replace('.',',')} m n. m.</b><br><span class="mute">${rel>=0?'+':''}${rel.toFixed(2).replace('.',',')} m od ±0 · ${(hit.point.y*1000).toFixed(0)} mm v sestavě</span>`)+shProbe(hit.point)+garProbe(hit.point);
@@ -1081,7 +1094,7 @@ const PLANTS=[
 ];
 const plantRing=new THREE.Mesh(new THREE.RingGeometry(0.94,1,64),new THREE.MeshBasicMaterial({color:0x34c759,transparent:true,opacity:0.9,depthTest:false,side:THREE.DoubleSide}));
 plantRing.rotation.x=-Math.PI/2;plantRing.renderOrder=999;plantRing.visible=false;scene.add(plantRing);
-function plantMark(t){if(!t){plantRing.visible=false;return;}const r=Math.max(1,t.r||1.5);plantRing.scale.set(r,r,1);plantRing.position.set(t.x,t.y+0.08,t.z);plantRing.visible=true;}
+function plantMark(t){if(!t){plantRing.visible=false;return;}const r=t.r&&t.r<.6?t.r:Math.max(1,t.r||1.5);plantRing.scale.set(r,r,1);plantRing.position.set(t.x,t.y+0.08,t.z);plantRing.visible=true;}
 function treeAt(P){let best=null,bd=1e9;for(const t of TREES){if(P.y<t.y-0.5||P.y>t.y+t.h+1.5)continue;const d=Math.hypot(P.x-t.x,P.z-t.z),r=Math.max(1.2,(t.r||2)*1.15);if(d<r&&d/r<bd){bd=d/r;best=t;}}return best;}
 function isTreeObj(o){for(;o;o=o.parent)if(o===groups.trees.obj)return true;return false;}
 const f1=v=>v.toFixed(1).replace('.',',');
@@ -1115,14 +1128,33 @@ function plState(e){const r=plRep(e);return !r||r.ghok||REPK.has(r.id)?'Odeslán
 function plTick(){const el=document.querySelector('#probe .plst'),e=PLCUR&&PLE[PLCUR.k];if(el&&e){el.textContent=plState(e);const b=document.querySelector('#probe [data-pl=on]');if(b)b.hidden=!!GH.key&&!GH.bad;}}
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function plNear(kind,P){let best=null,bd=3;for(const r of [...Object.values(PLE),...Object.values(PLF)]){if(r.kind!==kind||!r.p)continue;const d=Math.hypot(r.p[0]-P.x,r.p[2]-P.z);if(d<bd){bd=d;best=r;}}return best;}
+// ---- perennial beds from the owner's planting plans (modely/zahony.json, plant models in rostliny3d.js) ----
+let ZAH=null;const zN=(n,a,b,c)=>`${n} ${n===1?a:n<5?b:c}`,zCm=v=>v<1?Math.round(v*100)+' cm':f1(v)+' m';
+const zSun=b=>b.slunce==null?'ranní slunce (východ)':`${f1(b.slunce)} h denně (${b.slunce>=6?'slunce':b.slunce>=3?'polostín':'stín'})`;
+const zSum=b=>{let t=0,c=0;for(const r of b.rostliny)cibule(r[0])?c++:t++;return [t,c];};
+function zahCard(hit){const i=hit.zah?hit.zah.bi:ZAH.at(hit.point.x,hit.point.z);ZAH.zvyrazni(i>=0?i:null);if(i<0)return '';plantMark(null);
+  const b=ZAH.beds[i],k=hit.zah&&hit.zah.k,d=k&&DRUHY[k],c=ZAH.pocty(i),all=ZAH.beds.filter(q=>q.plan===b.plan).length,[t,ci]=zSum(b),P=hit.zah?[hit.zah.x,hit.zah.y,hit.zah.z]:hit.point.toArray().map(v=>+v.toFixed(2));
+  if(d)plantMark({x:P[0],y:P[1],z:P[2],r:Math.max(.12,Math.min(.5,d.w*.6))});
+  const rows=[...(d?[['Výška',zCm(d.h)],['Květ',kveteni(k)],['V záhonu',c[k]+' ks']]:[]),['Záhon',`${i+1} z ${ZAH.beds.length} · ${b.plan}`]],more=[['Kolikátý',b.dil<1?'zmenšený na '+Math.round(b.dil*100)+' %':`${b.kus}. z ${all} podle tohoto plánu`],['Plocha',`${f1(b.plocha)} m², ${b.misto}`],['Slunce',zSun(b)],['Rostlin',`${zN(t,'trvalka','trvalky','trvalek')} a ${zN(ci,'cibulovina','cibuloviny','cibulovin')}`]];
+  PLCUR={k:'z'+b.id+(k?'_'+k:''),kind:'Trvalkový záhon',p:P,ico:ICO_FLOWER,hit,src:{zahon:b.id,plan:b.plan,druh:k||null},def:{n:d?d.n:'Záhon '+b.plan,lat:d?d.lat:'',note:'',un:false},rows,extra:zahList(c,k,more)};return plRender();}
+const zahList=(c,k,m)=>`<details class="zl"><summary>Celý záhon</summary><dl>${m.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl><ul>${Object.entries(c).map(([q,n])=>`<li${q===k?' class="on"':''}><b>${n}×</b> ${esc(DRUHY[q].n)} <i>${esc(DRUHY[q].lat)}</i></li>`).join('')}</ul></details>`;
+function zahUI(){const el=document.getElementById('zahSec');if(!el||!ZAH)return;el.hidden=false;const B=ZAH.beds,T={},sp={};let t=0,c=0,m2=0;B.forEach((b,i)=>{(T[b.plan]=T[b.plan]||[]).push(i);const s=zSum(b);t+=s[0];c+=s[1];m2+=b.plocha;for(const r of b.rostliny)sp[r[0]]=(sp[r[0]]||0)+1;});
+  document.getElementById('zahSum').innerHTML=`<b>${zN(B.length,'záhon','záhony','záhonů')}</b> z ${Object.keys(T).length} plánů, ${Math.round(m2)} m². Celkem ${t} trvalek a ${c} cibulovin.`;
+  document.getElementById('zahTab').innerHTML=Object.entries(T).sort((a,b)=>b[1].length-a[1].length).map(([n,L])=>`<details><summary><span>${esc(n)}</span><b>${L.length}×</b></summary>${L.map(i=>{const b=B[i],s=zSum(b);return `<button type="button" data-z="${i}"><b>Záhon ${i+1}</b><span>${b.misto}, ${f1(b.plocha)} m²<br>${b.slunce==null?'ranní slunce':f1(b.slunce)+' h slunce'} · ${s[0]} + ${s[1]} ks${b.dil<1?' · zmenšený':''}</span></button>`;}).join('')}</details>`).join('');
+  document.getElementById('zahBuy').innerHTML='<ul>'+Object.entries(sp).sort((a,b)=>cibule(a[0])-cibule(b[0])||DRUHY[a[0]].n.localeCompare(DRUHY[b[0]].n,'cs')).map(([k,n])=>`<li><b>${n}×</b> ${esc(DRUHY[k].n)} <i>${esc(DRUHY[k].lat)}</i></li>`).join('')+'</ul>';}
+document.getElementById('zahTab').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b||!ZAH)return;const i=+b.dataset.z,s=ZAH.stred(i),A=ZAH.beds[i],back=A.misto==='jižní pás'?-1:1,P=new THREE.Vector3(...s);ZAH.zvyrazni(i);
+  document.querySelectorAll('#zahTab [aria-pressed]').forEach(x=>x.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true');
+  const C=A.id===ZAH.beds.length&&A.dil<1?new THREE.Vector3(s[0]-2.2,s[1]+2.4,s[2]-3.6):new THREE.Vector3(s[0]+back*4.2,s[1]+4.6,s[2]);viewTo(C,P);});
+document.getElementById('zahMes').addEventListener('change',e=>ZAH&&ZAH.setMesic(+e.target.value));
 function plantCard(hit){
+  if(hit.zah)return zahCard(hit);
   const o=hit.object;
-  if(isTreeObj(o)){const t=treeAt(hit.point);plantMark(t);if(!t)return '';
+  if(isTreeObj(o)){if(ZAH)ZAH.zvyrazni(null);const t=treeAt(hit.point);plantMark(t);if(!t)return '';
     const known=!!t.druh&&!/^strom z tvého/.test(t.druh);let name=known?t.druh.replace(/\s*\(.*\)\s*$/,''):(SPNAME[t.sp]||'Strom');name=name.charAt(0).toUpperCase()+name.slice(1);
     const note=known?(t.druh.match(/\((.*)\)/)||[])[1]:'';
     const rows=[['Výška',f1(t.h)+' m'],['Koruna','⌀ '+f1(2*t.r)+' m, nasazená ve '+f1(t.cb)+' m'],['Zdroj',ZDROJ[t.zdroj]||t.zdroj]];
     {const {cl,br,...src}=t;PLCUR={k:'t'+t.seed,kind:'strom',p:[t.x,t.y,t.z],ico:ICO_TREE,hit,src:JSON.parse(JSON.stringify(src)),def:{n:name,lat:LATIN[t.druh]||'',note:note||'',un:!known},rows};}return plRender();}
-  plantMark(null);
+  plantMark(null);if(ZAH&&/^(mulc|zemina)/.test(o.material&&o.material.name||o.name)){const c=zahCard(hit);if(c)return c;}else if(ZAH)ZAH.zvyrazni(null);
   const key=[o.name.split('@')[0],o.material&&o.material.name||''];
   const pl=PLANTS.find(p=>key.some(k=>p[0].test(k)));if(!pl)return '';
   const P=hit.point,ex=plNear(pl[1],P);
@@ -1139,7 +1171,7 @@ function plRender(edit){const c=PLCUR;if(!c)return '';const w=PLE[c.k],e=w||PLF[
     <div class="row"><button type="button" data-pl="save" class="pri">Odeslat</button><button type="button" data-pl="cancel">Zrušit</button>${w?'<button type="button" data-pl="del">Vzít zpět</button>':''}</div></form>${x}</div>`;
   const rows=c.rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join(''),mine=w?[w.h&&`výška ${f1(w.h)} m`,w.w&&`šířka ${f1(w.w)} m`].filter(Boolean).join(', '):'';
   return `<div class="pl">${c.ico}<div><b>${esc(n)}</b>${lat?`<i>${esc(lat)}</i>`:''}${!e&&c.def.un&&strom?'<i>druh není určený</i>':''}
-    <dl>${rows}${mine?`<dt>Podle tebe</dt><dd>${mine}</dd>`:''}${note?`<dt>${e||strom?'Poznámka':'Druh'}</dt><dd>${esc(note)}</dd>`:''}${w?`<dt>Doplnění</dt><dd class="plst">${plState(w)}</dd>`:''}</dl>
+    <dl>${rows}${mine?`<dt>Podle tebe</dt><dd>${mine}</dd>`:''}${note?`<dt>${e||strom||c.extra?'Poznámka':'Druh'}</dt><dd>${esc(note)}</dd>`:''}${w?`<dt>Doplnění</dt><dd class="plst">${plState(w)}</dd>`:''}</dl>${c.extra||''}
     <button type="button" class="pled" data-pl="edit">${ICO_EDIT}${w?'Upravit':'Upravit / doplnit'}</button>${w?`<button type="button" class="pled sec" data-pl="on"${GH.key&&!GH.bad?' hidden':''}>Zapnout odesílání</button>`:''}</div>${x}</div>`;}
 const ICO_EDIT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
 document.getElementById('probe').addEventListener('click',ev=>{const b=ev.target.closest('[data-pl]');if(!b)return;const p=document.getElementById('probe'),a=b.dataset.pl;
@@ -1151,7 +1183,7 @@ document.getElementById('probe').addEventListener('click',ev=>{const b=ev.target
   if(a==='del')plUndo(PLCUR.k);
   p.innerHTML=plRender();});
 document.getElementById('probe').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.tagName==='INPUT'){ev.preventDefault();ev.currentTarget.querySelector('[data-pl=save]').click();}if(ev.key==='Escape'){ev.currentTarget.innerHTML=plRender();}});
-window.__plantMark=plantMark;
+window.__plantMark=t=>{plantMark(t);if(!t&&ZAH)ZAH.zvyrazni(null);};
 
 // ================= shadow study: current house (Brno LOD2) vs. house with the extension =================
 const shBtns=['shNow','shDay','shOff'].map(id=>document.getElementById(id));
@@ -1410,7 +1442,7 @@ function garBuild(D){
         col=mix(col,col*0.18,max(line,e)*0.9);
         gl_FragColor=vec4(col*1.15,0.85);}`});
   const mesh=new THREE.Mesh(g,m);mesh.name='stromy_zahrada_slunce';mesh.renderOrder=5;mesh.frustumCulled=false;scene.add(mesh);return mesh;}
-function garPlants(){const hide=GAR.on&&garHide.checked;
+function garPlants(){const hide=GAR.on&&garHide.checked;if(ZAH)ZAH.grp.visible=!hide&&(!groups.house||groups.house.on!==false);
   if(groups.house.obj)groups.house.obj.traverse(o=>{if(o.isMesh&&/^(trvalk|trava_okras|kvet)/.test((o.material.name||o.name).toLowerCase()))o.visible=!hide;});
   const t=groups.trees.obj;if(t&&t.userData.leaves)t.userData.leaves.visible=!hide&&shLeaf.checked;}
 async function garUpdate(){
@@ -1762,7 +1794,7 @@ function camGuard(){if(WALK||FLY||PT.on||RD||!groups.terrain.obj)return;const p=
   if(!bad){const d=cgHit(p,CG.dn);if(d&&p.y-d.point.y<0.35)bad=true;
     const h=d?p.y-d.point.y:20,nr=Math.min(1.5,Math.max(0.12,h*0.06));if(Math.abs(nr-cam.near)>0.02){cam.near=nr;cam.updateProjectionMatrix();}}
   if(bad){if(CG.ok){p.copy(CG.p);ctl.target.copy(CG.t);cam.lookAt(ctl.target);CG.prev.copy(p);}}else{CG.p.copy(p);CG.t.copy(ctl.target);CG.ok=true;}}
-renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(!WALK&&!FLY){ctl.update();camGuard();} if(PT.on&&PT.pt)ptFrame(); else {fitShadow(); composer.render();}});
+renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(!WALK&&!FLY){ctl.update();camGuard();} if(PT.on&&PT.pt)ptFrame(); else {fitShadow(); composer.render();}});
 resize();
 }
 </script>

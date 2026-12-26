@@ -322,36 +322,7 @@ def _blade(base, h, w, lean, rng):                      # tapered, bent grass bl
     tip = base + np.array([0, h, 0]) + d * h * lean[1]
     V = np.array([p0, p1, mid + sd * w * 0.3, mid - sd * w * 0.3, tip]); F = np.array([[0, 1, 2], [0, 2, 3], [3, 2, 4]])
     return trimesh.Trimesh(V, F, process=False)
-# perennial beds, owner (#44): plants with real volume - ornamental grasses, flowering perennials, leafy mounds
-for _i in range(2, len(GZ) - 2, 4):
-    for _j in range(2, len(GX) - 2, 4):
-        if GCODE[_i, _j] != 2 or np.isnan(_GH[_i, _j]): continue
-        if _rp.random() < 0.12: continue
-        _x = GX[_j] + _rp.uniform(-0.15, 0.15); _z = GZ[_i] + _rp.uniform(-0.15, 0.15); _y = _GH[_i, _j]
-        kind = _rp.choice(["trava", "kvet", "list"], p=[0.30, 0.40, 0.30])
-        if kind == "trava":                                # fountain of 26-40 blades
-            gm = "trava_okras" if _rp.random() < 0.5 else "trava_okras2"; hh = _rp.uniform(0.45, 0.85)
-            for _b in range(_rp.integers(26, 41)):
-                a_ = _rp.uniform(0, 6.283); r0 = _rp.uniform(0, 0.06)
-                base = np.array([_x + r0 * np.cos(a_), _y - 0.02, _z + r0 * np.sin(a_)])
-                _cl[gm].append(_blade(base, hh * _rp.uniform(0.6, 1.05), 0.018, (a_, _rp.uniform(0.2, 0.7)), _rp))
-        elif kind == "kvet":                               # leafy mound with flower heads on short stems
-            _r = _rp.uniform(0.14, 0.24); _h = _rp.uniform(0.6, 0.9)
-            _vv = _ico.vertices.copy(); _vv[:, 1] = np.maximum(_vv[:, 1], -0.35)
-            _cl[_rp.choice(["trvalky1", "trvalky2"])].append(trimesh.Trimesh(_vv * _r * np.array([1, _h, 1]) * (1 + _rp.uniform(-0.2, 0.2, (len(_vv), 1))) + [_x, _y + _r * _h * 0.3, _z], _ico.faces.copy(), process=False))
-            fc = _rp.choice(["kvet_cerv", "kvet_ruz", "kvet_fial", "kvet_bila", "kvet_zluta"], p=[0.15, 0.25, 0.3, 0.15, 0.15])
-            for _f in range(_rp.integers(7, 15)):
-                a_ = _rp.uniform(0, 6.283); rr = _rp.uniform(0, _r * 1.05)
-                fp = np.array([_x + rr * np.cos(a_), _y + _r * _h * 1.2 + _rp.uniform(0.02, 0.22), _z + rr * np.sin(a_)])
-                _cl[fc].append(trimesh.Trimesh(_ico0.vertices * _rp.uniform(0.028, 0.05) * np.array([1, 0.6, 1]) + fp, _ico0.faces.copy(), process=False))
-        else:                                              # broad-leaved mound (hosta / sage)
-            _r = _rp.uniform(0.12, 0.26); _h = _rp.uniform(0.45, 0.8)
-            _vv = _ico.vertices.copy(); _vv[:, 1] = np.maximum(_vv[:, 1], -0.35)
-            _v = _vv * _r * np.array([1, _h, 1]) * (1 + _rp.uniform(-0.25, 0.25, (len(_vv), 1))) + [_x, _y + _r * _h * 0.3, _z]
-            _cl[_rp.choice(["trvalky1", "trvalky2", "trvalky3", "trvalky4"], p=[0.35, 0.3, 0.2, 0.15])].append(trimesh.Trimesh(_v, _ico.faces.copy(), process=False))
-for _k, _l in _cl.items():
-    if _l: extra.append((_k, trimesh.util.concatenate(_l)))
-print("perennial clumps", sum(len(l) for l in _cl.values()))
+# perennial beds: plants are placed by scripts/zahony.py and drawn by the viewer (rostliny3d.js), the model holds only the mulch
 # fire pit already in the model; hoggin circle around it comes from the garden surface classes
 # balcony deck in front of the mansard doors was missing: one could look through the house (#9, #10)
 extra.append(("dlazba_balkon", box(2.66, 8.76, 11.30, 11.385, -0.52, 0.71)))
@@ -470,30 +441,7 @@ extra.append(("corten", _strip(list(zip(_fx, _fz)), 0.86, 1.01, 0.012)))
 for _z in (FB_Z0, FB_Z1): extra.append(("corten", box(FB_X0, float(fb_x(_z)) + 0.012, 0.86, 1.01, _z - 0.006, _z + 0.006)))
 _rq = np.random.default_rng(95); _fc = {}
 def _fadd(k, m): _fc.setdefault(k, []).append(m)
-_z = FB_Z0 + 0.14; _n = 0
-while _z < FB_Z1 - 0.10:
-    _w = float(fb_x(_z)) - FB_X0; _rows = [0.30, 0.74] if _w > 0.5 else [0.5]
-    for _q, _t in enumerate(_rows):
-        _x = FB_X0 + _w * _t + _rq.uniform(-0.03, 0.03); _zz = _z + _rq.uniform(-0.03, 0.03) + 0.10 * _q; _y = 0.985
-        if _zz > FB_Z1 - 0.10: continue
-        kind = ("kvet", "trava", "kvet", "list")[(_n + _q) % 4]; _n += 1
-        if kind == "trava":
-            gm = "trava_okras" if _rq.random() < 0.5 else "trava_okras2"; hh = _rq.uniform(0.42, 0.62)
-            for _b in range(_rq.integers(26, 38)):
-                a_ = _rq.uniform(0, 6.283); r0 = _rq.uniform(0, 0.05)
-                _fadd(gm, _blade(np.array([_x + r0 * np.cos(a_), _y - 0.02, _zz + r0 * np.sin(a_)]), hh * _rq.uniform(0.6, 1.05), 0.014, (a_, _rq.uniform(0.12, 0.42)), _rq))
-            continue
-        _r = _rq.uniform(0.11, 0.15); _h = _rq.uniform(0.7, 1.0); _vv = _ico.vertices.copy(); _vv[:, 1] = np.maximum(_vv[:, 1], -0.35)
-        _fadd(_rq.choice(["trvalky1", "trvalky2"] if kind == "kvet" else ["trvalky1", "trvalky2", "trvalky3", "trvalky4"]),
-              trimesh.Trimesh(_vv * _r * np.array([1, _h, 1]) * (1 + _rq.uniform(-0.2, 0.2, (len(_vv), 1))) + [_x, _y + _r * _h * 0.3, _zz], _ico.faces.copy(), process=False))
-        if kind == "kvet":
-            fc = ("kvet_fial", "kvet_ruz", "kvet_bila", "kvet_fial", "kvet_cerv", "kvet_zluta")[_n // 2 % 6]
-            for _f in range(_rq.integers(10, 17)):
-                a_ = _rq.uniform(0, 6.283); rr = _rq.uniform(0, _r)
-                _fadd(fc, trimesh.Trimesh(_ico0.vertices * _rq.uniform(0.018, 0.032) * np.array([1, 0.7, 1]) + [_x + rr * np.cos(a_), _y + _r * _h * 1.15 + _rq.uniform(0.02, 0.16), _zz + rr * np.sin(a_)], _ico0.faces.copy(), process=False))
-    _z += 0.215
-for _k, _l in _fc.items(): extra.append((_k, trimesh.util.concatenate(_l)))
-print("front perennial bed plants", _n)
+# plants of this bed: scripts/zahony.py
 # sectional garage door, black, set flush right behind the reveal (closes the opening, no see-through gap)
 for k in range(4):
     y0_, y1_ = -0.02 + k * 0.48, -0.02 + (k + 1) * 0.48 - 0.012

@@ -70,16 +70,24 @@ Když stav změníš tlačítkem na kartě Testování, má tvoje změna předno
 Vstupní data, skripty a celý postup sestavení jsou ve složce [`zdroje/`](../zdroje/README.md).
 Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/`; zjednodušená auta `carlo.mjs`.
 
+## Trvalkové záhony
+- `modely/zahony.json`: seznam `zahony`; každý má `plan`, `misto`, `slunce` (hodiny denně), `plocha`, `okraj` (body x, y, z) a `rostliny` (klíč druhu, x, y, z).
+- `rostliny3d.js`: `DRUHY` (název, latinsky, výška, šířka, měsíce květu) a tvar každého druhu ve dvou úrovních detailu.
+- `zahony.js`: vykreslení, výběr podle vzdálenosti kamery, kliknutí a zvýraznění okraje.
+- Rozmístění vyrábí `zdroje/scripts/zahony.py` z plánů majitele. Plány v repozitáři nejsou, bez nich jde měnit jen hotový `zahony.json`.
+- Nový druh: přidat do `DRUHY` a do tvarů v `rostliny3d.js`, pak použít klíč v `zahony.json`.
+- Slunce se bere z `oslun_zahrady.json`. Po změně stromů je potřeba umístění záhonů znovu ověřit.
+
 ## Známá omezení
 - Zkoušeno jen v automatickém prohlížeči bez grafické karty; plynulost na konkrétním počítači a mobilu ověřená není.
-- U části stromů je zdrojem jen model povrchu, druh pak není určený. Trvalky v záhonech nemají zadané konkrétní druhy.
+- U části stromů je zdrojem jen model povrchu, druh pak není určený. Modely trvalek jsou vytvořené podle fotek a údajů o odrůdách, skutečná rostlina se bude lišit.
 
 ### Doplnění rostliny
 Hlášení o rostlině má navíc pole `pl`:
 
 | Pole | Obsah |
 |---|---|
-| `k` | klíč: `t` + `seed` stromu ze `stromy.json`, nebo `p…` pro místo záhonu, truhlíku či plotu |
+| `k` | klíč: `t` + `seed` stromu ze `stromy.json`, `z` + číslo záhonu + `_` + klíč druhu u trvalek, nebo `p…` pro místo záhonu, truhlíku či plotu |
 | `puvodni` | údaje, které měl model v době odeslání |
 | `uprava` | co majitel doplnil: `n` název, `lat` latinsky, `h` výška, `w` šířka, `note` poznámka |
 | `zapracovano` | dřívější zápis v `rostliny.json`, pokud existuje |

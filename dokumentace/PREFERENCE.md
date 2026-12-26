@@ -38,5 +38,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - V předprostoru u plotu je trvalkový záhon, ne keře. U ulice je širší, k domu se zužuje.
 - Mezi garáží a sjezdem u domu 111 je všude snížený obrubník (nájezd). Kolem lípy a lampy před domem je tráva.
 - Vyvýšené plochy v zahradě jsou trvalkové záhony, kolem ohniště je mlat.
+- Trvalkové záhony: podle vybraných osazovacích plánů, umístěné podle slunce a stínu, s přesným počtem a uspořádáním rostlin. Modely květin odpovídají konkrétním odrůdám.
+- Klik na květinu zvýrazní okraj celého záhonu. Záhony mají počítadlo.
+- Osazovací plány jsou jen pro osobní potřebu majitele: samotné PDF, fotky ani texty z nich do repozitáře nepatří.
+- Povrchy okolí mají být 3D modely, ne ortofoto. Detail smí růst, dokud stačí paměť; na telefonu je nižší.
 - Bříza himálajská je vícekmenná.
 - Zadní hranice pozemku je šikmá.

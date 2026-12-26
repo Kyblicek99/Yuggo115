@@ -2,6 +2,18 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.5 · 26. 12. 2026
+### Přidáno
+- V zahradě je 20 trvalkových záhonů podle osazovacích plánů, které vybral majitel, a jeden zmenšený před domem. Každý záhon v zahradě má celý plán s přesným počtem rostlin.
+- Záhony jsou umístěné podle vypočteného slunce: stínové plány na jižní straně, slunné u severního plotu a u ohniště.
+- 89 nových modelů trvalek, trav a cibulovin podle konkrétních odrůd. Zblízka jsou podrobné, zdálky zjednodušené.
+- Klik na květinu ukáže druh, výšku, dobu květu a počet kusů a zvýrazní okraj celého záhonu.
+- V okně zahrady je počítadlo záhonů a seznam rostlin s počty. Klik na záhon na něj přeletí a zvýrazní ho.
+- Volba měsíce ukáže, co právě kvete.
+
+### Odstraněno
+- Obecné trvalky bez určeného druhu.
+
 ## 1.0.4 · 26. 12. 2026
 ### Změněno
 - Na počítači jsou ikony hlavní nabídky stále vidět, i při chůzi. Tlačítko pro vysunutí zůstává jen na dotykových zařízeních.

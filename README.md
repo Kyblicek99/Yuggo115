@@ -29,6 +29,8 @@ a otevři http://localhost:8000.
 | `modely/auta_lo.glb`, `modely/auta.glb` | auta v jednoduché a detailní verzi |
 | `modely/stromy.json` | stromy podle pasportu zeleně Brna (stromy se generují v prohlížeči) |
 | `modely/oslun_zahrady.json` | předpočítané oslunění zahrady |
+| `modely/zahony.json` | rozmístění rostlin v trvalkových záhonech |
+| `zahony.js`, `rostliny3d.js` | vykreslení záhonů a modely jednotlivých druhů |
 | `hlaseni.json` | dosavadní hlášení chyb |
 | `dokumentace/` | [dokumentace](dokumentace/DOKUMENTACE.md), [seznam změn](dokumentace/ZMENY.md), [preference](dokumentace/PREFERENCE.md) |
 | `zdroje/` | [vstupní data a skripty](zdroje/README.md), ze kterých se model sestavuje |
