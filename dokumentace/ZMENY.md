@@ -2,6 +2,19 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.3 · 26. 12. 2026
+### Změněno
+- Doplnění údajů k rostlině se odešle jako hlášení i se snímkem a současnými údaji rostliny. Podle něj se upraví data i model.
+- Karta rostliny ukazuje, jestli je doplnění odeslané a čeká na zapracování. Po zapracování přejde na údaje z modelu.
+- Doplnění uložená ve starší verzi jen v prohlížeči se odešlou také.
+
+### Přidáno
+- V doplnění jde zadat i výška a šířka, odeslané doplnění jde upravit nebo vzít zpět.
+- Postup zapracování rostlin v dokumentaci, `nacti_hlaseni.mjs` vypisuje údaje o rostlině.
+
+### Odstraněno
+- Stahování `rostliny.json` z karty rostliny.
+
 ## 1.0.2 · 26. 12. 2026
 ### Přidáno
 - Plynulý přelet kamery dolů při přechodu do chůze a nahoru při jejím ukončení (hlášení 106).

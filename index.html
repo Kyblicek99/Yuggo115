@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.2">
+<meta name="version" content="1.0.3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -96,8 +96,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 #probe .pl b{font-size:18px;display:block;line-height:1.2}#probe .pl i{display:block;font-size:13px;opacity:.7}
 #probe .pl dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}#probe .pl dt{opacity:.6}#probe .pl dd{margin:0}
 #probe .pled{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;border:0;background:rgba(0,122,255,.12);color:#007aff;font:600 13px -apple-system,system-ui,sans-serif;cursor:pointer}#probe .pled svg{width:15px;height:15px}#probe .pled.sec{background:rgba(120,120,128,.14);color:inherit;margin-left:6px}
-#probe form.ple{display:grid;gap:6px;min-width:250px}#probe form.ple label{display:grid;gap:2px;font-size:12px;opacity:.85}#probe form.ple input,#probe form.ple textarea{font:15px -apple-system,system-ui,sans-serif;padding:7px 9px;border-radius:10px;border:1px solid rgba(120,120,128,.3);background:rgba(255,255,255,.85);color:#111;resize:vertical}
+#probe form.ple{display:grid;gap:6px;flex:1 1 380px;min-width:0}#probe form.ple label{display:grid;gap:2px;font-size:12px;opacity:.85}#probe form.ple input,#probe form.ple textarea{font:15px -apple-system,system-ui,sans-serif;padding:7px 9px;border-radius:10px;border:1px solid rgba(120,120,128,.3);background:rgba(255,255,255,.85);color:#111;resize:vertical}
 #probe form.ple .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}#probe form.ple .row button{padding:6px 12px;border-radius:999px;border:0;background:rgba(120,120,128,.16);font:600 13px -apple-system,system-ui,sans-serif;cursor:pointer;color:inherit}#probe form.ple .row .pri{background:#007aff;color:#fff}
+#probe form.ple .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#probe form.ple input{width:100%;box-sizing:border-box}#probe .pled[hidden]{display:none}#probe .pl .x{flex:none}#probe .pled.sec{margin-left:0}#probe .pled:not(.sec){margin-right:6px}
 #probe .pl .x{margin-left:auto;background:none;border:0;padding:0 0 0 6px;font-size:20px;line-height:1;opacity:.5;cursor:pointer;color:inherit}
 #load{position:fixed;inset:0;z-index:100;background:#f3ecdf;display:grid;place-items:center;transition:opacity .7s ease}
 #load.out{opacity:0;pointer-events:none}
@@ -1082,46 +1083,70 @@ function plantMark(t){if(!t){plantRing.visible=false;return;}const r=Math.max(1,
 function treeAt(P){let best=null,bd=1e9;for(const t of TREES){if(P.y<t.y-0.5||P.y>t.y+t.h+1.5)continue;const d=Math.hypot(P.x-t.x,P.z-t.z),r=Math.max(1.2,(t.r||2)*1.15);if(d<r&&d/r<bd){bd=d/r;best=t;}}return best;}
 function isTreeObj(o){for(;o;o=o.parent)if(o===groups.trees.obj)return true;return false;}
 const f1=v=>v.toFixed(1).replace('.',',');
-// ---- owner's own names and notes for trees and plants (edit on the card) ----
+// ---- owner's additions to trees and plants: every one is a report, worked into the model and its data later ----
+// PLF (rostliny.json) = finished entries of beds, window boxes and hedges; finished trees are in stromy.json.
+// PLE = additions of this browser that wait for that; the card shows them until their report is closed in hlaseni.json.
 // trees are keyed by their seed; beds, window boxes and hedges by the clicked spot (an entry applies within 3 m)
-const PLE={};let PLDB=null,PLCUR=null;
+const PLE={},PLF={};let PLCUR=null;
 try{Object.assign(PLE,JSON.parse(localStorage.getItem('jug115_rostliny')||'{}'));}catch(e){}
 const plSaveLocal=()=>{try{localStorage.setItem('jug115_rostliny',JSON.stringify(PLE));}catch(e){}};
-fetch('rostliny.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(F=>{for(const k in F)if(!PLE[k]||(F[k].d||'')>(PLE[k].d||''))PLE[k]=F[k];}).catch(()=>{});
-function plSave(r){r.d=new Date().toISOString();PLE[r.k]=r;plSaveLocal();if(PLDB)PLDB.doc('rostliny/'+r.k).set(JSON.parse(JSON.stringify(r))).catch(()=>{});}
-function plDel(k){delete PLE[k];plSaveLocal();if(PLDB)PLDB.doc('rostliny/'+k).delete().catch(()=>{});}
+fetch('rostliny.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(F=>Object.assign(PLF,F)).catch(()=>{});
+const plNum=v=>{const x=parseFloat(String(v||'').replace(',','.'));return x>0&&x<60?+x.toFixed(2):null;};
+const plRep=e=>e&&e.rep?REP.find(r=>r.id===e.rep):null;
+const plWhat=e=>[[e.n,e.lat&&(e.n?`(${e.lat})`:e.lat)].filter(Boolean).join(' '),e.h&&`výška ${f1(e.h)} m`,e.w&&`šířka ${f1(e.w)} m`,e.note].filter(Boolean).join(', ');
+// a report not sent yet is simply replaced; a sent one is followed by a new report that names the old one
+function plDrop(e){const r=plRep(e);if(!r||r.stav==='opraveno')return null;if(r.gh||GH.busy)return r.id;REP.splice(REP.indexOf(r),1);REP.forEach((q,i)=>q.n=i+1);repSave();return null;}
+function plReport(e,c,hit,old){const U={};for(const k of ['n','lat','h','w','note'])if(e[k])U[k]=e[k];
+  const pl={k:e.k,druh_vysadby:e.kind,puvodni:c?c.src:null,...(c&&PLF[e.k]?{zapracovano:PLF[e.k]}:{}),...(e.zrus?{zruseno:true}:{uprava:U}),...(old?{nahrazuje:old}:{})};
+  const nm=c?c.def.n:e.kind==='strom'?'Strom':e.kind,view=c?{}:{c:[e.p[0],e.p[1]+5,e.p[2]-9],g:e.p,w:undefined};
+  if(c&&e.kind!=='strom')plantMark({x:e.p[0],y:e.p[1],z:e.p[2],r:0.6});
+  repAdd(e.zrus?`Rostlina – ${nm}: zrušit moje doplnění`:`Rostlina – ${nm}: ${plWhat(e)}`,{p:e.p,o:hit?(hit.object.name||'–'):'–',m:hit&&hit.object.material&&hit.object.material.name||'–',img:c?repShot():'',h:repHit(hit),pl,...view});
+  if(c&&e.kind!=='strom')plantMark(null);
+  return REP[REP.length-1].id;}
+function plSave(e){const c=PLCUR,old=plDrop(PLE[e.k]);e.d=new Date().toISOString();e.rep=plReport(e,c,c.hit,old);PLE[e.k]=e;plSaveLocal();ghUI();ghSync();}
+function plUndo(k){const e=PLE[k],old=plDrop(e);if(old)plReport({...e,zrus:1},PLCUR,PLCUR.hit,old);delete PLE[k];plSaveLocal();repRender();ghUI();ghSync();}
+// after hlaseni.json is read: finished additions leave this browser, additions made before 1.0.3 become reports too
+function plSync(L){const done=new Set(L.filter(r=>r&&r.stav==='opraveno').map(r=>r.id));let ch=false;
+  for(const e of Object.values(PLE)){if(e.rep&&done.has(e.rep)){delete PLE[e.k];ch=true;}else if(!e.rep&&Array.isArray(e.p)&&plWhat(e)){e.rep=plReport(e,null,null,null);ch=true;}}
+  if(ch)plSaveLocal();}
+function plState(e){const r=plRep(e);return !r||r.ghok||REPK.has(r.id)?'Odesláno, čeká na zapracování do modelu':GH.busy?'Odesílám…':GH.key&&!GH.bad?'Čeká na odeslání':'Uloženo jen v tomto prohlížeči';}
+function plTick(){const el=document.querySelector('#probe .plst'),e=PLCUR&&PLE[PLCUR.k];if(el&&e){el.textContent=plState(e);const b=document.querySelector('#probe [data-pl=on]');if(b)b.hidden=!!GH.key&&!GH.bad;}}
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function plNear(kind,P){let best=null,bd=3;for(const r of Object.values(PLE)){if(r.kind!==kind||!r.p)continue;const d=Math.hypot(r.p[0]-P.x,r.p[2]-P.z);if(d<bd){bd=d;best=r;}}return best;}
+function plNear(kind,P){let best=null,bd=3;for(const r of [...Object.values(PLE),...Object.values(PLF)]){if(r.kind!==kind||!r.p)continue;const d=Math.hypot(r.p[0]-P.x,r.p[2]-P.z);if(d<bd){bd=d;best=r;}}return best;}
 function plantCard(hit){
   const o=hit.object;
   if(isTreeObj(o)){const t=treeAt(hit.point);plantMark(t);if(!t)return '';
     const known=!!t.druh&&!/^strom z tvého/.test(t.druh);let name=known?t.druh.replace(/\s*\(.*\)\s*$/,''):(SPNAME[t.sp]||'Strom');name=name.charAt(0).toUpperCase()+name.slice(1);
     const note=known?(t.druh.match(/\((.*)\)/)||[])[1]:'';
     const rows=[['Výška',f1(t.h)+' m'],['Koruna','⌀ '+f1(2*t.r)+' m, nasazená ve '+f1(t.cb)+' m'],['Zdroj',ZDROJ[t.zdroj]||t.zdroj]];
-    PLCUR={k:'t'+t.seed,kind:'strom',p:[t.x,t.y,t.z],ico:ICO_TREE,def:{n:name,lat:LATIN[t.druh]||'',note:note||'',un:!known},rows};return plRender();}
+    {const {cl,br,...src}=t;PLCUR={k:'t'+t.seed,kind:'strom',p:[t.x,t.y,t.z],ico:ICO_TREE,hit,src:JSON.parse(JSON.stringify(src)),def:{n:name,lat:LATIN[t.druh]||'',note:note||'',un:!known},rows};}return plRender();}
   plantMark(null);
   const key=[o.name.split('@')[0],o.material&&o.material.name||''];
   const pl=PLANTS.find(p=>key.some(k=>p[0].test(k)));if(!pl)return '';
   const P=hit.point,ex=plNear(pl[1],P);
-  PLCUR={k:ex?ex.k:'p'+Date.now().toString(36),kind:pl[1],p:ex?ex.p:[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)],ico:ICO_FLOWER,def:{n:pl[1],lat:'',note:pl[3]||'',un:!!pl[3]},rows:[['Výsadba',pl[2]]]};
+  PLCUR={k:ex?ex.k:'p'+Date.now().toString(36),kind:pl[1],p:ex?ex.p:[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)],ico:ICO_FLOWER,hit,src:{n:pl[1],popis:pl[2],o:o.name,m:key[1]},def:{n:pl[1],lat:'',note:pl[3]||'',un:!!pl[3]},rows:[['Výsadba',pl[2]]]};
   return plRender();}
-function plRender(edit){const c=PLCUR;if(!c)return '';const e=PLE[c.k],n=e&&e.n||c.def.n,lat=e?e.lat:c.def.lat,note=e?e.note:c.def.note;
-  const x='<button class="x" onclick="this.closest(\'#probe\').hidden=true;window.__plantMark&&__plantMark(null)">×</button>';
+function plRender(edit){const c=PLCUR;if(!c)return '';const w=PLE[c.k],e=w||PLF[c.k],n=e&&e.n||c.def.n,lat=e?e.lat:c.def.lat,note=e?e.note:c.def.note,strom=c.kind==='strom';
+  const x='<button class="x" aria-label="Zavřít" onclick="this.closest(\'#probe\').hidden=true;window.__plantMark&&__plantMark(null)">×</button>';
+  const num=(k,l,ph)=>`<label>${l}<input name="${k}" inputmode="decimal" value="${e&&e[k]?String(e[k]).replace('.',','):''}" placeholder="${ph}"></label>`;
   if(edit)return `<div class="pl">${c.ico}<form class="ple" onsubmit="return false"><b>${esc(c.def.n)}</b>
-    <label>Název<input name="n" value="${esc(e&&e.n||(c.def.un?'':c.def.n))}" placeholder="např. ${c.kind==='strom'?'javor mléč':'šalvěj hajní, levandule'}"></label>
+    <label>Název<input name="n" value="${esc(e&&e.n||(c.def.un?'':c.def.n))}" placeholder="např. ${strom?'javor mléč':'šalvěj hajní, levandule'}"></label>
     <label>Latinsky<input name="lat" value="${esc(lat)}" placeholder="nepovinné"></label>
-    <label>Poznámka<textarea name="note" rows="2" placeholder="odrůda, barva, výška…">${esc(e?e.note:'')}</textarea></label>
-    <div class="row"><button type="button" data-pl="save" class="pri">Uložit</button><button type="button" data-pl="cancel">Zrušit</button>${e?'<button type="button" data-pl="del">Vrátit původní</button>':''}</div></form>${x}</div>`;
-  const rows=c.rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('');
-  return `<div class="pl">${c.ico}<div><b>${esc(n)}</b>${lat?`<i>${esc(lat)}</i>`:''}${!e&&c.def.un&&c.kind==='strom'?'<i>druh není určený</i>':''}
-    <dl>${rows}${note?`<dt>${e?'Poznámka':c.kind==='strom'?'Poznámka':'Druh'}</dt><dd>${esc(note)}</dd>`:''}${e?`<dt>Upraveno</dt><dd>${new Date(e.d).toLocaleDateString('cs-CZ')} tebou</dd>`:''}</dl>
-    <button type="button" class="pled" data-pl="edit">${ICO_EDIT}${e?'Upravit':'Upravit / doplnit'}</button>${(Object.keys(PLE).length?'<button type="button" class="pled sec" data-pl="json">Stáhnout rostliny.json</button>':'')}</div>${x}</div>`;}
+    <div class="two">${num('h','Výška (m)',strom?'teď '+f1(c.src.h):'nepovinné')}${num('w',strom?'Šířka koruny (m)':'Šířka (m)',strom?'teď '+f1(2*c.src.r):'nepovinné')}</div>
+    <label>Poznámka<textarea name="note" rows="2" placeholder="odrůda, květ, počet kusů, co je jinak…">${esc(e?e.note:'')}</textarea></label>
+    <div class="row"><button type="button" data-pl="save" class="pri">Odeslat</button><button type="button" data-pl="cancel">Zrušit</button>${w?'<button type="button" data-pl="del">Vzít zpět</button>':''}</div></form>${x}</div>`;
+  const rows=c.rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join(''),mine=w?[w.h&&`výška ${f1(w.h)} m`,w.w&&`šířka ${f1(w.w)} m`].filter(Boolean).join(', '):'';
+  return `<div class="pl">${c.ico}<div><b>${esc(n)}</b>${lat?`<i>${esc(lat)}</i>`:''}${!e&&c.def.un&&strom?'<i>druh není určený</i>':''}
+    <dl>${rows}${mine?`<dt>Podle tebe</dt><dd>${mine}</dd>`:''}${note?`<dt>${e||strom?'Poznámka':'Druh'}</dt><dd>${esc(note)}</dd>`:''}${w?`<dt>Doplnění</dt><dd class="plst">${plState(w)}</dd>`:''}</dl>
+    <button type="button" class="pled" data-pl="edit">${ICO_EDIT}${w?'Upravit':'Upravit / doplnit'}</button>${w?`<button type="button" class="pled sec" data-pl="on"${GH.key&&!GH.bad?' hidden':''}>Zapnout odesílání</button>`:''}</div>${x}</div>`;}
 const ICO_EDIT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
 document.getElementById('probe').addEventListener('click',ev=>{const b=ev.target.closest('[data-pl]');if(!b)return;const p=document.getElementById('probe'),a=b.dataset.pl;
   if(a==='edit'){p.innerHTML=plRender(true);const i=p.querySelector('input[name=n]');i&&i.focus();return;}
-  if(a==='save'){const fm=p.querySelector('form.ple');const v=k=>fm.elements[k].value.trim();if(!v('n')&&!v('lat')&&!v('note')){plDel(PLCUR.k);}else plSave({k:PLCUR.k,kind:PLCUR.kind,p:PLCUR.p,n:v('n'),lat:v('lat'),note:v('note')});}
-  if(a==='del')plDel(PLCUR.k);
-  if(a==='json'){DL.save({filename:'rostliny.json',data:new Blob([JSON.stringify(PLE,null,1)],{type:'application/json'})});return;}
+  if(a==='on'){bugTab('write');bugShow(true);document.getElementById('ghBox').scrollIntoView({block:'end'});return;}
+  if(a==='save'){const fm=p.querySelector('form.ple'),v=k=>fm.elements[k].value.trim(),bad=['h','w'].find(k=>v(k)&&!plNum(v(k)));if(bad){fm.elements[bad].focus();fm.elements[bad].select();return;}
+    const e={k:PLCUR.k,kind:PLCUR.kind,p:PLCUR.p,n:v('n'),lat:v('lat'),h:plNum(v('h')),w:plNum(v('w')),note:v('note')},was=PLE[e.k]||PLF[e.k]||{n:PLCUR.def.n,lat:PLCUR.def.lat};
+    if(!plWhat(e)){fm.elements.n.focus();return;}if(['n','lat','h','w','note'].some(k=>(e[k]||'')!==(was[k]||'')))plSave(e);}
+  if(a==='del')plUndo(PLCUR.k);
   p.innerHTML=plRender();});
 document.getElementById('probe').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.tagName==='INPUT'){ev.preventDefault();ev.currentTarget.querySelector('[data-pl=save]').click();}if(ev.key==='Escape'){ev.currentTarget.innerHTML=plRender();}});
 window.__plantMark=plantMark;
@@ -1421,7 +1446,7 @@ function repSave(changed){const put=L=>{try{localStorage.setItem('jug115_hlaseni
   repFull=!put(REP)&&!put(REP.map(r=>REPK.has(r.id)||r.ghok?{...r,img:'',s:undefined}:r));}
 fetch('hlaseni.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(L=>{if(!Array.isArray(L))return;const have=new Map(REP.map(r=>[r.id,r]));
     for(const r of L){if(!r||!r.id)continue;REPK.add(r.id);const l=have.get(r.id);if(l&&!l.img&&r.img)l.img=r.img;if(!l){REP.push(r);have.set(r.id,r);}else if(!l.sd||(r.sd||'')>=l.sd){l.stav=r.stav;l.odp=r.odp;}}
-    REP.sort((a,b)=>(a.d||'').localeCompare(b.d||''));REP.forEach((r,i)=>r.n=i+1);repSave();repRender();repReady=true;ghUI();ghSync();}).catch(()=>{});
+    REP.sort((a,b)=>(a.d||'').localeCompare(b.d||''));REP.forEach((r,i)=>r.n=i+1);repSave();plSync(L);repRender();repReady=true;ghUI();ghSync();}).catch(()=>{});
 const f2=v=>v.toFixed(2).replace('.',',');
 function repMarker(r){const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');g.fillStyle=r.stav==='opraveno'?'#2e8b57':'#d62d20';g.beginPath();g.arc(32,32,28,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=4;g.stroke();
   g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(r.n),32,34);
@@ -1517,7 +1542,7 @@ async function ghSendOne(r){const {img,gh,ghi,ghok,...d}=r,parts=[];for(let i=0;
 async function ghSync(){if(!GH.key||GH.busy||!repReady)return;GH.busy=true;GH.err='';ghUI();
   try{for(let r;(r=ghWait()[0]);)await ghSendOne(r);}catch(e){GH.err=e.message;if(e.key)GH.bad=true;}
   GH.busy=false;ghUI();repRender();}
-function ghUI(){const b=document.getElementById('bugSent'),n=ghWait().length;document.getElementById('ghBox').hidden=!!GH.key&&!GH.bad;document.getElementById('ghOn').hidden=!GH.key||!!GH.bad;
+function ghUI(){plTick();const b=document.getElementById('bugSent'),n=ghWait().length;document.getElementById('ghBox').hidden=!!GH.key&&!GH.bad;document.getElementById('ghOn').hidden=!GH.key||!!GH.bad;
   document.getElementById('ghErr').textContent=GH.bad?GH.err:'';
   if(!b._on)return;b.hidden=false;b.classList.toggle('bad',repFull||(!!GH.err&&!GH.busy));
   b.textContent=GH.busy?'Odesílám…':!n?'Odesláno, děkuju.':GH.err?`${GH.err} Hlášení je uložené a pošle se znovu.`:!GH.key?`Uloženo v tomto prohlížeči, čeká na odeslání: ${n}. Odesílání zapneš níže.`:'Odesílám…';
@@ -1541,7 +1566,7 @@ function repScene(){const i=renderer.info,g=renderer.getContext(),x=g.getExtensi
     studie:SH.mode||null,zahrada:garOn.checked,dlazdice:LODM.tiles.size,nacita:LODM.busy,textury:i.memory.textures,
     gpu:x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'',prohlizec:navigator.userAgent,stranka:document.lastModified,
     kliky:ACT.map(({t,...q})=>({pred:Math.round((now-t)/1000),...q})),chyby:ERRS.slice()};return s;}
-function repAdd(t,o){try{o.s=repScene();}catch(e){o.s={chyby:['repScene: '+e.message]};}const nr={n:REP.length+1,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,...o,...repView(),d:new Date().toISOString()};REP.push(nr);repSave(nr);repRender();}
+function repAdd(t,o){try{o.s=repScene();}catch(e){o.s={chyby:['repScene: '+e.message]};}const nr={n:REP.length+1,id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,...repView(),...o,d:new Date().toISOString()};REP.push(nr);repSave(nr);repRender();}
 const rdXY=e=>{const r=repDraw.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
 repDraw.addEventListener('pointerdown',e=>{if(!RD)return;e.preventDefault();repDraw.setPointerCapture(e.pointerId);RD.cur=[rdXY(e)];RD.cur.c=PEN.c;RD.cur.w=PEN.w;RD.strokes.push(RD.cur);rdPaint();});
 repDraw.addEventListener('pointermove',e=>{if(!RD||!RD.cur)return;RD.cur.push(rdXY(e));rdPaint();});

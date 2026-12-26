@@ -48,8 +48,9 @@ a otevři http://localhost:8000.
 ## Rostliny
 Kliknutím na strom se ukáže druh, výška, koruna a zdroj údaje (pasport zeleně Brna, tvoje zadání, nebo jen digitální model povrchu – pak druh není určený).
 Kliknutím na záhon, truhlík nebo živý plot se ukáže, co tam je; konkrétní druhy trvalek zatím zadané nejsou.
-Na kartě je tlačítko **Upravit / doplnit** (název, latinský název, poznámka). Úpravy se ukládají v prohlížeči;
-chceš-li je mít natrvalo pro všechny, stáhni z karty `rostliny.json` a nahraj ho do repozitáře místo stávajícího.
+Na kartě je tlačítko **Upravit / doplnit** (název, latinský název, výška, šířka, poznámka). **Odeslat** z toho udělá hlášení,
+stejné jako z broučka: přijde do Issues i se snímkem a současnými údaji rostliny. Podle něj se pak upraví data i samotný model.
+Do té doby je doplnění vidět na kartě v tvém prohlížeči se stavem „čeká na zapracování“. Hlášení je v seznamu na kartě Testování.
 
 ## Nabídka
 Tlačítko vpravo nahoře vysune ikony: pohledy, slunce a stíny, stín před a po nástavbě, slunce na zahradě, vrstvy a o modelu.

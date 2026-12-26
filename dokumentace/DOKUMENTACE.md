@@ -37,7 +37,8 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | nabídka panáčka | `#wkMenu`, `wkOpen` |
 | okno s broučkem a jeho karty | `#bugPanel`, `bugShow`, `bugTab` |
 | kreslení, barvy a tloušťky | `rdStart`, `rdPaint`, `PENC`, `PENW` |
-| karta rostliny a její úpravy | `plantCard`, `plRender` |
+| karta rostliny | `plantCard`, `plRender` |
+| doplnění rostliny jako hlášení | `plSave`, `plReport`, `plUndo`, `plSync` |
 | kamera nesjede pod terén | `camGuard` |
 
 ### Co se ukládá v prohlížeči (localStorage)
@@ -45,11 +46,11 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 |---|---|
 | `jug115_hlaseni` | hlášení chyb |
 | `jug115_klic` | klíč pro odesílání hlášení na GitHub |
-| `jug115_rostliny` | úpravy karet rostlin |
+| `jug115_rostliny` | doplnění rostlin, která čekají na zapracování |
 | `jug115_chodec` | výška a objektiv chodce |
 | `jug115_tuzka` | poslední barva a tloušťka tužky |
 
-Tato data zůstávají jen v daném prohlížeči. Do repozitáře se dostanou až nahráním `hlaseni.json` a `rostliny.json`.
+Hlášení a doplnění rostlin se odesílají do Issues, ostatní zůstává jen v daném prohlížeči.
 
 ### Verze
 Číslo verze je v `index.html` v `<meta name="version">`. Ukazuje se v nabídce v okně O modelu a ukládá se ke každému hlášení (`s.verze`).
@@ -72,3 +73,22 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 ## Známá omezení
 - Zkoušeno jen v automatickém prohlížeči bez grafické karty; plynulost na konkrétním počítači a mobilu ověřená není.
 - U části stromů je zdrojem jen model povrchu, druh pak není určený. Trvalky v záhonech nemají zadané konkrétní druhy.
+
+### Doplnění rostliny
+Hlášení o rostlině má navíc pole `pl`:
+
+| Pole | Obsah |
+|---|---|
+| `k` | klíč: `t` + `seed` stromu ze `stromy.json`, nebo `p…` pro místo záhonu, truhlíku či plotu |
+| `puvodni` | údaje, které měl model v době odeslání |
+| `uprava` | co majitel doplnil: `n` název, `lat` latinsky, `h` výška, `w` šířka, `note` poznámka |
+| `zapracovano` | dřívější zápis v `rostliny.json`, pokud existuje |
+| `nahrazuje` | id předchozího hlášení o stejné rostlině. Platí nejnovější, starší se uzavře s ním |
+| `zruseno` | majitel doplnění vzal zpět |
+
+Postup zapracování:
+1. Druh ověřit v odborném zdroji a dohledat navazující údaje: latinský název, obvyklá výška a šířka, tvar koruny, olistění, barva a doba květu. Co majitel zadal, má přednost. Dohledané údaje se v kartě neuvádějí jako změřené.
+2. Strom: upravit `zdroje/scripts/trees_real.py` (druh, výška, šířka, tvar koruny), v `index.html` případně `LATIN`, `SPNAME` a vzhled listí, a sestavit nové `modely/stromy.json`. Zkontrolovat, že ostatním stromům zůstal stejný `seed`.
+3. Záhon, truhlík, živý plot: upravit výsadbu v `build_house_v6.py` nebo `build_v4.py`, znovu sestavit dlaždice a zapsat údaje do `rostliny.json` pod klíčem `k` (`k`, `kind`, `p`, `n`, `lat`, `h`, `w`, `note`).
+4. Když se změní strom, který stíní zahradu, přepočítat `modely/oslun_zahrady.json` a texty v okně Slunce na zahradě.
+5. Hlášení v `hlaseni.json` označit `stav: opraveno` s odpovědí. Tím doplnění zmizí z prohlížeče majitele a karta ukazuje údaje z modelu.

@@ -21,6 +21,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Hlášení chyb patří pod ikonu broučka, ne do hlavní nabídky ani na pravé tlačítko myši.
 - Brouček je vlevo dole, při nečinnosti v neutrální barvě.
 - Hlášení se posílají přímo z prohlížeče, bez předávání souborů. Obsahují všechna data, která pomůžou chybu najít.
+- Doplnění údajů k rostlině je hlášení. Zapracuje se pořádně: ověřený druh, navazující údaje i úprava modelu, ne jen text na kartě.
 - Brouček má tři karty: kreslení tužkou, napsat, testování. Vše k řešení hlášení je na kartě testování.
 - Vše k chůzi patří k ikoně panáčka, ne do hlavního menu.
 - Prohlížeč načítá jen to, co je v záběru, a používá úrovně detailu.
