@@ -2,6 +2,21 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.10 · 26. 12. 2026
+### Přidáno
+- 3D trávník podle směsi VV-3/2: jemná stébla kostřav kolem kamery, dál přechází do textury.
+- Realistická postava člověka 175 cm v zahradě místo šedé figuríny.
+- Listí a kůra podle druhů: lípa zelená, třešeň, třešeň pilovitá, šácholan a magnolie, habr, bříza a bříza himálajská, ořešák, švestka, muchovník, javor, akát, jasan, dub, smrk, tis, zerav. Velikost listů odpovídá skutečnosti.
+
+### Změněno
+- Květiny drží objem až na konec zahrady: tři úrovně detailu, vzdálené rostliny mají méně, ale větších květů a listů, a hlína mezi nimi neprosvítá.
+- Túje a cypřiše mají svislé vějíře, živé ploty v předzahrádkách listy.
+- Stromy bez určeného druhu mají jeden z běžných tvarů, druh na kartě zůstává neurčený.
+
+### Opraveno
+- Na kmenech stromů prosvítaly tmavé obrysy věcí za nimi.
+- Větévky viděné z hrany nedělají na vršcích korun čáry.
+
 ## 1.0.9 · 26. 12. 2026
 ### Změněno
 - Habr na kmínku posunutý o 14 cm (#125) a listnatý strom u záhonu 6 o 71 cm (#126) podle přesunů z prohlížeče. Rostliny, které by byly v kmeni, uhnuly.

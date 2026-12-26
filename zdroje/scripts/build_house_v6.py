@@ -159,7 +159,7 @@ def classify(path, V, F):
         if len(path) > 3 and path[3] == "NAUO795": return one("kov_pozink" if "KOTVA" in nm else "drevo")
         if "LAVICE" in nm or (len(path) > 3 and path[3] == "NAUO801"): return one("drevo")
         if "OHNI" in nm: return one("kov_cerny")
-        if "WORKER" in nm: return one("clovek")
+        if "WORKER" in nm: return one("_drop")      # postavu kreslí prohlížeč z modely/clovek.glb
         return one("ostatni")
     if "OKNO PLASTOV" in nm:
         L = np.max(np.linalg.norm(T - np.roll(T, 1, 1), axis=2), 1); alt = 2 * a / (L + 1e-9)
@@ -187,7 +187,7 @@ def classify(path, V, F):
         g = (np.abs(n[:, 2]) > 0.97) & (c[:, 0] > 5.35) & (c[:, 0] < 8.05) & (c[:, 1] < 1.9) & (c[:, 2] > -0.35) & (c[:, 2] < 0.6)
         return np.where(g, "_drop", "ostatni").astype(object)
     if "STROMEK" in nm: return one("zelen")
-    if "WORKER" in nm: return one("clovek")
+    if "WORKER" in nm: return one("_drop")      # postavu kreslí prohlížeč z modely/clovek.glb
     return one("ostatni")
 
 def tex(name): return Image.open(f"{TX}/{name}.jpg")
@@ -202,7 +202,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
     "cihla_hlava": ("cihla", [0.86, 0.84, 0.84], 0, 0.9), "zabradli": (None, [0.06, 0.06, 0.065], 0.55, 0.38), "tasky": ("strecha_tasky", [0.80, 0.40, 0.27], 0, 0.85),
     "truhlik": (None, [0.16, 0.16, 0.17], 0.1, 0.6), "kvet_cerv": (None, [0.78, 0.06, 0.10], 0, 0.7), "kvet_ruz": (None, [0.92, 0.38, 0.62], 0, 0.7), "kvet_fial": (None, [0.48, 0.24, 0.70], 0, 0.7),
     "kvet_bila": (None, [0.92, 0.91, 0.88], 0, 0.7), "kvet_zluta": (None, [0.95, 0.76, 0.12], 0, 0.7), "trava_okras": (None, [0.62, 0.58, 0.36], 0, 0.9), "trava_okras2": (None, [0.33, 0.42, 0.20], 0, 0.9),
-    "plech": ("plech", [0.78, 0.78, 0.78], 0.3, 0.5), "sedum": ("sedum", [1, 1, 1], 0, 1), "trava": ("trava", [1, 1, 1], 0, 1),
+    "plech": ("plech", [0.78, 0.78, 0.78], 0.3, 0.5), "sedum": ("sedum", [1, 1, 1], 0, 1), "trava": ("trava", [0.68, 0.80, 0.78], 0, 1),
     "corten": (None, [0.40, 0.16, 0.06], 0.35, 0.78), "zemina": ("zemina", [1, 1, 1], 0, 1), "dlazba": ("dlazba_user", [1, 1, 1], 0, 0.88), "vrata": (None, [0.022, 0.023, 0.025], 0.1, 0.55), "vrata_spara": (None, [0.006, 0.006, 0.007], 0, 0.9),
     "drevo": ("drevo", [1, 1, 1], 0, 0.85), "solar": ("solar", [1, 1, 1], 0.2, 0.25),
     "cihla_kus0": ("cihla_kus", [0.95, 0.9, 0.88], 0, 0.9), "cihla_kus1": ("cihla_kus", [0.84, 0.76, 0.75], 0, 0.9),

@@ -55,6 +55,8 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `zahony.py` | rozmístění trvalkových záhonů (potřebuje plány majitele, v repozitáři nejsou) |
 | `zahony_prekazky.py` | rozestoupí rostliny kolem kládové lavičky, spouští se po `zahony.py` |
 | `trees_real.py` | stromy do 150 m |
+| `stromy_textury.py` | listí a kůra stromů: `python3 scripts/stromy_textury.py ../modely` |
+| `clovek.py` | postava 175 cm z dat MakeHuman (CC0; data nejsou v repozitáři, stáhnou se z projektu a z npm balíčku `makehuman-data`), pak `clovek_min.mjs` |
 | `car_v4.py`, `parked_cars.py` | auta |
 | `fetch_i3s.py`, `build_buildings.py` | stažení budov z 3D modelu Brna |
 | `dsm_feat.py`, `dsm_rast.py` | komíny a vikýře z modelu povrchu |

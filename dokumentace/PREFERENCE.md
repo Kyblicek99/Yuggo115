@@ -40,6 +40,10 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Vyvýšené plochy v zahradě jsou trvalkové záhony, kolem ohniště je mlat.
 - Trvalkové záhony: podle vybraných osazovacích plánů, umístěné podle slunce a stínu, s přesným počtem a uspořádáním rostlin. Modely květin odpovídají konkrétním odrůdám.
 - Klik na květinu zvýrazní okraj celého záhonu. Záhony mají počítadlo.
+- Ze zahrady má být z výšky očí vidět až na její konec a květiny tam musí držet objem. Ani vzdálené rostliny se nesmí změnit v řídké čáry.
+- Trávník je 3D, směs VV-3/2 (okrasná do sucha, jen jemné kostřavy): jemný, hustý, tmavší.
+- Postava v zahradě je realistický člověk vysoký 175 cm.
+- Stromy vypadají podle skutečného druhu: tvar, velikost a barva listů i kůra.
 - Osazovací plány jsou jen pro osobní potřebu majitele: samotné PDF, fotky ani texty z nich do repozitáře nepatří.
 - Oddálení na celé okolí musí být plynulé. Každý nový typ objektu potřebuje úroveň detailu pro dálku.
 - Povrchy okolí mají být 3D modely, ne ortofoto. Detail smí růst, dokud stačí paměť; na telefonu je nižší.

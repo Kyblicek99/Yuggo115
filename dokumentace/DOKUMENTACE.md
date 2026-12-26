@@ -89,11 +89,26 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 
 ## Trvalkové záhony
 - `modely/zahony.json`: seznam `zahony`; každý má `plan`, `misto`, `slunce` (hodiny denně), `plocha`, `okraj` (body x, y, z) a `rostliny` (klíč druhu, x, y, z).
-- `rostliny3d.js`: `DRUHY` (název, latinsky, výška, šířka, měsíce květu) a tvar každého druhu ve dvou úrovních detailu.
+- `rostliny3d.js`: `DRUHY` (název, latinsky, výška, šířka, měsíce květu) a tvar každého druhu ve třech úrovních detailu (zblízka, od 5 m, od 17 m; telefon 2,5 a 7 m). Nižší úroveň má méně květů a listů, ale větších, takže plocha i objem rostliny zůstávají stejné; `vypln` přidává listí v šířce výsadby, aby neprosvítala hlína.
 - `zahony.js`: vykreslení, výběr podle vzdálenosti kamery, kliknutí a zvýraznění okraje.
 - Rozmístění vyrábí `zdroje/scripts/zahony.py` z plánů majitele. Plány v repozitáři nejsou, bez nich jde měnit jen hotový `zahony.json`.
 - Nový druh: přidat do `DRUHY` a do tvarů v `rostliny3d.js`, pak použít klíč v `zahony.json`.
 - Slunce se bere z `oslun_zahrady.json`. Po změně stromů je potřeba umístění záhonů znovu ověřit.
+
+## Stromy
+- Tvar vzniká v prohlížeči (`buildTrees`): kmen, větve a větévky s listy. Vzdálené stromy skládá `addFar` z blízkých.
+- Listí je v `modely/listi.webp`: 4 × 4 pole, jedno pole je větévka široká asi metr, takže listy mají skutečnou velikost. Kůra je v `modely/kura.webp`: osm pruhů. Pořadí polí a pruhů je v `LISTI` a `KURA` v `index.html` a musí sedět se skriptem `zdroje/scripts/stromy_textury.py`.
+- Funkce `vzhled` přiřadí stromu podle druhu listí, kůru a odstín. Nový druh: přidat pole nebo použít podobné a doplnit podmínku.
+- Strom bez určeného druhu dostane podle svého čísla jeden z běžných tvarů (javor, jasan, lípa, třešeň, habr; štíhlý jehličnan může být zerav). Je to jen vzhled, na kartě zůstává „druh není určený“.
+- Živé ploty a tvarované keře v předzahrádkách mají listí promítnuté funkcí `listovka`.
+- Textury jsou kreslené skriptem podle botanických popisů, nejsou z fotek.
+
+## Trávník
+- `travnik.js` kreslí stébla kolem kamery na plochách s materiálem `trava` v zahradě: hustě do 4,4 m, řidčeji do 15 m (telefon 7 m), dál přechází do textury.
+- Směs VV-3/2 tvoří jen jemné kostřavy: stébla jsou úzká, 26–43 mm vysoká, tmavě zelená.
+
+## Postava
+- `modely/clovek.glb`, 175 cm. Není to podoba konkrétního člověka. Tělo, kostra, oblečení, vlasy a kůže jsou z projektu MakeHuman (CC0), postoj a barvy upravuje `zdroje/scripts/clovek.py`, zmenšuje `nastroje/clovek_min.mjs`.
 
 ## Známá omezení
 - Zkoušeno jen v automatickém prohlížeči bez grafické karty; plynulost na konkrétním počítači a mobilu ověřená není.

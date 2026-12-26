@@ -32,6 +32,9 @@ a otevři http://localhost:8000.
 | `modely/zelen_dal.json`, `modely/auta_dal.json` | vzdálené stromy a keře, auta v okolních ulicích |
 | `modely/objekty.json` | předměty, které jde v prohlížeči posunout |
 | `modely/zahony.json` | rozmístění rostlin v trvalkových záhonech |
+| `modely/listi.webp`, `modely/kura.webp` | listí a kůra stromů podle druhů |
+| `modely/clovek.glb` | postava 175 cm (z dat MakeHuman, licence CC0) |
+| `travnik.js` | 3D trávník |
 | `zahony.js`, `rostliny3d.js` | vykreslení záhonů a modely jednotlivých druhů |
 | `hlaseni.json` | dosavadní hlášení chyb |
 | `dokumentace/` | [dokumentace](dokumentace/DOKUMENTACE.md), [seznam změn](dokumentace/ZMENY.md), [preference](dokumentace/PREFERENCE.md) |
@@ -44,7 +47,7 @@ a otevři http://localhost:8000.
 2. Potom prohlížeč čtyřikrát za vteřinu zjistí, které dlaždice jsou v záběru do 120 m nebo blíž než 110 m (telefon 40 m),
    a dočte jejich detail. Textury v plném rozlišení se dočítají jen pro materiály, které jsou v záběru do 70 m.
 3. Co se 2 minuty nepoužije (na telefonu 20 s), prohlížeč z paměti uvolní a vrátí hrubou verzi.
-4. Stromy mají tři úrovně (detail do 45 m, zjednodušená koruna, z dálky jen listí), zaparkovaná auta
+4. Stromy mají tři úrovně (detail do 75 m, na telefonu do 45 m, zjednodušená koruna, z dálky jen listí), zaparkovaná auta
    se kreslí v detailu jen do 14 m od kamery, Superb před domem do 45 m.
 5. Studie oslunění a výpočet světla si před spuštěním dočtou celou scénu v detailu.
 6. Kamera při otáčení nesjede pod terén ani do budov (kontrola paprskem nahoru a dolů, se zrychlujícím indexem BVH).
