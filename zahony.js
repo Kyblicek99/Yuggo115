@@ -1,18 +1,19 @@
 // Trvalkové záhony v zahradě: rozmístění z modely/zahony.json, modely druhů z rostliny3d.js.
 // Každý druh se kreslí najednou (instancovaně) ve třech úrovních: zblízka (hi), do střední vzdálenosti (md) a dál (lo).
 import {rostlina,DRUHY} from './rostliny3d.js';
+import {ZNACKA} from './vitr.js';
 export {DRUHY};
 export const cibule=k=>DRUHY[k].w<=.2;
 export const MES=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
 export const kveteni=k=>{const v=DRUHY[k].kv;return v?(v[0]===v[1]?MES[v[0]-1]:MES[v[0]-1]+'–'+MES[v[1]-1]):'nekvete, ozdobné listy';};
-export function vytvorZahony(THREE,data,{near=5,stred=17,mobil=false}={}){
+export function vytvorZahony(THREE,data,{near=5,stred=17,mobil=false,vitr=null}={}){
   const grp=new THREE.Group();grp.name='zahony';const beds=data.zahony,S={};
   let sd=20;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.72,metalness:0,envMapIntensity:.8});mat.name='zahon_rostliny';
-  mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*0.13;\n#include <opaque_fragment>');};   // světlo prosvítající listy
+  mat.onBeforeCompile=s=>{if(vitr)vitr.kvetina(s);s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*0.13;\n#include <opaque_fragment>');};   // světlo prosvítající listy
   const Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),SC=new THREE.Vector3();
   beds.forEach((b,bi)=>b.rostliny.forEach(([k,x,y,z],ri)=>{const s=S[k]||(S[k]={k,I:[],hi:null,md:null,lo:null,sig:''});const sc=.88+rnd()*.22,l=.9+rnd()*.16;
-    s.I.push({bi,ri,x,y,z,sc,m:new THREE.Matrix4().compose(V.set(x,y-.008,z),Q.setFromAxisAngle(Y,rnd()*6.283),SC.set(sc*(.95+rnd()*.1),sc,sc*(.95+rnd()*.1))),c:new THREE.Color(l*(.96+rnd()*.08),l,l*(.94+rnd()*.1))});}));
+    s.I.push({bi,ri,x,y,z,sc,m:new THREE.Matrix4().compose(V.set(x,y-.008,z),Q.setFromAxisAngle(Y,rnd()*6.283),SC.set(sc*(.95+rnd()*.1),sc,sc*(.95+rnd()*.1))),c:new THREE.Color(l*(.96+rnd()*.08),l,l*(.94+rnd()*.1))});s.I[s.I.length-1].m.elements[3]=ZNACKA;}));
   const mk=(s,q)=>{const g=rostlina(THREE,s.k,q);const B=new THREE.Sphere(new THREE.Vector3(4.2,1.5,17),30);const im=new THREE.InstancedMesh(g,mat,s.I.length);im.name='zahon_'+s.k+(q===1?'':q?'_md':'_lo');im.boundingSphere=B;im.castShadow=!mobil||q===1;im.receiveShadow=true;im.setColorAt(0,s.I[0].c);im.count=0;im.userData.lo=q!==1;im.raycast=()=>{};grp.add(im);season(s,g);return im;};
   const dosah=k=>cibule(k)?(mobil?10:35):(mobil?45:130);   // na jakou vzdálenost se druh ještě kreslí (m)
   const Z={grp,beds,data,mesic:0,ready:false};let px=1e9,py=0,pz=0;

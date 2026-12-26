@@ -42,7 +42,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Klik na květinu zvýrazní okraj celého záhonu. Záhony mají počítadlo.
 - Ze zahrady má být z výšky očí vidět až na její konec a květiny tam musí držet objem. Ani vzdálené rostliny se nesmí změnit v řídké čáry.
 - Trávník je 3D, směs VV-3/2 (okrasná do sucha, jen jemné kostřavy): jemný, hustý, tmavší.
-- Postava v zahradě je realistický člověk vysoký 175 cm.
+- Postava v zahradě je realistický člověk vysoký 175 cm. Stojí přirozeně a uvolněně, ne v krkolomné póze, a má klidovou animaci.
+- Prostředí má být živé: květiny se hýbou ve větru, světlo dělá paprsky a ve vzduchu jsou částice.
 - Stromy vypadají podle skutečného druhu: tvar, velikost a barva listů i kůra.
 - Osazovací plány jsou jen pro osobní potřebu majitele: samotné PDF, fotky ani texty z nich do repozitáře nepatří.
 - Oddálení na celé okolí musí být plynulé. Každý nový typ objektu potřebuje úroveň detailu pro dálku.

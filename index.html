@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.10">
+<meta name="version" content="1.0.11">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -323,6 +323,8 @@ Třešeň a bříza stojí na jižní straně, takže v poledne stíní přímo 
 <section>
 <div class="mh"><h2>Vrstvy</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div id="layers"></div>
+<label for="silaV" style="display:block;margin-top:14px">Síla větru <output id="silaVt" for="silaV" style="float:right;color:var(--mute,inherit)">mírný</output></label>
+<input type="range" id="silaV" min="0.2" max="2" step="0.1" value="0.8">
 </section>
 </div>
 <div data-c="info" hidden>
@@ -354,6 +356,8 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {vytvorZahony,DRUHY,cibule,kveteni,MES} from './zahony.js';
 import {vytvorTravnik} from './travnik.js';
+import {vytvorVitr} from './vitr.js';
+import {vytvorPaprsky,vytvorCastice} from './efekty.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
@@ -378,8 +382,9 @@ const ctl = new OrbitControls(cam, renderer.domElement);
 ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.495;
 // post processing: ambient occlusion (GTAO) for contact shading in corners, under eaves and around plants
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, {type:THREE.HalfFloatType, samples:4}));
-composer.addPass(new RenderPass(scene, cam));
-const gtao = new GTAOPass(scene, cam, 4, 4);gtao.normalMaterial.side=THREE.DoubleSide;   // walls whose back faces out must hide what is behind them too
+const VITR=vytvorVitr(THREE);   // wind shared by flowers, grass and foliage
+const renderPass=new RenderPass(scene, cam);composer.addPass(renderPass);
+const gtao = new GTAOPass(scene, cam, 4, 4);gtao.normalMaterial.side=THREE.DoubleSide;gtao.normalMaterial.onBeforeCompile=s=>VITR.normaly(s);   // walls whose back faces out must hide what is behind them too
 gtao.updateGtaoMaterial({radius:0.9, distanceExponent:1.6, thickness:1.2, scale:1.0, samples:16, distanceFallOff:1.0, screenSpaceRadius:false});
 gtao.updatePdMaterial({lumaPhi:10, depthPhi:2, normalPhi:3, radius:6, rings:2, samples:16});
 gtao.blendIntensity = 0.85;
@@ -388,7 +393,7 @@ gtao.blendIntensity = 0.85;
   gtao.overrideVisibility=function(){ov();bg=this.scene.background;this.scene.background=null;   // three.js draws the sky as a box around the camera, it must not count as a surface
   this.scene.traverse(o=>{const m=o.material;if(o.isMesh&&m&&(/^travnik/.test(o.name||'')||(Array.isArray(m)?m.some(x=>x.alphaTest>0||x.transparent):m.alphaTest>0||m.transparent)))o.visible=false;});};}
 composer.addPass(gtao);
-composer.addPass(new OutputPass());
+const outPass=new OutputPass();composer.addPass(outPass);
 // ambient light comes from the sky (image based lighting, see skyEnv); the hemisphere light is only a weak fill
 const hemi = new THREE.HemisphereLight(0xf2f6fb, 0x8d8a7c, 0.15); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff3e0, 3.0);
@@ -414,6 +419,7 @@ window.__v={renderer,scene,sun,hemi,gtao,composer};
 
 const PT={on:false,pt:null,sunDir:new THREE.Vector3(0,1,0),sunAlt:1,save:false,busy:false};
 const mat = c => new THREE.MeshStandardMaterial({color:c, roughness:0.95, metalness:0, flatShading:true, side:THREE.DoubleSide});
+const KLID=matchMedia('(prefers-reduced-motion:reduce)').matches;   // the system asks for less motion: effects start switched off
 const groups = {
   house: {label:'Nástavba (tvůj model)', color:'#e6dfd2', obj:null, on:true},
   near: {label:'Okolní budovy do 80 m', color:'#d8c7ad', obj:null, on:true},
@@ -422,7 +428,10 @@ const groups = {
   terrain: {label:'Terén a povrchy', color:'#7d8a66', obj:null, on:true},
   lod2: {label:'Dnešní dům podle Brna', color:'#d9402b', obj:null, on:false},
   shadows: {label:'Stíny', color:null, on:true},
-  ao: {label:'Zastínění v koutech (AO)', color:null, on:true}
+  ao: {label:'Zastínění v koutech (AO)', color:null, on:true},
+  vitr: {label:'Vítr', color:null, on:!KLID, fx:1},
+  paprsky: {label:'Sluneční paprsky', color:null, on:!matchMedia('(pointer:coarse)').matches, fx:1},
+  castice: {label:'Pyl, listí a motýli', color:null, on:!KLID, fx:1}
 };
 
 function resize(){const r=view.getBoundingClientRect();renderer.setSize(r.width,r.height,false);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(r.width,r.height);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();if(window.__wf)window.__wf();if(window.__ptCam)window.__ptCam();}
@@ -506,7 +515,8 @@ cam.position.set(...views[0][1]);ctl.target.set(...views[0][2]);ctl.update();vb.
 
 const lb = document.getElementById('layers');
 lb.innerHTML = Object.entries(groups).map(([k,g])=>`<label class="t"><input type="checkbox" id="l-${k}" ${g.on?'checked':''}>${g.color?`<span class="sw" style="background:${g.color}"></span>`:''}${g.label}</label>`).join('');
-lb.addEventListener('change',e=>{const k=e.target.id.slice(2);groups[k].on=e.target.checked;apply();});
+lb.addEventListener('change',e=>{const k=e.target.id.slice(2);groups[k].on=e.target.checked;if(!groups[k].fx)apply();});
+const silaV=document.getElementById('silaV'),silaT=()=>{const v=+silaV.value;document.getElementById('silaVt').textContent=v<.5?'vánek':v<1.05?'mírný':v<1.55?'čerstvý':'silný';};silaV.addEventListener('input',silaT);silaT();
 function apply(){for(const [k,g] of Object.entries(groups)){if(g.obj)g.obj.visible=g.on&&!(PT.on&&k==='far');}if(DAL.grp)DAL.grp.visible=!PT.on;if(PT.on)PT.rebuild();renderer.shadowMap.enabled=groups.shadows.on;sun.castShadow=groups.shadows.on;gtao.enabled=groups.ao.on;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}
 
 // sun position (NOAA approximation)
@@ -695,7 +705,7 @@ function buildTrees(list){TREES=list;
   }
   CR.forEach((r,i)=>r[1]=i+1<CR.length?CR[i+1][0]:nv/4);
   const m=new THREE.MeshStandardMaterial({map:tex,vertexColors:true,alphaTest:0.5,side:THREE.DoubleSide,roughness:0.8,metalness:0});
-  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replaceAll('normal *= faceDirection;',''))
+  m.onBeforeCompile=sh=>{VITR.listi(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replaceAll('normal *= faceDirection;',''))
     // light passing through the leaves (translucency): back-lit leaves glow slightly yellow-green
     .replace('#include <alphatest_fragment>','{vec3 hp=normalize(vViewPosition);diffuseColor.a*=smoothstep(.04,.30,abs(dot(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))),hp)));}\n#include <alphatest_fragment>')   // větévky viděné z hrany se vynechají
     .replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*vec3(0.9,1.0,0.55)*0.09;\n#include <opaque_fragment>');};
@@ -804,7 +814,7 @@ var skyPM=null, skyT=null, skyBg=null;
 function skyEnv(){ if(PT.on)return; skyT=null;
   if(!skyPM){skyPM=new THREE.PMREMGenerator(renderer);}
   const eq=skyTexture(PT.sunDir,PT.sunAlt,true,256,128); const rt=skyPM.fromEquirectangular(eq); eq.dispose();
-  const bg=skyTexture(PT.sunDir,PT.sunAlt,false,1024,512);
+  const bg=skyTexture(PT.sunDir,PT.sunAlt,true,1024,512);   // the disc is drawn separately (SLUNCE), in a texture it would be a rectangle
   const oldE=scene.environment, oldB=skyBg;
   scene.environment=rt.texture; scene.environment.userData.rt=rt; scene.background=bg; skyBg=bg;
   scene.environmentIntensity=PT.sunAlt>0?0.45:0.25; scene.backgroundIntensity=1.0;
@@ -1052,9 +1062,12 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   // the house is what the page is about: wait for its detail before lifting the curtain
   await loadTile(LODM.tiles.get('dum'));
   addShadeCloth();
-  if(zd){ZAH=vytvorZahony(THREE,zd,{near:PHONE?2.5:5,stred:PHONE?7:17,mobil:PHONE});scene.add(ZAH.grp);zahUI();garPlants();if(!PHONE)await ZAH.predem(nap,k=>barTo(0.55+0.05*k,'Sázím záhony…'));}
-  if(osoba){CLOVEK=osoba.scene;CLOVEK.name='clovek';CLOVEK.position.set(4.66,1.65,21.48);CLOVEK.rotation.y=Math.PI*.93;CLOVEK.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.raycast=()=>{};const m=o.material;m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.05;}});scene.add(CLOVEK);}   // člověk 175 cm na cestě v zahradě
-  {const L=[];groups.house.obj.traverse(o=>{if(o.isMesh&&!o.userData.lo&&(o.material.name||'')==='trava')L.push(o);});TRAVA=L.length?vytvorTravnik(THREE,L,{mobil:PHONE}):null;if(TRAVA)scene.add(TRAVA.grp);}
+  if(zd){ZAH=vytvorZahony(THREE,zd,{near:PHONE?2.5:5,stred:PHONE?7:17,mobil:PHONE,vitr:VITR});scene.add(ZAH.grp);zahUI();garPlants();if(!PHONE)await ZAH.predem(nap,k=>barTo(0.55+0.05*k,'Sázím záhony…'));}
+  if(osoba){CLOVEK=osoba.scene;CLOVEK.name='clovek';CLOVEK.position.set(4.66,1.65,21.48);CLOVEK.rotation.y=Math.PI*.93;CLOVEK.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.raycast=()=>{};const m=o.material;m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.05;
+        // the shadow map is redrawn only now and then: the moving figure looks up its light a bit towards the sun, so it never shades itself with an old pose
+        m.onBeforeCompile=s=>{s.uniforms.uSl={value:SUNV};s.vertexShader='uniform vec3 uSl;\n'+s.vertexShader.replace('#include <shadowmap_vertex>','worldPosition.xyz+=uSl*.4;\n#include <shadowmap_vertex>');};}});scene.add(CLOVEK);
+    if(osoba.animations.length){MIX=new THREE.AnimationMixer(osoba.scene);MIX.clipAction(osoba.animations[0]).play();MIX.setTime(3);}}   // člověk 175 cm na cestě v zahradě
+  {const L=[];groups.house.obj.traverse(o=>{if(o.isMesh&&!o.userData.lo&&(o.material.name||'')==='trava')L.push(o);});TRAVA=L.length?vytvorTravnik(THREE,L,{mobil:PHONE,vitr:VITR}):null;if(TRAVA)scene.add(TRAVA.grp);}
   posInit();
   prepTextures(); leafVis(); apply();
   // detailed cars (owner's models): hero in front of the house, parked cars switch to detail near the camera
@@ -1204,7 +1217,7 @@ addEventListener('keydown',e=>{if(MV&&e.key==='Escape'){posEnd(false);e.stopImme
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function plNear(kind,P){let best=null,bd=3;for(const r of [...Object.values(PLE),...Object.values(PLF)]){if(r.kind!==kind||!r.p)continue;const d=Math.hypot(r.p[0]-P.x,r.p[2]-P.z);if(d<bd){bd=d;best=r;}}return best;}
 // ---- perennial beds from the owner's planting plans (modely/zahony.json, plant models in rostliny3d.js) ----
-let ZAH=null,TRAVA=null,CLOVEK=null;const zN=(n,a,b,c)=>`${n} ${n===1?a:n<5?b:c}`,zCm=v=>v<1?Math.round(v*100)+' cm':f1(v)+' m';
+let ZAH=null,TRAVA=null,CLOVEK=null,MIX=null;const zN=(n,a,b,c)=>`${n} ${n===1?a:n<5?b:c}`,zCm=v=>v<1?Math.round(v*100)+' cm':f1(v)+' m';
 const zSun=b=>b.slunce==null?'ranní slunce (východ)':`${f1(b.slunce)} h denně (${b.slunce>=6?'slunce':b.slunce>=3?'polostín':'stín'})`;
 const zSum=b=>{let t=0,c=0;for(const r of b.rostliny)cibule(r[0])?c++:t++;return [t,c];};
 function zahCard(hit){const i=hit.zah?hit.zah.bi:ZAH.at(hit.point.x,hit.point.z);ZAH.zvyrazni(i>=0?i:null);if(i<0)return '';plantMark(null);
@@ -1946,7 +1959,21 @@ function qlTick(){const n=performance.now(),d=n-QL.t;QL.t=n;if(QL.lock||document
   if(m>26&&QL.i<QL.L.length-1){QL.was=m;QL.was0=QL.i;if(QL.up){QL.max=QL.i+1;QL.up=0;}QL.i++;QL.ok=0;qlSet();}
   else if(m<17.6&&QL.i>QL.max){if(++QL.ok>5){QL.ok=0;QL.i--;QL.up=1;qlSet();}}else{QL.ok=0;if(m<22)QL.up=0;}}
 qlSet();window.__v.QL=QL;window.__v.BT=BT;
-renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);farTick();if(CLOVEK)CLOVEK.visible=groups.house.on!==false&&CLOVEK.position.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick(); composer.render(); qlTick();}});
+// wind, sun rays, particles and the figure's idle motion
+const PAPR=vytvorPaprsky(THREE,{composer,renderPass,output:outPass,sun,cam,mobil:PHONE});
+const KVETY={m:-1,L:[]},kvetouci=()=>{if(!ZAH)return KVETY.L;const m=ZAH.mesic||0;if(KVETY.m!==m){KVETY.m=m;KVETY.L=[];for(const b of ZAH.beds)for(const [k,x,y,z] of b.rostliny){const d=DRUHY[k];if(d.kv&&!cibule(k)&&(!m||(m>=d.kv[0]&&m<=d.kv[1])))KVETY.L.push([x,y+d.h*.97,z]);}}return KVETY.L;};
+const LISTNATE={n:null,L:[]},listnate=()=>{if(LISTNATE.n!==TREES){LISTNATE.n=TREES;LISTNATE.L=TREES.filter(t=>t.h>2.5&&!/jehl|tuj|smrk|borov|tis/.test(t.sp+' '+(t.druh||'')));}return LISTNATE.L;};
+const CAST=vytvorCastice(THREE,{stin:PAPR.uniStin,stromy:listnate,kvety:kvetouci,mobil:PHONE});scene.add(CAST.grp);
+const SLUNCE=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,uniforms:{b:{value:new THREE.Color()}},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 b;varying vec2 v;void main(){float r=length(v);float k=(1.-smoothstep(.058,.072,r))*7.+.55*exp(-r*r*60.)+.16*exp(-r*r*9.)*(1.-smoothstep(.7,1.,r));gl_FragColor=vec4(b*k,1.);}'}));SLUNCE.name='slunce';SLUNCE.raycast=()=>{};SLUNCE.frustumCulled=false;SLUNCE.renderOrder=-1;SLUNCE.scale.setScalar(2400*.19);scene.add(SLUNCE);
+const FX={t:performance.now(),c:new THREE.Color()};window.__v.FX={VITR,PAPR,CAST,get MIX(){return MIX;}};
+function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n;const v=groups.vitr.on&&!PT.on?+silaV.value:0,h=CG.h==null?0:CG.h,den=sun.visible&&SUNV.y>0?THREE.MathUtils.smoothstep(SUNV.y,.01,.12):0,ted=!SH.mode;
+  VITR.tick(dt,v);SLUNCE.visible=!PT.on&&den>0;if(SLUNCE.visible){SLUNCE.position.copy(cam.position).addScaledVector(SUNV,2400);SLUNCE.quaternion.copy(cam.quaternion);SLUNCE.material.uniforms.b.value.copy(sun.color).multiplyScalar(den);}
+  if(MIX&&CLOVEK&&CLOVEK.visible&&!KLID&&!PT.on&&CLOVEK.position.distanceToSquared(cam.position)<2500)MIX.update(dt);
+  PAPR.stiny();PAPR.tick(groups.paprsky.on&&groups.shadows.on&&ted&&!PT.on&&QL.i<3?.017*(1+.6*(1-THREE.MathUtils.smoothstep(SUNV.y,.15,.6)))*den*(1-THREE.MathUtils.smoothstep(h,30,55)):0);
+  CAST.grp.visible=groups.castice.on&&!PT.on&&ted&&h<40;
+  if(CAST.grp.visible)CAST.tick(dt,{cam,slunce:SUNV,barvaS:FX.c.copy(sun.color).multiplyScalar(sun.intensity),vitr:v,smer:VITR.uni.uVsmer.value,mes:ZAH&&ZAH.mesic||new Date(dIn.value).getMonth()+1,den,vyska:h,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))});}
+renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);farTick();if(CLOVEK)CLOVEK.visible=groups.house.on!==false&&CLOVEK.position.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick(); composer.render(); qlTick();}});
 resize();
 }
 </script>

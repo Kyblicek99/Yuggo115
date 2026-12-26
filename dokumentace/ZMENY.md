@@ -2,6 +2,21 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.11 · 26. 12. 2026
+### Přidáno
+- Postava v zahradě má klidovou animaci: přenáší váhu, dýchá a rozhlíží se. Pohyb pochází ze záznamu skutečného člověka.
+- Vítr: poryvy procházejí zahradou a ohýbají květiny, trávu a listí stromů. Ve Vrstvách jde vypnout a nastavit jeho síla.
+- Sluneční paprsky: světlo je vidět ve vzduchu tam, kde prochází mezi korunami a kolem domu. Nejvíc při pohledu proti nízkému slunci. Na telefonu jsou ve výchozím stavu vypnuté.
+- Pyl a prach ve slunci, padající listí a motýli (bělásek, žluťásek, babočka), kteří sedají na kvetoucí rostliny. Řídí se nastaveným měsícem.
+
+### Změněno
+- Postava má nový, přirozený postoj: rovná záda, ruce volně podél těla, váha na jedné noze.
+- Kdo má v systému zapnuté omezení pohybu, tomu vítr a částice začínají vypnuté a postava stojí.
+
+### Opraveno
+- Slunce na obloze je kulaté, dřív to byl obdélník.
+- Na konci dosahu 3D trávy nedělají poslední stébla řádek tmavých teček.
+
 ## 1.0.10 · 26. 12. 2026
 ### Přidáno
 - 3D trávník podle směsi VV-3/2: jemná stébla kostřav kolem kamery, dál přechází do textury.

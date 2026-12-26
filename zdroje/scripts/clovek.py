@@ -1,12 +1,13 @@
-"""Postava v zahradě: obecný člověk 175 cm z volných podkladů MakeHuman (CC0).
+"""Postava v zahradě: obecný člověk 175 cm z volných podkladů MakeHuman (CC0) s klidovou animací.
 
-python3 clovek.py <makehuman/data> <makehuman-data balíček/public/data> <výstup.glb>
-Základní tělo + tvar (muž, střední věk) → oblečení a vlasy podle těla → póza → výška 1,75 m → GLB s jedním atlasem.
+python3 clovek.py <makehuman/data> <makehuman-data balíček/public/data> <složka s bvh> <výstup.glb>
+Základní tělo + tvar (muž, střední věk) → oblečení a vlasy podle těla → kostra a pohyb → výška 1,75 m → GLB s jedním atlasem.
+Pohyb je skutečné postávání a přenášení váhy ze záznamů mocap.cs.cmu.edu (139_02.bvh, 113_21.bvh v převodu github.com/una-dinosauria/cmu-mocap).
 """
 import sys, json, struct, io, re
 import numpy as np
 from PIL import Image, ImageFilter
-MH, PK, OUT = sys.argv[1:4]
+MH, PK, BV, OUT = sys.argv[1:5]
 H = 1.75
 # ---- základní síť ----
 V = []; VT = []; F = []; FT = []; grp = ''
@@ -78,23 +79,109 @@ def rot(ax, deg):
     ax = np.array(ax, float); ax /= np.linalg.norm(ax); a = np.radians(deg); K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); return np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * K @ K
 X, Y, Z = np.eye(3); pose = {}
 def add(b, ax, d): pose[b] = rot(ax, d) @ pose.get(b, np.eye(3))
-# x = vlevo postavy, y = nahoru, z = dopředu. Ruce podél těla, levá váha, hlava lehce otočená
-for sd, sg in (('L', 1), ('R', -1)):
-    add(f'clavicle.{sd}', Z, -5 * sg); add(f'upperarm01.{sd}', Z, -(31 if sg > 0 else 30) * sg); add(f'upperarm01.{sd}', X, 4 if sg > 0 else -5)
-    add(f'lowerarm01.{sd}', X, 14 if sg > 0 else 24); add(f'lowerarm01.{sd}', Z, -9 * sg); add(f'lowerarm02.{sd}', Y, 28 * sg); add(f'wrist.{sd}', Y, 22 * sg)
-add('upperleg01.R', Z, 3.5); add('upperleg01.R', X, -6); add('lowerleg01.R', X, 9); add('foot.R', X, -3); add('upperleg01.L', Z, -6.5); add('foot.R', Z, -3.5); add('foot.L', Z, 6)
-add('spine03', Z, 1.5); add('spine01', Y, 4); add('neck01', Y, 7); add('head', X, 5); add('head', Y, 8)
+# x = vlevo postavy, y = nahoru, z = dopředu. Prsty jsou pokrčené už v základní síti, zbytek řídí animace
 for sd in 'LR':                                   # prsty lehce pokrčené
     for k in range(2, 6):
         a, b = J[B[f'finger{k}-1.{sd}']['head']], J[B[f'finger{k}-3.{sd}']['tail']]; d = b - a; side = J[B[f'finger2-1.{sd}']['head']] - J[B[f'finger5-1.{sd}']['head']]
         for q, g in ((1, 14 + 4 * k), (2, 20 + 4 * k), (3, 14)): add(f'finger{k}-{q}.{sd}', side if sd == 'L' else -side, -g)
+for sd in 'LR':
+    t = J[B[f'finger1-3.{sd}']['tail']] - J[B[f'finger1-1.{sd}']['head']]; u = J[B[f'finger2-1.{sd}']['tail']] - J[B[f'finger2-1.{sd}']['head']]; ax = np.cross(t, u); add(f'finger1-1.{sd}', ax, 16); add(f'finger1-2.{sd}', ax, 12); add(f'finger1-3.{sd}', ax, 14)
 G = {}
 def glob(b):
     if b in G: return G[b]
     j = J[B[b]['head']]; R = pose.get(b, np.eye(3)); M = np.eye(4); M[:3, :3] = R; M[:3, 3] = j - R @ j; p = B[b]['parent']; G[b] = glob(p) @ M if p else M; return G[b]
 GM = np.stack([glob(b) for b in names])
-def skin(p):
-    w = (VW[p['R']] * p['W'][..., None]).sum(1); w = np.maximum(w, 0); w /= np.maximum(w.sum(1, keepdims=True), 1e-9); M = np.einsum('vb,bij->vij', w, GM); return np.einsum('vij,vj->vi', M, np.c_[p['P'], np.ones(len(p['P']))])[:, :3]
+def vahy(p):
+    w = np.maximum((VW[p['R']] * p['W'][..., None]).sum(1), 0); return w / np.maximum(w.sum(1, keepdims=True), 1e-9)
+def skin(p):                                       # základní síť (jen pokrčené prsty)
+    return np.einsum('vij,vj->vi', np.einsum('vb,bij->vij', vahy(p), GM), np.c_[p['P'], np.ones(len(p['P']))])[:, :3]
+# ---- pohyb: záznam CMU převedený na tuto kostru ----
+from scipy.spatial.transform import Rotation as Ro
+def bvh(path):
+    L = open(path).read().split('\n'); N = []; st = []; i = 0
+    while not L[i].startswith('MOTION'):
+        w = L[i].split()
+        if w and w[0] in ('ROOT', 'JOINT', 'End'): N.append(dict(n=w[1] if w[0] != 'End' else st[-1]['n'] + '_end', p=N.index(st[-1]) if st else -1, ch=[])); cur = N[-1]
+        elif w and w[0] == '{': st.append(cur)
+        elif w and w[0] == '}': st.pop(); cur = st[-1] if st else None
+        elif w and w[0] == 'OFFSET': cur['o'] = np.array([float(x) for x in w[1:4]])
+        elif w and w[0] == 'CHANNELS': cur['ch'] = w[2:]
+        i += 1
+    dt = float(L[i + 2].split()[2]); D = np.array([[float(x) for x in l.split()] for l in L[i + 3:] if l.strip()]); c = 0; Gb = {}; Pb = {}; nm = [b['n'] for b in N]
+    for b in N:
+        k = len(b['ch']); d = D[:, c:c + k]; c += k; off = np.tile(b['o'], (len(D), 1)); rc = [j for j, q in enumerate(b['ch']) if q.endswith('rotation')]
+        if k == 6: off = d[:, :3]
+        q = Ro.from_euler(''.join(b['ch'][j][0] for j in rc), d[:, rc], degrees=True) if rc else Ro.identity(len(D))
+        if b['p'] < 0: Gb[b['n']] = q; Pb[b['n']] = off
+        else: a = nm[b['p']]; Pb[b['n']] = Pb[a] + Gb[a].apply(off); Gb[b['n']] = Gb[a] * q
+    return dt, Gb, Pb
+FPS = 15
+KO = ['root', 'spine05', 'spine03', 'spine01', 'neck01', 'head'] + [f'{b}.{sd}' for sd in 'LR' for b in ('clavicle', 'upperarm01', 'lowerarm01', 'lowerarm02', 'wrist', 'upperleg01', 'lowerleg01', 'foot')]
+def nad(b):
+    while b and b not in KO: b = B[b]['parent']
+    return b or 'root'
+RO = {b: (nad(B[b]['parent']) if b != 'root' else None) for b in KO}; KO.sort(key=lambda b: (lambda f: f(f, b))(lambda f, x: 0 if RO[x] is None else 1 + f(f, RO[x])))
+J0 = {b: J[B[b]['head']] for b in KO}
+SL = np.zeros((len(names), len(KO)))
+for i, b in enumerate(names): SL[i, KO.index(nad(b))] = 1
+def mezi(a, b):                                    # nejkratší otočení směru a do směru b
+    a = a / np.linalg.norm(a); b = b / np.linalg.norm(b); c = np.cross(a, b); s_ = np.linalg.norm(c); return Ro.from_rotvec(c / max(s_, 1e-9) * np.arctan2(s_, a @ b))
+def prumer(a, b, t): return a * Ro.from_rotvec((a.inv() * b).as_rotvec() * t)
+def vyhlad(q, n):
+    x = q.as_quat(); x *= np.where(np.cumsum(np.r_[0, (np.sum(x[1:] * x[:-1], 1) < 0)]) % 2, -1, 1)[:, None]; k = np.hanning(n + 2)[1:-1]; k /= k.sum(); p = np.pad(x, ((n // 2, n // 2), (0, 0)), 'edge'); return Ro.from_quat(np.stack([np.convolve(p[:, i], k, 'valid') for i in range(4)], 1))
+def klip(f, t0, t1, tempo):
+    dt, Gb, Pb = bvh(f"{BV}/{f}"); tt = np.arange(0, (t1 - t0) / tempo, 1 / FPS) * tempo + t0; ii = np.clip((tt / dt).astype(int), 1, None)
+    R = {k: vyhlad(q, 25)[ii] * q[0].inv() for k, q in Gb.items()}
+    P = {k: np.stack([np.convolve(np.pad(p[:, i], 20, 'edge'), np.ones(41) / 41, 'valid') for i in range(3)], 1)[ii] for k, p in Pb.items()}
+    T0 = {k: p[0] for k, p in Pb.items()}
+    nohy = (P['LeftFoot'] + P['RightFoot']) / 2; m = (P['LeftUpLeg'] - P['RightUpLeg']).mean(0); yaw = Ro.from_euler('y', np.arctan2(m[2], m[0])); lg = np.linalg.norm(T0['LeftUpLeg'] - T0['LeftLeg']) + np.linalg.norm(T0['LeftLeg'] - T0['LeftFoot'])
+    O = {k: yaw * r for k, r in R.items()}; panev = yaw.apply((P['LeftUpLeg'] + P['RightUpLeg']) / 2 - nohy.mean(0)) / lg
+    return dict(O=O, panev=panev, T0=T0, n=len(ii))
+def prevod(K):
+    n = K['n']; O = K['O']; T0 = K['T0']; Gt = {}
+    Gt['root'] = O['Hips']; Gt['spine05'] = prumer(O['Hips'], O['LowerBack'], .6); Gt['spine03'] = prumer(O['LowerBack'], O['Spine'], .6); Gt['spine01'] = prumer(O['Spine'], O['Spine1'], .6)
+    for b, k in (('root', .6), ('spine05', .6), ('spine03', .5), ('spine01', .45)):                      # vzpřímená záda: předklon herce pryč, drobné pohyby zůstávají
+        e = Gt[b].as_euler('YXZ', degrees=True); e[:, 1] = (e[:, 1] - e[:, 1].mean()) * k + (0 if b != 'spine01' else -1.5); e[:, 2] *= .8; Gt[b] = Ro.from_euler('YXZ', e, degrees=True)
+    e = (Gt['spine01'].inv() * O['Head']).as_euler('YXZ', degrees=True); st = e.mean(0); tr = Gt['spine01'].as_euler('YXZ', degrees=True)[:, 1].mean()                    # hlava: otočení, sklon a úklon zvlášť a tlumeně
+    e = np.stack([(e[:, 0] - st[0]) * .7, (e[:, 1] - st[1]) * .3 - tr + 2, (e[:, 2] - st[2]) * .3], 1); e[:, 0] = 38 * np.tanh(e[:, 0] / 38); e[:, 1] = np.clip(e[:, 1], -tr - 5, -tr + 9)
+    Gt['head'] = Gt['spine01'] * Ro.from_euler('YXZ', e, degrees=True); Gt['neck01'] = Gt['spine01'] * Ro.from_euler('YXZ', e * [.35, .45, .4], degrees=True)
+    for sd, S in (('L', 'Left'), ('R', 'Right')):
+        def A(a, b, u, v): return mezi(J[B[b]['head']] - J[B[a]['head']], T0[v] - T0[u])
+        Gt[f'clavicle.{sd}'] = prumer(Gt['spine01'], O[S + 'Shoulder'], .6)
+        ru = O[S + 'Arm'] * A(f'upperarm01.{sd}', f'lowerarm01.{sd}', S + 'Arm', S + 'ForeArm'); rf = O[S + 'ForeArm'] * A(f'lowerarm01.{sd}', f'wrist.{sd}', S + 'ForeArm', S + 'Hand'); rh = O[S + 'Hand'] * A(f'lowerarm01.{sd}', f'wrist.{sd}', S + 'ForeArm', S + 'Hand')
+        rf = prumer(rf, ru * mezi(J[B[f'wrist.{sd}']['head']] - J[B[f'lowerarm01.{sd}']['head']], J[B[f'lowerarm01.{sd}']['head']] - J[B[f'upperarm01.{sd}']['head']]), .3)      # předloktí o něco volněji
+        sg = 1 if sd == 'L' else -1; ven = Ro.from_euler('z', RUCE * sg, degrees=True)
+        Gt[f'upperarm01.{sd}'] = ven * ru; Gt[f'lowerarm01.{sd}'] = ven * rf; osa = J[B[f'wrist.{sd}']['head']] - J[B[f'lowerarm01.{sd}']['head']]; Gt[f'wrist.{sd}'] = prumer(Gt[f'lowerarm01.{sd}'], ven * rh, .25) * Ro.from_rotvec(osa / np.linalg.norm(osa) * np.radians(TOC * sg)); Gt[f'lowerarm02.{sd}'] = prumer(Gt[f'lowerarm01.{sd}'], Gt[f'wrist.{sd}'], .5)
+    return Gt, K['panev']
+TOC = 14                                           # dlaně k stehnům
+RUCE = 3                                            # ruce o pár stupňů dál od těla než v záznamu (tričko)
+def spoj(a, b, m):                                  # navázání dvou úseků prolnutím m snímků
+    (Ga, Pa), (Gb_, Pb_) = a, b; t = (lambda x: x * x * (3 - 2 * x))((np.arange(m) + 1) / (m + 1)); G2 = {}
+    for k in Ga:
+        mid = Ro.concatenate([prumer(Ga[k][len(Pa) - m + i], Gb_[k][i], t[i]) for i in range(m)]); G2[k] = Ro.concatenate([Ga[k][:len(Pa) - m], mid, Gb_[k][m:]])
+    return G2, np.concatenate([Pa[:len(Pa) - m], Pa[len(Pa) - m:] * (1 - t[:, None]) + Pb_[:m] * t[:, None], Pb_[m:]])
+def smycka(a, m):
+    G1, P1 = a; n = len(P1); x = spoj(({k: q[n - m:] for k, q in G1.items()}, P1[n - m:]), ({k: q[:m] for k, q in G1.items()}, P1[:m]), m); return {k: Ro.concatenate([x[0][k], q[m:n - m]]) for k, q in G1.items()}, np.concatenate([x[1], P1[m:n - m]])
+kl = [prevod(klip('139_02.bvh', .3, 7.7, .72)), prevod(klip('113_21.bvh', .4, 11.2, .85))]
+kl[1] = (kl[1][0], kl[1][1] - kl[1][1].mean(0) + kl[0][1].mean(0)); GA, PAN = smycka(spoj(*kl, 24), 24); NF = len(PAN); print('animace', NF, 'snímků', NF / FPS, 's')
+# nohy: chodidla stojí na místě, kolena se dopočítají z polohy pánve
+KY = {}; LG = {sd: (np.linalg.norm(J0[f'lowerleg01.{sd}'] - J0[f'upperleg01.{sd}']), np.linalg.norm(J0[f'foot.{sd}'] - J0[f'lowerleg01.{sd}'])) for sd in 'LR'}; lgm = sum(LG['L'])
+for sd, x, z, yaw in (('L', 1.08, .25, 11), ('R', -1.0, -.35, -14)): KY[sd] = (np.array([x, J0[f'foot.{sd}'][1], z + J0['foot.L'][2]]), Ro.from_euler('y', yaw, degrees=True))
+stred = (J0['upperleg01.L'] + J0['upperleg01.R']) / 2; pan = PAN * lgm; pan = (pan - pan.mean(0)) * [1, 1, .6] + [0, 0, (KY['L'][0][2] + KY['R'][0][2]) / 2 + stred[2] - J0['foot.L'][2] + .2]
+def kycle(sd): return pan + GA['root'].apply(J0[f'upperleg01.{sd}'] - stred)
+dy = np.stack([KY[sd][0][1] + np.sqrt((.9985 * sum(LG[sd])) ** 2 - ((kycle(sd) - KY[sd][0])[:, [0, 2]] ** 2).sum(1)) - kycle(sd)[:, 1] for sd in 'LR'], 1); dy = np.minimum(dy.min(1), dy.mean(1) - .04)
+from scipy.ndimage import minimum_filter1d, gaussian_filter1d
+dy = gaussian_filter1d(minimum_filter1d(dy, 9, mode='wrap'), 4, mode='wrap'); pan[:, 1] += dy; POHYB = pan - GA['root'].apply(stred - J0['root'])
+def baze(d, f): d = d / np.linalg.norm(d, axis=-1, keepdims=True); x = np.cross(d, f); x /= np.linalg.norm(x, axis=-1, keepdims=True); return np.stack([x, d, np.cross(x, d)], -1)
+for sd in 'LR':
+    h = kycle(sd); a, nq = KY[sd]; l1, l2 = LG[sd]; v = a - h; d = np.linalg.norm(v, axis=1, keepdims=True); u = v / d; f = nq.apply([0, 0, 1.]); f = f - u * (u @ f)[:, None]; f /= np.linalg.norm(f, axis=1, keepdims=True); c = (l1 ** 2 + d ** 2 - l2 ** 2) / (2 * l1 * d); kn = h + u * l1 * c + f * l1 * np.sqrt(np.maximum(0, 1 - c * c))
+    for b, p0, p1, t0, t1 in ((f'upperleg01.{sd}', h, kn, J0[f'upperleg01.{sd}'], J0[f'lowerleg01.{sd}']), (f'lowerleg01.{sd}', kn, a, J0[f'lowerleg01.{sd}'], J0[f'foot.{sd}'])): GA[b] = Ro.from_matrix(baze(p1 - p0, np.tile(nq.apply([0, 0, 1.]), (NF, 1))) @ baze((t1 - t0)[None], np.array([[0, 0, 1.]]))[0].T)
+    GA[f'foot.{sd}'] = Ro.concatenate([nq] * NF)
+dech = np.sin(np.arange(NF) / NF * 2 * np.pi * round(NF / FPS / 4.2))                                                     # dýchání asi čtrnáctkrát za minutu
+GA['spine01'] = GA['spine01'] * Ro.from_euler('x', (-.9 * dech)[:, None], degrees=True)
+for sd, sg in (('L', 1), ('R', -1)): GA[f'clavicle.{sd}'] = GA[f'clavicle.{sd}'] * Ro.from_euler('z', (1.3 * dech * sg)[:, None], degrees=True)
+LOK = {b: (GA[b] if RO[b] is None else GA[RO[b]].inv() * GA[b]).as_quat() for b in KO}
+for b, q in LOK.items(): q *= np.where(np.cumsum(np.r_[0, (np.sum(q[1:] * q[:-1], 1) < 0)]) % 2, -1, 1)[:, None]
 # ---- atlas 1024 ----
 def img(p, s, m='RGBA'): return Image.open(p).convert(m).resize((s, s), Image.LANCZOS)
 AT = Image.new('RGBA', (1024, 1024), (128, 110, 100, 255)); C = {}
@@ -113,33 +200,45 @@ put('vlasy', img(f"{PK}/proxies/hair/short02/textures/short02_diffuse.png", 512)
 bA = io.BytesIO(); AT.save(bA, 'WEBP', quality=90, alpha_quality=95, method=6, exact=True)
 # ---- sestavení ----
 def build(ks):
-    P = []; N = []; U = []; I = []; b = 0
+    P = []; N = []; U = []; I = []; WW = []; b = 0
     for k in ks:
         p = parts[k]; Q = skin(p); f = p['F']; T = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); Tt = np.concatenate([p['T'][:, [0, 1, 2]], p['T'][:, [0, 2, 3]]])
         ok = (T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2]); T = T[ok]; Tt = Tt[ok]
         fn = np.cross(Q[T[:, 1]] - Q[T[:, 0]], Q[T[:, 2]] - Q[T[:, 0]]); vn = np.zeros_like(Q); [np.add.at(vn, T[:, i], fn) for i in range(3)]; vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-9)
         pr = np.stack([T.ravel(), Tt.ravel()], 1); u, inv = np.unique(pr, axis=0, return_inverse=True); uv = p['UV'][u[:, 1]].copy(); uv = np.clip(uv, .002, .998); x, y, sz = C[k]
-        uv = np.stack([(x + uv[:, 0] * sz) / 1024, (y + (1 - uv[:, 1]) * sz) / 1024], 1); P.append(Q[u[:, 0]]); N.append(vn[u[:, 0]]); U.append(uv); I.append(inv.reshape(-1, 3) + b); b += len(u)
-    return [np.concatenate(z) for z in (P, N, U, I)]
+        uv = np.stack([(x + uv[:, 0] * sz) / 1024, (y + (1 - uv[:, 1]) * sz) / 1024], 1); P.append(Q[u[:, 0]]); WW.append((vahy(p) @ SL)[u[:, 0]]); N.append(vn[u[:, 0]]); U.append(uv); I.append(inv.reshape(-1, 3) + b); b += len(u)
+    return [np.concatenate(z) for z in (P, N, U, I, WW)]
 A = build(['telo', 'odev', 'boty', 'oci']); Hh = build(['vlasy', 'oboci'])
 bot = A[0][:, 1].min(); body = skin(parts['telo']); top = body[np.unique(parts['telo']['F'])][:, 1].max(); k = H / (top - bot); print('výška v jednotkách MakeHuman', top - bot, 'měřítko', k)
-feet = A[0][A[0][:, 1] < bot + .6]; cx, cz = feet[:, 0].mean(), feet[:, 2].mean()
+cx, cz = 0, (KY['L'][0][2] + KY['R'][0][2]) / 2 + .4; POS = np.array([cx, bot, cz])
 bufs = []; acc = []; views = []; off = 0
 def view(raw, target=None):
     global off
     pad = -len(raw) % 4; bufs.append(raw + b'\0' * pad); v = dict(buffer=0, byteOffset=off, byteLength=len(raw))
     if target: v['target'] = target
     views.append(v); off += len(raw) + pad; return len(views) - 1
-def accs(a, t, ct, target, mm=False):
+def accs(a, t, ct, target, mm=False, nz=False):
     d = dict(bufferView=view(a.tobytes(), target), componentType=ct, count=len(a), type=t)
     if mm: d['min'] = a.min(0).tolist(); d['max'] = a.max(0).tolist()
+    if nz: d['normalized'] = True
     acc.append(d); return len(acc) - 1
 prim = []
-for m, (P, N, U, I) in enumerate((A, Hh)):
+for m, (P, N, U, I, WW) in enumerate((A, Hh)):
     P = np.stack([(P[:, 0] - cx) * k, (P[:, 1] - bot) * k, (P[:, 2] - cz) * k], 1).astype(np.float32); print(['tělo', 'vlasy'][m], len(P), 'bodů', len(I), 'trojúhelníků', P.min(0), P.max(0))
-    prim.append(dict(attributes=dict(POSITION=accs(P, 'VEC3', 5126, 34962, True), NORMAL=accs(N.astype(np.float32), 'VEC3', 5126, 34962), TEXCOORD_0=accs(U.astype(np.float32), 'VEC2', 5126, 34962)), indices=accs(I.ravel().astype(np.uint16 if len(P) < 65536 else np.uint32), 'SCALAR', 5123 if len(P) < 65536 else 5125, 34963), material=m))
+    o4 = np.argsort(-WW, 1)[:, :4]; w4 = np.take_along_axis(WW, o4, 1); w4 /= w4.sum(1, keepdims=True); w8 = np.floor(w4 * 255 + .5); w8[:, 0] += 255 - w8.sum(1); o4 = np.where(w8 > 0, o4, 0)
+    prim.append(dict(attributes=dict(JOINTS_0=accs(o4.astype(np.uint8), 'VEC4', 5121, 34962), WEIGHTS_0=accs(w8.astype(np.uint8), 'VEC4', 5121, 34962, nz=True), POSITION=accs(P, 'VEC3', 5126, 34962, True), NORMAL=accs(N.astype(np.float32), 'VEC3', 5126, 34962), TEXCOORD_0=accs(U.astype(np.float32), 'VEC2', 5126, 34962)), indices=accs(I.ravel().astype(np.uint16 if len(P) < 65536 else np.uint32), 'SCALAR', 5123 if len(P) < 65536 else 5125, 34963), material=m))
 iv = view(bA.getvalue())
-g = dict(asset=dict(version='2.0', generator='clovek.py', copyright='MakeHuman, CC0 1.0'), extensionsUsed=['EXT_texture_webp'], extensionsRequired=['EXT_texture_webp'], scene=0, scenes=[dict(nodes=[0, 1])], nodes=[dict(name='clovek', mesh=0), dict(name='clovek_vlasy', mesh=1)], meshes=[dict(name='clovek', primitives=[prim[0]]), dict(name='clovek_vlasy', primitives=[prim[1]])],
+ibm = np.tile(np.eye(4, dtype=np.float32), (len(KO), 1, 1)); ibm[:, 3, :3] = [-(J0[b] - POS) * k for b in KO]                  # po sloupcích
+sk0 = accs(ibm.reshape(-1, 16), 'MAT4', 5126, None); tm = accs((np.arange(NF + 1) / FPS).astype(np.float32)[:, None], 'SCALAR', 5126, None, True); kan = []; vz = []
+nd = [dict(name='postava', children=[1, 2, 3]), dict(name='clovek', mesh=0, skin=0), dict(name='clovek_vlasy', mesh=1, skin=0)]
+for b in KO: t = (J0[b] - (POS if RO[b] is None else J0[RO[b]])) * k; nd.append(dict(name='k_' + b.replace('.', '_'), translation=t.tolist(), rotation=LOK[b][0].tolist()))
+for i, b in enumerate(KO):
+    ch = [3 + j for j, c in enumerate(KO) if RO[c] == b]
+    if ch: nd[3 + i]['children'] = ch
+    q = np.r_[LOK[b], LOK[b][:1]]; q[-1] *= np.sign(q[-1] @ q[-2])
+    if np.ptp(q, axis=0).max() > 1e-4: vz.append(dict(input=tm, output=accs(q.astype(np.float32), 'VEC4', 5126, None), interpolation='LINEAR')); kan.append(dict(sampler=len(vz) - 1, target=dict(node=3 + i, path='rotation')))
+nd[3]['translation'] = ((POHYB[0] - POS) * k).tolist(); vz.append(dict(input=tm, output=accs(((np.r_[POHYB, POHYB[:1]] - POS) * k).astype(np.float32), 'VEC3', 5126, None), interpolation='LINEAR')); kan.append(dict(sampler=len(vz) - 1, target=dict(node=3, path='translation')))
+g = dict(asset=dict(version='2.0', generator='clovek.py', copyright='MakeHuman, CC0 1.0; pohyb mocap.cs.cmu.edu'), extensionsUsed=['EXT_texture_webp'], extensionsRequired=['EXT_texture_webp'], scene=0, scenes=[dict(nodes=[0])], nodes=nd, skins=[dict(joints=list(range(3, 3 + len(KO))), skeleton=3, inverseBindMatrices=sk0)], animations=[dict(name='postoj', channels=kan, samplers=vz)], meshes=[dict(name='clovek', primitives=[prim[0]]), dict(name='clovek_vlasy', primitives=[prim[1]])],
          materials=[dict(name='clovek', pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=.72)), dict(name='clovek_vlasy', doubleSided=True, alphaMode='MASK', alphaCutoff=.42, pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=.62))],
          textures=[dict(sampler=0, extensions=dict(EXT_texture_webp=dict(source=0)))], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)], images=[dict(bufferView=iv, mimeType='image/webp')], accessors=acc, bufferViews=views, buffers=[dict(byteLength=off)])
 js = json.dumps(g, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4); bn = b''.join(bufs)

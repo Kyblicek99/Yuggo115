@@ -1,7 +1,7 @@
 // 3D trávník v zahradě: směs VV-3/2 (Agrostis), tedy jen kostřava červená a drsnolistá.
 // Jemná jehlicovitá stébla, tmavě zelený stejnoměrný porost, posekaný na 3–4 cm. Dál od kamery stébla plynule zmizí v textuře.
 // Plocha a výška se berou ze sítí trávníku v modelu, takže tráva končí přesně na okraji.
-export function vytvorTravnik(THREE,site,{mobil=false}={}){
+export function vytvorTravnik(THREE,site,{mobil=false,vitr=null}={}){
   // ---- maska plochy: výška povrchu a příznak trávníku po 3 cm ----
   const T=.03,box=new THREE.Box3();const TR=[];const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
   for(const o of site){o.updateWorldMatrix(true,false);const P=o.geometry.attributes.position,I=o.geometry.index,m=I?I.count:P.count;for(let i=0;i<m;i+=3){const g=k=>I?I.getX(i+k):i+k;a.fromBufferAttribute(P,g(0)).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(P,g(1)).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(P,g(2)).applyMatrix4(o.matrixWorld);
@@ -24,16 +24,17 @@ export function vytvorTravnik(THREE,site,{mobil=false}={}){
     const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(k*3),3));g.setAttribute('aB',new THREE.Float32BufferAttribute(B,4));g.setAttribute('aV',new THREE.Float32BufferAttribute(V,2));g.setIndex(I);
     const A=new THREE.InstancedBufferAttribute(new Float32Array(max*3),3);A.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aP',A);g.instanceCount=0;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e4);
     const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.78,metalness:0,side:THREE.DoubleSide,envMapIntensity:.8});m.name='travnik_vv32';const uR={value:new THREE.Vector4(r0,r1,r2,r3)};
-    m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni,{uR});
+    m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni,{uR},vitr?vitr.uni:{});
       s.vertexShader=`attribute vec4 aB;attribute vec2 aV;attribute vec3 aP;uniform sampler2D uMask;uniform vec2 uO,uS;uniform vec4 uR;varying vec3 vT;
-float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+${vitr?vitr.glsl:''}float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}
 `+s.vertexShader.replace('#include <beginnormal_vertex>',`vec2 gc=aB.xy;if(aP.z>.75)gc=vec2(${S}-gc.y,gc.x);else if(aP.z>.5)gc=${S}-gc;else if(aP.z>.25)gc=vec2(gc.y,${S}-gc.x);
 vec2 gw=aP.xy+gc;vec4 gM=texture2D(uMask,(gw-uO)*uS);vec3 g0=vec3(gw.x,gM.r,gw.y);vec3 gv=cameraPosition-g0;float gd=length(gv),g1=fract(aB.w*7.13+aP.z*3.7),g2=fract(aB.w*23.7+aP.z);
 float gf=gM.g*smoothstep(uR.x,uR.y,gd)*(1.-smoothstep(uR.z,uR.w,gd));float gh=(.026+.017*g1)*gf,ga=aB.z+aP.z*40.,gl=.25+.75*g2;vec2 gd2=vec2(cos(ga),sin(ga));
-vec3 gs=normalize(vec3(gv.z,0.,-gv.x)+1e-5);float gb=aV.y;vec3 gp=g0+vec3(0.,gh*gb*(1.-.18*gl*gb),0.)+vec3(gd2.x,0.,gd2.y)*gh*gl*gb*gb+gs*aV.x*(.00042+.00046*gd)*step(.001,gf);
+vec3 gs=normalize(vec3(gv.z,0.,-gv.x)+1e-5);float gb=aV.y;vec3 gp=g0+vec3(0.,gh*gb*(1.-.18*gl*gb),0.)+vec3(gd2.x,0.,gd2.y)*gh*gl*gb*gb+gs*aV.x*(.00042+.00046*gd)*smoothstep(.02,.45,gf);
+${vitr?'{float gq=vPoryv(gw)*uVsila;gp.xz+=uVsmer*gh*gb*gb*gq*(.22+.16*sin(uVcas*5.+g1*30.+gw.x*3.));}':''}
 vec3 objectNormal=normalize(vec3(gd2.x*.45*gl*gb,1.,gd2.y*.45*gl*gb)+normalize(gv)*.12);
-float gn=gN(gw*1.7)*.6+gN(gw*6.)*.4;vec3 gt=mix(vec3(.082,.150,.040),vec3(.105,.182,.074),step(.7,g2));gt*=.78+.5*gn;gt=mix(gt,vec3(.36,.31,.14),step(.965,g1)*.75);vT=gt*mix(.34,1.28,pow(gb,.8));`)
+float gn=gN(gw*1.7)*.6+gN(gw*6.)*.4;vec3 gt=mix(vec3(.082,.150,.040),vec3(.105,.182,.074),step(.7,g2));gt*=.78+.5*gn;gt=mix(gt,vec3(.36,.31,.14),step(.965,g1)*.75);vT=gt*mix(mix(1.,.34,gf),1.28,pow(gb,.8));`)
         .replace('#include <begin_vertex>','vec3 transformed=gp;');
       s.fragmentShader='varying vec3 vT;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vT;').replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*.10;\n#include <opaque_fragment>');};
     m.customProgramCacheKey=()=>'travnik'+(near?1:0);

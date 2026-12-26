@@ -109,6 +109,14 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 
 ## Postava
 - `modely/clovek.glb`, 175 cm. Není to podoba konkrétního člověka. Tělo, kostra, oblečení, vlasy a kůže jsou z projektu MakeHuman (CC0), postoj a barvy upravuje `zdroje/scripts/clovek.py`, zmenšuje `nastroje/clovek_min.mjs`.
+- Pohyb (smyčka asi 20 s, 15 snímků za sekundu) převádí `clovek.py` ze záznamů 139_02 a 113_21 databáze CMU, volně použitelné i komerčně. Chodidla stojí pevně, kolena se dopočítají. Požadované uvedení zdroje: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+- Mapa stínů se nepřekresluje každý snímek. Postava si proto své osvětlení čte kousek blíž ke slunci (`CLOVEK` v `index.html`), jinak by ji stínila její stará póza.
+
+### Vítr, paprsky a částice
+- `vitr.js`: společné poryvy pro květiny, trávu a listí. Posouvá až výslednou polohu na obrazovce, stíny zůstávají v klidové poloze a neblikají. Květiny mají v matici instance značku `ZNACKA`, podle které je pozná průchod pro zastínění v koutech.
+- `efekty.js`, `vytvorPaprsky`: v menším rozlišení projde paprsek od kamery do 38 m a sčítá, kde je vzduch podle mapy stínů osvětlený. Výsledek se přičte v posledním průchodu. Vypíná se nad 30–55 m, při studii oslunění, ve fotorealistickém výpočtu a na nejnižších stupních rozlišení.
+- `efekty.js`, `vytvorCastice`: pyl kolem kamery, listí z listnatých stromů do 38 m a motýli, kteří létají jen mezi rostlinami, co ten měsíc kvetou.
+- Všechno řídí `fxTick()` v `index.html`. Přepínače jsou ve Vrstvách (`vitr`, `paprsky`, `castice`), u nich `fx:1` znamená, že se kvůli nim nepřekládají materiály.
 
 ## Známá omezení
 - Zkoušeno jen v automatickém prohlížeči bez grafické karty; plynulost na konkrétním počítači a mobilu ověřená není.

@@ -33,8 +33,10 @@ a otevři http://localhost:8000.
 | `modely/objekty.json` | předměty, které jde v prohlížeči posunout |
 | `modely/zahony.json` | rozmístění rostlin v trvalkových záhonech |
 | `modely/listi.webp`, `modely/kura.webp` | listí a kůra stromů podle druhů |
-| `modely/clovek.glb` | postava 175 cm (z dat MakeHuman, licence CC0) |
+| `modely/clovek.glb` | postava 175 cm s klidovou animací (z dat MakeHuman, licence CC0; pohyb mocap.cs.cmu.edu) |
 | `travnik.js` | 3D trávník |
+| `vitr.js` | vítr pro květiny, trávu a listí |
+| `efekty.js` | sluneční paprsky, pyl, padající listí a motýli |
 | `zahony.js`, `rostliny3d.js` | vykreslení záhonů a modely jednotlivých druhů |
 | `hlaseni.json` | dosavadní hlášení chyb |
 | `dokumentace/` | [dokumentace](dokumentace/DOKUMENTACE.md), [seznam změn](dokumentace/ZMENY.md), [preference](dokumentace/PREFERENCE.md) |
