@@ -1,7 +1,7 @@
 # Dokumentace
 
 Jak prohlížeč ovládat, spustit a nahrát, je v [README](../README.md). Tady je, jak je model postavený a jak ho upravit.
-Související: [seznam změn](ZMENY.md) · [preference a rozhodnutí](PREFERENCE.md)
+Související: [seznam změn](ZMENY.md) · [preference a rozhodnutí](PREFERENCE.md) · [plán dalších funkcí](ROADMAPA.md)
 
 ## Souřadnice
 - Jednotky jsou metry. **X** = podél ulice k jihu, **Y** = nahoru, **Z** = na západ, od ulice do zahrady.
@@ -33,7 +33,9 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | načítání dlaždic a textur podle záběru | `LODM`, `lodTick` |
 | kreslení v dávkách, stíny, rozlišení | `BT` a `bt*`, `shadowTick`, `aoTick`, `QL` a `ql*` |
 | úvodní načítání | blok `// ---- start ----`; `LODM.start` = běží úvodní obrazovka, `LODM.wait` = kolik detailů zbývá |
-| hlavní nabídka a její okna | `#menu`, `#cards`, `menuOpen`, `menuCard` |
+| hlavní nabídka, podmenu a okna | `menu.js` (`vytvorMenu`, ikony `IK`), v `index.html` obsah podmenu `SUB`, `#cards`; samotné přepínače jsou ve skrytém `#ovl` a ikony je jen ovládají |
+| stránky místo posouvání | `strankuj` v `menu.js`, prvky s třídou `pg` |
+| bubliny s vysvětlením barev | `#legB` |
 | připravené pohledy | pole `views` (poslední položka `1` = pohled chodce) |
 | ikony pohledů chodce | `WKI` |
 | chůze, skok, kolize | `walk`, `walkStep`, `wJump` |
@@ -109,6 +111,12 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 - `travnik.js` kreslí stébla kolem kamery na plochách s materiálem `trava` v zahradě: hustě do 4,4 m, řidčeji do 15 m (telefon 7 m), dál přechází do textury.
 - Směs VV-3/2 tvoří jen jemné kostřavy: stébla jsou úzká, 26–43 mm vysoká, tmavě zelená.
 
+## Závlaha
+- `zdroje/scripts/zavlaha.py` čte plochy a výšky z `oslun_zahrady.json` a píše `modely/zavlaha.json`: hlavice (x, y, z, dostřik `r`, začátek a šířka výseče ve stupních), kapkové hadice a trasu výkopu.
+- Rozmístění hlavic hledá program sám: každé místo trávníku má zasáhnout víc hlavic a co nejméně vody jít mimo. Průtok počítá pro rotační trysky se srážkou asi 10 mm/h, hadice s kapkovačem 1,6 l/h po 33 cm.
+- Doporučené dávky jsou v `DAVKA` v `zavlaha.js`. Je to návrh, ne projekt.
+- Po změně tvaru trávníku nebo záhonů spustit skript znovu.
+
 ## Postava
 - `modely/clovek.glb`, 175 cm. Není to podoba konkrétního člověka. Tělo, kostra, oblečení, vlasy a kůže jsou z projektu MakeHuman (CC0), postoj a barvy upravuje `zdroje/scripts/clovek.py`, zmenšuje `nastroje/clovek_min.mjs`.
 - Pohyb (smyčka asi 20 s, 15 snímků za sekundu) převádí `clovek.py` ze záznamů 139_02 a 113_21 databáze CMU, volně použitelné i komerčně. Chodidla stojí pevně, kolena se dopočítají. Požadované uvedení zdroje: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
@@ -122,7 +130,7 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 
 ### Večer a noc
 - `noc.js`, `vytvorNoc`: lampy nejsou světla three.js. V posledním průchodu se z hloubky spočítá místo a sklon povrchu, z jeho barvy v nočním šeru (`AMB`, měsíc) jeho odstín a přičte se světlo nejbližších lamp: 26 na počítači, 12 na telefonu. Ve dne se nic nepočítá a materiály se nepřekládají.
-- Čas: posuvník do 23:45. Tlačítka Den, Západ, Večer a Noc hledají čas podle výšky slunce, takže platí pro každé datum. `skyTexture` tmavne plynule od 6° nad obzorem do 14° pod ním, po setmění svítí měsíc ve správné poloze a fázi (`mesicPos`, přesnost asi 1°).
+- Čas: posuvník do 23:45. Ikony Ráno, Západ, Večer a Noc hledají čas podle výšky slunce, takže platí pro každé datum. `skyTexture` tmavne plynule od 6° nad obzorem do 14° pod ním, po setmění svítí měsíc ve správné poloze a fázi (`mesicPos`, přesnost asi 1°).
 - Okna: `priprav` dá každé tabuli střed a náhodné číslo (atribut `aO`), podle kterého svítí nebo je tma a jaká je místnost. Místnost za sklem je vymyšlená a počítá se v shaderu, skutečný interiér v repozitáři není. Podíl rozsvícených oken klesá s hodinou (`uPodil`).
 - Okna okolních domů (`detail_okna_sklo`): jeden obdélník na okno, barva vrcholu nese polohu v okně, náhodné číslo a barvu rámu. `priprav` ji převede na `aO`, rám i rozsvícenou místnost kreslí shader. Do dálky jde stejná síť `budovy_lo_okna`.
 - Zahrada: sloupky u cesty, žárovky pod pergolou, světlo pod balkonem a nad garáží, oheň v ohništi. Polohy jsou v `postav`. Je to návrh, ne projekt. Vypíná se ve Vrstvách (Večerní světla a oheň).

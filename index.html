@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.15">
+<meta name="version" content="1.0.16">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -25,8 +25,8 @@ header summary{cursor:pointer;color:var(--acc);font-weight:500;list-style:none;m
 header summary::-webkit-details-marker{display:none}
 header details p{margin:6px 0 2px;max-height:30vh;overflow:auto}
 /* main menu: icons slide out of the menu button, every icon opens its own small card */
-aside{position:fixed;z-index:7;top:14px;right:74px;width:min(360px,calc(100vw - 90px));max-height:calc(100dvh - 28px);border-radius:22px;overflow-y:auto;padding:14px 16px;scrollbar-width:thin}
-aside[hidden],aside>div[hidden],aside .leg[hidden]{display:none}
+aside{position:fixed;z-index:7;top:14px;right:74px;width:min(360px,calc(100vw - 90px));border-radius:22px;padding:14px 16px}
+aside[hidden],aside>div[hidden],.pg>[hidden],.pgn[hidden]{display:none!important}
 aside section{background:none;box-shadow:none;border:0;padding:0;margin:0}aside section+section{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 aside .mh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}aside .mh h2{margin:0}
 aside .mx{flex:none;width:30px;min-height:0;height:30px;border-radius:15px;display:grid;place-items:center;padding:0;background:rgba(118,118,128,.16);color:#8a8a8e;border:0}
@@ -38,9 +38,9 @@ aside .mx{flex:none;width:30px;min-height:0;height:30px;border-radius:15px;displ
 #menu button::after{content:attr(data-t);position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:12px;font-weight:500;padding:4px 9px;border-radius:9px;background:rgba(28,28,30,.86);color:#fff;opacity:0;pointer-events:none;transition:opacity .12s}
 @media(hover:hover){body:not(.mopen) #menu button:hover::after{opacity:1}}#menu button:focus-visible::after{opacity:1}
 #panelBtn[aria-expanded=true]{background:#1c1c1e;color:#fff}
-@media(max-height:460px){#menu{top:15px;right:66px;flex-direction:row-reverse}#menu button::after{display:none}aside{top:66px;right:14px;max-height:calc(100dvh - 80px)}}
+@media(max-height:460px){#menu{top:15px;right:66px;flex-direction:row-reverse}#menu button::after{display:none}aside{top:62px;right:14px}}
 #panelBtn{position:fixed;z-index:5;top:14px;right:14px;padding:0;display:grid;place-items:center;transition:background .2s,color .2s}
-#bugPanel[hidden]{display:none}#bugPanel{position:fixed;z-index:8;left:76px;bottom:14px;width:min(360px,calc(100vw - 100px));max-height:min(70vh,640px);overflow:auto;border-radius:20px;padding:14px 16px}
+#bugPanel[hidden]{display:none}#bugPanel{position:fixed;z-index:8;left:76px;bottom:14px;width:min(360px,calc(100vw - 100px));max-height:calc(100dvh - 28px);border-radius:20px;padding:14px 16px}
 #bugPanel .bph{display:flex;align-items:center;justify-content:space-between}#bugPanel .bph h2{margin:0}#bugClose{border-radius:14px;width:30px;height:30px;padding:0}
 #bugPanel .bpn{margin-top:10px}#bugPanel section{background:none;box-shadow:none;border:0;padding:0;margin:0}
 #bugBtn{position:fixed;z-index:6;bottom:14px;left:14px;padding:0;display:grid;place-items:center;transition:background .2s,color .2s}
@@ -48,7 +48,7 @@ body.drawing #bugBtn{background:#ff3b30;color:#fff}
 #repDraw[hidden]{display:none}#repDraw{position:absolute;inset:0;z-index:5;cursor:crosshair;touch-action:none}
 #repBar[hidden]{display:none}#repBar{position:absolute;z-index:7;bottom:14px;left:50%;transform:translateX(-50%);border-radius:18px;padding:10px 12px;display:flex;gap:8px;align-items:center;max-width:calc(100% - 28px);flex-wrap:wrap;justify-content:center}
 #repBar span{font-size:14px;margin-right:4px}#repBar button{border-radius:12px;padding:8px 12px}
-#repList img,#repDoneList img{display:block;width:100%;border-radius:8px;margin-top:6px}
+#repList img,#repDoneList img{display:block;width:100%;height:52px;object-fit:cover;border-radius:8px;margin:0;grid-column:1;grid-row:1/span 3;order:-1}#bugPanel :is(#repList,#repDoneList)>li>button[data-i]{grid-template-columns:76px minmax(0,1fr);align-items:start}#bugPanel :is(#repList,#repDoneList) button[data-i]>:not(img){grid-column:2}#bugPanel :is(#repList,#repDoneList) button[data-i]:not(:has(img)){grid-template-columns:minmax(0,1fr)}#bugPanel :is(#repList,#repDoneList) button[data-i]:not(:has(img))>*{grid-column:1}#bugPanel li:has(.rs) button[data-i]{padding-bottom:34px}#bugPanel .rs{position:absolute;right:8px;bottom:6px;margin:0!important}#repList>[hidden],#repDoneList>[hidden]{display:none}#bugPanel:has(#repDone[open]) :is(#repList,#repList+.pgn,#repOpenH){display:none}.ntr{display:flex;gap:8px;margin-top:10px}.ntr button{flex:1;min-height:38px;padding:4px 6px;font-size:13px}
 #svBtn{position:fixed;z-index:6;bottom:14px;right:14px;padding:0;display:grid;place-items:center;cursor:grab;touch-action:none;transition:background .2s}
 #svBtn.drag{cursor:grabbing;transition:none;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 section{background:var(--card);border-radius:16px;padding:14px}
@@ -74,13 +74,7 @@ input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width
 input[type=checkbox]:checked{background:var(--ok)}
 input[type=checkbox]:checked::before{transform:translateX(20px)}
 .sw{display:inline-block;vertical-align:middle;width:12px;height:12px;border-radius:4px;flex:none}
-.leg{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--fill);color:var(--ink);font-size:14px}
-.leg>div{display:flex;align-items:center;gap:10px}
-.leg .sw{width:22px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35)}
-.leg[data-m=day] .lN,.leg[data-m=now] .lD{display:none}
-.leg small{display:block}
-.leg .sw.hatch{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 2px,transparent 2px 7px)}
-.leg small{color:var(--mute,#8e8e93);font-size:12px}
+.sw.hatch{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 2px,transparent 2px 7px)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 input[type=date]{font:inherit;font-size:16px;padding:8px 12px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);min-height:44px;width:100%}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent}
@@ -100,9 +94,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 #probe form.ple{display:grid;gap:6px;flex:1 1 380px;min-width:0}#probe form.ple label{display:grid;gap:2px;font-size:12px;opacity:.85}#probe form.ple input,#probe form.ple textarea{font:15px -apple-system,system-ui,sans-serif;padding:7px 9px;border-radius:10px;border:1px solid rgba(120,120,128,.3);background:rgba(255,255,255,.85);color:#111;resize:vertical}
 #probe form.ple .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}#probe form.ple .row button{padding:6px 12px;border-radius:999px;border:0;background:rgba(120,120,128,.16);font:600 13px -apple-system,system-ui,sans-serif;cursor:pointer;color:inherit}#probe form.ple .row .pri{background:#007aff;color:#fff}
 #probe form.ple .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#probe form.ple input{width:100%;box-sizing:border-box}#probe .pled[hidden]{display:none}#probe .pl .x{flex:none}#probe .pled.sec{margin-left:0}#probe .pled:not(.sec){margin-right:6px}
-#zahTab>details{border-top:1px solid rgba(120,120,128,.22)}#zahTab summary{display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer;list-style:none}#zahTab summary::-webkit-details-marker{display:none}#zahTab summary span{flex:1}#zahTab summary b{min-width:34px;text-align:center;padding:2px 8px;border-radius:999px;background:rgba(255,45,85,.14);color:#d70f3a;font-variant-numeric:tabular-nums}
-#zahTab button{display:flex;gap:10px;width:100%;align-items:center;text-align:left;margin:0 0 6px;padding:8px 10px;font:13px -apple-system,system-ui,sans-serif}#zahTab button b{flex:none;width:66px}#zahTab button[aria-pressed=true]{background:#ffcc00;color:#1c1c1e}
-.zl ul{margin:6px 0 0;padding:0;list-style:none;max-height:210px;overflow:auto;font-size:13px}.zl li{padding:3px 0;break-inside:avoid}.zl li b{display:inline-block;min-width:32px;font-variant-numeric:tabular-nums;font-size:13px!important}.zl li i{opacity:.6;display:inline!important}.zl li.on{background:rgba(255,204,0,.32);border-radius:6px;padding-left:4px}#probe .zl summary{cursor:pointer;font-size:13px;margin-top:8px}
+.zl ul{margin:6px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 14px;font-size:13px}.zl ul>[hidden]{display:none}#probe:has(.zl[open]){width:min(860px,calc(100% - 152px))}.zl li{padding:3px 0;break-inside:avoid}.zl li b{display:inline-block;min-width:32px;font-variant-numeric:tabular-nums;font-size:13px!important}.zl li i{opacity:.6;display:inline!important}.zl li.on{background:rgba(255,204,0,.32);border-radius:6px;padding-left:4px}#probe .zl summary{cursor:pointer;font-size:13px;margin-top:8px}
 #probe .pl .x{margin-left:auto;background:none;border:0;padding:0 0 0 6px;font-size:20px;line-height:1;opacity:.5;cursor:pointer;color:inherit}
 #load{position:fixed;inset:0;z-index:100;background:#f3ecdf;display:grid;place-items:center;transition:opacity .7s ease}
 #load.out{opacity:0;pointer-events:none}
@@ -124,7 +116,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .ra{grid-column:2;color:var(--mute);font-size:13px}
 #repDone summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:36px;display:flex;align-items:center;font-size:14px}
 .empty{color:var(--mute);font-size:14px;padding:6px 0 10px}
-@media(max-width:760px){#probe:has(.zl) .pl>svg{display:none}#probe .zl ul{max-height:120px}#probe{left:14px;max-width:calc(100% - 80px);bottom:76px}#menu{top:16px;right:66px;flex-direction:row-reverse;gap:6px}#menu button{width:40px;height:40px;transform:translateX(46px) scale(.3)}#menu button::after{display:none}aside{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:56dvh}#lodPill{top:72px!important}body.mopen #joy,body.mopen #jumpBtn{display:none!important}}
+@media(max-width:760px){#probe:has(.zl) .pl>svg{display:none}#probe:has(.zl[open]){width:auto;right:8px;left:8px;max-width:none;z-index:9}#probe{left:14px;max-width:calc(100% - 80px);bottom:76px}#menu{top:16px;right:66px;flex-direction:row-reverse;gap:6px}#menu button{width:40px;height:40px;transform:translateX(46px) scale(.3)}#menu button::after{display:none}aside{top:auto;left:8px;right:8px;bottom:8px;width:auto}#lodPill{top:72px!important}body.mopen #joy,body.mopen #jumpBtn{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* iOS-style round buttons: one size, one glass, SF-like line symbols */
@@ -140,6 +132,36 @@ body.walking #svBtn{background:#ff9500;color:#fff}
 
 #lodPill{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:7;border-radius:16px;padding:6px 14px;font-size:13px;font-weight:500;pointer-events:none}#lodPill[hidden]{display:none}
 
+/* second level of the menu: icons slide out of the icon the mouse is on */
+#sub{position:fixed;z-index:8;display:grid;gap:8px;padding:0 10px 14px 34px;pointer-events:none}#sub.on{pointer-events:auto}#sub.skryt,#sub:empty{display:none}
+#sub .sr{display:flex;justify-content:flex-end;gap:8px}
+#sub button{position:relative;width:42px;height:42px;min-height:0;border-radius:21px;padding:0;display:grid;place-items:center;color:light-dark(#1c1c1e,#fff);box-shadow:0 4px 16px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);opacity:0;transform:translateX(46px) scale(.3);transition:transform .3s cubic-bezier(.2,1.25,.35,1),opacity .2s,background .2s}
+#sub.on button{opacity:1;transform:none}#sub.on button:active{transform:scale(.9)}#sub.on button:disabled{opacity:.45}
+#sub button[aria-pressed=true],#sub button[aria-expanded=true]{background:var(--acc);color:#fff}
+#sub .num{font-size:12px;font-weight:700;letter-spacing:-.03em}#sub small{display:none}
+#sub button::after,.lp::after{content:attr(data-t);position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:500;padding:4px 9px;border-radius:9px;background:rgba(28,28,30,.9);color:#fff;opacity:0;pointer-events:none;transition:opacity .12s;z-index:3}
+#sub .sr button:last-child::after{left:auto;right:0;transform:none}#sub.nad .sr:not(:last-child) button::after{top:auto;bottom:calc(100% + 6px)}
+@media(hover:hover){#sub button:hover{z-index:4}#sub button:hover::after,.lp:hover::after{opacity:1}body:has(#sub.on) #menu button::after{opacity:0!important}}#sub button:focus-visible::after,.lp:focus::after{opacity:1}
+/* colour keys: the same bubbles, on the left */
+#legB{position:fixed;z-index:5;left:14px;top:14px;display:grid;gap:8px;justify-items:start;pointer-events:none}.lg{display:grid;gap:7px;justify-items:start}.lg[hidden]{display:none}
+.lp{position:relative;pointer-events:auto;display:flex;align-items:center;gap:8px;height:36px;min-height:0;padding:0 14px 0 9px;border-radius:18px;font-size:13px;font-weight:500;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);background:var(--glass);cursor:default}
+.lp:active{transform:none}.lp .sw{width:20px;height:20px;border-radius:10px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.28)}.lp b{font-variant-numeric:tabular-nums;font-weight:600;opacity:.65}.lp b:empty{display:none}.lp.lx{cursor:pointer;color:#ff3b30;padding-left:12px}.lp.lx::after{display:none}
+.lp::after{top:50%;left:calc(100% + 8px);transform:translateY(-50%);white-space:normal;width:max-content;max-width:250px;text-align:left;line-height:1.35}.lp:hover,.lp:focus{z-index:3}
+/* cards without scrolling: long content is split into pages */
+.pg p{margin:0 0 10px;font-size:13.5px;line-height:1.45}.pg p:last-child{margin-bottom:0}.pgn{display:flex;align-items:center;justify-content:center;gap:14px;font-size:13px;color:var(--mute);padding-top:8px;font-variant-numeric:tabular-nums}.pgn button{width:32px;height:32px;min-height:0;border-radius:16px;padding:0;font-size:20px;line-height:1}
+aside select{appearance:none;-webkit-appearance:none;width:100%;min-height:42px;font:inherit;font-size:15px;font-weight:500;color:var(--ink);border:0;border-radius:12px;padding:8px 34px 8px 12px;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16' fill='none' stroke='%238a8a8e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 6 4-4 4 4M2 10l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center}aside select option{color:#1c1c1e}
+#bugPanel .pgn button{width:32px;height:32px;padding:0;display:block;text-align:center;font-size:20px;line-height:1}.pgn span{white-space:nowrap}#bugPanel:has(.bt[data-tab=test]:not([hidden])) #ghBox{display:none}#probe .pl:has(.zl[open])>div{flex:1}#probe .pl .zl li b{display:inline-block;min-width:30px}#zahTab button{display:grid;place-items:center;text-align:center;margin:0}
+button.dal{width:100%;margin-top:10px;min-height:38px;font-size:14px;color:var(--acc)}
+#zahTab{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 6px}#zahTab button{min-height:0;height:36px;padding:0;border-radius:18px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}#zahTab button[aria-pressed=true]{background:#ffcc00;color:#1c1c1e}#zahNaz{min-height:36px}
+#zahMes{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:6px}#zahMes button{min-height:0;height:32px;padding:0;border-radius:16px;font-size:12px}
+#cards[data-k=nakup]{width:min(760px,calc(100vw - 90px))}#zahBuy{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:3px 16px;font-size:12.5px}#zahBuy>div{line-height:1.3;padding:2px 0 2px 36px;position:relative}#zahBuy b{position:absolute;left:0;font-variant-numeric:tabular-nums}#zahBuy i{opacity:.6;display:block;font-size:11.5px}
+@media(max-width:760px),(max-height:460px){#sub{left:8px;right:8px;padding:0;gap:8px}#sub .sr{flex-wrap:wrap;gap:6px 2px}#sub button{width:62px;height:auto;background:none!important;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;gap:3px;border-radius:12px;color:inherit}
+#sub button>svg,#sub .num{width:42px;height:42px;padding:10px;border-radius:21px;background:var(--glass);box-shadow:0 4px 16px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px)}#sub .num{display:grid;place-items:center;padding:0}
+#sub button[aria-pressed=true]>svg,#sub button[aria-pressed=true]>.num{background:var(--acc);color:#fff}#sub small{display:block;font-size:10.5px;font-weight:600;line-height:1.15;padding:2px 6px;border-radius:8px;background:rgba(28,28,30,.72);color:#fff}#sub button::after{display:none}
+#legB{left:8px;top:66px}.lp{height:30px;font-size:12px;padding:0 10px 0 6px;border-radius:15px}.lp .sw{width:17px;height:17px}.lg{gap:5px}.lp::after{max-width:150px;font-size:11.5px}body.mopen #legB,body.mopen #probe{visibility:hidden}
+#cards[data-k=nakup]{width:auto}#zahBuy{grid-template-columns:1fr 1fr;font-size:12px}}
+@media(max-height:460px){#cards{width:min(480px,calc(100vw - 28px))!important;padding:10px 14px}#cards .mh{margin-bottom:4px}#garStat,#zahNaz{display:none}#zahTab{grid-template-columns:repeat(11,1fr)}#cards label.t{min-height:36px}#legB .lg{grid-template-columns:auto auto}}
+
 /* bug panel cards */
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--fill);border-radius:11px;padding:2px;margin:10px 0 12px}
 .seg button{min-height:34px;padding:4px 6px;font-size:13.5px;font-weight:500;background:none;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:5px}
@@ -149,7 +171,6 @@ body.walking #svBtn{background:#ff9500;color:#fff}
 #bugTxt{width:100%;font:inherit;font-size:16px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);padding:10px;resize:vertical;margin-bottom:6px;display:block}
 .pens{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #bugPanel .pens{margin-bottom:14px;display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;gap:10px 4px}#bugPanel .pens .brk{grid-column:1/-1;height:1px;width:100%;background:var(--line)}#bugPanel .pens .wd{grid-column:span 2}
-#repList img,#repDoneList img{grid-column:1/-1}
 body.drawing #joy,body.drawing #jumpBtn,body.bugon #joy,body.bugon #jumpBtn{display:none!important}
 .pens button,#repBar .pens button{width:30px;height:30px;min-height:0;border-radius:50%;padding:0;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .pens button[aria-pressed=true]{outline:2.5px solid var(--acc);outline-offset:2px}
@@ -183,7 +204,7 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 #wkMenu{right:14px;bottom:106px;flex-direction:row;align-items:flex-end}#wkMenu .wkr{flex-direction:column}
 #wkMenu button::after{display:none}
 #wkSet{right:14px;left:14px;width:auto;top:72px;bottom:auto}
-#bugPanel{right:8px;left:8px;width:auto;bottom:8px;max-height:62vh}}
+#bugPanel{right:8px;left:8px;width:auto;bottom:8px;max-height:calc(100dvh - 16px)}}
 .bsent{font-size:13px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(52,199,89,.14)}.bsent.bad{background:rgba(255,59,48,.14)}.bsent button{margin-top:8px;width:100%}
 #ghBox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:14px}#ghBox[hidden]{display:none}#ghBox .mute{font-size:12px}#ghBox a{color:var(--acc);font-weight:600;min-height:32px;display:flex;align-items:center}#ghBox input{font:inherit;font-size:16px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);padding:10px;width:100%}#ghErr{color:#d70015}#ghErr:empty{display:none}.lnk{background:none;border:0;padding:0;min-height:0;color:var(--acc);font:inherit;cursor:pointer}
 @media(hover:hover) and (pointer:fine){#panelBtn{display:none}#menu{top:14px}}
@@ -214,9 +235,7 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 <div id="repOpenH" class="mute" style="font-weight:600;margin-bottom:6px">Otevřená</div>
 <ol id="repList"></ol>
 <details id="repDone"><summary>Opravená (<span id="repDoneN">0</span>)</summary><ol id="repDoneList"></ol></details>
-<div class="views" style="margin-top:10px"><button id="repCopy" disabled>Zkopírovat</button><button id="repDl" disabled>Stáhnout .txt</button></div>
-<button id="repJson" style="margin-top:8px;width:100%">Stáhnout zálohu (hlaseni.json)</button>
-<button id="repClear" disabled style="margin-top:8px;width:100%;color:#ff3b30">Smazat všechna hlášení</button>
+<div class="ntr"><button id="repCopy" disabled>Kopírovat</button><button id="repDl" disabled>Text</button><button id="repJson" aria-label="Stáhnout zálohu (hlaseni.json)">Záloha</button><button id="repClear" disabled style="color:#ff3b30" aria-label="Smazat všechna hlášení">Smazat</button></div>
 <textarea id="repTxt" readonly hidden style="width:100%;height:120px;margin-top:8px;font:12px monospace"></textarea>
 <div id="ghOn" class="mute" style="font-size:12px;margin-top:10px" hidden>Odesílání na GitHub je zapnuté. <button type="button" id="ghOff" class="lnk">Odpojit</button></div>
 </div>
@@ -250,93 +269,56 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 </div>
 <button id="panelBtn" class="glass" type="button" aria-label="Nabídka" title="Nabídka" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.500h14M5 12h14M5 16.500h14"/></svg></button>
 <div id="menu" role="toolbar" aria-label="Nabídka"><button type="button" class="glass" data-m="pohled" data-t="Pohledy" aria-label="Pohledy" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.600-2.500h6.800L17 8.500h3a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 20 19.500H4A1.500 1.500 0 0 1 2.500 18v-8A1.500 1.500 0 0 1 4 8.500z"/><circle cx="12" cy="13.600" r="3.300"/></svg></button><button type="button" class="glass" data-m="slunce" data-t="Slunce a stíny" aria-label="Slunce a stíny" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/></svg></button><button type="button" class="glass" data-m="studie" data-t="Stín před a po nástavbě" aria-label="Stín před a po nástavbě" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19.500h18"/><path d="M5 19.500V11l4-3 4 3v8.500"/><path d="M5 11V6.500l4-3 4 3V11" stroke-dasharray="1.600 2.200"/><path d="M13 19.500 20.500 14"/></svg></button><button type="button" class="glass" data-m="zahrada" data-t="Slunce na zahradě" aria-label="Slunce na zahradě" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 14c0-4 2.600-6.500 7.500-6.500 0 4.500-2.600 6.900-7.500 6.500z"/><path d="M12 12C12 8.300 9.600 5.800 4.800 5.800c0 4.200 2.500 6.500 7.200 6.200z"/></svg></button><button type="button" class="glass" data-m="vrstvy" data-t="Vrstvy" aria-label="Vrstvy" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.500 8.500 4.500L12 12.500 3.500 8z"/><path d="m3.500 12 8.500 4.500 8.500-4.500"/><path d="m3.500 16 8.500 4.500 8.500-4.500"/></svg></button><button type="button" class="glass" data-m="info" data-t="O modelu" aria-label="O modelu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.800"/><path d="M12 11v5.200"/><circle cx="12" cy="7.900" r=".6" fill="currentColor"/></svg></button></div>
-<aside class="glass" id="cards" hidden>
-<div data-c="pohled" hidden>
-<section>
-<div class="mh"><h2>Pohledy</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="views" id="views"></div>
-
-</section>
+<div id="legB">
+<div id="shLeg" class="lg" hidden><button type="button" class="glass lp" data-t="Dnes tu slunce svítí, po nástavbě sem dům vrhne stín."><span class="sw" style="background:#ff1a05;box-shadow:inset 0 0 0 2px #8c0000"></span><span>Stín jen po nástavbě</span><b id="sl0"></b></button><button type="button" class="glass lp" data-t="Celý obrys ukazuje, kam dům stíní už dnes."><span class="sw" style="background:#3a1f8c;box-shadow:inset 0 0 0 2px #0d0840"></span><span>Stín dnes i potom</span></button><button type="button" class="glass lp" data-t="Po nástavbě už tu stín domu nebude."><span class="sw" style="background:#0a40ff"></span><span>Stín jen dnes</span><b id="sl1"></b></button><button type="button" class="glass lp lx" data-off="sh" aria-label="Skrýt barvy"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Skrýt</span></button></div>
+<div id="garLeg" class="lg" hidden><button type="button" class="glass lp" data-t="6 a více hodin slunce denně."><span class="sw" style="background-color:#2fbf3a"></span><span>Trávník v pořádku</span><b id="gl0"></b></button><button type="button" class="glass lp" data-t="4 až 6 hodin: běžný trávník řídne, vhodná je směs do polostínu."><span class="sw" style="background-color:#ff7300"></span><span>Trávník hraniční</span><b id="gl1"></b></button><button type="button" class="glass lp" data-t="Méně než 4 hodiny: mech a holá místa. Zvážit stínomilný trávník nebo jinou výsadbu."><span class="sw" style="background-color:#e0001b"></span><span>Trávník v riziku</span><b id="gl2"></b></button><button type="button" class="glass lp" data-t="6 a více hodin slunce denně."><span class="sw hatch" style="background-color:#ffe62e"></span><span>Slunný záhon</span><b id="gl3"></b></button><button type="button" class="glass lp" data-t="3 až 6 hodin slunce denně."><span class="sw hatch" style="background-color:#3d9bff"></span><span>Záhon v polostínu</span><b id="gl4"></b></button><button type="button" class="glass lp" data-t="Méně než 3 hodiny slunce denně."><span class="sw hatch" style="background-color:#2a1d8f"></span><span>Záhon ve stínu</span><b id="gl5"></b></button><button type="button" class="glass lp lx" data-off="gar" aria-label="Skrýt barvy"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Skrýt</span></button></div>
+<div id="zavLeg" class="lg" hidden></div>
 </div>
-<div data-c="slunce" hidden>
-<section>
-<div class="mh"><h2>Slunce a stíny</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="ovl" hidden><div id="views"></div><div id="layers"></div><div id="casy"></div><div id="presets"></div><input type="checkbox" id="shLeaf"><button id="shNow" disabled></button><button id="shDay" disabled></button><button id="shOff" disabled></button><input type="checkbox" id="garOn"><button id="garGo"></button></div>
+<aside class="glass" id="cards" hidden>
+<div data-c="cas" hidden><section><div class="mh"><h2>Datum a čas</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="row"><input type="date" id="date" aria-label="Datum"></div>
 <label for="hour" class="mute" id="hourlbl">Čas</label>
 <input type="range" id="hour" min="5" max="23.75" step="0.25" value="12.5">
 <div class="row"><span class="big" id="sunalt">–</span><span class="mute" id="sunaz"></span></div>
-<div class="row" style="margin-top:8px" id="casy"></div>
-<div class="row" style="margin-top:8px" id="presets"></div>
-</section>
-</div>
-<div data-c="studie" hidden>
-<section>
-<div class="mh"><h2>Studie oslunění: před a po nástavbě</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="mute" style="margin-bottom:8px">Porovná stín dnešního domu (3D model Brna) a domu s nástavbou na terénu, zahradách a střechách okolí. Místa, která už zastíní sousední domy nebo terén, se nepočítají. Stromy se pro čistý obrys neuvažují. Datum a čas bere z části Slunce a stíny.</div>
-<label class="t"><span>Stromy olistěné<br><span class="mute">výchozí olistěné, po změně data podle sezóny</span></span><input type="checkbox" id="shLeaf"></label>
-<div class="views"><button id="shNow" disabled>Stín v nastaveném čase</button><button id="shDay" disabled>Stín za celý den</button></div>
-<button id="shOff" disabled style="margin-top:8px;width:100%">Skrýt studii</button>
-<div id="shStat" class="mute" style="margin:8px 0"></div>
-<div id="shLeg" class="leg" hidden>
-<div><span class="sw" style="background:#ff1a05;box-shadow:inset 0 0 0 2px #8c0000"></span><span><b>Červená</b> – stín jen po realizaci<br><small class="lD">během dne sem dnes váš dům nestíní vůbec, po nástavbě ano</small><small class="lN">v tento čas tu dnes svítí slunce</small></span></div>
-<div><span class="sw" style="background:#3a1f8c;box-shadow:inset 0 0 0 2px #0d0840"></span><span><b>Fialová</b> – stín dnes i po realizaci<br><small class="lD">celý obrys = kam váš dům stíní už dnes</small><small class="lN">celý obrys = stín vašeho domu dnes</small></span></div>
-<div><span class="sw" style="background:#0a40ff"></span><span><b>Modrá</b> – stín dnes, po realizaci už ne</span></div>
-<div><span class="sw" style="background:transparent"></span><span><b>Bez barvy</b> – váš dům sem nestíní, nebo tu už stíní sousední domy či terén</span></div>
-</div>
-</section>
-</div>
-<div data-c="zahrada" hidden>
-<section id="zahSec" hidden>
-<div class="mh"><h2>Trvalkové záhony</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div id="zahSum" style="margin-bottom:8px"></div>
-<div id="zahTab"></div>
-<div class="row" style="margin:10px 0"><select id="zahMes" aria-label="Kvetení" style="flex:1"><option value="0">Všechno v květu najednou</option><option value="3">Kvete v březnu</option><option value="4">Kvete v dubnu</option><option value="5">Kvete v květnu</option><option value="6">Kvete v červnu</option><option value="7">Kvete v červenci</option><option value="8">Kvete v srpnu</option><option value="9">Kvete v září</option><option value="10">Kvete v říjnu</option></select></div>
-<details><summary>Seznam rostlin s počty</summary><div id="zahBuy" class="zl"></div></details>
-</section>
-<section id="garSec">
-<div class="mh"><h2>Zahrada: slunce pro rostliny</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="mute" style="margin-bottom:8px">Kolik hodin přímého slunce denně dostane každé místo zahrady ve vegetační sezóně. Počítá se po 20 minutách v polovině každého měsíce, se sousedními domy, ploty (jižní plot s pletivem a zelenou tkaninou do výšky asi 1,8 m propustí asi 12 % slunce), terénem, stromy (olistěná koruna propustí asi pětinu světla) a domem po nástavbě. Trávník: kde hrozí řídnutí a mech. Trvalkové záhony: slunné, polostinné a stinné.</div>
-<label class="t"><span>Zobrazit na zahradě</span><input type="checkbox" id="garOn"></label>
-<div class="row" style="margin:8px 0"><select id="garSc" aria-label="Stromy" style="flex:1">
+</section></div>
+<div data-c="stTxt" hidden><section class="mute"><div class="mh"><h2>Stín před a po nástavbě</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="shStat" style="color:var(--ink)"></div>
+<div class="pg"><p>Porovná stín dnešního domu (3D model Brna) a domu s nástavbou na terénu, zahradách a střechách okolí. Místa, která už zastíní sousední domy nebo terén, se nepočítají. Stromy se pro čistý obrys neuvažují.</p></div>
+</section></div>
+<div data-c="garSet" hidden><section id="garSec"><div class="mh"><h2>Slunce pro rostliny</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="row"><select id="garSc" aria-label="Stromy" style="flex:1">
 <option value="all">Dnes: bříza a třešeň čerstvě zasazené</option><option value="old">Až bříza a třešeň dorostou</option><option value="1">Dnes, bez ořechu</option><option value="0">Dnes, bez švestky</option><option value="2">Dnes, bez švestky a ořechu</option><option value="none">Bez stromů (jen domy, ploty, terén)</option></select></div>
-<label class="t"><span>Skrýt koruny stromů a trvalky<br><span class="mute">aby byla barva na zemi vidět</span></span><input type="checkbox" id="garHide" checked></label>
-<div class="row" style="margin:8px 0"><select id="garPer" aria-label="Období" style="flex:1">
+<div class="row" style="margin-top:8px"><select id="garPer" aria-label="Období" style="flex:1">
 <option value="s">Celá sezóna (duben–září)</option><option value="0">duben (stromy bez listí)</option><option value="1">květen</option><option value="2">červen</option><option value="3">červenec</option><option value="4">srpen</option><option value="5">září</option></select></div>
-<button id="garGo" style="width:100%">Pohled na zahradu shora</button>
-<details style="margin-top:8px"><summary>Které stromy stíní nejvíc</summary><div class="mute" style="font-size:13px;margin-top:6px"><b>Bříza himálajská a třešeň</b> se teprve budou sázet, takže zatím skoro nestíní: trávník má průměrně 5,9 h slunce denně a v pořádku je 74 m². Až dorostou (třešeň asi 6 m, bříza 8 m), klesne průměr na 4,2 h a v pořádku zůstane jen 7 m².<br><br>Kolik hodin slunce denně by zahrada získala bez daného stromu (sečteno přes plochu, průměr sezóny):<br><b>ořech (konec zahrady)</b>: trávník +118, záhony +81<br><b>švestka (u severního plotu)</b>: trávník +3, záhony +62<br>jehličnan u č. 113: trávník +11, záhony +9<br>strom souseda za koncem zahrady: trávník +28<br>strom z tvého modelu u severního plotu: záhony +18<br>habry na kmínku u domu: záhony +11<br><br>Tkanina na jižním plotu: do 50 cm od plotu zbude asi 1,5 h slunce denně, do 1 m kolem 3 h. Záhon těsně u plotu je proto stinný i bez stromů.</div></details>
-<div id="garStat" class="mute" style="margin:8px 0"></div>
-<div id="garLeg" class="leg" hidden>
-<div style="font-weight:600">Trávník</div>
-<div><span class="sw" style="background:#2fbf3a"></span><span><b>Zelená</b> – v pořádku<br><small>6 a více hodin slunce denně</small></span></div>
-<div><span class="sw" style="background:#ff7300"></span><span><b>Oranžová</b> – hraniční<br><small>4–6 h: běžný trávník řídne, vhodná směs do polostínu</small></span></div>
-<div><span class="sw" style="background:#e0001b"></span><span><b>Červená</b> – riziko poškození<br><small>méně než 4 h: mech a holá místa, zvážit stínomilný trávník nebo jinou výsadbu</small></span></div>
-<div style="font-weight:600;margin-top:4px">Trvalkové záhony <small style="display:inline">(šrafované)</small></div>
-<div><span class="sw hatch" style="background-color:#ffe62e"></span><span><b>Žlutá</b> – slunné stanoviště<br><small>6 a více hodin</small></span></div>
-<div><span class="sw hatch" style="background-color:#3d9bff"></span><span><b>Světle modrá</b> – polostín<br><small>3–6 hodin</small></span></div>
-<div><span class="sw hatch" style="background-color:#2a1d8f"></span><span><b>Tmavě modrá</b> – stín<br><small>méně než 3 hodiny</small></span></div>
-<div><span class="sw" style="background:transparent"></span><span><b>Bez barvy</b> – dlažba a mlat</span></div>
-</div>
-</section>
-</div>
-<div data-c="vrstvy" hidden>
-<section>
-<div class="mh"><h2>Vrstvy</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div id="layers"></div>
-<label for="silaV" style="display:block;margin-top:14px">Síla větru <output id="silaVt" for="silaV" style="float:right;color:var(--mute,inherit)">mírný</output></label>
+<label class="t"><span>Skrýt koruny a trvalky</span><input type="checkbox" id="garHide" checked></label>
+<div id="garStat" class="mute"></div>
+<button type="button" data-okno="garTxt" class="dal">Které stromy stíní</button>
+</section></div>
+<div data-c="garTxt" hidden><section class="mute"><div class="mh"><h2>Co zahradě stíní</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="pg"><p><b>Bříza himálajská a třešeň</b> se teprve budou sázet, takže zatím skoro nestíní: trávník má průměrně 5,9 h slunce denně a v pořádku je 74 m². Až dorostou (třešeň asi 6 m, bříza 8 m), klesne průměr na 4,2 h a v pořádku zůstane jen 7 m².</p><p>Kolik hodin slunce denně by zahrada získala bez daného stromu (sečteno přes plochu, průměr sezóny):<br><b>ořech (konec zahrady)</b>: trávník +118, záhony +81<br><b>švestka (u severního plotu)</b>: trávník +3, záhony +62<br>jehličnan u č. 113: trávník +11, záhony +9<br>strom souseda za koncem zahrady: trávník +28<br>strom z tvého modelu u severního plotu: záhony +18<br>habry na kmínku u domu: záhony +11</p><p>Tkanina na jižním plotu: do 50 cm od plotu zbude asi 1,5 h slunce denně, do 1 m kolem 3 h. Záhon těsně u plotu je proto stinný i bez stromů.</p><p>Kolik hodin přímého slunce denně dostane každé místo zahrady ve vegetační sezóně. Počítá se po 20 minutách v polovině každého měsíce, se sousedními domy, ploty (jižní plot s pletivem a zelenou tkaninou do výšky asi 1,8 m propustí asi 12 % slunce), terénem, stromy (olistěná koruna propustí asi pětinu světla) a domem po nástavbě. Trávník: kde hrozí řídnutí a mech.</p><p>Trvalkové záhony: slunné, polostinné a stinné.</p></div>
+</section></div>
+<div data-c="zahony" hidden><section id="zahSec"><div class="mh"><h2>Trvalkové záhony</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="zahSum" class="mute"></div>
+<div id="zahTab"></div><div id="zahNaz" class="mute">Číslem se přesuneš k záhonu.</div>
+<div class="mute" style="margin-top:8px">Co kvete v měsíci</div>
+<div id="zahMes" role="radiogroup" aria-label="Kvetení"></div>
+<button type="button" data-okno="nakup" class="dal">Seznam rostlin s počty</button>
+</section></div>
+<div data-c="nakup" hidden><section><div class="mh"><h2>Rostliny a počty</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="zahBuy" class="pg"></div>
+</section></div>
+<div data-c="zavTxt" hidden><section class="mute"><div class="mh"><h2>Návrh závlahy</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="pg" id="zavTxt"></div>
+</section></div>
+<div data-c="vitrC" hidden><section><div class="mh"><h2>Síla větru</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<label for="silaV" class="mute"><output id="silaVt" for="silaV">mírný</output></label>
 <input type="range" id="silaV" min="0.2" max="2" step="0.1" value="0.8">
-</section>
-</div>
-<div data-c="info" hidden>
-<section class="mute" style="font-size:13px">
-<div class="mh"><h2 style="color:var(--ink)">Jugoslávská 115</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div id="appV" style="margin:-4px 0 6px"></div>
-<details><summary>O modelu a zdrojích dat</summary><p>Nástavba ze SolidWorks s materiály podle vizualizace (cihla, omítka, plechová mansarda, zelená střecha) v barevném 3D modelu Brna, terén DMT 2019 rozdělený na skutečné plochy (vozovky, chodníky, trávníky, dvory, hřiště) podle katastru a dat města a stromy podle pasportu zeleně Brna a výšek z modelu povrchu ČÚZK, koruny z listových shluků podle druhu. Zahrada kopíruje skutečný terén, ploty podle fotky. Druh povrchu uvnitř zahrad a dvorů je odhad, stejně jako tvar keřů, oken a mobiliáře v okolních ulicích. Ulice (vozovka, obrubníky, chodníky) je dopočtená z terénu, barvy a okna sousedních fasád v ulici jsou přiřazené k adresám (RÚIAN) a odhadnuté z fotek Street View a vašich fotek – barvy, okna, vstupy a vikýře jsou přibližné; podrobněji 113 a 117. Otáčej tažením, přibližuj kolečkem nebo dvěma prsty.</p></details>
-</section>
-<section class="mute">
-<h2 style="color:var(--ink)">Jak je model usazený</h2>
-Y = 0 v sestavě odpovídá 239,83 m n. m. (Bpv), ±0,000 = 242,00 m n. m. Sousední domy č. 113 a 117 mají v modelu Brna hřeben 253,02 a 253,07 m n. m. Stromy: poloha a druh z pasportu zeleně Brna, výška a šířka koruny z modelu povrchu ČÚZK; koruny jsou poskládané z listových shluků. Stromy na zahradě mají polohu a velikost z tvého modelu. Poloha slunce je spočítaná pro Brno, čas je místní (SEČ/SELČ).
-</section>
-</div>
+</section></div>
+<div data-c="info" hidden><section class="mute"><div class="mh"><h2>Jugoslávská 115</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div id="appV"></div>
+<div class="pg"><p>Nástavba ze SolidWorks s materiály podle vizualizace (cihla, omítka, plechová mansarda, zelená střecha) v barevném 3D modelu Brna, terén DMT 2019 rozdělený na skutečné plochy (vozovky, chodníky, trávníky, dvory, hřiště) podle katastru a dat města a stromy podle pasportu zeleně Brna a výšek z modelu povrchu ČÚZK, koruny z listových shluků podle druhu.</p><p>Zahrada kopíruje skutečný terén, ploty podle fotky. Druh povrchu uvnitř zahrad a dvorů je odhad, stejně jako tvar keřů, oken a mobiliáře v okolních ulicích.</p><p>Ulice (vozovka, obrubníky, chodníky) je dopočtená z terénu, barvy a okna sousedních fasád v ulici jsou přiřazené k adresám (RÚIAN) a odhadnuté z fotek – barvy, okna, vstupy a vikýře jsou přibližné; podrobněji 113 a 117. Otáčej tažením, přibližuj kolečkem nebo dvěma prsty.</p><p><b>Jak je model usazený</b><br>Y = 0 v sestavě odpovídá 239,83 m n. m. (Bpv), ±0,000 = 242,00 m n. m. Sousední domy č. 113 a 117 mají v modelu Brna hřeben 253,02 a 253,07 m n. m.</p><p>Stromy: poloha a druh z pasportu zeleně Brna, výška a šířka koruny z modelu povrchu ČÚZK; koruny jsou poskládané z listových shluků. Stromy na zahradě mají polohu a velikost z tvého modelu.</p><p>Poloha slunce je spočítaná pro Brno, čas je místní (SEČ/SELČ).</p></div>
+</section></div>
 <section hidden><!-- path-tracing mode removed from the UI (owner: worse than the normal view); the module is never loaded -->
 <h2>Fotorealistický režim</h2>
 <button id="ptBtn" aria-pressed="false" disabled>Zapnout fotorealistický výpočet</button>
@@ -355,6 +337,8 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {vytvorZahony,DRUHY,cibule,kveteni,MES} from './zahony.js';
 import {vytvorTravnik} from './travnik.js';
+import {vytvorMenu,strankuj,IK} from './menu.js';
+import {vytvorZavlahu,zavlahaCisla,vTravniku,DAVKA} from './zavlaha.js';
 import {vytvorVitr} from './vitr.js';
 import {vytvorPaprsky,vytvorCastice} from './efekty.js';
 import {vytvorNoc,mesicPos} from './noc.js';
@@ -544,7 +528,7 @@ pr.innerHTML=pres.map(p=>`<button data-d="${p[1]}">${p[0]}</button>`).join('');
 pr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dIn.value=`${dIn.value.slice(0,4)||t.getFullYear()}-${b.dataset.d}`;upd();});
 // quick times of day: the sun's height decides when evening comes, so it fits every date
 const casVyska=d=>{let h=12;while(h<23.5&&sunPos(dIn.value,h).alt*180/Math.PI>d)h+=.25;return h;};
-const casy=document.getElementById('casy'),CASY={Den:()=>12.5,'Západ':()=>casVyska(5),'Večer':()=>casVyska(-5),Noc:()=>Math.max(casVyska(-13),21.5)};
+const casy=document.getElementById('casy'),CASY={'Ráno':()=>{let h=4;while(h<11&&sunPos(dIn.value,h).alt*180/Math.PI<9)h+=.25;return Math.max(5,h);},Den:()=>12.5,'Západ':()=>casVyska(5),'Večer':()=>casVyska(-5),Noc:()=>Math.max(casVyska(-13),21.5)};
 casy.innerHTML=Object.keys(CASY).map(k=>`<button type="button">${k}</button>`).join('');
 casy.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!dIn.value)return;hIn.value=CASY[b.textContent]();hIn.dispatchEvent(new Event('input',{bubbles:true}));hIn.dispatchEvent(new Event('change',{bubbles:true}));});
 const MESV=new THREE.Vector3(0,-1,0);let DENK=1;   // direction to the moon; DENK: 1 by day, 0 at night
@@ -1255,12 +1239,15 @@ function zahCard(hit){const i=hit.zah?hit.zah.bi:ZAH.at(hit.point.x,hit.point.z)
 const zahList=(c,k,m)=>`<details class="zl"><summary>Celý záhon</summary><dl>${m.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl><ul>${Object.entries(c).map(([q,n])=>`<li${q===k?' class="on"':''}><b>${n}×</b> ${esc(DRUHY[q].n)} <i>${esc(DRUHY[q].lat)}</i></li>`).join('')}</ul></details>`;
 function zahUI(){const el=document.getElementById('zahSec');if(!el||!ZAH)return;el.hidden=false;const B=ZAH.beds,T={},sp={};let t=0,c=0,m2=0;B.forEach((b,i)=>{(T[b.plan]=T[b.plan]||[]).push(i);const s=zSum(b);t+=s[0];c+=s[1];m2+=b.plocha;for(const r of b.rostliny)sp[r[0]]=(sp[r[0]]||0)+1;});
   document.getElementById('zahSum').innerHTML=`<b>${zN(B.length,'záhon','záhony','záhonů')}</b> z ${Object.keys(T).length} plánů, ${Math.round(m2)} m². Celkem ${t} trvalek a ${c} cibulovin.`;
-  document.getElementById('zahTab').innerHTML=Object.entries(T).sort((a,b)=>b[1].length-a[1].length).map(([n,L])=>`<details><summary><span>${esc(n)}</span><b>${L.length}×</b></summary>${L.map(i=>{const b=B[i],s=zSum(b);return `<button type="button" data-z="${i}"><b>Záhon ${i+1}</b><span>${b.misto}, ${f1(b.plocha)} m²<br>${b.slunce==null?'ranní slunce':f1(b.slunce)+' h slunce'} · ${s[0]} + ${s[1]} ks${b.dil<1?' · zmenšený':''}</span></button>`;}).join('')}</details>`).join('');
-  document.getElementById('zahBuy').innerHTML='<ul>'+Object.entries(sp).sort((a,b)=>cibule(a[0])-cibule(b[0])||DRUHY[a[0]].n.localeCompare(DRUHY[b[0]].n,'cs')).map(([k,n])=>`<li><b>${n}×</b> ${esc(DRUHY[k].n)} <i>${esc(DRUHY[k].lat)}</i></li>`).join('')+'</ul>';}
+  document.getElementById('zahTab').innerHTML=B.map((b,i)=>`<button type="button" data-z="${i}" aria-label="Záhon ${i+1}, ${esc(b.plan)}">${i+1}</button>`).join('');
+  document.getElementById('zahBuy').innerHTML=Object.entries(sp).sort((a,b)=>cibule(a[0])-cibule(b[0])||DRUHY[a[0]].n.localeCompare(DRUHY[b[0]].n,'cs')).map(([k,n])=>`<div><b>${n}×</b>${esc(DRUHY[k].n)}<i>${esc(DRUHY[k].lat)}</i></div>`).join('');}
+const zahPopis=i=>{const b=ZAH.beds[i],q=zSum(b);document.getElementById('zahNaz').innerHTML=`<b>${i+1}. ${esc(b.plan)}</b>, ${b.misto}<br>${f1(b.plocha)} m², ${zSun(b)}, ${q[0]} + ${q[1]} ks`;};
+document.getElementById('zahTab').addEventListener('pointerover',e=>{const b=e.target.closest('[data-z]');if(b&&ZAH&&e.pointerType==='mouse')zahPopis(+b.dataset.z);});
 document.getElementById('zahTab').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b||!ZAH)return;const i=+b.dataset.z,s=ZAH.stred(i),A=ZAH.beds[i],back=A.misto==='jižní pás'?-1:1,P=new THREE.Vector3(...s);ZAH.zvyrazni(i);
-  document.querySelectorAll('#zahTab [aria-pressed]').forEach(x=>x.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true');
+  document.querySelectorAll('#zahTab [aria-pressed]').forEach(x=>x.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true');zahPopis(i);
   const C=A.id===ZAH.beds.length&&A.dil<1?new THREE.Vector3(s[0]-2.2,s[1]+2.4,s[2]-3.6):new THREE.Vector3(s[0]+back*4.2,s[1]+4.6,s[2]);viewTo(C,P);});
-document.getElementById('zahMes').addEventListener('change',e=>ZAH&&ZAH.setMesic(+e.target.value));
+const zahMes=document.getElementById('zahMes');zahMes.innerHTML=['Vše','III','IV','V','VI','VII','VIII','IX','X'].map((n,i)=>`<button type="button" role="radio" data-v="${i?i+2:0}" aria-pressed="${!i}" aria-label="${i?'Kvete v '+['březnu','dubnu','květnu','červnu','červenci','srpnu','září','říjnu'][i-1]:'Všechno v květu najednou'}">${n}</button>`).join('');
+zahMes.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ZAH)return;ZAH.setMesic(+b.dataset.v);zahMes.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
 function plantCard(hit){
   if(hit.zah)return zahCard(hit);
   const o=hit.object;{const c=objCard(hit);if(c)return c;}
@@ -1270,6 +1257,11 @@ function plantCard(hit){
     const rows=[['Výška',f1(t.h)+' m'],['Koruna','⌀ '+f1(2*t.r)+' m, nasazená ve '+f1(t.cb)+' m'],['Zdroj',ZDROJ[t.zdroj]||t.zdroj]];
     {const {cl,br,...src}=t;PLCUR={k:'t'+t.seed,kind:'strom',p:[t.x,t.y,t.z],ico:ICO_TREE,hit,src:JSON.parse(JSON.stringify(src)),def:{n:name,lat:LATIN[t.druh]||'',note:note||'',un:!known},rows,mv:t.dal?null:{typ:'strom',z:(POS['t'+t.seed]||{z:[t.x,t.y,t.z]}).z}};}return plRender();}
   plantMark(null);if(ZAH&&/^(mulc|zemina)/.test(o.material&&o.material.name||o.name)){const c=zahCard(hit);if(c)return c;}else if(ZAH)ZAH.zvyrazni(null);
+  const ti=ZAV.d&&/^trava$/.test(o.material&&o.material.name||'')?vTravniku(ZAV.d,hit.point.x,hit.point.z):-1;
+  if(ti>=0){const t=ZAV.c.travniky[ti],P=hit.point,V=ZAV.c.travniky.reduce((a,q)=>a+q.plocha,0),ex=plNear('Trávník',P);
+    PLCUR={k:ex?ex.k:'p'+Date.now().toString(36),kind:'Trávník',p:ex?ex.p:[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2)],ico:ICO_GRASS,hit,src:{n:'Trávník',cast:ti+1,smes:'VV-3/2'},def:{n:'Trávník '+(ti+1),lat:'Festuca rubra, Festuca trachyphylla',note:'',un:false},
+      rows:[['Druh','okrasná směs do sucha VV-3/2, jen jemné kostřavy'],['Plocha',`${f1(t.plocha)} m² (celkem ${Math.round(V)} m² ve ${ZAV.d.travniky.length} částech)`],['Slunce',f1(t.slunce)+' h denně (duben–září)'],['Sečení','na 3–4 cm'],['Závlaha',`návrh: ${t.hlavice.length} postřikovačů, ${f1(t.l_min)} l/min, v létě 2× týdně ${t.min} minut`]],
+      extra:'<button type="button" class="pled zavb">'+(ZAV.on?'Skrýt závlahu':'Ukázat závlahu')+'</button>'};return plRender();}
   const key=[o.name.split('@')[0],o.material&&o.material.name||''];
   const pl=PLANTS.find(p=>key.some(k=>p[0].test(k)));if(!pl)return '';
   const P=hit.point,ex=plNear(pl[1],P);
@@ -1289,7 +1281,9 @@ function plRender(edit){const c=PLCUR;if(!c)return '';const w=PLE[c.k],e=w||PLF[
     <dl>${rows}${mine?`<dt>Podle tebe</dt><dd>${mine}</dd>`:''}${note?`<dt>${e||strom||c.extra?'Poznámka':'Druh'}</dt><dd>${esc(note)}</dd>`:''}${w?`<dt>Doplnění</dt><dd class="plst">${plState(w)}</dd>`:''}${ps&&!ps.zk?`<dt>Přesun</dt><dd>${posCm(posLen(ps))} od původního místa, ${plState(ps).replace(/^./,q=>q.toLowerCase())}</dd>`:''}</dl>${c.extra||''}
     ${c.kind==='objekt'?'':`<button type="button" class="pled" data-pl="edit">${ICO_EDIT}${w?'Upravit':'Upravit / doplnit'}</button>`}${c.mv?`<button type="button" class="pled" data-pl="mv">${ICO_MOVE}Posunout</button>`:''}${w?`<button type="button" class="pled sec" data-pl="on"${GH.key&&!GH.bad?' hidden':''}>Zapnout odesílání</button>`:''}</div>${x}</div>`;}
 const ICO_EDIT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
-document.getElementById('probe').addEventListener('click',ev=>{const b=ev.target.closest('[data-pl]');if(!b)return;const p=document.getElementById('probe'),a=b.dataset.pl;
+const ICO_GRASS='<svg viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20c0-5-1-8-3-10M10 20c0-7 .5-11 2-14M14 20c0-5 1.500-8.500 4-11M17 20c.3-3 1.200-5 3-6.500"/></svg>';
+document.getElementById('probe').addEventListener('toggle',e=>{const u=e.target.open&&e.target.querySelector('ul');if(!u)return;strankuj(u,1e6);const p=document.getElementById('probe').getBoundingClientRect(),h=u.getBoundingClientRect().height;strankuj(u,Math.max(70,innerHeight-90-(p.height-h)));},true);
+document.getElementById('probe').addEventListener('click',ev=>{if(ev.target.closest('.zavb')){zavUkaz(!ZAV.on);document.getElementById('probe').hidden=true;return;}const b=ev.target.closest('[data-pl]');if(!b)return;const p=document.getElementById('probe'),a=b.dataset.pl;
   if(a==='mv'){posStart();return;}
   if(a==='edit'){p.innerHTML=plRender(true);const i=p.querySelector('input[name=n]');i&&i.focus();return;}
   if(a==='on'){bugTab('write');bugShow(true);document.getElementById('ghBox').scrollIntoView({block:'end'});return;}
@@ -1498,14 +1492,14 @@ async function shRun(mode){
   let hours;if(mode==='day'){hours=[];for(let h=4;h<=21;h+=0.5)hours.push(h);}else hours=[+hIn.value];
   if(mode!=='day'&&sunVec(+hIn.value).alt<0.04){SHU.uStOn.value=0;shStat.textContent='V nastaveném čase je slunce pod obzorem.';return;}
   const res=await shCompute(hours,job,mode==='day'?2:1);if(!res)return;
-  const [a,lo,r]=shShow(res[0],res[1],mode==='day');shLeg.hidden=false;shLeg.dataset.m=mode;
+  const [a,lo,r]=shShow(res[0],res[1],mode==='day');shLeg.hidden=false;document.getElementById('sl0').textContent=a.toFixed(0)+' m²';document.getElementById('sl1').textContent=r.toFixed(0)+' m²';
   const d=dIn.value.split('-');const lab=mode==='day'?`celý den ${+d[2]}. ${+d[1]}.`:`${+d[2]}. ${+d[1]}. v ${document.getElementById('hourlbl').textContent.replace('Čas ','')}`;
-  shStat.innerHTML=`<b>${lab}</b>: ${mode==='day'?`nově zastíněno během dne ${a.toFixed(0)} m², už ne ${r.toFixed(0)} m². Kliknutím na místo zobrazíte časy stínu. `:`stín navíc ${a.toFixed(0)} m², ubude ${r.toFixed(0)} m². `}Stín sousedních domů a terénu se odečítá, stromy se neuvažují.`;}
+  shStat.innerHTML=`<b>${lab}</b>: ${mode==='day'?`nově zastíněno během dne ${a.toFixed(0)} m², už ne ${r.toFixed(0)} m². Kliknutím na místo zobrazíte časy stínu. `:`stín navíc ${a.toFixed(0)} m², ubude ${r.toFixed(0)} m². `}`;}
 document.getElementById('shNow').addEventListener('click',()=>shRun('now'));
 document.getElementById('shDay').addEventListener('click',()=>shRun('day'));
 document.getElementById('shOff').addEventListener('click',()=>{SH.job++;SH.mode=null;SHU.uStOn.value=0;shLeg.hidden=true;shStat.textContent='';shBtns.forEach(b=>b.setAttribute('aria-pressed','false'));});
 let shT=null;const shAgain=()=>{if(!SH.mode)return;clearTimeout(shT);shT=setTimeout(()=>shRun(SH.mode),400);};
-const leafVis=()=>{const t=groups.trees.obj;if(t&&t.userData.leaves)t.userData.leaves.visible=shLeaf.checked&&!(typeof GAR!=='undefined'&&GAR.on&&garHide.checked);};
+const leafVis=()=>{const t=groups.trees.obj;if(t&&t.userData.leaves)t.userData.leaves.visible=shLeaf.checked&&!(typeof GAR!=='undefined'&&(GAR.on&&garHide.checked||ZAV.on));};
 shLeaf.checked=true;shLeaf.addEventListener('change',()=>{leafVis();shAgain();});
 hIn.addEventListener('change',()=>{if(SH.mode==='now')shAgain();});const leafByDate=()=>{shLeaf.checked=leafyDate();leafVis();};   // foliage follows the date: typed date, date picker and the preset buttons
 dIn.addEventListener('change',()=>{leafByDate();shAgain();});dIn.addEventListener('input',leafByDate);pr.addEventListener('click',()=>setTimeout(()=>{leafByDate();shAgain();},0));
@@ -1563,12 +1557,12 @@ function garBuild(D){
         col=mix(col,col*0.18,max(line,e)*0.9);
         gl_FragColor=vec4(col*1.15,0.85);}`});
   const mesh=new THREE.Mesh(g,m);mesh.name='stromy_zahrada_slunce';mesh.renderOrder=5;mesh.frustumCulled=false;scene.add(mesh);return mesh;}
-function garPlants(){const hide=GAR.on&&garHide.checked;if(ZAH)ZAH.grp.visible=!hide&&(!groups.house||groups.house.on!==false);
+function garPlants(){const hide=GAR.on&&garHide.checked||ZAV.on;if(ZAH)ZAH.grp.visible=!hide&&(!groups.house||groups.house.on!==false);
   if(groups.house.obj)groups.house.obj.traverse(o=>{if(o.isMesh&&/^(trvalk|trava_okras|kvet)/.test((o.material.name||o.name).toLowerCase()))o.visible=!hide;});
   const t=groups.trees.obj;if(t&&t.userData.leaves)t.userData.leaves.visible=!hide&&shLeaf.checked;}
 const garM=D=>garSc.value==='none'?D.NT:garSc.value==='old'?D.AD:D.M;
 async function garUpdate(){
-  GAR.on=garOn.checked;garLeg.hidden=!GAR.on;
+  GAR.on=garOn.checked;garLeg.hidden=!GAR.on;if(GAR.on&&ZAV.on)zavUkaz(false);
   if(!GAR.on){if(GAR.mesh)GAR.mesh.visible=false;garStat.textContent='';garPlants();return;}
   const D=await garLoad();if(!GAR.mesh)GAR.mesh=garBuild(D);
   const sc=garSc.value;let H=garHours(D,garPer.value,garM(D));
@@ -1579,7 +1573,7 @@ async function garUpdate(){
   let dOld='';if(sc==='all'){const S2=garSmooth(D,garHours(D,garPer.value,D.AD));let ok=0;for(let q=0;q<D.N;q++)if(D.C[q]===0&&S2[q]>=6)ok+=cs;dOld+=` Až bříza a třešeň dorostou, zbude v pořádku jen ${f(ok)} trávníku.`;}
   if(garPer.value==='s'&&sc==='all'){let sn=0,so=0,hn=0,n=0;for(let q=0;q<D.N;q++)if(D.C[q]===0||D.C[q]===2){sn+=(D.AD[0][q]+D.AD[1][q]+D.AD[2][q]+D.AD[3][q]+D.AD[4][q]+D.AD[5][q])/60;hn+=H[q];so+=D.OLD[q]/10;n++;}
     const dm=(so-sn)/n*60;dOld+=` Nástavba zahradě slunce prakticky neubere: v průměru ${dm<1?'méně než minutu':dm.toFixed(0)+' min'} denně (zahrada má průměrně ${(hn/n).toFixed(1).replace('.',',')} h). Ráno ji zastiňuje už dnešní dům a sousední domy.`;}
-  garStat.innerHTML=`<b>Trávník</b>: v pořádku ${f(a[0])}, hraniční ${f(a[1])}, <b style="color:#e0001b">riziko ${f(a[2])}</b>.<br><b>Záhony</b>: slunné ${f(a[3])}, polostín ${f(a[4])}, stín ${f(a[5])}.${dOld} Kliknutím na místo zobrazíte hodiny po měsících.`;
+  a.forEach((v,k)=>document.getElementById('gl'+k).textContent=f(v));garStat.textContent=dOld.trim()||'Kliknutím na místo zobrazíš hodiny po měsících.';if(!cards.hidden)MENU.misto();
   garPlants();}
 function garProbe(P){if(!GAR.on||!GAR.d)return '';const D=GAR.d;const i=Math.round((P.x-D.x0)/D.s),j=Math.round((P.z-D.z0)/D.s);
   if(i<0||j<0||i>=D.nx||j>=D.nz)return '';const q=i*D.nz+j,c=D.C[q];if(Math.abs(D.Y[q]-P.y)>0.8||(c!==0&&c!==2))return '';
@@ -1587,8 +1581,7 @@ function garProbe(P){if(!GAR.on||!GAR.d)return '';const D=GAR.d;const i=Math.rou
   const h=GAR.H[q],cl=c===0?(h>=6?'trávník v pořádku':h>=4?'trávník hraniční':'trávník v riziku'):(h>=6?'slunné':h>=3?'polostín':'stín');
   return `<div style="margin-top:6px;font-size:13px"><b>Zahrada: ${h.toFixed(1).replace('.',',')} h slunce denně</b> (${cl})<br><span class="mute">${mm} h${+garSc.value>=0?' (po měsících se všemi stromy)':''}</span></div>`;}
 const garSc=document.getElementById('garSc');garSc.addEventListener('change',()=>{if(GAR.on)garUpdate();});garOn.addEventListener('change',garUpdate);garHide.addEventListener('change',garPlants);garPer.addEventListener('change',()=>{if(garPer.value!=='s'&&+garSc.value>=0)garSc.value='all';if(GAR.on)garUpdate();});
-document.getElementById('garGo').addEventListener('click',()=>{walk(false);cam.position.set(-16,33,35);ctl.target.set(4.3,1.2,35);ctl.update();vb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
-  if(!garOn.checked){garOn.checked=true;garUpdate();}});
+document.getElementById('garGo').addEventListener('click',()=>{garShora();if(!garOn.checked){garOn.checked=true;garUpdate();}});
 
 // ================= error reports: right click in the scene =================
 const repForm=document.getElementById('repForm'),repIn=document.getElementById('repIn'),repList=document.getElementById('repList'),repTxt=document.getElementById('repTxt');
@@ -1617,12 +1610,12 @@ repShow.addEventListener('change',()=>{repFocus=-1;repVis();});
 function repRender(){repGroup.clear();REP.forEach(r=>repGroup.add(repMarker(r)));repVis();
   const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const item=(r,i)=>`<li><button data-i="${i}" class="${r.stav==='opraveno'?'ok':''}"><span class="rn">${r.stav==='opraveno'?'✓':'#'+r.n}</span><span>${esc(r.t)}</span>${r.img?`<img src="${r.img}" alt="" loading="lazy">`:''}${!REPK.has(r.id)?`<span class="ra">${r.ghok?'Odesláno':'Čeká na odeslání'}</span>`:''}${r.odp?`<span class="ra">Odpověď: ${esc(r.odp)}</span>`:''}</button><button type="button" class="rs" data-s="${i}">${r.stav==='opraveno'?'Není opraveno, vrátit':'Označit jako opravené'}</button></li>`;
-  const open=REP.map((r,i)=>[r,i]).filter(([r])=>r.stav!=='opraveno'),done=REP.map((r,i)=>[r,i]).filter(([r])=>r.stav==='opraveno');
+  const open=REP.map((r,i)=>[r,i]).filter(([r])=>r.stav!=='opraveno'),done=REP.map((r,i)=>[r,i]).filter(([r])=>r.stav==='opraveno').reverse();
   document.getElementById('repCnt').textContent=open.length;document.getElementById('repDoneN').textContent=done.length;
   document.getElementById('repDone').hidden=!done.length;
   document.getElementById('repDoneList').innerHTML=done.map(([r,i])=>item(r,i)).join('');
   repList.innerHTML=open.length?open.map(([r,i])=>item(r,i)).join(''):'<li class="empty">Žádná otevřená hlášení.</li>';
-  ['repCopy','repDl','repClear'].forEach(id=>document.getElementById(id).disabled=!REP.length);repTxt.hidden=true;}
+  ['repCopy','repDl','repClear'].forEach(id=>document.getElementById(id).disabled=!REP.length);repTxt.hidden=true;repStranky();}
 const repGo=e=>{const q=e.target.closest('button[data-s]');
   if(q){const r=REP[+q.dataset.s];r.stav=r.stav==='opraveno'?'otevřeno':'opraveno';r.sd=new Date().toISOString();repSave(r);repRender();return;}
   const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i,r=REP[i];
@@ -1633,19 +1626,39 @@ repList.addEventListener('click',repGo);document.getElementById('repDoneList').a
 ctl.addEventListener('start',()=>{if(repFocus>=0&&!repShow.checked){/* keep focused marker until next pick */}});
 // ---- main menu: icons and their cards; only one card at a time ----
 const panelBtn=document.getElementById('panelBtn'),menuEl=document.getElementById('menu'),cards=document.getElementById('cards');
-menuEl.querySelectorAll('button').forEach((b,i)=>b.style.transitionDelay=i*22+'ms');
-function menuCard(k){cards.hidden=!k;cards.querySelectorAll('[data-c]').forEach(c=>c.hidden=c.dataset.c!==k);cards.scrollTop=0;
-  menuEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.m===k)));document.body.classList.toggle('mopen',!!k);if(k){bugShow(false);wkOpen(false);}}
-// on a computer the icons stay on screen all the time, the button to unfold them is only on touch screens
-const PCM=matchMedia('(hover:hover) and (pointer:fine)');
-function menuOpen(on){if(PCM.matches){if(!on)menuCard(null);on=true;}menuEl.classList.toggle('on',on);panelBtn.setAttribute('aria-expanded',String(on));if(!on)menuCard(null);}
-PCM.addEventListener('change',()=>menuOpen(PCM.matches));if(PCM.matches)menuOpen(true);
-panelBtn.addEventListener('click',()=>menuOpen(!menuEl.classList.contains('on')));
-menuEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)menuCard(b.getAttribute('aria-expanded')==='true'?null:b.dataset.m);});
-cards.addEventListener('click',e=>{if(e.target.closest('.mx'))menuCard(null);});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!cards.hidden&&!RD){menuCard(null);e.stopImmediatePropagation();}},true);
+const bt=id=>document.getElementById(id),vrstva=(k,i,t,s)=>({t,s,i:IK[i],on:()=>groups[k].on,f:()=>bt('l-'+k).click()}),
+  pohled=(n,i,t,s)=>{const q=views.findIndex(v=>v[0]===n);return {t,s,i:IK[i],on:()=>vb.querySelector(`[data-i="${q}"]`)?.getAttribute('aria-pressed')==='true',f:()=>go(q),zavri:1};},
+  cas=(n,i,t)=>({t,i:IK[i],f:()=>[...casy.children].find(b=>b.textContent===n).click()}),den=(d,n,t)=>({t,n,s:t,on:()=>dIn.value.slice(5)===d,f:()=>pr.querySelector(`[data-d="${d}"]`).click()}),
+  MENU=vytvorMenu({menuEl,panelBtn,cards,rusit:()=>!!RD,priOtevreni:()=>{bugShow(false);wkOpen(false);},SUB:{
+    pohled:[[pohled('Z ulice','ulice','Z ulice'),pohled('Z ulice od severu','uliceS','Z ulice od severu','Od severu'),pohled('Ptačí pohled','ptak','Ptačí pohled','Ptačí'),pohled('Ze zahrady','zahrada','Ze zahrady'),pohled('Shora','shora','Shora'),pohled('Na sousedy','sousedi','Na sousedy','Sousedi')]],
+    slunce:[[cas('Ráno','rano','Ráno'),cas('Den','den','Poledne'),cas('Západ','zapad','Před západem','Západ'),cas('Večer','vecer','Večer'),cas('Noc','noc','Noc')],
+      [den('03-21','21. 3.','Jaro'),den('06-21','21. 6.','Léto'),den('12-21','21. 12.','Zima'),{t:'Vlastní datum a čas',s:'Vlastní',i:IK.posuv,card:'cas'}]],
+    studie:[[{t:'Stín v nastaveném čase',s:'V čase',i:IK.stinCas,on:()=>SH.mode==='now',dis:()=>bt('shNow').disabled,f:()=>bt(SH.mode==='now'?'shOff':'shNow').click(),zavri:1},{t:'Stín za celý den',s:'Celý den',i:IK.stinDen,on:()=>SH.mode==='day',dis:()=>bt('shDay').disabled,f:()=>bt(SH.mode==='day'?'shOff':'shDay').click(),zavri:1},
+      {t:'Listí na stromech',s:'Listí',i:IK.list,on:()=>shLeaf.checked,f:()=>shLeaf.click()},{t:'Výsledek a vysvětlení',s:'Výsledek',i:IK.info,card:'stTxt'}]],
+    zahrada:[[{t:'Slunce pro rostliny',s:'Slunce',i:IK.slunceZ,on:()=>garOn.checked,f:()=>garOn.click()},{t:'Nastavit slunce',s:'Nastavit',i:IK.posuv,card:'garSet'},{t:'Zahrada shora',s:'Shora',i:IK.shora,f:()=>garShora(),zavri:1}],
+      [{t:'Trvalkové záhony',s:'Záhony',i:IK.kvet,card:'zahony'},{t:'Návrh závlahy',s:'Závlaha',i:IK.voda,on:()=>ZAV.on,f:()=>zavUkaz(!ZAV.on),zavri:1},{t:'Závlaha podrobně',s:'Podrobně',i:IK.info,card:'zavTxt'}]],
+    vrstvy:[[vrstva('house','dum','Dům s nástavbou','Nástavba'),vrstva('lod2','dnes','Dnešní dům podle Brna','Dnešní dům'),vrstva('near','domy','Okolní budovy do 80 m','Domy blízko'),vrstva('far','domyDal','Budovy 80–300 m','Domy dál')],
+      [vrstva('trees','strom','Stromy'),vrstva('terrain','teren','Terén a povrchy','Terén'),vrstva('shadows','stiny','Stíny'),vrstva('ao','kout','Zastínění v koutech','Kouty')],
+      [vrstva('paprsky','paprsky','Sluneční paprsky','Paprsky'),vrstva('castice','castice','Pyl, listí, motýli a světlušky','Částice'),vrstva('svetla','svetla','Večerní světla a oheň','Světla'),vrstva('vitr','vitr','Vítr'),{t:'Síla větru',s:'Síla větru',i:IK.posuv,card:'vitrC'}]]}});
+const {menuCard,menuOpen}=MENU;
+cards.addEventListener('okno',e=>{if(e.detail==='zavTxt')zavText();});
+document.getElementById('legB').addEventListener('click',e=>{const k=e.target.closest('[data-off]')?.dataset.off;if(k==='sh')bt('shOff').click();if(k==='gar'){garOn.checked=false;garUpdate();}if(k==='zav')zavUkaz(false);MENU.sync();});
+// ---- irrigation proposal ----
+const ZAV={d:null,grp:null,on:false};window.__zav=ZAV;
+fetch('modely/zavlaha.json').then(r=>r.json()).then(Z=>{ZAV.d=Z;ZAV.c=zavlahaCisla(Z);const F=['#0a84ff','#32ade6','#5e5ce6','#34c759','#ffd60a'],l=v=>f1(v)+' l/min';
+  bt('zavLeg').insertAdjacentHTML('afterbegin',[...ZAV.c.travniky.map((t,i)=>[F[i],`Trávník ${i+1}`,l(t.l_min),`${t.hlavice.length} postřikovačů, ${Math.round(t.plocha)} m². V létě 2× týdně ${t.min} minut.`]),...ZAV.c.zahony.map((t,i)=>[F[3+i],i?'Záhony u jižního plotu':'Záhony u severního plotu',l(t.l_min),`${t.delka} m kapkové hadice, ${Math.round(t.plocha)} m². V prvním roce 2× týdně ${t.min} minut.`]),['#ff453a','Výkop a šachta','','Potrubí podél chodníku, na začátku šachta s ventily.']].map(([c,t,v,d])=>`<button type="button" class="glass lp" data-t="${d}"><span class="sw" style="background:${c}"></span><span>${t}</span><b>${v}</b></button>`).join('')+bt('garLeg').querySelector('.lx').outerHTML.replace('data-off="gar"','data-off="zav"'));}).catch(()=>{});
+function zavText(){const c=ZAV.c;if(!c)return;const h=c.travniky.reduce((a,t)=>a+t.hlavice.length,0),d=c.zahony.reduce((a,t)=>a+t.delka,0);
+  bt('zavTxt').innerHTML=[`<b>Trávník:</b> ${h} výsuvných postřikovačů s rotačními tryskami (dostřik 2,5–4,5 m), tři samostatné okruhy. Hlavice stojí po okraji a stříkají dovnitř, takže skoro každé místo zalévají aspoň dvě.`,
+    `<b>Záhony:</b> ${d} m kapkové hadice 16 mm s kapkovačem 1,6 l/h po 33 cm, řady po 40 cm, dva okruhy. Voda jde ke kořenům a listy zůstanou suché.`,
+    `<b>Kdy zalévat:</b> brzy ráno, okruhy po sobě. V létě trávník asi ${DAVKA.trava} mm týdně, nově vysazené záhony asi ${DAVKA.zahon} mm. To je asi ${f1(c.tyden[0])} m³ a ${f1(c.tyden[1])} m³ vody za týden bez deště.`,
+    'Kostřavová směs VV-3/2 i trvalky z plánů sucho snášejí. Jakmile zakoření, stačí je zalít jen při delším suchu.',
+    `<b>Přívod:</b> nejvíc vody najednou bere kapkový okruh u severního plotu, ${f1(Math.max(...c.zahony.map(t=>t.l_min)))} l/min. Před nákupem je potřeba změřit průtok a tlak na kohoutku. Potřeba je také filtr a redukce tlaku pro kapkové hadice.`,
+    'Je to návrh pro představu a rozpočet, ne projekt. Šachta je zakreslená na začátku chodníku u domu, skutečné místo závisí na přívodu vody.'].map(t=>`<p>${t}</p>`).join('');}
+function zavUkaz(on){ZAV.on=on&&!!ZAV.d;if(ZAV.on&&!ZAV.grp){ZAV.grp=vytvorZavlahu(THREE,ZAV.d,(x,z)=>TRAVA&&TRAVA.vyska?TRAVA.vyska(x,z):null);scene.add(ZAV.grp);}if(ZAV.grp)ZAV.grp.visible=ZAV.on;bt('zavLeg').hidden=!ZAV.on;if(ZAV.on&&garOn.checked){garOn.checked=false;garUpdate();}else garPlants();
+  if(ZAV.on&&!WALK&&(cam.position.z<9||cam.position.distanceTo(new THREE.Vector3(4.3,1.2,27))>60))garShora();MENU.sync();}
+function garShora(){walk(false);viewTo(new THREE.Vector3(-13,29,27.5),new THREE.Vector3(4.6,1.2,28));}
 // a dot on the icon while its colours are shown in the scene
-for(const [l,k] of [['shLeg','studie'],['garLeg','zahrada']]){const el=document.getElementById(l),b=menuEl.querySelector(`[data-m=${k}]`),u=()=>b.classList.toggle('act',!el.hidden);new MutationObserver(u).observe(el,{attributes:true,attributeFilter:['hidden']});u();}
+for(const [l,k] of [['shLeg','studie'],['garLeg','zahrada'],['zavLeg','zahrada']]){const el=document.getElementById(l),b=menuEl.querySelector(`[data-m=${k}]`),u=()=>b.classList.toggle('act',k==='zahrada'?!garLeg.hidden||!bt('zavLeg').hidden:!el.hidden);new MutationObserver(u).observe(el,{attributes:true,attributeFilter:['hidden']});u();}
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 // ---- report button: freeze the view, draw on it, then describe ----
 const bugBtn=document.getElementById('bugBtn'),repDraw=document.getElementById('repDraw'),repBar=document.getElementById('repBar');
@@ -1666,8 +1679,12 @@ function rdEnd(){RD=null;repDraw.hidden=true;repBar.hidden=true;ctl.enabled=!WAL
 // where the report was taken: while walking the orbit target is stale, use the viewing direction
 const repView=()=>WALK?{c:cam.position.toArray(),g:cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(8).add(cam.position).toArray(),w:1}:{c:cam.position.toArray(),g:ctl.target.toArray()};
 const bugPanel=document.getElementById('bugPanel');
-function bugShow(on){bugPanel.hidden=!on;bugBtn.classList.toggle('on',on);document.body.classList.toggle('bugon',on);if(on){WK.keys.clear();wkOpen(false);if(!cards.hidden)menuCard(null);}}
-function bugTab(t){document.querySelectorAll('#bugTabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));document.querySelectorAll('#bugPanel .bt').forEach(d=>d.hidden=d.dataset.tab!==t);}
+function bugShow(on){bugPanel.hidden=!on;bugBtn.classList.toggle('on',on);document.body.classList.toggle('bugon',on);if(on){WK.keys.clear();wkOpen(false);if(!cards.hidden)menuCard(null);repStranky();}}
+function bugTab(t){document.querySelectorAll('#bugTabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));document.querySelectorAll('#bugPanel .bt').forEach(d=>d.hidden=d.dataset.tab!==t);repStranky();}
+// reports are shown page by page, so the panel never scrolls
+function repStranky(){if(bugPanel.hidden||document.querySelector('#bugPanel .bt[data-tab=test]').hidden)return;const L=document.getElementById(document.getElementById('repDone').open?'repDoneList':'repList'),pg=+L.dataset.pg||0;
+  strankuj(L,1e6);const o=bugPanel.style.maxHeight;bugPanel.style.maxHeight='none';const h=bugPanel.getBoundingClientRect().height,l=L.getBoundingClientRect().height;bugPanel.style.maxHeight=o;strankuj(L,Math.max(150,Math.min(760,innerHeight-28)-(h-l)),pg);}
+document.getElementById('repDone').addEventListener('toggle',repStranky);addEventListener('resize',repStranky);
 bugBtn.addEventListener('click',()=>{if(RD){rdEnd();return;}bugShow(bugPanel.hidden);});
 document.getElementById('bugClose').addEventListener('click',()=>bugShow(false));
 document.getElementById('bugTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)bugTab(b.dataset.tab);});

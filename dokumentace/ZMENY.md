@@ -2,6 +2,19 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.16 · 27. 12. 2026
+### Přidáno
+- Podmenu ikon: najetím na ikonu nabídky (na telefonu klepnutím) se vysunou další ikony. Pohledy, denní doba a datum, studie stínu, zahrada i vrstvy jsou tak na jeden klik. Nová je denní doba Ráno.
+- Karta trávníku: plocha, druh směsi, slunce, sečení a závlaha.
+- Návrh závlahy: 20 postřikovačů ve třech okruzích, 321 m kapkové hadice v záhonech, trasa výkopu, průtoky a doporučené dávky.
+- [Plán dalších funkcí](ROADMAPA.md).
+
+### Změněno
+- V oknech nabídky, na kartě záhonu ani u broučka se už neposouvá. Dlouhé seznamy mají stránky.
+- Vysvětlení barev jsou bubliny ve stylu nabídky vlevo nahoře, s plochami a křížkem na skrytí.
+- Trvalkové záhony se vybírají číslem, měsíc kvetení tlačítky.
+- Opravená hlášení jsou u broučka seřazená od nejnovějšího.
+
 ## 1.0.15 · 27. 12. 2026
 ### Přidáno
 - Dřevěný přechod přes chodník z jednoho trávníku na druhý.

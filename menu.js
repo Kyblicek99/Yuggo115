@@ -1,0 +1,91 @@
+// Podmenu ikon, malá okna bez posouvání a stránkování dlouhých seznamů.
+// Ikona v hlavní nabídce rozbalí další ikony: na počítači najetím myší (kliknutím zůstanou), na dotykové obrazovce klepnutím.
+const S=(p,w=1.8)=>`<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+export const IK={
+  ulice:S('<path d="M3.5 11.5 12 4.500l8.500 7"/><path d="M6 10v9.500h12V10"/><path d="M10 19.500v-5h4v5"/>'),
+  uliceS:S('<path d="M8 12.500 15 6.800l6 5"/><path d="M10 11.500v8h9v-8"/><path d="M6.500 6.500h-4M4.500 4.500l-2 2 2 2"/>'),
+  ptak:S('<path d="M2.500 11c3.500-3 6.500-2.500 9.500 1.500 3-4 6-4.500 9.500-1.500"/><path d="M12 12.500v3.500"/><path d="M7 20h10" stroke-dasharray="2 2.500"/>'),
+  zahrada:S('<path d="M12 21v-7"/><path d="M12 14a4.800 4.800 0 1 1 0-9.600 4.800 4.800 0 0 1 0 9.600z"/><path d="M4 21h16"/>'),
+  shora:S('<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M5 5l14 14M19 5 5 19"/>'),
+  sousedi:S('<path d="M2.500 20v-8l4-3 4 3v8"/><path d="M10.500 20V8.500l5-4 6 4.500v11"/><path d="M2 20h20"/><path d="M15 12.500h2M15 16h2"/>'),
+  rano:S('<path d="M3 18.500h18"/><path d="M7 18.500a5 5 0 0 1 10 0"/><path d="M12 9.500V4M9.500 6.200 12 3.800l2.500 2.400"/><path d="M4.500 12.500 6 13.700M19.500 12.500 18 13.700"/>'),
+  den:S('<circle cx="12" cy="12" r="4.200"/><path d="M12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/>'),
+  zapad:S('<path d="M3 18.500h18"/><path d="M7 18.500a5 5 0 0 1 10 0"/><path d="M12 3.800v5.500M9.500 7 12 9.400 14.500 7"/><path d="M4.500 12.500 6 13.700M19.500 12.500 18 13.700"/>'),
+  vecer:S('<path d="M9 17.500h6M10 20.500h4"/><path d="M8.800 14.500a5.800 5.800 0 1 1 6.400 0c-.5.500-.7 1.200-.7 3h-5c0-1.800-.2-2.500-.7-3z"/>'),
+  noc:S('<path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700z"/>'),
+  posuv:S('<path d="M4 7.500h9M18.500 7.500H20M4 16.500h1.500M11 16.500h9"/><circle cx="15.700" cy="7.500" r="2.600"/><circle cx="8.300" cy="16.500" r="2.600"/>'),
+  hodiny:S('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.200V12l3.200 2"/>'),
+  stinCas:S('<path d="M4 18.500h16"/><path d="M6 18.500V9l4-3 4 3v9.500"/><path d="m14 18.500 6-4.500" stroke-dasharray="1.600 2.200"/>'),
+  stinDen:S('<path d="M4 18.500h16"/><path d="M9 18.500v-7l3-2.300 3 2.300v7"/><path d="M4 11a8.500 8.500 0 0 1 16 0"/>'),
+  list:S('<path d="M5 19c0-9 5-14 14.500-14 0 9.500-5 14.500-12 12.500"/><path d="M5 19c2-4 5-7 9-9"/>'),
+  info:S('<circle cx="12" cy="12" r="8.800"/><path d="M12 11v5.200"/><circle cx="12" cy="7.900" r=".6" fill="currentColor"/>'),
+  slunceZ:S('<circle cx="8" cy="8" r="3"/><path d="M8 2.500V3.500M2.500 8h1M4.100 4.100l.7.7M11.900 4.100l-.7.7M4.100 11.900l.7-.7"/><path d="M16 21v-7M16 16c0-3 1.800-4.500 5-4.500 0 3-1.800 4.700-5 4.500zM16 18.500c0-2.300-1.500-3.500-4.300-3.500 0 2.300 1.500 3.700 4.300 3.500z"/>'),
+  kvet:S('<circle cx="12" cy="8.200" r="2.100"/><path d="M12 6.100a2.500 2.500 0 1 1 2 1.400 2.500 2.500 0 1 1-.8 2.400 2.500 2.500 0 1 1-2.400 0A2.500 2.500 0 1 1 10 7.500a2.500 2.500 0 1 1 2-1.400z"/><path d="M12 12.800V21M12 18.500c-2.600 0-4-1.300-4.400-3.200 2.500 0 4 1.100 4.400 3.200z"/>'),
+  voda:S('<path d="M12 3.500c3.300 4 5 6.700 5 9.300a5 5 0 0 1-10 0c0-2.600 1.700-5.300 5-9.300z"/><path d="M4 21h16"/>'),
+  seznam:S('<path d="M9 6.500h11M9 12h11M9 17.500h11"/><circle cx="4.800" cy="6.500" r=".9" fill="currentColor"/><circle cx="4.800" cy="12" r=".9" fill="currentColor"/><circle cx="4.800" cy="17.500" r=".9" fill="currentColor"/>'),
+  dum:S('<path d="M5 20V10l7-5 7 5v10z"/><path d="M8.500 10h7M8.500 14h2.500M13.500 14H16"/>'),
+  domy:S('<path d="M3 20v-9l4-3 4 3v9M11 20v-7l5-3.500 5 3.500v7M2 20h20"/>'),
+  domyDal:S('<path d="M2.500 18v-4l2.500-2 2.500 2v4M9.500 18v-6l2.500-2 2.500 2v6M16.500 18v-4l2.500-2 2.500 2v4M2 18h20"/>'),
+  dnes:S('<path d="M5 20v-8l7-5 7 5v8z"/><path d="M8.500 4.500h7M12 2v5" /><path d="M10 20v-4h4v4"/>'),
+  strom:S('<path d="M12 21v-8M12 16l3-2.500"/><path d="M7.500 14.500A4.500 4.500 0 0 1 6 6.300 6 6 0 0 1 17.600 5.200a4.500 4.500 0 0 1-1.100 9.300z"/>'),
+  teren:S('<path d="M2.500 18c4-6 7-6 9.500-2.500 2-3 5.500-4 9.500 1"/><path d="M2.500 13c3-3.500 5.500-4 8-1.500M13 10.500c2.500-2 5.500-2 8.500 1"/>'),
+  stiny:S('<circle cx="12" cy="9" r="5"/><path d="M12 4a5 5 0 0 1 0 10z" fill="currentColor"/><path d="M5 19c4-1.500 10-1.500 14 0"/>'),
+  kout:S('<path d="M12 3.500v9M12 12.500 4 18M12 12.500 20 18"/><path d="M9.500 14.200 12 9.500l2.500 4.700" fill="currentColor" fill-opacity=".35"/>'),
+  vitr:S('<path d="M3 9h11a2.700 2.700 0 1 0-2.600-3.500"/><path d="M3 13h15.500a2.600 2.600 0 1 1-2.500 3.400"/><path d="M3 17h7.500a2 2 0 1 1-1.900 2.600"/>'),
+  paprsky:S('<circle cx="6" cy="6" r="2.600"/><path d="M10 7.500 20.500 11M9.300 9.300 18 18M7.500 10 11 20.500"/>'),
+  castice:S('<circle cx="6" cy="7" r="1.200" fill="currentColor"/><circle cx="16.500" cy="5.500" r="1.500" fill="currentColor"/><circle cx="12" cy="12.500" r="1.100" fill="currentColor"/><circle cx="6.500" cy="17.500" r="1.500" fill="currentColor"/><circle cx="18" cy="16.500" r="1.200" fill="currentColor"/>'),
+  svetla:S('<path d="M12 3.500v3M7 12a5 5 0 0 1 10 0z"/><path d="M8.500 15.500 7 19.500M12 15.500v4.500M15.500 15.500l1.500 4"/>'),
+  prvky:S('<path d="M4 20.500h16"/><path d="M4 13.500h16v4H4z"/><path d="M7 13.500v-7M17 13.500v-7" stroke-dasharray="1.600 2.200"/>')
+};
+const T=t=>`<span class="num">${t}</span>`;
+
+// rozdělí děti prvku na stránky, které se vejdou do výšky H; přidá listování
+export function strankuj(el,H,strana=0){
+  let nav=el.nextElementSibling;if(!nav||!nav.classList.contains('pgn')){nav=document.createElement('div');nav.className='pgn';el.after(nav);
+    nav.innerHTML='<button type="button" aria-label="Předchozí">‹</button><span></span><button type="button" aria-label="Další">›</button>';
+    nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nav._u(+el.dataset.pg+(b===nav.firstChild?-1:1));});}
+  const D=[...el.children];D.forEach(d=>d.hidden=false);nav.hidden=true;const o=el.getBoundingClientRect().top;let top=0,p=0,poc=true;const P=[];
+  if(el.scrollHeight>H+2)H-=40;
+  for(const d of D){const r=d.getBoundingClientRect(),a=r.top-o,b=r.bottom-o;if(!poc&&b-top>H&&a>top){p++;top=a;}poc=false;P.push(p);}
+  const ukaz=k=>{k=Math.max(0,Math.min(p,k));el.dataset.pg=k;D.forEach((d,i)=>d.hidden=P[i]!==k);nav.children[1].textContent=`${k+1} / ${p+1}`;nav.firstChild.disabled=!k;nav.lastChild.disabled=k===p;};
+  nav._u=ukaz;nav.hidden=!p;ukaz(strana);return p+1;}
+
+export function vytvorMenu({menuEl,panelBtn,cards,SUB,priOtevreni,rusit}){
+  const PCM=matchMedia('(hover:hover) and (pointer:fine)'),RADA=matchMedia('(max-width:760px),(max-height:460px)');
+  const sub=document.createElement('div');sub.id='sub';sub.setAttribute('role','toolbar');menuEl.after(sub);
+  let kde=null,karta=null,drzi=false,zavri=0;const hl=[...menuEl.querySelectorAll('button')],najdi=k=>hl.find(b=>b.dataset.m===k);
+  hl.forEach((b,i)=>b.style.transitionDelay=i*22+'ms');
+  const sync=()=>{sub.querySelectorAll('button').forEach(b=>{const x=SUB[kde][+b.dataset.r][+b.dataset.i];if(x.on)b.setAttribute('aria-pressed',String(!!x.on()));if(x.dis)b.disabled=!!x.dis();if(x.card)b.setAttribute('aria-expanded',String(karta===x.card));});};
+  const stav=()=>{hl.forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.m===kde)));document.body.classList.toggle('mopen',!!karta||(!!kde&&RADA.matches));};
+  function podmenu(k){if(k===kde)return;kde=k;const R=k&&SUB[k];
+    if(!R){sub.classList.remove('on');sub.innerHTML='';stav();return;}
+    let n=0;sub.innerHTML=R.map((r,j)=>`<div class="sr">${r.map((x,i)=>`<button type="button" class="glass" data-r="${j}" data-i="${i}" data-t="${x.t}" aria-label="${x.t}" style="transition-delay:${(r.length-1-i)*20}ms">${x.i||T(x.n)}<small>${x.s||x.t}</small></button>`).join('')}</div>`).join('');
+    const b=najdi(k).getBoundingClientRect();if(RADA.matches){sub.style.top=b.bottom+10+'px';sub.style.right='';}else{sub.style.top=Math.max(8,Math.min(b.top,innerHeight-R.length*50-10))+'px';sub.style.right=innerWidth-b.left+'px';}
+    sub.classList.toggle('nad',!RADA.matches&&b.top>40);sub.classList.remove('on');sub.offsetWidth;sub.classList.add('on');sync();stav();}
+  // okno: vždy celé na obrazovce, bez posuvníku
+  function misto(){if(!karta)return;cards.style.cssText='';const c=cards.querySelector(`[data-c="${karta}"]`),L=c.querySelector('.pg');
+    if(L){strankuj(L,1e6);const max=innerHeight-(RADA.matches?(innerHeight<=460?66:80):28),h=cards.getBoundingClientRect().height,l=L.getBoundingClientRect().height;strankuj(L,Math.max(90,max-(h-l)));}
+    if(RADA.matches)return;const r=cards.getBoundingClientRect(),s=sub.getBoundingClientRect(),m=najdi(kde)?.getBoundingClientRect();let top=kde&&SUB[kde]?s.bottom+6:m?m.top:14;
+    if(top+r.height>innerHeight-14){if(kde&&SUB[kde]&&innerWidth-s.left+r.width+20<innerWidth)cards.style.right=innerWidth-s.left-20+'px';top=Math.max(14,Math.min(kde&&SUB[kde]?s.top:top,innerHeight-14-r.height));}
+    cards.style.top=top+'px';}
+  function menuCard(k){karta=k||null;cards.hidden=!k;cards.querySelectorAll('[data-c]').forEach(c=>c.hidden=c.dataset.c!==k);
+    if(k){priOtevreni();sub.classList.toggle('skryt',RADA.matches);cards.dataset.k=k;misto();cards.dispatchEvent(new CustomEvent('okno',{detail:k}));misto();}else{sub.classList.remove('skryt');if(!drzi)podmenu(null);}
+    if(kde&&SUB[kde])sync();stav();}
+  function menuOpen(on){if(PCM.matches){if(!on){drzi=false;menuCard(null);podmenu(null);}on=true;}menuEl.classList.toggle('on',on);panelBtn.setAttribute('aria-expanded',String(on));if(!on){drzi=false;menuCard(null);podmenu(null);}}
+  PCM.addEventListener('change',()=>menuOpen(PCM.matches));if(PCM.matches)menuOpen(true);
+  panelBtn.addEventListener('click',()=>menuOpen(!menuEl.classList.contains('on')));
+  const klik=k=>{clearTimeout(zavri);if(!SUB[k]){const on=karta===k;drzi=false;podmenu(null);if(on)menuCard(null);else{kde=k;menuCard(k);}return;}
+    if(kde===k&&drzi){drzi=false;if(karta)menuCard(null);podmenu(null);return;}drzi=true;if(karta)menuCard(null);priOtevreni();podmenu(k);};
+  menuEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)klik(b.dataset.m);});
+  sub.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=SUB[kde][+b.dataset.r][+b.dataset.i];
+    if(x.card){drzi=true;menuCard(karta===x.card?null:x.card);return;}x.f();sync();setTimeout(()=>kde&&SUB[kde]&&sync(),350);if(RADA.matches&&x.zavri){drzi=false;podmenu(null);}});
+  // najetí myší: přechod z ikony na podmenu má malou rezervu, aby se nezavřelo pod rukou
+  const mys=e=>e.pointerType==='mouse';
+  for(const b of hl)b.addEventListener('pointerenter',e=>{if(!mys(e)||karta||e.buttons)return;clearTimeout(zavri);if(!SUB[b.dataset.m]){if(!drzi)podmenu(null);return;}if(kde!==b.dataset.m){const jdi=()=>{drzi=false;podmenu(b.dataset.m);};if(kde)zavri=setTimeout(jdi,110);else jdi();}});
+  for(const el of [menuEl,sub]){el.addEventListener('pointerleave',e=>{if(!mys(e)||karta||drzi)return;clearTimeout(zavri);zavri=setTimeout(()=>{if(!karta&&!drzi)podmenu(null);},320);});}
+  sub.addEventListener('pointerenter',()=>clearTimeout(zavri));
+  cards.addEventListener('click',e=>{if(e.target.closest('.mx')){drzi=false;menuCard(null);}const g=e.target.closest('[data-okno]');if(g)menuCard(g.dataset.okno);});
+  document.getElementById('view').addEventListener('pointerdown',e=>{if(e.target.tagName==='CANVAS'&&kde&&!karta){drzi=false;podmenu(null);}});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&(karta||kde)&&!rusit()){drzi=false;menuCard(null);podmenu(null);e.stopImmediatePropagation();}},true);
+  let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const k=kde,c=karta;if(!k)return;kde=null;podmenu(SUB[k]?k:null);kde=k;if(c)menuCard(c);},120);});
+  return {menuCard,menuOpen,sync:()=>{if(kde&&SUB[kde])sync();},misto,podmenu};}

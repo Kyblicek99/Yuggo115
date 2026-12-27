@@ -34,13 +34,16 @@ a otevři http://localhost:8000.
 | `modely/zahony.json` | rozmístění rostlin v trvalkových záhonech |
 | `modely/listi.webp`, `modely/kura.webp` | listí a kůra stromů podle druhů |
 | `modely/clovek.glb` | postava 175 cm s klidovou animací (z dat MakeHuman, licence CC0; pohyb mocap.cs.cmu.edu) |
+| `modely/zavlaha.json` | návrh závlahy |
+| `menu.js` | podmenu ikon, okna a stránkování |
+| `zavlaha.js` | zobrazení návrhu závlahy |
 | `travnik.js` | 3D trávník |
 | `vitr.js` | vítr pro květiny, trávu a listí |
 | `efekty.js` | sluneční paprsky, pyl, padající listí a motýli |
 | `noc.js` | večerní světla, rozsvícená okna, oheň, hvězdy, měsíc a světlušky |
 | `zahony.js`, `rostliny3d.js` | vykreslení záhonů a modely jednotlivých druhů |
 | `hlaseni.json` | dosavadní hlášení chyb |
-| `dokumentace/` | [dokumentace](dokumentace/DOKUMENTACE.md), [seznam změn](dokumentace/ZMENY.md), [preference](dokumentace/PREFERENCE.md) |
+| `dokumentace/` | [dokumentace](dokumentace/DOKUMENTACE.md), [seznam změn](dokumentace/ZMENY.md), [preference](dokumentace/PREFERENCE.md), [plán dalších funkcí](dokumentace/ROADMAPA.md) |
 | `zdroje/` | [vstupní data a skripty](zdroje/README.md), ze kterých se model sestavuje |
 | `nastroje/` | skripty, kterými se z původních modelů vyrábí dlaždice a úrovně detailu |
 
@@ -63,8 +66,12 @@ stejné jako z broučka: přijde do Issues i se snímkem a současnými údaji r
 Do té doby je doplnění vidět na kartě v tvém prohlížeči se stavem „čeká na zapracování“. Hlášení je v seznamu na kartě Testování.
 
 ## Nabídka
-Na počítači jsou ikony vpravo nahoře stále vidět, na telefonu je vysune tlačítko. Jsou to: pohledy, slunce a stíny, stín před a po nástavbě, slunce na zahradě, vrstvy a o modelu.
-Každá ikona otevře vlastní okno, vždy je otevřené jen jedno. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
+Na počítači jsou ikony vpravo nahoře stále vidět, na telefonu je vysune tlačítko. Jsou to: pohledy, slunce a stíny, stín před a po nástavbě, zahrada, vrstvy a o modelu.
+Když na ikonu najedeš myší (na telefonu klepneš), vysunou se z ní další ikony. Kliknutím zůstanou otevřené. Okna mají jen věci, které ikonou nejdou, a vejdou se celá na obrazovku; delší obsah se listuje po stránkách.
+Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
+
+## Trávník a závlaha
+Kliknutím na trávník se ukáže jeho plocha, druh směsi, kolik má slunce a návrh závlahy. Celý návrh (postřikovače, kapkové hadice, trasa výkopu) zapne ikona kapky v nabídce zahrady.
 
 ## Chůze
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.
