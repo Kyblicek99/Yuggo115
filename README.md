@@ -50,7 +50,7 @@ a otevři http://localhost:8000.
 | `kocky.js`, `modely/kocka.bin` | dvě britské kočky: srst, pohyb a chování |
 | `vitr.js` | vítr pro květiny, trávu a listí |
 | `efekty.js` | sluneční paprsky, pyl, padající listí a motýli |
-| `noc.js` | večerní světla, rozsvícená okna, oheň, hvězdy, měsíc a světlušky |
+| `noc.js` | večerní světla, rozsvícená okna, oheň, hvězdy a měsíc |
 | `zahony.js`, `rostliny3d.js` | vykreslení záhonů a modely jednotlivých druhů |
 | `hlaseni.json` | dosavadní hlášení chyb |
 | `dokumentace/` | [dokumentace](dokumentace/DOKUMENTACE.md), [seznam změn](dokumentace/ZMENY.md), [preference](dokumentace/PREFERENCE.md), [plán dalších funkcí](dokumentace/ROADMAPA.md) |
@@ -76,12 +76,13 @@ stejné jako z broučka: přijde do Issues i se snímkem a současnými údaji r
 Do té doby je doplnění vidět na kartě v tvém prohlížeči se stavem „čeká na zapracování“. Hlášení je v seznamu na kartě Testování.
 
 ## Nabídka
-Na počítači jsou ikony vpravo nahoře stále vidět, na telefonu je vysune tlačítko. Jsou to: pohledy, slunce a stíny, stín před a po nástavbě, zahrada, vrstvy a o modelu.
-Když na ikonu najedeš myší (na telefonu klepneš), vysunou se z ní další ikony. Kliknutím zůstanou otevřené. Okna mají jen věci, které ikonou nejdou, a vejdou se celá na obrazovku; delší obsah se listuje po stránkách.
+Dole vpravo se volí Pohledy shora, nebo Chůze. Dole vlevo je brouček pro hlášení a pravítko.
+Na počítači je hlavní nabídka vpravo nahoře stále vidět, na telefonu ji vysune tlačítko. Je v ní: denní doba, stín nástavby, zahrada, fotovoltaika, vrstvy a o modelu.
+Když na položku najedeš myší (na telefonu klepneš), vysunou se z ní další. Vrstvy jsou ve čtyřech skupinách s přepínači. Kliknutím zůstanou otevřené. Okna mají jen věci, které ikonou nejdou, a vejdou se celá na obrazovku; delší obsah se listuje po stránkách.
 Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
 
 ## Uvnitř domu
-Interiér a sklep se načtou samy chvíli po hlavním modelu. Ikona dveří v nabídce přenese do jednotlivých místností a na schodiště, po schodech se dá projít celým domem.
+Interiér a sklep se načtou samy chvíli po hlavním modelu. Položka Uvnitř domu v nabídce chůze přenese do jednotlivých místností a na schodiště, po schodech se dá projít celým domem.
 Dveře, vchod i garážová vrata se při chůzi otevírají: přijdi blíž a klikni levým tlačítkem (na telefonu klepni, na klávesnici E). Všechny najednou jde otevřít nebo zavřít v nabídce, i při pohledu zvenku.
 Světlo v místnostech je spočítané z oken a svítidel. Ve sklepě a v místnostech bez oken se svítí pořád, jinde večer.
 
@@ -92,15 +93,15 @@ Kliknutím na trávník se ukáže jeho plocha, druh směsi, kolik má slunce a 
 Ikona stromu v nabídce zahrady otevře posuvník 0 až 20 let od výsadby. Porostou tři břízy, třešeň, švestka, muchovník a ořech, změní se i stíny a výpočet slunce pro rostliny. Výšky jsou odhad.
 
 ## Pravítko
-Je v nabídce Pohledy, při chůzi u panáčka a na klávese M. Dvě kliknutí změří vzdálenost, vodorovnou vzdálenost, převýšení a sklon. Bod se přichytí k blízkému rohu.
+Má vlastní tlačítko vlevo dole vedle broučka, funguje při chůzi i v pohledech shora. Zapne ho i klávesa M. Dvě kliknutí změří vzdálenost, vodorovnou vzdálenost, převýšení a sklon. Bod se přichytí k blízkému rohu.
 
 ## Fotovoltaika
-Ikona panelu v nabídce Pohledy ukáže návrh ve třech variantách: počet panelů, výkon v kWp a výrobu po měsících. Vybraná varianta se nakreslí na střechu. Výroba je odhad asi ±10 %.
+Položka Fotovoltaika v nabídce ukáže návrh ve třech variantách: počet panelů, výkon v kWp a výrobu po měsících. Vybraná varianta se nakreslí na střechu. Výroba je odhad asi ±10 %.
 
 ## Chůze
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.
-Panáčka jde i přetáhnout na konkrétní místo. Při ukončení kamera zase vyjede nahoru. Z ikony se vysunou další: připravené pohledy,
-výška a objektiv zvlášť pro venek a dům, myš jako ve hře a křížek pro konec. Dalším klikem na panáčka nabídku schováš.
+Panáčka jde i přetáhnout na konkrétní místo. Na počítači se rovnou zapne myš jako ve hře, Esc ji uvolní a další klik na Chůzi ji zase zapne.
+Nabídka chůze má připravená místa, místnosti uvnitř domu a výšku a objektiv zvlášť pro venek a dům. Chůzi ukončí tlačítko Pohledy, kamera zase vyjede nahoru.
 Klávesy: W A S D, Shift běh, mezerník skok, E dveře, skříně a voda, B hlášení chyby, Esc konec.
 
 ## Hlášení chyb

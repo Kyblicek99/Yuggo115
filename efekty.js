@@ -45,8 +45,8 @@ export function vytvorCastice(THREE,{stin,stromy,kvety,mobil=false}){
   const pm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...stin,uT:{value:0},uV:{value:new THREE.Vector3()},uPx:{value:900},uB:{value:new THREE.Color()},uS:{value:new THREE.Vector3(0,1,0)}},
     vertexShader:STIN+`attribute float aR;uniform float uT,uPx;uniform vec3 uV,uS;varying float vA;
 void main(){vec3 K=vec3(9.,5.,9.),w=position*K+uV+vec3(sin(uT*.31+aR*50.)*.35,sin(uT*.23+aR*90.)*.25,cos(uT*.27+aR*70.)*.35);vec3 p=cameraPosition+mod(w-cameraPosition,K)-K*.5;
-vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;float d=length(m.xyz),z=(.0040+.0060*aR*aR)*uPx/max(-m.z,.05);gl_PointSize=clamp(z,2.6,12.);
-float mu=dot(normalize(p-cameraPosition),uS);vA=svetlo(p)*min(1.,z/2.6)*smoothstep(.35,.9,d)*(1.-smoothstep(3.,4.4,d))*(.45+1.1*pow(max(mu,0.),2.))*(.55+.45*sin(uT*(1.+2.*aR)+aR*60.));}`,
+vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;float d=length(m.xyz),z=(.0018+.0026*aR*aR)*uPx/max(-m.z,.05);gl_PointSize=clamp(z,1.5,5.);
+float mu=dot(normalize(p-cameraPosition),uS);vA=svetlo(p)*min(1.,z/1.5)*smoothstep(.35,.9,d)*(1.-smoothstep(3.,4.4,d))*(.45+1.1*pow(max(mu,0.),2.))*(.55+.45*sin(uT*(1.+2.*aR)+aR*60.));}`,
     fragmentShader:`uniform vec3 uB;varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;float a=vA*exp(-r*r*3.2)*(1.-smoothstep(.8,1.,r));if(a<.004)discard;gl_FragColor=vec4(uB*a,1.);}`});
   const pyl=add(new THREE.Points(g,pm));pyl.name='castice_pyl';
   // ---- padající listí ze skutečných korun ----
@@ -94,3 +94,21 @@ float mu=dot(normalize(p-cameraPosition),uS);vA=svetlo(p)*min(1.,z/2.6)*smoothst
         aM.setXY(i,uh,b.d);motyli.setMatrixAt(i,m4.compose(b.p,Qa.setFromEuler(E.set(b.sed>0?.15:.35,b.yaw,0,'YXZ')),SC.setScalar(b.s)));E.order='XYZ';});
       aM.needsUpdate=true;motyli.instanceMatrix.needsUpdate=true;}
   }};}
+
+// ---- vzdušný opar: počítá se z hloubky obrazu podél paprsku, dole je hustší než nahoře a s dálkou přibývá.
+// Barvu bere z oblohy ve stejném směru, takže konec mapy splyne s obzorem a u slunce opar zesvětlá. Dům, zahrada a ulice zůstávají čisté.
+export function vytvorMlhu(THREE,{output,cam}){
+  const om=output.material,U={uMl:{value:0},tObz:{value:null},uMPI:{value:new THREE.Matrix4()},uMW:{value:new THREE.Matrix4()},uMT:{value:new THREE.Vector2()}};Object.assign(om.uniforms,U);if(!om.uniforms.tHl)om.uniforms.tHl={value:null};
+  const tHl=/sampler2D tHl;/.test(om.fragmentShader)?'':'uniform highp sampler2D tHl;';
+  om.fragmentShader=om.fragmentShader.replace(/void main\s*\(\s*\)\s*\{/,`${tHl}uniform float uMl;uniform sampler2D tObz;uniform mat4 uMPI,uMW;uniform vec2 uMT;
+vec3 obzor(vec3 r,float y){return texture2D(tObz,vec2(atan(r.z,r.x)*.15915494+.5,asin(clamp(y,-1.,1.))*.31830989+.5)).rgb;}
+float chomac(vec3 p){p.xz-=uMT;return sin(p.x*.031+1.7*sin(p.z*.019))*sin(p.z*.027+1.3*sin(p.x*.023+p.y*.05))*.6+sin(p.x*.083+p.z*.061+p.y*.11)*.25;}
+vec3 mlha(vec3 c){float d=texture2D(tHl,vUv).x;vec4 v=uMPI*vec4(vec3(vUv,min(d,.9999999))*2.-1.,1.);v.xyz/=v.w;float L=length(v.xyz);vec3 o=uMW[3].xyz,r=normalize(mat3(uMW)*v.xyz);
+float f;if(d>=.999999)f=r.y<0.?1.:1.-smoothstep(0.,.10,r.y);
+else{vec3 p=o+r*L;float s=max(L-60.,0.),a=max(o.y,0.),b=max(p.y,0.),h=abs(a-b)<.5?exp(-a/28.):28.*abs(exp(-a/28.)-exp(-b/28.))/abs(a-b);
+f=1.-exp(-s*s*3.6e-5*(1.-.65*smoothstep(45.,150.,o.y))*h*(1.+.45*(chomac(p)*.5+chomac(o+r*L*.72)*.5)));
+float R=length(p.xz-vec2(4.,4.));f=max(f,smoothstep(175.,285.,R+10.*chomac(p)));}
+vec3 b=obzor(r,r.y>0.?max(r.y,.012):.012+.30*smoothstep(0.,.55,-r.y));b*=mix(vec3(1.),vec3(.90,1.,1.13),smoothstep(.25,.6,b.b));   // modrý nádech ve dne, šedá by působila jako smog
+return mix(c,b,f*uMl);}
+void main(){`).replace('gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;','if(uMl>.001)gl_FragColor.rgb=mlha(gl_FragColor.rgb);gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;');om.needsUpdate=true;
+  return {uni:U,tick(dt,{sila,obloha,hlb,smer,vitr}){U.uMl.value=obloha&&hlb?sila:0;if(!U.uMl.value)return;om.uniforms.tHl.value=hlb;U.tObz.value=obloha;U.uMPI.value.copy(cam.projectionMatrixInverse);U.uMW.value.copy(cam.matrixWorld);U.uMT.value.x+=smer.x*(.4+vitr)*dt;U.uMT.value.y+=smer.y*(.4+vitr)*dt;}};}

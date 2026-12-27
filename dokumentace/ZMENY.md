@@ -2,6 +2,25 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.30 · 27. 12. 2026
+### Přidáno
+- Opar v dálce: konec mapy se ztrácí v lehké modré mlze, která houstne až s dálkou. Dům, zahrada a ulice zůstávají čisté. Jde vypnout ve Vrstvách.
+- Kliknutím na Chůzi se rovnou zapne myš jako ve hře, Esc ji uvolní.
+- Roadmapa: návrh nádrže na dešťovku.
+
+### Změněno
+- Dole vpravo je volba Pohledy, nebo Chůze. Položka Uvnitř domu je v nabídce chůze.
+- Pravítko má vlastní tlačítko vlevo dole a měří kdykoliv, při chůzi i shora.
+- Karta Slunce a stíny se jmenuje Denní doba. Fotovoltaika je samostatná položka nabídky.
+- Vrstvy jsou ve čtyřech skupinách a stav ukazuje malý přepínač, ne celé modré tlačítko.
+- Poletující částice ve vzduchu jsou menší.
+
+### Odebráno
+- Světlušky.
+
+### Opraveno
+- Popis závlahy uvádí u trávníku dva okruhy místo tří.
+
 ## 1.0.29 · 27. 12. 2026
 ### Přidáno
 - Skříně PAX v šatně a ložnicích s oblečením uvnitř. Otevřou se kliknutím nebo klávesou E (#197).

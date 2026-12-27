@@ -19,6 +19,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Najetím na ikonu hlavní nabídky se vysunou další ikony jako podmenu, všude, kde to dává smysl. Na telefonu klepnutím.
 - Interiér a sklep jsou součástí veřejného modelu a načtou se každému.
 - V nabídkách se neposouvá. Okna se vejdou celá, dlouhé seznamy mají stránky.
+- Vrstvy jsou ve skupinách a zapnutý stav ukazuje jen malý přepínač. Celé modré seznamy jsou nepřehledné.
 - Vysvětlení barev jsou bubliny ve stejném stylu jako nabídka.
 - Úvodní obrazovka: krémové pozadí, skica domu, nápis „Jugoslávská 115“ a ukazatel načítání. Skládání modelu není vidět.
 - Úvodní načítání smí trvat déle, po vstupu do modelu se už nesmí nic sekat.
@@ -28,7 +29,10 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Doplnění údajů k rostlině je hlášení. Zapracuje se pořádně: ověřený druh, navazující údaje i úprava modelu, ne jen text na kartě.
 - Brouček má tři karty: kreslení tužkou, napsat, testování. Vše k řešení hlášení je na kartě testování.
 - Boční menu na počítači: ikony pod sebou s názvy, stejně i jejich položky.
-- Vše k chůzi patří k ikoně panáčka, ne do hlavního menu.
+- Vše k chůzi patří k ikoně panáčka, ne do hlavního menu. Patří tam i místnosti uvnitř domu.
+- Dole jsou vedle sebe dvě možnosti: Pohledy shora, nebo Chůze.
+- Chůze zapne rovnou myš jako ve hře.
+- Pravítko má vlastní tlačítko, měřit se dá kdykoliv, při chůzi i shora.
 - Prohlížeč načítá jen to, co je v záběru, a používá úrovně detailu.
 - Úvodní obrázek musí působit jako kresba, ne jako filtr přes render.
 
@@ -77,7 +81,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Interiér nesmí být přesvětlený. Světlo má vycházet z oken a svítidel, ne být všude stejné.
 - Závlaha vychází ze změřeného tlaku a průtoku a z postřikovačů, které majitel vybral. Trávník nesmí mít suchá místa. Kapková hadice je kreslená jako jeden tah, podle kterého ji jde položit.
 - Grafika má být co nejvíc filmová: normálové mapy a mapy drsnosti, zastínění v koutech, měkké stíny, odrazy, prosvítání listů, paprsky a barevné ladění jako ve filmu. Každý efekt jde vypnout ve Vrstvách.
-- Zahrada a dům mají být vidět i večer: světla v oknech, na terase a podél cesty, oheň v ohništi, světlušky.
+- Zahrada a dům mají být vidět i večer: světla v oknech, na terase a podél cesty, oheň v ohništi. Světlušky ne.
+- Konec mapy nemá být vidět, ztrácí se v lehkém oparu. Opar nesmí působit jako smog a dům, zahrada a ulice zůstávají čisté.
+- Poletující částice jsou drobné.
 - Za pergolou je mlat s podrobnou texturou, ne trávník.
 - Na zahradě jsou dvě britské krátkosrsté kočky, dvoubarevné lilové, a hýbou se jako postavy.
 - V zahradě se postavy pohybují: muž se pomalu prochází, dvě malé děti (kluk a holčička) si hrají na jednom trávníku a pak přeběhnou na druhý.

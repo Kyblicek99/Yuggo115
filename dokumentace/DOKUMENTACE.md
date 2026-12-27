@@ -41,7 +41,12 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | chůze, skok, kolize | `walk`, `walkStep`, `wJump` |
 | přelet kamery mezi pohledem a chůzí | `fly`, `flyStep`, `walkTo`, `viewTo` |
 | volné místo na zemi pod kamerou | `walkDown`, `groundUnder`, `freeGround` |
-| nabídka panáčka | `#wkMenu`, `wkOpen` |
+| volba dole: Pohledy, nebo Chůze | `#rezim`, `#phBtn` (podmenu `SUB.pohled`), `#svBtn`; tlačítka mimo hlavní nabídku dostane `vytvorMenu` v poli `dole` |
+| nabídka chůze | `#wkMenu`, `wkOpen`, místnosti `#wkIn` (podmenu `SUB.uvnitr`) |
+| herní myš | `zamkni()` se volá přímo z kliknutí, prohlížeč to jinak nedovolí |
+| pravítko | `#merBtn` |
+| Vrstvy ve skupinách | `sk(název, položky)` v `SUB.vrstvy`, vzhled `#sub.skup` |
+| opar v dálce | `vytvorMlhu` v `efekty.js`, počítá se z hloubky při skládání obrazu; dosah určují `60.` (odkud začíná) a `175.,285.` (kde mizí mapa) |
 | okno s broučkem a jeho karty | `#bugPanel`, `bugShow`, `bugTab` |
 | kreslení, barvy a tloušťky | `rdStart`, `rdPaint`, `PENC`, `PENW` |
 | karta rostliny | `plantCard`, `plRender` |
@@ -198,7 +203,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Okna: `priprav` dá každé tabuli střed a náhodné číslo (atribut `aO`), podle kterého svítí nebo je tma a jaká je místnost. Místnost za sklem je vymyšlená a počítá se v shaderu, skutečný interiér v repozitáři není. Podíl rozsvícených oken klesá s hodinou (`uPodil`).
 - Okna okolních domů (`detail_okna_sklo`): jeden obdélník na okno, barva vrcholu nese polohu v okně, náhodné číslo a barvu rámu. `priprav` ji převede na `aO`, rám i rozsvícenou místnost kreslí shader. Do dálky jde stejná síť `budovy_lo_okna`.
 - Zahrada: sloupky u cesty, žárovky pod pergolou, světlo pod balkonem a nad garáží, oheň v ohništi. Polohy jsou v `postav`. Je to návrh, ne projekt. Vypíná se ve Vrstvách (Večerní světla a oheň).
-- Světlušky létají v červnu a červenci po soumraku, patří k vrstvě částic.
+- Světlušky v aplikaci nejsou, majitel je nechtěl.
 - Vlastní svit listí, květin a postavy se v noci tlumí společnou hodnotou `uDen`.
 
 ### Úvodní kresba

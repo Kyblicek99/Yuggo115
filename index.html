@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.29">
+<meta name="version" content="1.0.30">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -49,7 +49,7 @@ body.drawing #bugBtn{background:#ff3b30;color:#fff}
 #repBar[hidden]{display:none}#repBar{position:absolute;z-index:7;bottom:14px;left:50%;transform:translateX(-50%);border-radius:18px;padding:10px 12px;display:flex;gap:8px;align-items:center;max-width:calc(100% - 28px);flex-wrap:wrap;justify-content:center}
 #repBar span{font-size:14px;margin-right:4px}#repBar button{border-radius:12px;padding:8px 12px}
 #repList img,#repDoneList img{display:block;width:100%;height:52px;object-fit:cover;border-radius:8px;margin:0;grid-column:1;grid-row:1/span 3;order:-1}#bugPanel :is(#repList,#repDoneList)>li>button[data-i]{grid-template-columns:76px minmax(0,1fr);align-items:start}#bugPanel :is(#repList,#repDoneList) button[data-i]>:not(img){grid-column:2}#bugPanel :is(#repList,#repDoneList) button[data-i]:not(:has(img)){grid-template-columns:minmax(0,1fr)}#bugPanel :is(#repList,#repDoneList) button[data-i]:not(:has(img))>*{grid-column:1}#bugPanel li:has(.rs) button[data-i]{padding-bottom:34px}#bugPanel .rs{position:absolute;right:8px;bottom:6px;margin:0!important}#repList>[hidden],#repDoneList>[hidden]{display:none}#bugPanel:has(#repDone[open]) :is(#repList,#repList+.pgn,#repOpenH){display:none}.ntr{display:flex;gap:8px;margin-top:10px}.ntr button{flex:1;min-height:38px;padding:4px 6px;font-size:13px}
-#svBtn{position:fixed;z-index:6;bottom:14px;right:14px;padding:0;display:grid;place-items:center;cursor:grab;touch-action:none;transition:background .2s}
+#rezim{position:fixed;z-index:6;right:14px;bottom:14px;display:flex;gap:8px}#rezim em{display:none;font-style:normal}#phBtn,#merBtn{padding:0;display:grid;place-items:center}#merBtn{position:fixed;z-index:6;left:72px;bottom:14px}#svBtn{padding:0;display:grid;place-items:center;cursor:grab;touch-action:none;transition:background .2s}
 #svBtn.drag{cursor:grabbing;transition:none;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 section{background:var(--card);border-radius:16px;padding:14px}
 h2{font-size:17px;margin:0 0 10px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
@@ -84,7 +84,7 @@ input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18)}
 .big{font-size:28px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
 .mute{color:var(--mute);font-size:13px}
-#probe[hidden]{display:none}body.bugon #probe{display:none}#probe{position:absolute;left:76px;bottom:14px;border-radius:16px;padding:10px 14px;max-width:calc(100% - 152px)}
+#probe[hidden]{display:none}body.bugon #probe{display:none}#probe{position:absolute;left:134px;bottom:14px;border-radius:16px;padding:10px 14px;max-width:calc(100% - 400px)}
 #probe b{font-size:20px}
 #probe .pl{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}#probe .pl svg{flex:none;width:30px;height:30px;margin-top:2px}
 #probe .pl b{font-size:18px;display:block;line-height:1.2}#probe .pl i{display:block;font-size:13px;opacity:.7}
@@ -120,9 +120,9 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* iOS-style round buttons: one size, one glass, SF-like line symbols */
-#panelBtn,#bugBtn,#svBtn{width:50px;height:50px;border-radius:25px;color:#1c1c1e;box-shadow:0 4px 16px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06)}
+#panelBtn,#bugBtn,#svBtn,#phBtn,#merBtn{width:50px;height:50px;border-radius:25px;color:#1c1c1e;box-shadow:0 4px 16px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06)}
 #panelBtn{width:44px;height:44px;border-radius:22px}
-#bugBtn{color:#6e6e73}#svBtn{color:#ff9500}
+#bugBtn,#merBtn{color:#6e6e73}#merBtn[aria-pressed=true]{background:#ff9500;color:#fff}#phBtn{color:var(--acc)}body:not(.walking) #phBtn{background:var(--acc);color:#fff}#svBtn{color:#ff9500}
 #panelBtn:active,#bugBtn:active,#svBtn:active,#jumpBtn:active{transform:scale(.92)}
 body.walking #svBtn{background:#ff9500;color:#fff}
 #bugBtn.on{background:#ff3b30;color:#fff}
@@ -186,20 +186,19 @@ body.drawing #joy,body.drawing #jumpBtn,body.bugon #joy,body.bugon #jumpBtn{disp
 #repList .rs,#repDoneList .rs{width:auto;display:block;min-height:0;padding:5px 11px;margin:5px 0 4px;font-size:12.5px;font-weight:600;border-radius:999px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 #repDoneList .rs{background:color-mix(in srgb,#ff3b30 13%,transparent);color:#ff3b30}
 /* walking menu: icons fan out of the person button */
-#wkMenu{position:fixed;z-index:6;right:74px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#wkMenu em{display:none;font-style:normal}#wkMenu{position:fixed;z-index:6;right:14px;bottom:74px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
 body.drawing #wkMenu{display:none}#wkMenu .wkr{display:flex;gap:8px}
 #wkMenu button{position:relative;width:46px;height:46px;min-height:0;border-radius:23px;padding:0;display:grid;place-items:center;color:light-dark(#1c1c1e,#fff);box-shadow:0 4px 16px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);opacity:0;visibility:hidden;transform:translate(60px,20px) scale(.3);transition:transform .32s cubic-bezier(.2,1.25,.35,1),opacity .2s,visibility .32s,background .2s}
 #wkMenu.on button{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 #wkMenu.on button:active{transform:scale(.9)}
 #wkMenu .num{font-size:14px;font-weight:700;letter-spacing:-.03em}
 #wkMenu [aria-pressed=true]{background:#ff9500;color:#fff}
-#walkExit{color:#ff3b30!important}
 #wkMenu button::after{content:attr(data-t);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:500;padding:4px 9px;border-radius:9px;background:rgba(28,28,30,.86);color:#fff;opacity:0;pointer-events:none;transition:opacity .12s}
 #wkMenu .wkr button:last-child::after{left:auto;right:0;transform:none}
 @media(hover:hover){#wkMenu button:hover::after{opacity:1}}
 #wkMenu button:focus-visible::after{opacity:1}
 #dvTip[hidden]{display:none}#dvTip{position:absolute;z-index:6;left:50%;top:62%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:22px;border:0;color:var(--ink);font:600 15px -apple-system,system-ui,sans-serif;white-space:nowrap;cursor:pointer}@media(max-width:760px),(max-height:460px){#dvTip{top:72px}}body:not(.walking) #dvTip,body.bugon #dvTip{display:none}
-#wkSet[hidden]{display:none}#wkSet{position:fixed;z-index:7;right:74px;bottom:124px;width:min(300px,calc(100vw - 28px));border-radius:18px;padding:12px 14px}
+#wkSet[hidden]{display:none}#wkSet{position:fixed;z-index:7;right:14px;bottom:186px;width:min(300px,calc(100vw - 28px));border-radius:18px;padding:12px 14px}
 #wkSet input{width:64px;font:inherit;border:0;border-radius:10px;background:var(--fill);color:var(--ink);padding:6px 8px;text-align:right}
 #wkSet .keys{font-size:12px;line-height:1.5;margin-top:8px}
 @media(pointer:coarse){#wkSet .keys,#walkLock{display:none!important}body.walking #jumpBtn{right:84px;bottom:24px}}
@@ -207,8 +206,8 @@ body.drawing #wkMenu{display:none}#wkMenu .wkr{display:flex;gap:8px}
 #repBar{left:8px;right:8px;bottom:8px;transform:none;max-width:none;padding:10px;gap:8px;flex-wrap:wrap}
 #repBar .pens{width:100%;display:grid;grid-template-columns:repeat(8,1fr);justify-items:center;gap:7px 0}#repBar .pens button{width:27px;height:27px}
 #repBar>button{flex:1 1 auto;padding:6px 8px;min-height:38px;font-size:14px}
-body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #menu{display:none}
-#wkMenu{right:14px;bottom:106px;flex-direction:row;align-items:flex-end}#wkMenu .wkr{flex-direction:column}
+body.drawing #rezim,body.drawing #merBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #menu{display:none}
+#rezim{flex-direction:column}#wkMenu{right:14px;bottom:134px;flex-direction:row;align-items:flex-end}#wkMenu .wkr{flex-direction:column}
 #wkMenu button::after{display:none}
 #wkSet{right:14px;left:14px;width:auto;top:72px;bottom:auto}
 #bugPanel{right:8px;left:8px;width:auto;bottom:8px;max-height:calc(100dvh - 16px)}}
@@ -221,7 +220,24 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 #menu button,#sub button{width:100%;height:36px;border-radius:12px;display:flex;align-items:center;gap:9px;padding:0 12px 0 9px;font-size:14px;font-weight:500;text-align:left;white-space:nowrap}
 #menu em,#sub em{display:block}#menu button::after,#sub button::after{display:none}#menu svg,#sub svg{flex:none;width:20px;height:20px}#menu button.act::before{top:13px;right:11px;box-shadow:none}
 #sub{grid-auto-flow:column;grid-template-rows:repeat(var(--n),36px);gap:6px;padding:0 10px 14px 24px}#sub .sr{display:contents}#sub .num{flex:none;width:22px;text-align:center}
-aside{right:182px}}
+aside{right:182px}
+#rezim em{display:block}#phBtn,#svBtn{width:auto;height:46px;border-radius:23px;display:flex;align-items:center;gap:7px;padding:0 18px 0 13px;font-size:15px;font-weight:600}
+#wkMenu{display:grid;grid-template-columns:1fr 1fr;width:324px;gap:6px}#wkMenu .wkr{display:contents}#wkMenu em{display:block}#wkMenu svg{flex:none;width:20px;height:20px}#wkMenu .num{flex:none;width:22px;text-align:center;font-size:12px}
+#wkMenu button{width:100%;height:36px;border-radius:12px;display:flex;align-items:center;gap:9px;padding:0 10px 0 9px;font-size:14px;font-weight:500;white-space:nowrap}#wkMenu button::after{display:none}
+#wkSet{bottom:250px}#sub.dole{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(2,minmax(159px,auto));padding:0}}
+@media(min-width:761px) and (min-height:461px) and (max-height:540px){#wkMenu{grid-template-columns:repeat(3,1fr);width:489px}#wkSet{bottom:200px}}
+@media(min-width:980px) and (max-height:540px){#sub.skup{grid-template-columns:repeat(4,auto)}#sub .sk{min-width:172px}}
+/* Vrstvy: čtyři skupiny s nadpisem, barvu nese jen malý přepínač */
+#sub.skup{display:grid;grid-template:auto/auto auto;grid-auto-flow:row;gap:8px;align-items:start}#sub .sk{border-radius:16px;padding:9px 6px 6px;min-width:186px;opacity:0;transform:translateX(20px);transition:transform .25s,opacity .2s}#sub.on .sk{opacity:1;transform:none}
+#sub .sk>b{display:block;font-size:12px;font-weight:600;padding:0 8px 4px;color:light-dark(#6e6e73,#a1a1a6)}
+#sub.skup button,#sub.skup button[aria-pressed]{width:100%;height:32px;border-radius:9px;display:flex;flex-direction:row;align-items:center;gap:8px;padding:0 8px;font-size:13.5px;font-weight:500;text-align:left;white-space:nowrap;background:none!important;box-shadow:none;border:0;color:inherit}
+#sub.skup button svg{flex:none;width:18px;height:18px;padding:0;background:none!important;color:inherit!important;box-shadow:none;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}#sub.skup em{display:block;flex:1}#sub.skup small,#sub.skup button::after{display:none}
+#sub.skup button[aria-pressed=false]{color:light-dark(#8a8a8f,#8e8e93)}#sub.skup i{flex:none;width:26px;height:16px;border-radius:8px;background:light-dark(#d1d1d6,#48484a);position:relative;transition:background .2s}#sub.skup i::after{content:'';position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:6px;background:#fff;transition:transform .2s}
+#sub.skup button[aria-pressed=true] i{background:var(--acc)}#sub.skup button[aria-pressed=true] i::after{transform:translateX(10px)}
+@media(hover:hover){#sub.skup button:hover{background:var(--fill)!important}}
+@media(max-width:760px),(max-height:460px){#sub.skup{grid-template-columns:1fr 1fr;gap:6px}#sub .sk{min-width:0;padding:8px 2px 4px}#sub.skup button{font-size:12.5px;gap:6px;padding:0 6px}body.subdole #wkMenu{display:none}#sub.dole{top:auto!important;bottom:134px}}
+@media(max-height:460px){#sub.skup{grid-template-columns:repeat(4,1fr)}#sub.skup button{height:29px}#rezim{flex-direction:row}#wkMenu{bottom:72px;flex-direction:column;align-items:flex-end}#wkMenu .wkr{flex-direction:row}#sub.dole{bottom:72px;display:grid;grid-template-columns:repeat(6,62px);justify-items:center;gap:6px}#sub.dole .sr{display:contents}body.walking #jumpBtn{right:148px;bottom:14px}}
+@media(pointer:coarse) and (min-width:761px){body.walking #jumpBtn{right:352px}}
 @media(hover:hover) and (pointer:fine) and (max-width:760px),(hover:hover) and (pointer:fine) and (max-height:460px){#menu{right:14px}}
 </style>
 </head>
@@ -271,12 +287,13 @@ aside{right:182px}}
 <div id="probe" class="glass" hidden></div>
 </div>
 <button id="bugBtn" class="glass" type="button" aria-label="Hlášení chyb" title="Hlášení chyb – zobrazit nebo nahlásit chybu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 7.6a3.8 3.8 0 0 1 7.6 0"/><path d="M9.6 4.2 8.4 2.8M14.4 4.2l1.2-1.4"/><path d="M6.4 10.4c0-1.6 1.3-2.8 2.9-2.8h5.4c1.6 0 2.9 1.2 2.9 2.8v3.8a5.6 5.6 0 0 1-11.2 0z"/><path d="M12 7.6v12.2"/><path d="M6.4 12H3.6M20.4 12h-2.8M6.8 16.4l-2.6 1.4M17.2 16.4l2.6 1.4M6.6 9.2 4.4 7.6M17.4 9.2l2.2-1.6"/><circle cx="9.4" cy="12.4" r=".9" fill="currentColor" stroke="none"/><circle cx="14.6" cy="12.4" r=".9" fill="currentColor" stroke="none"/><circle cx="9.6" cy="16" r=".9" fill="currentColor" stroke="none"/><circle cx="14.4" cy="16" r=".9" fill="currentColor" stroke="none"/></svg></button>
-<button id="svBtn" class="glass" type="button" aria-label="Pohled chodce: klikni, nebo přetáhni panáčka na místo" title="Pohled chodce – klikni, nebo přetáhni panáčka na místo"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.2" cy="4" r="1.9" fill="currentColor" stroke="none"/><path d="M12.6 8.2 11 14.6"/><path d="M11 14.6l2.8 2.8.6 4.4"/><path d="M11 14.6 9.4 18l-2.6 3.4"/><path d="M12.6 8.2 9.2 10l-1.2 3.2"/><path d="M12.6 8.2l1.6 3 3 1.2"/></svg></button>
+<button type="button" class="glass" id="merBtn" aria-pressed="false" title="Pravítko: změřit vzdálenost a převýšení (M)" aria-label="Pravítko"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 16 16 3.500l4.500 4.500L8 20.500z"/><path d="m7 12.500 2 2M10 9.500l2.500 2.500M13 6.500l2 2"/></svg></button>
+<div id="rezim" role="group" aria-label="Pohledy, nebo chůze"><button id="phBtn" class="glass" type="button" data-m="pohled" aria-expanded="false" aria-label="Pohledy shora" title="Pohledy shora"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.600-2.500h6.800L17 8.500h3a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 20 19.500H4A1.500 1.500 0 0 1 2.500 18v-8A1.500 1.500 0 0 1 4 8.500z"/><circle cx="12" cy="13.600" r="3.300"/></svg><em>Pohledy</em></button>
+<button id="svBtn" class="glass" type="button" aria-label="Pohled chodce: klikni, nebo přetáhni panáčka na místo" title="Pohled chodce – klikni, nebo přetáhni panáčka na místo"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.2" cy="4" r="1.9" fill="currentColor" stroke="none"/><path d="M12.6 8.2 11 14.6"/><path d="M11 14.6l2.8 2.8.6 4.4"/><path d="M11 14.6 9.4 18l-2.6 3.4"/><path d="M12.6 8.2 9.2 10l-1.2 3.2"/><path d="M12.6 8.2l1.6 3 3 1.2"/></svg><em>Chůze</em></button></div>
 <div id="wkMenu" role="toolbar" aria-label="Chůze"><div class="wkr" id="wkViews"></div><div class="wkr">
-<button type="button" class="glass" id="wkRul" aria-pressed="false" data-t="Pravítko" aria-label="Pravítko"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 16 16 3.500l4.500 4.500L8 20.500z"/><path d="m7 12.500 2 2M10 9.500l2.500 2.500M13 6.500l2 2"/></svg></button>
-<button type="button" class="glass" id="wkGear" data-t="Výška a výhled" aria-label="Výška a výhled"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.500h9M18.500 7.500H20M4 16.500h1.500M11 16.500h9"/><circle cx="15.700" cy="7.500" r="2.600"/><circle cx="8.300" cy="16.500" r="2.600"/></svg></button>
-<button type="button" class="glass" id="walkLock" data-t="Myš jako ve hře" aria-label="Myš jako ve hře"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.500" y="3" width="11" height="18" rx="5.500"/><path d="M12 6.800v3.400"/></svg></button>
-<button type="button" class="glass" id="walkExit" data-t="Ukončit chůzi" aria-label="Ukončit chůzi"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+<button type="button" class="glass" id="wkIn" data-m="uvnitr" data-t="Uvnitř domu" aria-label="Uvnitř domu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V4.500h10V20M4 20h16"/><circle cx="14" cy="12.500" r=".7" fill="currentColor"/></svg><em>Uvnitř domu</em></button>
+<button type="button" class="glass" id="wkGear" data-t="Výška a výhled" aria-label="Výška a výhled"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.500h9M18.500 7.500H20M4 16.500h1.500M11 16.500h9"/><circle cx="15.700" cy="7.500" r="2.600"/><circle cx="8.300" cy="16.500" r="2.600"/></svg><em>Výška a výhled</em></button>
+<button type="button" class="glass" id="walkLock" data-t="Myš jako ve hře" aria-label="Myš jako ve hře"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.500" y="3" width="11" height="18" rx="5.500"/><path d="M12 6.800v3.400"/></svg><em>Myš jako ve hře</em></button></div></div>
 <button id="dvTip" class="glass" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20.500V5a1.500 1.500 0 0 1 1.500-1.500h9A1.500 1.500 0 0 1 18 5v15.500"/><path d="M3.500 20.500h17"/><circle cx="14.600" cy="12.400" r=".9" fill="currentColor"/></svg><span></span></button>
 <div id="wkSet" class="glass" hidden>
 <label class="t"><span>Tvoje výška</span><span><input type="number" id="wkH" min="100" max="220" step="1" value="175"> cm</span></label>
@@ -285,7 +302,7 @@ aside{right:182px}}
 <div class="mute keys">W A S D chůze · Shift běh · mezerník skok · klik nebo E dveře · + a − rychlost · kolečko výhled · M pravítko · B hlášení chyby · Esc konec</div>
 </div>
 <button id="panelBtn" class="glass" type="button" aria-label="Nabídka" title="Nabídka" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.500h14M5 12h14M5 16.500h14"/></svg></button>
-<div id="menu" role="toolbar" aria-label="Nabídka"><button type="button" class="glass" data-m="pohled" data-t="Pohledy" aria-label="Pohledy" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.600-2.500h6.800L17 8.500h3a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 20 19.500H4A1.500 1.500 0 0 1 2.500 18v-8A1.500 1.500 0 0 1 4 8.500z"/><circle cx="12" cy="13.600" r="3.300"/></svg><em>Pohledy</em></button><button type="button" class="glass" data-m="slunce" data-t="Slunce a stíny" aria-label="Slunce a stíny" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/></svg><em>Slunce a stíny</em></button><button type="button" class="glass" data-m="studie" data-t="Stín před a po nástavbě" aria-label="Stín před a po nástavbě" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19.500h18"/><path d="M5 19.500V11l4-3 4 3v8.500"/><path d="M5 11V6.500l4-3 4 3V11" stroke-dasharray="1.600 2.200"/><path d="M13 19.500 20.500 14"/></svg><em>Stín nástavby</em></button><button type="button" class="glass" data-m="zahrada" data-t="Slunce na zahradě" aria-label="Slunce na zahradě" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 14c0-4 2.600-6.500 7.500-6.500 0 4.500-2.600 6.900-7.500 6.500z"/><path d="M12 12C12 8.300 9.600 5.800 4.800 5.800c0 4.200 2.500 6.500 7.200 6.200z"/></svg><em>Zahrada</em></button><button type="button" class="glass" data-m="uvnitr" data-t="Uvnitř domu" aria-label="Uvnitř domu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V4.500h10V20M4 20h16"/><circle cx="14" cy="12.500" r=".7" fill="currentColor"/></svg><em>Uvnitř domu</em></button><button type="button" class="glass" data-m="vrstvy" data-t="Vrstvy" aria-label="Vrstvy" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.500 8.500 4.500L12 12.500 3.500 8z"/><path d="m3.500 12 8.500 4.500 8.500-4.500"/><path d="m3.500 16 8.500 4.500 8.500-4.500"/></svg><em>Vrstvy</em></button><button type="button" class="glass" data-m="info" data-t="O modelu" aria-label="O modelu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.800"/><path d="M12 11v5.200"/><circle cx="12" cy="7.900" r=".6" fill="currentColor"/></svg><em>O modelu</em></button></div>
+<div id="menu" role="toolbar" aria-label="Nabídka"><button type="button" class="glass" data-m="slunce" data-t="Denní doba" aria-label="Denní doba" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/></svg><em>Denní doba</em></button><button type="button" class="glass" data-m="studie" data-t="Stín před a po nástavbě" aria-label="Stín před a po nástavbě" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19.500h18"/><path d="M5 19.500V11l4-3 4 3v8.500"/><path d="M5 11V6.500l4-3 4 3V11" stroke-dasharray="1.600 2.200"/><path d="M13 19.500 20.500 14"/></svg><em>Stín nástavby</em></button><button type="button" class="glass" data-m="zahrada" data-t="Slunce na zahradě" aria-label="Slunce na zahradě" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 14c0-4 2.600-6.500 7.500-6.500 0 4.500-2.600 6.900-7.500 6.500z"/><path d="M12 12C12 8.300 9.600 5.800 4.800 5.800c0 4.200 2.500 6.500 7.200 6.200z"/></svg><em>Zahrada</em></button><button type="button" class="glass" data-m="fvC" data-t="Fotovoltaika" aria-label="Fotovoltaika" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h12l3 12H3z"/><path d="M4.500 11h15M9.800 5 8.500 17M14.200 5l1.300 12M12 17v3.500M8.500 20.500h7"/></svg><em>Fotovoltaika</em></button><button type="button" class="glass" data-m="vrstvy" data-t="Vrstvy" aria-label="Vrstvy" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.500 8.500 4.500L12 12.500 3.500 8z"/><path d="m3.500 12 8.500 4.500 8.500-4.500"/><path d="m3.500 16 8.500 4.500 8.500-4.500"/></svg><em>Vrstvy</em></button><button type="button" class="glass" data-m="info" data-t="O modelu" aria-label="O modelu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.800"/><path d="M12 11v5.200"/><circle cx="12" cy="7.900" r=".6" fill="currentColor"/></svg><em>O modelu</em></button></div>
 <div id="legB">
 <div id="shLeg" class="lg" hidden><button type="button" class="glass lp" data-t="Dnes tu slunce svítí, po nástavbě sem dům vrhne stín."><span class="sw" style="background:#ff1a05;box-shadow:inset 0 0 0 2px #8c0000"></span><span>Stín jen po nástavbě</span><b id="sl0"></b></button><button type="button" class="glass lp" data-t="Celý obrys ukazuje, kam dům stíní už dnes."><span class="sw" style="background:#3a1f8c;box-shadow:inset 0 0 0 2px #0d0840"></span><span>Stín dnes i potom</span></button><button type="button" class="glass lp" data-t="Po nástavbě už tu stín domu nebude."><span class="sw" style="background:#0a40ff"></span><span>Stín jen dnes</span><b id="sl1"></b></button><button type="button" class="glass lp lx" data-off="sh" aria-label="Skrýt barvy"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Skrýt</span></button></div>
 <div id="garLeg" class="lg" hidden><button type="button" class="glass lp" data-t="6 a více hodin slunce denně."><span class="sw" style="background-color:#2fbf3a"></span><span>Trávník v pořádku</span><b id="gl0"></b></button><button type="button" class="glass lp" data-t="4 až 6 hodin: běžný trávník řídne, vhodná je směs do polostínu."><span class="sw" style="background-color:#ff7300"></span><span>Trávník hraniční</span><b id="gl1"></b></button><button type="button" class="glass lp" data-t="Méně než 4 hodiny: mech a holá místa. Zvážit stínomilný trávník nebo jinou výsadbu."><span class="sw" style="background-color:#e0001b"></span><span>Trávník v riziku</span><b id="gl2"></b></button><button type="button" class="glass lp" data-t="6 a více hodin slunce denně."><span class="sw hatch" style="background-color:#ffe62e"></span><span>Slunný záhon</span><b id="gl3"></b></button><button type="button" class="glass lp" data-t="3 až 6 hodin slunce denně."><span class="sw hatch" style="background-color:#3d9bff"></span><span>Záhon v polostínu</span><b id="gl4"></b></button><button type="button" class="glass lp" data-t="Méně než 3 hodiny slunce denně."><span class="sw hatch" style="background-color:#2a1d8f"></span><span>Záhon ve stínu</span><b id="gl5"></b></button><button type="button" class="glass lp lx" data-off="gar" aria-label="Skrýt barvy"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Skrýt</span></button></div>
@@ -371,7 +388,7 @@ import {vytvorMenu,strankuj,IK} from './menu.js';
 import {vytvorZavlahu,zavlahaCisla,vTravniku,DAVKA,BARVY} from './zavlaha.js';
 import {vytvorVitr} from './vitr.js';
 import {mekkeStiny,polostin,prosvit,vytvorPovrch,druhPovrchu,POVRCH,vytvorOblohu,vytvorOdrazy,vytvorSondu,vytvorFilm} from './grafika.js';
-import {vytvorPaprsky,vytvorCastice} from './efekty.js';
+import {vytvorPaprsky,vytvorCastice,vytvorMlhu} from './efekty.js';
 import {vytvorInterier} from './interier.js';
 import {vytvorDvere} from './dvere.js';
 import {vytvorVodu} from './voda.js';
@@ -466,7 +483,8 @@ const groups = {
   povrch: {label:'Drobný povrch materiálů', color:null, on:true, fx:1},
   vitr: {label:'Vítr', color:null, on:!KLID, fx:1},
   paprsky: {label:'Sluneční paprsky', color:null, on:!matchMedia('(pointer:coarse)').matches, fx:1},
-  castice: {label:'Pyl, listí, motýli a světlušky', color:null, on:!KLID, fx:1},
+  mlha: {label:'Opar v dálce', color:null, on:true, fx:1},
+  castice: {label:'Pyl, listí a motýli', color:null, on:!KLID, fx:1},
   svetla: {label:'Večerní světla a oheň', color:null, on:true, fx:1}
 };
 
@@ -495,11 +513,11 @@ const vbBtn=(v,i)=>`<button data-i="${i}">${v[0]}</button>`;
 vb.innerHTML=views.map((v,i)=>v[3]?'':vbBtn(v,i)).join('');
 const WKI={"Chodec naproti": ["Naproti přes ulici", "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 11.5 12 4.5l8.5 7\"/><path d=\"M6 10v9.5h12V10\"/><path d=\"M10 19.5v-5h4v5\"/></svg>"], "Chodec před domem": ["Před domem", "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 20.5V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 5v15.5\"/><path d=\"M3.5 20.5h17\"/><circle cx=\"14.6\" cy=\"12.4\" r=\".9\" fill=\"currentColor\"/></svg>"], "Chodec od 113": ["Od čísla 113", "<span class=\"num\">113</span>"], "Chodec v zahradě": ["V zahradě", "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"8\" r=\"2.1\"/><path d=\"M12 5.9a2.5 2.5 0 1 1 2 1.4 2.5 2.5 0 1 1-.8 2.4 2.5 2.5 0 1 1-2.4 0A2.5 2.5 0 1 1 10 7.3a2.5 2.5 0 1 1 2-1.4z\"/><path d=\"M12 12.6V21M12 18.5c-2.6 0-4-1.3-4.4-3.2 2.500 0 4 1.100 4.400 3.200z\"/></svg>"], "Zahrada od plotu": ["Zahrada od plotu", "<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 20.500V7.500l2-2.500 2 2.500v13zM15 20.500V7.500l2-2.500 2 2.500v13z\"/><path d=\"M2.500 10.500H5M9 10.500h6M19 10.500h2.500M2.500 16H5M9 16h6M19 16h2.500\"/></svg>"]};
 const wkMenu=document.getElementById('wkMenu'),wkSet=document.getElementById('wkSet');
-document.getElementById('wkViews').innerHTML=views.map((v,i)=>v[3]?`<button type="button" class="glass" data-i="${i}" data-t="${WKI[v[0]][0]}" aria-label="${WKI[v[0]][0]}">${WKI[v[0]][1]}</button>`:'').join('');
+document.getElementById('wkViews').innerHTML=views.map((v,i)=>v[3]?`<button type="button" class="glass" data-i="${i}" data-t="${WKI[v[0]][0]}" aria-label="${WKI[v[0]][0]}">${WKI[v[0]][1]}<em>${WKI[v[0]][0]}</em></button>`:'').join('');
 [...wkMenu.querySelectorAll('button')].reverse().forEach((b,i)=>b.style.transitionDelay=i*22+'ms');
 const wkUzky=matchMedia('(max-width:760px)');   // na širokém okně zůstává nabídka při chůzi vysunutá pořád (#184), na telefonu ji panáček schová
 const wkOpen=on=>{if(!on&&WALK&&!wkUzky.matches){wkMenu.classList.add('on');wkSet.hidden=true;return;}wkMenu.classList.toggle('on',on);if(!on)wkSet.hidden=true;else{bugShow(false);if(!cards.hidden)menuCard(null);}};
-wkMenu.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i);});
+wkMenu.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){go(+b.dataset.i);zamkni();}});
 document.getElementById('wkGear').addEventListener('click',()=>{wkSet.hidden=!wkSet.hidden;});
 // ---- walking (first person): own yaw/pitch, smooth acceleration, BVH collisions; OrbitControls are off meanwhile ----
 // mm = objektiv (snímek široký 36 mm), obyčejná rovná perspektiva. v:3 = uložené nastavení od verze 1.0.26, starší objektivy se nepřevezmou
@@ -522,7 +540,7 @@ function walk(on,pos,dir){if(FLY){FLY=null;if(!on&&!WALK){cam.fov=50;cam.updateP
   if(WALK!==WS.lite){WS.lite=WALK;gtao.enabled=WALK?false:groups.ao.on;                 // light rendering while walking (owner: heavy load)
     qlSet();}
   if(WALK!==document.body.classList.contains('walking'))wkOpen(WALK);
-  document.body.classList.toggle('walking',WALK);
+  document.body.classList.toggle('walking',WALK);MENU.zavriSub(WALK?'pohled':'uvnitr');
   wkMenu.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed','false'));}
 // ---- camera flight between the overview and walking (#106): down onto the ground, up from it ----
 let FLY=null;const ease=t=>t<=0?0:t>=1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -1717,12 +1735,11 @@ repList.addEventListener('click',repGo);document.getElementById('repDoneList').a
 ctl.addEventListener('start',()=>{if(repFocus>=0&&!repShow.checked){/* keep focused marker until next pick */}});
 // ---- main menu: icons and their cards; only one card at a time ----
 const panelBtn=document.getElementById('panelBtn'),menuEl=document.getElementById('menu'),cards=document.getElementById('cards');
-const bt=id=>document.getElementById(id),vrstva=(k,i,t,s)=>({t,s,i:IK[i],on:()=>groups[k].on,f:()=>bt('l-'+k).click()}),
+const sk=(n,L)=>Object.assign(L,{n}),bt=id=>document.getElementById(id),vrstva=(k,i,t,s)=>({t,s,i:IK[i],on:()=>groups[k].on,f:()=>bt('l-'+k).click()}),
   pohled=(n,i,t,s)=>{const q=views.findIndex(v=>v[0]===n);return {t,s,i:IK[i],on:()=>vb.querySelector(`[data-i="${q}"]`)?.getAttribute('aria-pressed')==='true',f:()=>go(q),zavri:1};},
   cas=(n,i,t)=>({t,i:IK[i],f:()=>[...casy.children].find(b=>b.textContent===n).click()}),den=(d,n,t)=>({t,n,s:t,on:()=>dIn.value.slice(5)===d,f:()=>pr.querySelector(`[data-d="${d}"]`).click()}),
-  MENU=vytvorMenu({menuEl,panelBtn,cards,rusit:()=>!!RD,priOtevreni:()=>{bugShow(false);wkOpen(false);},SUB:{
-    pohled:[[pohled('Z ulice','ulice','Z ulice'),pohled('Z ulice od severu','uliceS','Z ulice od severu','Od severu'),pohled('Ptačí pohled','ptak','Ptačí pohled','Ptačí'),pohled('Ze zahrady','zahrada','Ze zahrady'),pohled('Shora','shora','Shora'),pohled('Na sousedy','sousedi','Na sousedy','Sousedi')],
-      [{t:'Pravítko: vzdálenost a převýšení',s:'Pravítko',i:IK.pravitko,on:()=>PRAV.on,f:()=>PRAV.zapni(!PRAV.on),zavri:1},{t:'Návrh fotovoltaiky',s:'Fotovoltaika',i:IK.panel,card:'fvC'}]],
+  MENU=vytvorMenu({menuEl,panelBtn,cards,dole:[document.getElementById('phBtn'),document.getElementById('wkIn')],predDole:k=>{if(k==='pohled'&&WALK)exitToOverview();},rusit:()=>!!RD,priOtevreni:()=>{bugShow(false);wkOpen(false);},SUB:{
+    pohled:[[pohled('Z ulice','ulice','Z ulice'),pohled('Z ulice od severu','uliceS','Z ulice od severu','Od severu'),pohled('Ptačí pohled','ptak','Ptačí pohled','Ptačí'),pohled('Ze zahrady','zahrada','Ze zahrady'),pohled('Shora','shora','Shora'),pohled('Na sousedy','sousedi','Na sousedy','Sousedi')]],
     slunce:[[cas('Ráno','rano','Ráno'),cas('Den','den','Poledne'),cas('Západ','zapad','Před západem','Západ'),cas('Večer','vecer','Večer'),cas('Noc','noc','Noc')],
       [den('03-21','21. 3.','Jaro'),den('06-21','21. 6.','Léto'),den('12-21','21. 12.','Zima'),{t:'Vlastní datum a čas',s:'Vlastní',i:IK.posuv,card:'cas'}]],
     studie:[[{t:'Stín v nastaveném čase',s:'V čase',i:IK.stinCas,on:()=>SH.mode==='now',dis:()=>bt('shNow').disabled,f:()=>bt(SH.mode==='now'?'shOff':'shNow').click(),zavri:1},{t:'Stín za celý den',s:'Celý den',i:IK.stinDen,on:()=>SH.mode==='day',dis:()=>bt('shDay').disabled,f:()=>bt(SH.mode==='day'?'shOff':'shDay').click(),zavri:1},
@@ -1730,20 +1747,20 @@ const bt=id=>document.getElementById(id),vrstva=(k,i,t,s)=>({t,s,i:IK[i],on:()=>
     zahrada:[[{t:'Slunce pro rostliny',s:'Slunce',i:IK.slunceZ,on:()=>garOn.checked,f:()=>garOn.click()},{t:'Nastavit slunce',s:'Nastavit',i:IK.posuv,card:'garSet'},{t:'Zahrada shora',s:'Shora',i:IK.shora,f:()=>garShora(),zavri:1},{t:'Růst stromů po letech',s:'Růst stromů',i:IK.strom,card:'rustC'}],
       [{t:'Trvalkové záhony',s:'Záhony',i:IK.kvet,card:'zahony'},{t:'Návrh závlahy',s:'Závlaha',i:IK.voda,on:()=>ZAV.on,f:()=>zavUkaz(!ZAV.on),zavri:1},{t:'Závlaha podrobně',s:'Podrobně',i:IK.info,card:'zavTxt'}]],
     get uvnitr(){if(!INT||!INT.data)return [[{t:INT&&INT.chyba?'Interiér se nenačetl':'Interiér se načítá',s:INT&&INT.chyba?'Zkusit znovu':'Načítám',i:IK.dvere,f:()=>intNacti()}]];
-      const P=INT.data.pohledy.map(([t,p,k])=>({t,s:t,i:IK.dvere,zavri:1,f:()=>{const A=new THREE.Vector3(...p),d=new THREE.Vector3(...k).sub(A).normalize();if(!groups.interier.on)bt('l-interier').click();const jdi=()=>walk(true,A,d);if(WALK)jdi();else walkTo(A,d);}})),R=[];for(let i=0;i<P.length;i+=4)R.push(P.slice(i,i+4));
-      R.push([{t:'Všechny dveře otevřené',s:'Otevřené dveře',i:IK.vrata,on:()=>DVE.otevreno(),f:()=>{DVE.vse(!DVE.otevreno());MENU.sync();}},vrstva('interier','dvere','Zobrazit interiér','Zobrazit'),{t:'O vnitřku domu',s:'Vysvětlení',i:IK.info,card:'intTxt'}]);return R;},
-    vrstvy:[[vrstva('house','dum','Dům s nástavbou','Nástavba'),vrstva('lod2','dnes','Dnešní dům podle Brna','Dnešní dům'),vrstva('near','domy','Okolní budovy do 80 m','Domy blízko'),vrstva('far','domyDal','Budovy 80–300 m','Domy dál')],
-      [vrstva('trees','strom','Stromy'),vrstva('terrain','teren','Terén a povrchy','Terén'),vrstva('shadows','stiny','Stíny'),vrstva('ao','kout','Zastínění v koutech','Kouty')],
-      [vrstva('paprsky','paprsky','Sluneční paprsky','Paprsky'),vrstva('castice','castice','Pyl, listí, motýli a světlušky','Částice'),vrstva('svetla','svetla','Večerní světla a oheň','Světla'),vrstva('vitr','vitr','Vítr'),{t:'Síla větru',s:'Síla větru',i:IK.posuv,card:'vitrC'}],
-      [vrstva('film','film','Filmové barvy a záře','Film'),vrstva('mraky','mrak','Mraky na obloze','Mraky'),vrstva('mekke','mekke','Měkké stíny','Měkké stíny'),...(ODR?[vrstva('odrazy','odraz','Odrazy v oknech domu','Odrazy')]:[]),vrstva('povrch','povrch','Drobný povrch materiálů','Povrchy')]]}});
-const {menuCard,menuOpen}=MENU;
+      const P=INT.data.pohledy.map(([t,p,k])=>({t,s:t,i:IK.dvere,zavri:1,f:()=>{const A=new THREE.Vector3(...p),d=new THREE.Vector3(...k).sub(A).normalize();if(!groups.interier.on)bt('l-interier').click();const jdi=()=>walk(true,A,d);if(WALK)jdi();else walkTo(A,d);zamkni();}})),R=[];for(let i=0;i<P.length;i+=4)R.push(P.slice(i,i+4));
+      R.push([{t:'Všechny dveře otevřené',s:'Otevřené dveře',i:IK.vrata,on:()=>DVE.otevreno(),f:()=>{DVE.vse(!DVE.otevreno());MENU.sync();}},{t:'O vnitřku domu',s:'Vysvětlení',i:IK.info,card:'intTxt'}]);return R;},
+    vrstvy:[sk('Domy',[vrstva('house','dum','Nástavba'),vrstva('lod2','dnes','Dnešní dům'),vrstva('near','domy','Domy do 80 m'),vrstva('far','domyDal','Domy 80–300 m'),vrstva('interier','dvere','Interiér')]),
+      sk('Zahrada a okolí',[vrstva('trees','strom','Stromy'),vrstva('terrain','teren','Terén'),vrstva('vitr','vitr','Vítr'),{t:'Síla větru',s:'Síla větru',i:IK.posuv,card:'vitrC'}]),
+      sk('Světlo a vzduch',[vrstva('shadows','stiny','Stíny'),vrstva('svetla','svetla','Večerní světla'),vrstva('paprsky','paprsky','Paprsky slunce'),vrstva('mlha','mlha','Opar v dálce'),vrstva('castice','castice','Pyl a motýli'),vrstva('mraky','mrak','Mraky')]),
+      sk('Vzhled obrazu',[vrstva('film','film','Filmové barvy'),vrstva('mekke','mekke','Měkké stíny'),vrstva('ao','kout','Stín v koutech'),...(ODR?[vrstva('odrazy','odraz','Odrazy v oknech')]:[]),vrstva('povrch','povrch','Drobný povrch')])]}});
+const {menuCard,menuOpen}=MENU,merBtn=document.getElementById('merBtn');
 cards.addEventListener('okno',e=>{if(e.detail==='zavTxt')zavText();if(e.detail==='rustC')rustUI();if(e.detail==='fvC')fvUI();});
 // ---- pravítko (#161) ----
-const PRAV=vytvorPravitko(THREE,{cam,platno:renderer.domElement,Y0,zmena:()=>{MENU.sync&&MENU.sync();document.getElementById('wkRul').setAttribute('aria-pressed',String(PRAV.on));},
+const PRAV=vytvorPravitko(THREE,{cam,platno:renderer.domElement,Y0,zmena:()=>{MENU.sync&&MENU.sync();merBtn.setAttribute('aria-pressed',String(PRAV.on));if(PRAV.on&&document.pointerLockElement)document.exitPointerLock();},
   panel:h=>{const p=document.getElementById('probe');clearTimeout(p._t);if(ZAH)ZAH.zvyrazni(null);plantMark(null);p.hidden=!h;p.innerHTML=h?`<div class="prv">${h}</div>`:'';},
   trefa:(x,y)=>{const q=renderer.domElement.getBoundingClientRect();pt.set((x-q.left)/q.width*2-1,-(y-q.top)/q.height*2+1);zObrazu();return ray.intersectObjects(Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible),true)[0];}});
 document.getElementById('probe').addEventListener('click',e=>{const a=e.target.closest('[data-pr]');if(a)a.dataset.pr==='konec'?PRAV.zapni(false):PRAV.smaz();else if(e.target.closest('[data-fvk]')){e.stopPropagation();menuOpen(true);menuCard('fvC');}});
-document.getElementById('wkRul').addEventListener('click',()=>{PRAV.zapni(!PRAV.on);if(PRAV.on)wkOpen(false);});
+merBtn.addEventListener('click',()=>{PRAV.zapni(!PRAV.on);if(PRAV.on)wkOpen(false);});
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')||RD||MV)return;if(e.key==='Escape'&&PRAV.on&&!document.pointerLockElement){PRAV.zpet();e.stopImmediatePropagation();}else if(e.code==='KeyM'&&!e.ctrlKey&&!e.metaKey)PRAV.zapni(!PRAV.on);},true);
 // ---- fotovoltaika (#159) ----
 function fvUI(){if(FV)FV.karta(document.getElementById('fvK'));}
@@ -1762,7 +1779,7 @@ const ZAV={d:null,grp:null,on:false};window.__zav=ZAV;
 fetch('modely/zavlaha.json').then(r=>r.json()).then(Z=>{ZAV.d=Z;ZAV.c=zavlahaCisla(Z);const F=k=>'#'+BARVY[k].toString(16).padStart(6,'0'),l=v=>f1(v)+' l/min';
   bt('zavLeg').insertAdjacentHTML('afterbegin',[...ZAV.c.okruhy.map(o=>{const t=ZAV.c.travniky[o.i];return o.druh==='travnik'?[F(o.j),`Trávník ${o.i+1}`,l(o.l_min),`${t.hlavice.length} postřikovačů, ${Math.round(t.plocha)} m². V létě 2× týdně ${o.min} minut. Tmavší místo dostane víc vody, oranžové málo.`]:[F(o.j),'Hadice '+o.hadice.map(h=>h.j).join(' a '),l(o.l_min),`${o.hadice.map(h=>h.m+' m').join(' a ')}, začátek je u čísla, konec u černé koncovky. V prvním roce 2× týdně ${o.min} minut.`];}),['#ff453a','Přívod a ventily','','Přívod je u zadní zdi vedle rampy, hned vedle šachta s ventily.']].map(([c,t,v,d])=>`<button type="button" class="glass lp" data-t="${d}"><span class="sw" style="background:${c}"></span><span>${t}</span><b>${v}</b></button>`).join('')+bt('garLeg').querySelector('.lx').outerHTML.replace('data-off="gar"','data-off="zav"'));}).catch(()=>{});
 function zavText(){const c=ZAV.c,Z=ZAV.d;if(!c)return;const h=c.travniky.reduce((a,t)=>a+t.hlavice.length,0),q=[...Z.okruhy].sort((a,b)=>b.l_min-a.l_min)[0],tl=Math.min(...Z.okruhy.filter(o=>o.druh==='travnik').map(o=>o.zbyde)),tl20=Math.min(...Z.okruhy.filter(o=>o.druh==='travnik').map(o=>o.zbyde20));
-  bt('zavTxt').innerHTML=[`<b>Trávník:</b> ${h} postřikovačů Hunter PRS40 s tryskami MP1000, tři okruhy. Rozmístění počítá skutečné milimetry vody. I nejsušší čtvrtina trávníku dostane aspoň ${Math.min(...Z.travniky.map(t=>t.rovn))} % průměru.`,
+  bt('zavTxt').innerHTML=[`<b>Trávník:</b> ${h} postřikovačů Hunter PRS40 s tryskami MP1000, ${c.travniky.length} okruhy. Rozmístění počítá skutečné milimetry vody. I nejsušší čtvrtina trávníku dostane aspoň ${Math.min(...Z.travniky.map(t=>t.rovn))} % průměru.`,
     `<b>Záhony:</b> ${Z.seznam.hadice} m kapkové hadice v ${Z.okruhy.reduce((a,o)=>a+(o.hadice||[]).length,0)} kusech, řady po 50 cm. Každá hadice je jeden kus: začíná u čísla, vede po šipkách a končí černou koncovkou.`,
     `<b>Tlak a průtok:</b> nejvíc bere ${q.druh==='travnik'?'trávník '+(q.i+1):'okruh '+q.j}, ${f1(q.l_min)} l/min. S trubkou 25 mm zbyde na trysce aspoň ${f1(tl)} baru, s PPR 20 jen ${f1(tl20)}. Tryska potřebuje 2,8.`,
     `<b>Kdy zalévat:</b> brzy ráno, okruhy po sobě. V létě trávník asi ${DAVKA.trava} mm týdně, nově vysazené záhony asi ${DAVKA.zahon} mm. To je asi ${f1(c.tyden[0])} a ${f1(c.tyden[1])} m³ vody.`,
@@ -1963,8 +1980,9 @@ joy.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();jo
 joy.addEventListener('pointermove',joyMove);
 const joyEnd=e=>{if(e.pointerId!==WK.joyId)return;WK.joyId=null;WK.joy=null;joy.firstChild.style.transform='';};
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
-document.getElementById('walkLock')?.addEventListener('click',()=>{if(WALK)renderer.domElement.requestPointerLock?.();});
-document.getElementById('walkExit')?.addEventListener('click',()=>exitToOverview());
+document.getElementById('walkLock')?.addEventListener('click',()=>{if(WALK)zamkni();});
+// chůze se ovládá myší jako ve hře, hned po kliknutí; Esc myš uvolní
+function zamkni(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches||document.pointerLockElement)return;try{const p=renderer.domElement.requestPointerLock?.();p?.catch?.(()=>{});}catch(e){}}
 // ---- "street view" person icon (outside the side panel): click = walk straight below the camera, drag onto the model = walk there ----
 const svBtn=document.getElementById('svBtn');
 function walkFromScreen(cx,cy){if(FLY)return false;
@@ -1994,9 +2012,9 @@ svBtn.addEventListener('pointermove',e=>{if(!svDrag)return;const dx=e.clientX-sv
   if(svDrag.moved){svBtn.style.transform=`translate(${dx}px,${dy}px) scale(1.15)`;svBtn.classList.add('drag');}});
 const svEnd=e=>{if(!svDrag)return;const d=svDrag;svDrag=null;svBtn.style.transform='';svBtn.classList.remove('drag');if(FLY)return;
   if(e.type==='pointercancel')return;
-  if(WALK&&!d.moved){wkOpen(!wkUzky.matches||!wkMenu.classList.contains('on'));return;}
-  if(d.moved){svBtn.style.visibility='hidden';const el=document.elementFromPoint(e.clientX,e.clientY);svBtn.style.visibility='';if(el!==renderer.domElement)return;walkFromScreen(e.clientX,e.clientY);}
-  else walkDown();};
+  if(WALK&&!d.moved){wkOpen(!wkUzky.matches||!wkMenu.classList.contains('on'));zamkni();return;}
+  if(d.moved){svBtn.style.visibility='hidden';const el=document.elementFromPoint(e.clientX,e.clientY);svBtn.style.visibility='';if(el!==renderer.domElement)return;if(walkFromScreen(e.clientX,e.clientY)!==false)zamkni();}
+  else if(walkDown()!==false)zamkni();};
 svBtn.addEventListener('pointerup',svEnd);svBtn.addEventListener('pointercancel',svEnd);
 
 // game mouse: hide the menus while the pointer is captured
@@ -2133,6 +2151,7 @@ NOC=vytvorNoc(THREE,{output:outPass,stin:PAPR.uniStin,mobil:PHONE});NOC.grp.visi
 DVE=vytvorDvere(THREE,{uni:SHU,priZmene:()=>{sh.needsUpdate=true;}});window.__v.DVE=DVE;
 const ZRC=HRUBE?null:vytvorOdrazy(THREE,{renderer,scene,cam,zrcadlo:true,skryj:()=>{const L=[];for(const o of [CAST.grp,SLUNCE])if(o&&o.visible){o.visible=false;L.push(o);}return ()=>L.forEach(o=>o.visible=true);}});
 INT=vytvorInterier(THREE,{parse,uni:SHU,dvere:DVE,zrcadla:ZRC,skrz:SKRZ,voda:I=>VODA||(VODA=vytvorVodu(THREE,{osvit:I.osvit})),povrch:m=>povrch(m,druhPovrchu(m.name))});
+const MLHA=vytvorMlhu(THREE,{output:outPass,cam});
 const FILM=vytvorFilm(THREE,{output:outPass,composer,mobil:PHONE});window.__v.FILM=FILM;
 window.__v.ODR=ODR;
 // auta odrážejí skutečnou ulici, ne jen oblohu
@@ -2176,7 +2195,8 @@ function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n
   CAST.grp.visible=groups.castice.on&&!PT.on&&ted&&h<40;
   {intStav();const v=INT.uvnitr(cam.position)&&INT.obj.visible;NOC.uni.uVni.value=v?1:OKNY&&INT.obj.visible?.7:0;INT.zevnitr(v);}dvTick(dt);INT.nastavSvetlo(den*(.45+.55*THREE.MathUtils.smoothstep(SUNV.y,.05,.5)),groups.svetla.on?1-den:0,...okoTick(dt,den));
   {const st=PT.sunAlt*180/Math.PI,n=groups.svetla.on&&!PT.on&&ted?1-THREE.MathUtils.smoothstep(st,-5,1.5):0;NOC.grp.visible=groups.svetla.on&&!PT.on&&cam.position.lengthSq()<48400;NOC.nebo.visible=!PT.on&&st<2;
-    NOC.tick(KLID?0:dt,{n,cam,hlb:n>.004?PAPR.hloubka():null,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),hod:+hIn.value,mes:new Date(dIn.value).getMonth()+1,stup:st,mv:MESV,sv:PT.sunDir,amb:AMB,mb:st<0&&groups.shadows.on?FX.c.copy(sun.color).multiplyScalar(sun.intensity/Math.PI):FX.c.setRGB(0,0,0),zap:groups.castice.on&&ted});}
+    NOC.tick(KLID?0:dt,{n,cam,hlb:n>.004?PAPR.hloubka():null,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),hod:+hIn.value,mes:new Date(dIn.value).getMonth()+1,stup:st,mv:MESV,sv:PT.sunDir,amb:AMB,mb:st<0&&groups.shadows.on?FX.c.copy(sun.color).multiplyScalar(sun.intensity/Math.PI):FX.c.setRGB(0,0,0)});
+   MLHA.tick(KLID?0:dt,{sila:groups.mlha.on&&!PT.on&&ted?1:0,obloha:skyBg,hlb:groups.mlha.on?PAPR.hloubka():null,smer:VITR.uni.uVsmer.value,vitr:v});}
   if(CAST.grp.visible)CAST.tick(dt,{cam,slunce:SUNV,barvaS:FX.c.copy(sun.color).multiplyScalar(sun.intensity),vitr:v,smer:VITR.uni.uVsmer.value,mes:ZAH&&ZAH.mesic||new Date(dIn.value).getMonth()+1,den,vyska:h,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))});}
 renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(TRU&&TRU.grp.visible)TRU.tick(cam.position);farTick();if(LIDE)LIDE.grp.visible=groups.house.on!==false&&LIDE.stred.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(TRAVA2&&(TRAVA2.grp.visible=groups.near.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA2.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick();if(ODR&&!ODR.hotova){ODR.hotovo();ODR.hotova=true;}if(ODR)ODR.tick(groups.odrazy.on&&!SH.mode&&QL.i<2&&!FLY&&!INT.uvnitr(cam.position));if(SONDA&&!FLY)SONDA.tick(sondaNaAuta);if(!FLY)vnitrOdrazy();FILM.tick(KLID?0:performance.now()%997/7,1-THREE.MathUtils.smoothstep(PT.sunAlt*57.3,-6,3));composer.render(); qlTick();}PRAV.tik();});
 resize();
