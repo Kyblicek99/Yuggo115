@@ -1,14 +1,20 @@
-"""Postava v zahradě: obecný člověk 175 cm z volných podkladů MakeHuman (CC0) s klidovou animací.
+"""Postavy v zahradě: obecný muž 175 cm, chlapec a holčička z volných podkladů MakeHuman (CC0) s animacemi.
 
-python3 clovek.py <makehuman/data> <makehuman-data balíček/public/data> <složka s bvh> <výstup.glb>
+python3 clovek.py <makehuman/data> <makehuman-data balíček/public/data> <složka s bvh> <výstup.glb> [muz|kluk|holka]
 Základní tělo + tvar (muž, střední věk) → oblečení a vlasy podle těla → kostra a pohyb → výška 1,75 m → GLB s jedním atlasem.
 Pohyb je skutečné postávání a přenášení váhy ze záznamů mocap.cs.cmu.edu (139_02.bvh, 113_21.bvh v převodu github.com/una-dinosauria/cmu-mocap).
+Chůze 08_04 a 07_04, běh 16_35, poskakování 49_02, radost 79_69. Animace chodí na místě, rychlost v m/s je v extras animace.
 """
 import sys, json, struct, io, re
 import numpy as np
 from PIL import Image, ImageFilter
 MH, PK, BV, OUT = sys.argv[1:5]
-H = 1.75
+KDO = sys.argv[5] if len(sys.argv) > 5 else 'muz'
+OS = dict(
+    muz=dict(H=1.75, pohl='male', vek=(("young", .72), ("old", .28)), odev='male_casualsuit06', boty='shoes01', vlasy='short02', kuze='middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png', ton=[.96, .885, .84]),
+    kluk=dict(H=1.20, pohl='male', vek=(("child", .72), ("baby", .28)), odev='male_casualsuit04', boty='shoes06', vlasy='short02', kuze='young_caucasian_male/textures/young_lightskinned_male_diffuse2.png', ton=[.97, .92, .89], tricko=[226., 168, 58], kalhoty=[.72, .8, .95], vlas=[1.35, 1.25, 1.1]),
+    holka=dict(H=1.08, pohl='female', vek=(("child", .64), ("baby", .36)), odev='male_casualsuit04', boty='shoes05', vlasy='ponytail01', kuze='young_caucasian_male/textures/young_lightskinned_male_diffuse2.png', ton=[1., .95, .92], tricko=[214., 96, 92], kalhoty=[1.05, 1.08, 1.12], vlas=[1.02, 1.12, 1.12]))[KDO]
+H = OS['H']; DITE = KDO != 'muz'; PO = OS['pohl']
 # ---- základní síť ----
 V = []; VT = []; F = []; FT = []; grp = ''
 for l in open(f"{MH}/3dobjs/base.obj"):
@@ -22,9 +28,9 @@ def target(name, w):
     for l in open(f"{MH}/targets/{name}.target"):
         if l[0] in '#"\n': continue
         i, x, y, z = l.split(); V[int(i)] += w * np.array([float(x), float(y), float(z)])
-for age, w in (("young", .72), ("old", .28)):
-    target(f"macrodetails/caucasian-male-{age}", w)
-    target(f"macrodetails/universal-male-{age}-averagemuscle-averageweight", w * .75); target(f"macrodetails/universal-male-{age}-averagemuscle-maxweight", w * .1); target(f"macrodetails/universal-male-{age}-maxmuscle-averageweight", w * .15)
+for age, w in OS['vek']:
+    target(f"macrodetails/caucasian-{PO}-{age}", w)
+    target(f"macrodetails/universal-{PO}-{age}-averagemuscle-averageweight", w * .75); target(f"macrodetails/universal-{PO}-{age}-averagemuscle-maxweight", w * .1); target(f"macrodetails/universal-{PO}-{age}-maxmuscle-averageweight", w * .15)
 for t, w in (('mouth-corner-puller', .55), ('eyebrows-left-up', .3), ('eyebrows-right-up', .3), ('eye-left-slit', .12), ('eye-right-slit', .12)): target(f'expression/units/caucasian/{t}', w)      # klidný, vstřícný výraz
 # ---- oblečení, vlasy, obočí, oči ----
 def quads(j):
@@ -41,9 +47,9 @@ def proxy(path):
     j = json.load(open(f"{PK}/proxies/{path}")); R = np.array(j['ref_vIdxs']); W = np.array(j['weights']); P = (V[R] * W[..., None]).sum(1) + np.array(j['offsets'])
     f, t = quads(j); return dict(P=P, F=f, T=t, UV=np.array(j['uvs'][0]).reshape(-1, 2), R=R, W=W, dele=np.array(j['metadata']['deleteVerts'], bool))
 parts = {}
-parts['odev'] = proxy('clothes/male_casualsuit06/male_casualsuit06.json')
-parts['boty'] = proxy('clothes/shoes01/shoes01.json')
-parts['vlasy'] = proxy('hair/short02/short02.json')
+parts['odev'] = proxy(f"clothes/{OS['odev']}/{OS['odev']}.json")
+parts['boty'] = proxy(f"clothes/{OS['boty']}/{OS['boty']}.json")
+parts['vlasy'] = proxy(f"hair/{OS['vlasy']}/{OS['vlasy']}.json")
 parts['oboci'] = proxy('eyebrows/eyebrow001/eyebrow001.json')
 def eyes():
     P = []; UV = []; f = []; t = []
@@ -116,6 +122,7 @@ def bvh(path):
         else: a = nm[b['p']]; Pb[b['n']] = Pb[a] + Gb[a].apply(off); Gb[b['n']] = Gb[a] * q
     return dt, Gb, Pb
 FPS = 15
+LGM = 8.60512287                                         # délka nohy dospělé postavy v jednotkách MakeHuman
 KO = ['root', 'spine05', 'spine03', 'spine01', 'neck01', 'head'] + [f'{b}.{sd}' for sd in 'LR' for b in ('clavicle', 'upperarm01', 'lowerarm01', 'lowerarm02', 'wrist', 'upperleg01', 'lowerleg01', 'foot')]
 def nad(b):
     while b and b not in KO: b = B[b]['parent']
@@ -165,11 +172,11 @@ def smycka(a, m):
 kl = [prevod(klip('139_02.bvh', .3, 7.7, .72)), prevod(klip('113_21.bvh', .4, 11.2, .85))]
 kl[1] = (kl[1][0], kl[1][1] - kl[1][1].mean(0) + kl[0][1].mean(0)); GA, PAN = smycka(spoj(*kl, 24), 24); NF = len(PAN); print('animace', NF, 'snímků', NF / FPS, 's')
 # nohy: chodidla stojí na místě, kolena se dopočítají z polohy pánve
-KY = {}; LG = {sd: (np.linalg.norm(J0[f'lowerleg01.{sd}'] - J0[f'upperleg01.{sd}']), np.linalg.norm(J0[f'foot.{sd}'] - J0[f'lowerleg01.{sd}'])) for sd in 'LR'}; lgm = sum(LG['L'])
-for sd, x, z, yaw in (('L', 1.08, .25, 11), ('R', -1.0, -.35, -14)): KY[sd] = (np.array([x, J0[f'foot.{sd}'][1], z + J0['foot.L'][2]]), Ro.from_euler('y', yaw, degrees=True))
-stred = (J0['upperleg01.L'] + J0['upperleg01.R']) / 2; pan = PAN * lgm; pan = (pan - pan.mean(0)) * [1, 1, .6] + [0, 0, (KY['L'][0][2] + KY['R'][0][2]) / 2 + stred[2] - J0['foot.L'][2] + .2]
+KY = {}; LG = {sd: (np.linalg.norm(J0[f'lowerleg01.{sd}'] - J0[f'upperleg01.{sd}']), np.linalg.norm(J0[f'foot.{sd}'] - J0[f'lowerleg01.{sd}'])) for sd in 'LR'}; lgm = sum(LG['L']); SC = lgm / LGM; print('noha', lgm, 'poměr k dospělému', SC)
+for sd, x, z, yaw in (('L', 1.08, .25, 11), ('R', -1.0, -.35, -14)): x *= SC; z *= SC; KY[sd] = (np.array([x, J0[f'foot.{sd}'][1], z + J0['foot.L'][2]]), Ro.from_euler('y', yaw, degrees=True))
+stred = (J0['upperleg01.L'] + J0['upperleg01.R']) / 2; pan = PAN * lgm; pan = (pan - pan.mean(0)) * [1, 1, .6] + [0, 0, (KY['L'][0][2] + KY['R'][0][2]) / 2 + stred[2] - J0['foot.L'][2] + .2 * SC]
 def kycle(sd): return pan + GA['root'].apply(J0[f'upperleg01.{sd}'] - stred)
-dy = np.stack([KY[sd][0][1] + np.sqrt((.9985 * sum(LG[sd])) ** 2 - ((kycle(sd) - KY[sd][0])[:, [0, 2]] ** 2).sum(1)) - kycle(sd)[:, 1] for sd in 'LR'], 1); dy = np.minimum(dy.min(1), dy.mean(1) - .04)
+dy = np.stack([KY[sd][0][1] + np.sqrt((.9985 * sum(LG[sd])) ** 2 - ((kycle(sd) - KY[sd][0])[:, [0, 2]] ** 2).sum(1)) - kycle(sd)[:, 1] for sd in 'LR'], 1); dy = np.minimum(dy.min(1), dy.mean(1) - .04 * SC)
 from scipy.ndimage import minimum_filter1d, gaussian_filter1d
 dy = gaussian_filter1d(minimum_filter1d(dy, 9, mode='wrap'), 4, mode='wrap'); pan[:, 1] += dy; POHYB = pan - GA['root'].apply(stred - J0['root'])
 def baze(d, f): d = d / np.linalg.norm(d, axis=-1, keepdims=True); x = np.cross(d, f); x /= np.linalg.norm(x, axis=-1, keepdims=True); return np.stack([x, d, np.cross(x, d)], -1)
@@ -182,21 +189,55 @@ GA['spine01'] = GA['spine01'] * Ro.from_euler('x', (-.9 * dech)[:, None], degree
 for sd, sg in (('L', 1), ('R', -1)): GA[f'clavicle.{sd}'] = GA[f'clavicle.{sd}'] * Ro.from_euler('z', (1.3 * dech * sg)[:, None], degrees=True)
 LOK = {b: (GA[b] if RO[b] is None else GA[RO[b]].inv() * GA[b]).as_quat() for b in KO}
 for b, q in LOK.items(): q *= np.where(np.cumsum(np.r_[0, (np.sum(q[1:] * q[:-1], 1) < 0)]) % 2, -1, 1)[:, None]
+# ---- pohyb na místě: chůze, běh, poskakování (nohy podle záznamu, výška pánve podle chodidel) ----
+LOKO = [('postoj', FPS, LOK, POHYB, 0.)]
+def pohyb(jm, f, t0, t1, fps=30, smyc=None, predklon=0., m=5, ruce=0.):
+    dt, Gb, Pb = bvh(f"{BV}/{f}"); t1 = min(t1, (len(Pb['Hips']) - 1) * dt); tt = np.arange(t0, t1, 1 / fps); ii = np.clip((tt / dt).round().astype(int), 1, len(Pb['Hips']) - 1); T0 = {k: p[0] for k, p in Pb.items()}
+    R = {k: vyhlad(q, 7)[ii] * q[0].inv() for k, q in Gb.items()}; P = {k: p[ii] for k, p in Pb.items()}
+    if smyc:                                                              # délka jednoho cyklu: nejpodobnější snímek nohou a rukou
+        a, b = int(smyc[0] * fps), int(smyc[1] * fps); K_ = ('LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftArm', 'RightArm'); best = min(((sum((R[k][i].inv() * R[k][i + n]).magnitude() for k in K_), i, n) for n in range(a, b) for i in range(0, len(ii) - n - m)), key=lambda x: x[0]); _, i0, n = best
+        R = {k: q[i0:i0 + n + m] for k, q in R.items()}; P = {k: p[i0:i0 + n + m] for k, p in P.items()}; print(jm, 'cyklus', n / fps, 's, rozdíl', round(best[0], 2))
+    N = len(P['Hips']); mv = (P['LeftUpLeg'] - P['RightUpLeg']).mean(0); yaw = Ro.from_euler('y', np.arctan2(mv[2], mv[0])); lg = np.linalg.norm(T0['LeftUpLeg'] - T0['LeftLeg']) + np.linalg.norm(T0['LeftLeg'] - T0['LeftFoot'])
+    O = {k: yaw * q for k, q in R.items()}; Gt, _ = prevod(dict(n=N, O=O, T0=T0, panev=np.zeros((N, 3))))
+    if predklon:
+        for b, w in (('spine03', .5), ('spine01', 1.)): Gt[b] = Ro.from_euler('x', predklon * w, degrees=True) * Gt[b]
+        for b in ('neck01', 'head'): Gt[b] = Ro.from_euler('x', predklon * .4, degrees=True) * Gt[b]
+    kot = []
+    for sd, S in (('L', 'Left'), ('R', 'Right')):
+        for b, c, u, v in ((f'upperleg01.{sd}', f'lowerleg01.{sd}', 'UpLeg', 'Leg'), (f'lowerleg01.{sd}', f'foot.{sd}', 'Leg', 'Foot')): Gt[b] = O[S + u] * mezi(J0[c] - J0[b], T0[S + v] - T0[S + u])
+        Gt[f'foot.{sd}'] = O[S + 'Foot']; h = Gt['root'].apply(J0[f'upperleg01.{sd}'] - J0['root']) + Gt[f'upperleg01.{sd}'].apply(J0[f'lowerleg01.{sd}'] - J0[f'upperleg01.{sd}']) + Gt[f'lowerleg01.{sd}'].apply(J0[f'foot.{sd}'] - J0[f'lowerleg01.{sd}'])
+        an = J0[f'foot.{sd}']; pod = an[1] - ZEM
+        for q in ([0, -pod, -.55 * SC], [0, -pod, 1.45 * SC]): kot.append((h + Gt[f'foot.{sd}'].apply(q))[:, 1])          # pata a špička
+    dole = np.min(kot, 0); sc = lgm / lg; md = np.min([P[k][:, 1] - T0[k][1] for k in ('LeftFoot', 'LeftToeBase', 'RightFoot', 'RightToeBase')], 0) * sc; md = np.maximum(md - np.percentile(md, 25), 0); md[md < .1 * SC] = 0
+    h = yaw.apply((P['LeftUpLeg'] + P['RightUpLeg']) / 2); t = np.arange(N); v = np.polyfit(t, h, 1)[0] * fps; hh = (h - np.stack([np.polyval(np.polyfit(t, h[:, i], 1), t) for i in range(3)], 1)) * sc * (.8 if smyc else .35)
+    y = gaussian_filter1d(ZEM - dole + md, .8, mode='nearest'); st_ = (J0['upperleg01.L'] + J0['upperleg01.R']) / 2; pz = np.stack([hh[:, 0], y, hh[:, 2] + POS0Z], 1)
+    G1, P1 = smycka((Gt, pz), m); L = {b: (G1[b] if RO[b] is None else G1[RO[b]].inv() * G1[b]).as_quat() for b in KO}
+    for q in L.values(): q *= np.where(np.cumsum(np.r_[0, (np.sum(q[1:] * q[:-1], 1) < 0)]) % 2, -1, 1)[:, None]
+    sp = float(np.hypot(v[0], v[2]) * sc); LOKO.append((jm, fps, L, P1, sp)); print(jm, len(P1) / fps, 's')
+ZEM = min(parts['boty']['P'][:, 1]); POS0Z = (KY['L'][0][2] + KY['R'][0][2]) / 2 + .4 * SC
+if DITE: pohyb('chuze', '08_04.bvh', .2, 3.8, smyc=(.9, 1.4)); pohyb('beh', '16_35.bvh', 0, 1.3, smyc=(.55, .9), predklon=5, m=4); pohyb('skok', '49_02.bvh', 1., 4.2, smyc=(.6, 1.6)); pohyb('radost', '79_69.bvh', .3, 6.5, m=12)
+else: pohyb('chuze', '07_04.bvh', .2, 3.6, smyc=(.9, 1.5))
 # ---- atlas 1024 ----
 def img(p, s, m='RGBA'): return Image.open(p).convert(m).resize((s, s), Image.LANCZOS)
 AT = Image.new('RGBA', (1024, 1024), (128, 110, 100, 255)); C = {}
 def put(k, im, x, y): AT.paste(im, (x, y)); C[k] = (x, y, im.size[0])
-sk = np.asarray(img(f"{PK}/skins/middleage_caucasian_male/textures/middleage_lightskinned_male_diffuse.png", 512), float).copy(); sk[..., :3] *= [.96, .885, .84]; put('telo', Image.fromarray(np.clip(sk, 0, 255).astype(np.uint8)), 0, 0)
-sh = Image.open(f"{PK}/proxies/clothes/male_casualsuit06/textures/male_casualsuit06_diffuse.png").convert('RGB'); ao = Image.open(f"{PK}/proxies/clothes/male_casualsuit06/textures/male_casualsuit06_ao.png").convert('L'); a = np.asarray(sh, float); g = np.asarray(ao, float)[..., None] / 255
-nm = np.asarray(Image.open(f"{PK}/proxies/clothes/male_casualsuit06/textures/male_casualsuit06_normal.png").convert('RGB'), float) / 127.5 - 1
+import glob
+ks = f"{PK}/skins/{OS['kuze']}"; ks = ks if ks.endswith('.png') else sorted(glob.glob(ks + '/textures/*diffuse*.png') + glob.glob(ks + '/textures/*.png'))[0]; sk = np.asarray(img(ks, 512), float).copy(); sk[..., :3] *= OS['ton']; put('telo', Image.fromarray(np.clip(sk, 0, 255).astype(np.uint8)), 0, 0)
+sh = Image.open(f"{PK}/proxies/clothes/{OS['odev']}/textures/{OS['odev']}_diffuse.png").convert('RGB'); ao = Image.open(f"{PK}/proxies/clothes/{OS['odev']}/textures/{OS['odev']}_ao.png").convert('L'); a = np.asarray(sh, float); g = np.asarray(ao, float)[..., None] / 255
+nm = np.asarray(Image.open(f"{PK}/proxies/clothes/{OS['odev']}/textures/{OS['odev']}_normal.png").convert('RGB'), float) / 127.5 - 1
 nm /= np.linalg.norm(nm, axis=2, keepdims=True); fold = np.clip((nm @ np.array([-.25, .45, .86]))[..., None] / .86, .55, 1.25)       # záhyby látky z normálové mapy přímo do barvy
 tee = np.zeros((512, 512, 1)); tee[:206] = 1; sat = a.max(2) - a.min(2); tee[206:240][(sat < 14)[206:240]] = 1
 lum = a.mean(2) / 214
 for x0, y0, x1, y1 in ((96, 52, 152, 88), (222, 54, 322, 108), (370, 72, 392, 94)): lum[y0:y1, x0:x1] = 1                                     # bez potisku
 lum = np.asarray(Image.fromarray(np.clip(lum * 200, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1)), float)[..., None] / 200
-jeans = a * np.array([.8, .84, .9]) * .86; o = (np.array([78., 98, 92]) * np.clip(lum, .5, 1.1) * tee + jeans * (1 - tee)) * fold * (.5 + .5 * g); put('odev', Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).convert('RGBA'), 512, 0)
-put('boty', img(f"{PK}/proxies/clothes/shoes01/textures/shoes01_diffuse.png", 256), 0, 512); put('oci', img(f"{MH}/eyes/materials/brown_eye.png", 128), 0, 768); eb = np.asarray(img(f"{PK}/proxies/eyebrows/eyebrow001/textures/eyebrow001.png", 128), float).copy(); eb[..., :3] = [74, 54, 40]; eb[..., 3] = np.clip(eb[..., 3] * 1.7, 0, 255); put('oboci', Image.fromarray(eb.astype(np.uint8)), 128, 768)
-put('vlasy', img(f"{PK}/proxies/hair/short02/textures/short02_diffuse.png", 512), 512, 512)
+jeans = a * np.array([.8, .84, .9]) * .86
+if DITE:                                            # tričko přebarvené z modré, potisk pryč
+    hs = a.max(2) - a.min(2); tee = np.zeros((512, 512)); tee[:212] = 1
+    lum = np.full((512, 512, 1), 1.); lem = ((a[..., 0] > 190) & (a[..., 2] < 90)) | ((a[..., 2] > 100) & (a[..., 0] < 30)); lem[52:116, 250:320] = False
+    lum[..., 0] = np.asarray(Image.fromarray((np.where(lem, .72, 1.) * 200).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8)), float) / 200; tee = tee[..., None]; jeans = a * np.array(OS['kalhoty'])
+o = (np.array(OS.get('tricko', [78., 98, 92])) * np.clip(lum, .5, 1.1) * tee + jeans * (1 - tee)) * fold * (.5 + .5 * g); put('odev', Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).convert('RGBA'), 512, 0)
+put('boty', img(f"{PK}/proxies/clothes/{OS['boty']}/textures/{OS['boty']}_diffuse.png", 256), 0, 512); put('oci', img(f"{MH}/eyes/materials/brown_eye.png", 128), 0, 768); eb = np.asarray(img(f"{PK}/proxies/eyebrows/eyebrow001/textures/eyebrow001.png", 128), float).copy(); eb[..., :3] = [74, 54, 40]; eb[..., 3] = np.clip(eb[..., 3] * (1. if DITE else 1.7), 0, 255); eb[..., :3] = [118, 88, 62] if DITE else eb[..., :3]; put('oboci', Image.fromarray(eb.astype(np.uint8)), 128, 768)
+vl = np.asarray(img(f"{PK}/proxies/hair/{OS['vlasy']}/textures/{OS['vlasy']}_diffuse.png", 512), float).copy(); vl[..., :3] = np.clip(vl[..., :3] * OS.get('vlas', [1, 1, 1]), 0, 255); put('vlasy', Image.fromarray(vl.astype(np.uint8)), 512, 512)
 bA = io.BytesIO(); AT.save(bA, 'WEBP', quality=90, alpha_quality=95, method=6, exact=True)
 # ---- sestavení ----
 def build(ks):
@@ -210,7 +251,7 @@ def build(ks):
     return [np.concatenate(z) for z in (P, N, U, I, WW)]
 A = build(['telo', 'odev', 'boty', 'oci']); Hh = build(['vlasy', 'oboci'])
 bot = A[0][:, 1].min(); body = skin(parts['telo']); top = body[np.unique(parts['telo']['F'])][:, 1].max(); k = H / (top - bot); print('výška v jednotkách MakeHuman', top - bot, 'měřítko', k)
-cx, cz = 0, (KY['L'][0][2] + KY['R'][0][2]) / 2 + .4; POS = np.array([cx, bot, cz])
+cx, cz = 0, (KY['L'][0][2] + KY['R'][0][2]) / 2 + .4 * SC; POS = np.array([cx, bot, cz])
 bufs = []; acc = []; views = []; off = 0
 def view(raw, target=None):
     global off
@@ -229,16 +270,21 @@ for m, (P, N, U, I, WW) in enumerate((A, Hh)):
     prim.append(dict(attributes=dict(JOINTS_0=accs(o4.astype(np.uint8), 'VEC4', 5121, 34962), WEIGHTS_0=accs(w8.astype(np.uint8), 'VEC4', 5121, 34962, nz=True), POSITION=accs(P, 'VEC3', 5126, 34962, True), NORMAL=accs(N.astype(np.float32), 'VEC3', 5126, 34962), TEXCOORD_0=accs(U.astype(np.float32), 'VEC2', 5126, 34962)), indices=accs(I.ravel().astype(np.uint16 if len(P) < 65536 else np.uint32), 'SCALAR', 5123 if len(P) < 65536 else 5125, 34963), material=m))
 iv = view(bA.getvalue())
 ibm = np.tile(np.eye(4, dtype=np.float32), (len(KO), 1, 1)); ibm[:, 3, :3] = [-(J0[b] - POS) * k for b in KO]                  # po sloupcích
-sk0 = accs(ibm.reshape(-1, 16), 'MAT4', 5126, None); tm = accs((np.arange(NF + 1) / FPS).astype(np.float32)[:, None], 'SCALAR', 5126, None, True); kan = []; vz = []
+sk0 = accs(ibm.reshape(-1, 16), 'MAT4', 5126, None); anim = []
 nd = [dict(name='postava', children=[1, 2, 3]), dict(name='clovek', mesh=0, skin=0), dict(name='clovek_vlasy', mesh=1, skin=0)]
 for b in KO: t = (J0[b] - (POS if RO[b] is None else J0[RO[b]])) * k; nd.append(dict(name='k_' + b.replace('.', '_'), translation=t.tolist(), rotation=LOK[b][0].tolist()))
 for i, b in enumerate(KO):
     ch = [3 + j for j, c in enumerate(KO) if RO[c] == b]
     if ch: nd[3 + i]['children'] = ch
-    q = np.r_[LOK[b], LOK[b][:1]]; q[-1] *= np.sign(q[-1] @ q[-2])
-    if np.ptp(q, axis=0).max() > 1e-4: vz.append(dict(input=tm, output=accs(q.astype(np.float32), 'VEC4', 5126, None), interpolation='LINEAR')); kan.append(dict(sampler=len(vz) - 1, target=dict(node=3 + i, path='rotation')))
-nd[3]['translation'] = ((POHYB[0] - POS) * k).tolist(); vz.append(dict(input=tm, output=accs(((np.r_[POHYB, POHYB[:1]] - POS) * k).astype(np.float32), 'VEC3', 5126, None), interpolation='LINEAR')); kan.append(dict(sampler=len(vz) - 1, target=dict(node=3, path='translation')))
-g = dict(asset=dict(version='2.0', generator='clovek.py', copyright='MakeHuman, CC0 1.0; pohyb mocap.cs.cmu.edu'), extensionsUsed=['EXT_texture_webp'], extensionsRequired=['EXT_texture_webp'], scene=0, scenes=[dict(nodes=[0])], nodes=nd, skins=[dict(joints=list(range(3, 3 + len(KO))), skeleton=3, inverseBindMatrices=sk0)], animations=[dict(name='postoj', channels=kan, samplers=vz)], meshes=[dict(name='clovek', primitives=[prim[0]]), dict(name='clovek_vlasy', primitives=[prim[1]])],
+nd[3]['translation'] = ((POHYB[0] - POS) * k).tolist()
+for jm, fps, L, Pz, sp in LOKO:
+    n = len(Pz); tm = accs((np.arange(n + 1) / fps).astype(np.float32)[:, None], 'SCALAR', 5126, None, True); kan = []; vz = []
+    for i, b in enumerate(KO):
+        q = np.r_[L[b], L[b][:1]]; q[-1] *= np.sign(q[-1] @ q[-2])
+        vz.append(dict(input=tm, output=accs(q.astype(np.float32), 'VEC4', 5126, None), interpolation='LINEAR')); kan.append(dict(sampler=len(vz) - 1, target=dict(node=3 + i, path='rotation')))
+    vz.append(dict(input=tm, output=accs(((np.r_[Pz, Pz[:1]] - POS) * k).astype(np.float32), 'VEC3', 5126, None), interpolation='LINEAR')); kan.append(dict(sampler=len(vz) - 1, target=dict(node=3, path='translation')))
+    anim.append(dict(name=jm, channels=kan, samplers=vz, extras=dict(rychlost=round(sp * k, 3)))); print(jm, 'rychlost', round(sp * k, 2), 'm/s')
+g = dict(asset=dict(version='2.0', generator='clovek.py', copyright='MakeHuman, CC0 1.0; pohyb mocap.cs.cmu.edu'), extensionsUsed=['EXT_texture_webp'], extensionsRequired=['EXT_texture_webp'], scene=0, scenes=[dict(nodes=[0], extras=dict(rychlosti={a[0]: round(a[4] * k, 3) for a in LOKO}))], nodes=nd, skins=[dict(joints=list(range(3, 3 + len(KO))), skeleton=3, inverseBindMatrices=sk0)], animations=anim, meshes=[dict(name='clovek', primitives=[prim[0]]), dict(name='clovek_vlasy', primitives=[prim[1]])],
          materials=[dict(name='clovek', pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=.72)), dict(name='clovek_vlasy', doubleSided=True, alphaMode='MASK', alphaCutoff=.42, pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=.62))],
          textures=[dict(sampler=0, extensions=dict(EXT_texture_webp=dict(source=0)))], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)], images=[dict(bufferView=iv, mimeType='image/webp')], accessors=acc, bufferViews=views, buffers=[dict(byteLength=off)])
 js = json.dumps(g, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4); bn = b''.join(bufs)

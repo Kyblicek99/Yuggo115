@@ -2,6 +2,23 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.21 · 27. 12. 2026
+### Přidáno
+- Pohyb v zahradě: muž se pomalu prochází po cestě, kluk a holčička si hrají na trávníku a pak přeběhnou na druhý (#173).
+- 3D tráva na zelených pásech v ulici (#169).
+- Číslo domu 115 vedle vchodu, písmem ve stylu načítací obrazovky (#166).
+
+### Změněno
+- Světla pod balkonem, nad garáží a nad vchodem jsou na označených místech (#163–#165).
+- Stříšky mají oplechování i z boků a až ke zdi (#168, #172).
+- Pás mezi soklovými římsami má materiál říms (#167).
+- Závěsy v oknech visí rovně (#171).
+- Kládová lavička je o 10 cm vedle (#162).
+
+### Opraveno
+- Fasáda u zahrady při přiblížení nebělá (#170).
+- Zbytky starých svítidel pod stříškami jsou pryč (#164, #165).
+
 ## 1.0.20 · 27. 12. 2026
 ### Přidáno
 - Růst stromů: posuvník 0 až 20 let od výsadby v nabídce zahrady, i s přehráním. Mění velikost stromů, stíny i slunce pro rostliny.

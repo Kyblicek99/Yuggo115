@@ -2,11 +2,12 @@
 // Jemná jehlicovitá stébla, tmavě zelený stejnoměrný porost, posekaný na 3–4 cm. Dál od kamery stébla plynule zmizí v textuře.
 // Plocha a výška se berou ze sítí trávníku v modelu, takže tráva končí přesně na okraji.
 import {prosvit} from './grafika.js';
-export function vytvorTravnik(THREE,site,{mobil=false,vitr=null}={}){
+export function vytvorTravnik(THREE,site,{mobil=false,vitr=null,krok=.03,tri=null}={}){
   // ---- maska plochy: výška povrchu a příznak trávníku po 3 cm ----
-  const T=.03,box=new THREE.Box3();const TR=[];const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
+  const T=krok,box=new THREE.Box3();const TR=[];const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
   for(const o of site){o.updateWorldMatrix(true,false);const P=o.geometry.attributes.position,I=o.geometry.index,m=I?I.count:P.count;for(let i=0;i<m;i+=3){const g=k=>I?I.getX(i+k):i+k;a.fromBufferAttribute(P,g(0)).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(P,g(1)).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(P,g(2)).applyMatrix4(o.matrixWorld);
       n.subVectors(b,a).cross(c.clone().sub(a));const l=n.length();if(l<1e-9||Math.abs(n.y)/l<.6)continue;TR.push([a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z]);box.expandByPoint(a);box.expandByPoint(b);box.expandByPoint(c);}}
+  if(tri)for(let i=0;i<tri.length;i+=9){const t=Array.from(tri.subarray(i,i+9),v=>v*.002);TR.push(t);for(let k=0;k<9;k+=3)box.expandByPoint(a.fromArray(t,k));}
   if(!TR.length)return null;
   const x0=box.min.x-.1,z0=box.min.z-.1,W=Math.ceil((box.max.x-x0+.1)/T),H=Math.ceil((box.max.z-z0+.1)/T),D=new Float32Array(W*H*4);
   for(const [ax,ay,az,bx,by,bz,cx,cy,cz] of TR){const d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(d)<1e-10)continue;
@@ -14,7 +15,7 @@ export function vytvorTravnik(THREE,site,{mobil=false,vitr=null}={}){
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=x0+(i+.5)*T,z=z0+(j+.5)*T,u=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/d,v=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/d,w=1-u-v;if(u<-1e-4||v<-1e-4||w<-1e-4)continue;const y=u*ay+v*by+w*cy,k=(j*W+i)*4;if(!D[k+1]||y>D[k]){D[k]=y;D[k+1]=1;}}}
   const mask=new THREE.DataTexture(D,W,H,THREE.RGBAFormat,THREE.FloatType);mask.minFilter=mask.magFilter=THREE.NearestFilter;mask.needsUpdate=true;
   // ---- čtverce trávníku ----
-  const S=.5,nx=Math.ceil(W*T/S),nz=Math.ceil(H*T/S),CE=[],q=Math.round(S/T);
+  const S=.5,nx=Math.ceil(W*T/S),nz=Math.ceil(H*T/S),CE=[],q=Math.round(S/T);   // tri = trojúhelníky z modely/trava_ulice.bin místo sítí
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let s=0,y=0;for(let v=0;v<=q;v+=2)for(let u=0;u<=q;u+=2){const X=Math.min(W-1,Math.floor(i*S/T)+u),Z=Math.min(H-1,Math.floor(j*S/T)+v),k=(Z*W+X)*4;if(D[k+1]){s++;y+=D[k];}}if(s)CE.push([x0+i*S,y/s,z0+j*S,(Math.sin(i*127.1+j*311.7)*43758.5453%1+1)%1]);}
   // ---- jedno stéblo: near = ohnuté (3 trojúhelníky), far = jeden trojúhelník ----
   const uni={uMask:{value:mask},uO:{value:new THREE.Vector2(x0,z0)},uS:{value:new THREE.Vector2(1/(W*T),1/(H*T))}};

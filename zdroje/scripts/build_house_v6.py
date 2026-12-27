@@ -28,6 +28,7 @@ def facade(T, n, c):
     m[s & (az < 0.97)] = "rimsa"                                              # reveals, band tops/undersides
     m[s & (az > 0.97) & (z >= -0.4)] = "omitka"
     m[s & (az > 0.9) & (z < -0.215) & (y > 4.6) & (y < 5.4)] = "rimsa"          # front of the cornice band between the floors (#88); facade frame: wall plane at z -0.20
+    m[s & (az > 0.9) & (z < -0.21) & (y > 1.17) & (y < 1.70)] = "rimsa"           # panel between the two bands of the plinth has the texture of the bands (#167)
     gar = (az > 0.97) & (x > 5.39) & (x < 7.98) & (y < 1.85) & (z > -0.35) & (z < 0.05)
     m[gar] = "vrata"
     t = street & tower
@@ -48,7 +49,7 @@ def facade(T, n, c):
     m[(y > 11.35) & ~tower & ~roofish & (m == "rimsa") & (ax > 0.97)] = "omitka"
     for a_, b_ in OPEN:                                   # hoods over windows / doors: their top is flashed with sheet metal
         if b_[1] > 11.3 or b_[2] > 1.0: continue
-        hood = (n[:, 1] > 0.5) & (y > b_[1] - 0.02) & (y < b_[1] + 0.6) & (x > a_[0] - 0.35) & (x < b_[0] + 0.35) & (z < a_[2] + 0.02)
+        hood = (n[:, 1] > 0.5) & (y > b_[1] - 0.02) & (y < b_[1] + 0.6) & (x > a_[0] - 0.35) & (x < b_[0] + 0.35) & (z < a_[2] + 0.12)              # up to the wall (#172)
         m[hood & (y < 11.2)] = "plech"
     m[tower & (ax > 0.97) & (y > 12.15) & (x < 0.4)] = "omitka"                # tower gable: plaster; only a narrow verge flashing at the roof edge (#33, #34, #80)
     m[(z > 9.3) & (y < 11.7) & (m == "plech")] = "rimsa"                       # rear cornice (#36)
@@ -246,7 +247,7 @@ def drop_over(V, F, back=0.12):
             over |= k_
     return F[~over]
 # objects moved by the owner in the viewer (#128, #129, #130)
-POSUN = [(lambda n, p: len(p) > 3 and p[3] == "NAUO801", [.202, -.016, -.106]), (lambda n, p: "OHNI" in n, [.369, .039, .804]), (lambda n, p: "LAVICE" in n, [.358, .033, .628])]
+POSUN = [(lambda n, p: len(p) > 3 and p[3] == "NAUO801", [.295, -.015, -.141]), (lambda n, p: "OHNI" in n, [.369, .039, .804]), (lambda n, p: "LAVICE" in n, [.358, .033, .628])]
 WINS = []; buckets = {}; extra = []; fac = None; windows = []; forecourt = None
 for path, V, F in P:
     if len(F) == 0: continue
@@ -255,6 +256,7 @@ for path, V, F in P:
     g_ = len(path) > 2 and path[2] == "NAUO638"
     nmU = path[-1].upper()
     if g_ and nmU.startswith("STROM"): continue
+    if "FERI" in nmU: continue                                                      # old lamps under the hoods, the viewer draws the new ones (#164, #165)
     if nmU.startswith("SLOUPEK"): continue                                          # posts under the balcony removed (#131)
     for q_, d_ in POSUN: 
         if g_ and q_(nmU, path): V = V + d_
@@ -417,6 +419,15 @@ for _k in range(12):
     for _j in (0, 1):
         _y, _o = 1.31 + _k * .075, _j * .15
         extra.append((f"cihla_kus{_rs.integers(4)}", box(*((_PX, _PX + .29) if _k % 2 else (_PX + _o, _PX + _o + .14)), _y, _y + .065, *((_PZ + _o, _PZ + _o + .14) if _k % 2 else (_PZ, _PZ + .29)))))
+# hoods over the garage and the entrance: sheet metal also over the front and the sides, with a small upstand at the wall (#168, #172)
+for _x0, _x1, _y, _z0, _z1 in ((5.014, 8.365, 2.335, -.683, -.200), (.223, 2.151, 3.51, -.989, -.500)):
+    for q in ((_x0 - .004, _x1 + .004, _y, _y + .003, _z0 - .004, _z1), (_x0 - .004, _x1 + .004, _y - .042, _y + .003, _z0 - .004, _z0 - .001), (_x0 - .004, _x0 - .001, _y - .042, _y + .003, _z0 - .004, _z1), (_x1 + .001, _x1 + .004, _y - .042, _y + .003, _z0 - .004, _z1),
+              (_x0 - .004, _x1 + .004, _y, _y + .06, _z1 - .004, _z1 + .001), (_x0 - .012, _x1 + .012, _y - .046, _y - .041, _z0 - .012, _z0 - .001), (_x0 - .012, _x0 - .001, _y - .046, _y - .041, _z0 - .012, _z1), (_x1 + .001, _x1 + .012, _y - .046, _y - .041, _z0 - .012, _z1)): extra.append(("plech", box(*q)))
+# house number in the typeface of the loading screen (#166); outlines from Gelasio (SIL OFL), metrically the same as Georgia
+_cj = json.load(open("cislo115.json")); _ch, _cw = .25, sum(_cj[c]["w"] for c in "115"); _cx = .09 + _cw * _ch / 2
+for _c in "115":
+    _g = _Pg(_cj[_c]["l"][0], _cj[_c]["l"][1:]).buffer(0); _b = trimesh.creation.extrude_polygon(_g, .012 / _ch); _v = _b.vertices.copy() * _ch
+    extra.append(("kov_cerny", trimesh.Trimesh(np.column_stack([_cx - _v[:, 0], 2.955 + _v[:, 1], -.506 - _v[:, 2]]), _b.faces, process=False))); _cx -= _cj[_c]["w"] * _ch
 extra.append(("dlazba_balkon", box(2.66, 8.76, 11.30, 11.385, -0.52, 0.71)))
 extra.append(("dlazba_balkon", box(2.44, 8.57, 11.36, 11.402, -0.29, 0.355)))      # the slab of the model is 1.5 cm higher and showed as a white patch
 # verge flashing: sheet-metal strip along the mansard edge on the 113-side gable (#12)
@@ -561,7 +572,7 @@ for mn_, mx_, th, inward in WINS:
         lo = [0, ya, 0]; hi = [0, yb, 0]; lo[lat], hi[lat] = p, q; lo[th], hi[th] = dd - 0.002, dd + 0.002
         extra.append((nm, box(lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])))
     if st in (0, 1):
-        cov = 0.3 if st == 0 else 1.0
+        cov = 0.16 if st == 0 else 1.0                                                  # drawn curtains hang straight
         for (p0, p1) in (((a0, a0 + (a1 - a0) * cov), (a1 - (a1 - a0) * cov, a1)) if st == 0 else ((a0, a1),)):
             for k, xx in enumerate(np.arange(p0, p1 - 1e-3, 0.07)):
                 strip(xx, min(xx + 0.07, p1), y0w, y1w, d - inward * 0.012 * (k % 2), "zaclona")

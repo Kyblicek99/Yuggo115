@@ -108,7 +108,7 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 - Textury jsou kreslené skriptem podle botanických popisů, nejsou z fotek.
 
 ## Trávník
-- `travnik.js` kreslí stébla kolem kamery na plochách s materiálem `trava` v zahradě: hustě do 4,4 m, řidčeji do 15 m (telefon 7 m), dál přechází do textury.
+- `travnik.js` kreslí stébla kolem kamery na plochách s materiálem `trava` v zahradě: hustě do 4,4 m, řidčeji do 15 m (telefon 7 m), dál přechází do textury. Druhá instance kreslí trávu v ulici z `modely/trava_ulice.bin` (skript `trava_ulice.py`, spouští se po `build_v4.py`).
 - Směs VV-3/2 tvoří jen jemné kostřavy: stébla jsou úzká, 26–43 mm vysoká, tmavě zelená.
 
 ## Grafika
@@ -126,6 +126,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `modely/interier.glb` (3,3 MB) se načte po hlavním modelu (`intNacti`). Od verze 1.0.18 je veřejný, dřív to byl soukromý soubor v prohlížeči.
 - Skripty jsou v `zdroje/interier/`: `vyber.py` vybere díly, `stav.py` je zjednoduší a přiřadí materiály, `z.mjs` zmenší. Potřebují původní model domu, který v repozitáři není (velikost a projektová data).
 - Z extras scény se bere `otevrit` (kvádry vrat a dveří), `pohledy`, `svetla` a `vnitrek`.
+- Jestli je kamera uvnitř, určuje `INT.uvnitr` podle obvodových zdí. Balkony, stříšky a zahrada u domu jsou venku.
 - Kvádry `otevrit` se v materiálech domu nekreslí a nepočítají se do překážek při chůzi (`uOtA`, `uOtB`).
 - `intStav` rozhoduje, jestli jsou dveře otevřené (při chůzi, nebo podle nabídky). Když jsou zavřené a kamera je venku, vnitřek se nekreslí a nic nestojí.
 - Když je kamera uvnitř, venkovní model domu se v kvádru `vnitrek` nekreslí a nahradí ho stejné stěny z interiéru (materiály `dup_*`).
@@ -157,7 +158,10 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 ## Postava
 - `modely/clovek.glb`, 175 cm. Není to podoba konkrétního člověka. Tělo, kostra, oblečení, vlasy a kůže jsou z projektu MakeHuman (CC0), postoj a barvy upravuje `zdroje/scripts/clovek.py`, zmenšuje `nastroje/clovek_min.mjs`.
 - Pohyb (smyčka asi 20 s, 15 snímků za sekundu) převádí `clovek.py` ze záznamů 139_02 a 113_21 databáze CMU, volně použitelné i komerčně. Chodidla stojí pevně, kolena se dopočítají. Požadované uvedení zdroje: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
-- Mapa stínů se nepřekresluje každý snímek. Postava si proto své osvětlení čte kousek blíž ke slunci (`CLOVEK` v `index.html`), jinak by ji stínila její stará póza.
+- `clovek.py` umí tři postavy (`muz`, `kluk` 1,20 m, `holka` 1,08 m). Chůze, běh, poskakování a radost jsou záznamy 07_04, 08_04, 16_35, 49_02 a 79_69. Animace běží na místě a jejich rychlost je v `rychlosti` v extras scény.
+- `postavy.js` postavy řídí. Muž jde po ose cesty z `modely/chuze.json` tam a zpět a občas se zastaví. Děti střídají honičku a poskakování, po třech kolech přeběhnou přes přechod na druhý trávník. Navzájem i kameře se vyhýbají. Po setmění (slunce 4° pod obzorem) děti v zahradě nejsou. Když se změní trávníky nebo cesta, spusť `zdroje/scripts/chuze.py` a uprav `TRAVNIKY` a `MUSTEK`.
+- Mapa stínů se nepřekresluje každý snímek. Postavy do ní proto nekreslí a mají vlastní stín promítnutý na zem, který tmaví jen osluněná místa.
+- Nad 60 m od zahrady se postavy nehýbou, nad 120 m se nekreslí. Při omezeném pohybu v systému stojí.
 
 ### Vítr, paprsky a částice
 - `vitr.js`: společné poryvy pro květiny, trávu a listí. Posouvá až výslednou polohu na obrazovce, stíny zůstávají v klidové poloze a neblikají. Květiny mají v matici instance značku `ZNACKA`, podle které je pozná průchod pro zastínění v koutech.

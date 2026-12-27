@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.20">
+<meta name="version" content="1.0.21">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -366,6 +366,7 @@ import {vytvorInterier} from './interier.js';
 import {vytvorNoc,mesicPos} from './noc.js';
 import {vytvorFV} from './fotovoltaika.js';
 import {vytvorPravitko} from './pravitko.js';
+import {vytvorPostavy} from './postavy.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
@@ -892,7 +893,7 @@ async function startPT(){
       p.renderScale=Math.min(1,1.5/renderer.getPixelRatio()); p.textureSize.set(2048,2048); PT.pt=p;}
     ptKeep.bg=scene.background; ptKeep.env=scene.environment; ptKeep.tm=renderer.toneMapping; ptKeep.ex=renderer.toneMappingExposure;
     if(scene.environment&&scene.environment.userData.rt){scene.environment.userData.rt.dispose();} if(skyBg){skyBg.dispose();skyBg=null;}
-    PT.on=true; NOC.grp.visible=NOC.nebo.visible=CAST.grp.visible=SLUNCE.visible=false; btShow(false); sun.visible=false; hemi.visible=false;
+    PT.on=true; if(LIDE)LIDE.tick(0,0,cam.position,false); NOC.grp.visible=NOC.nebo.visible=CAST.grp.visible=SLUNCE.visible=false; btShow(false); sun.visible=false; hemi.visible=false;
     renderer.toneMapping=THREE.AgXToneMapping; renderer.toneMappingExposure=1.0;
     PT.env(); apply();
     ptBtn.textContent='Vypnout fotorealistický výpočet'; ptBtn.setAttribute('aria-pressed','true'); ptSave.disabled=false;
@@ -1105,8 +1106,8 @@ function lodPill(){lodPillEl.hidden=!((LODM.busy>0||LODM.tbusy>0)&&!document.get
 const T_LOAD=performance.now();let loadSec=0;const barTo=(p,t)=>{const b=document.getElementById('loadBar');if(b)b.style.width=(p*100).toFixed(1)+'%';ld.textContent=`${t} ${Math.round(p*100)} %`;};
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{try{
-  const [man,base,tl,clo,zd,dal,ad,cmin,osoba,,tru,fv]=await Promise.all([fetch('modely/lod.json').then(r=>r.json()),getBuf('modely/zaklad.glb').then(parse),
-    getBuf('modely/stromy.json').then(b=>JSON.parse(new TextDecoder().decode(b))),getBuf('modely/auta_lo.glb').then(parse).catch(e=>{console.warn('auta',e);return null;}),fetch('modely/zahony.json').then(r=>r.json()).catch(e=>{console.warn('záhony',e);return null;}),fetch('modely/zelen_dal.json').then(r=>r.json()).catch(e=>{console.warn('zeleň',e);return null;}),fetch('modely/auta_dal.json').then(r=>r.json()).catch(()=>[]),getBuf('modely/auta_min.glb').then(parse).catch(()=>null),getBuf('modely/clovek.glb').then(parse).catch(e=>{console.warn('postava',e);return null;}),fetch('modely/objekty.json').then(r=>r.json()).then(posObj).catch(e=>console.warn('objekty',e)),fetch('modely/truhliky.json').then(r=>r.json()).catch(e=>{console.warn('truhlíky',e);return null;}),fetch('modely/fotovoltaika.json').then(r=>r.json()).catch(e=>{console.warn('fotovoltaika',e);return null;})]);PARK.push(...ad);
+  const [man,base,tl,clo,zd,dal,ad,cmin,osoba,,tru,fv,tul,kluk,holka,chuze]=await Promise.all([fetch('modely/lod.json').then(r=>r.json()),getBuf('modely/zaklad.glb').then(parse),
+    getBuf('modely/stromy.json').then(b=>JSON.parse(new TextDecoder().decode(b))),getBuf('modely/auta_lo.glb').then(parse).catch(e=>{console.warn('auta',e);return null;}),fetch('modely/zahony.json').then(r=>r.json()).catch(e=>{console.warn('záhony',e);return null;}),fetch('modely/zelen_dal.json').then(r=>r.json()).catch(e=>{console.warn('zeleň',e);return null;}),fetch('modely/auta_dal.json').then(r=>r.json()).catch(()=>[]),getBuf('modely/auta_min.glb').then(parse).catch(()=>null),getBuf('modely/clovek.glb').then(parse).catch(e=>{console.warn('postava',e);return null;}),fetch('modely/objekty.json').then(r=>r.json()).then(posObj).catch(e=>console.warn('objekty',e)),fetch('modely/truhliky.json').then(r=>r.json()).catch(e=>{console.warn('truhlíky',e);return null;}),fetch('modely/fotovoltaika.json').then(r=>r.json()).catch(e=>{console.warn('fotovoltaika',e);return null;}),fetch('modely/trava_ulice.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&new Int16Array(b)).catch(()=>null),getBuf('modely/kluk.glb').then(parse).catch(()=>null),getBuf('modely/holka.glb').then(parse).catch(()=>null),fetch('modely/chuze.json').then(r=>r.json())]);PARK.push(...ad);
   LODM.man=man;
   for(const [id,t] of Object.entries(man.tiles)){const box=new THREE.Box3(new THREE.Vector3(...t.b[0]),new THREE.Vector3(...t.b[1]));
     LODM.tiles.set(id,{id,f:t.f,box,boxX:box.clone().expandByScalar(4),lo:[],hi:null,keys:new Set(),state:'lo',seen:0});}
@@ -1125,11 +1126,9 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   addShadeCloth();
   if(zd){ZAH=vytvorZahony(THREE,zd,{near:PHONE?2.5:5,stred:PHONE?7:17,mobil:PHONE,vitr:VITR});scene.add(ZAH.grp);zahUI();garPlants();if(!PHONE)await ZAH.predem(nap,k=>barTo(0.55+0.05*k,'Sázím záhony…'));}
   if(tru){TRU=vytvorZahony(THREE,tru,{near:PHONE?6:11,stred:PHONE?14:30,mobil:PHONE,vitr:VITR,jmeno:'truhliky',ven:Math.PI/2});scene.add(TRU.grp);garPlants();if(!PHONE)await TRU.predem(nap);}
-  if(osoba){CLOVEK=osoba.scene;CLOVEK.name='clovek';CLOVEK.position.set(4.66,1.65,21.48);CLOVEK.rotation.y=Math.PI*.93;CLOVEK.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.raycast=()=>{};const m=o.material;m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.05;jenDen(m);
-        // the shadow map is redrawn only now and then: the moving figure looks up its light a bit towards the sun, so it never shades itself with an old pose
-        m.onBeforeCompile=s=>{s.uniforms.uSl={value:SUNV};s.vertexShader='uniform vec3 uSl;\n'+s.vertexShader.replace('#include <shadowmap_vertex>','worldPosition.xyz+=uSl*.4;\n#include <shadowmap_vertex>');};}});scene.add(CLOVEK);
-    if(osoba.animations.length){MIX=new THREE.AnimationMixer(osoba.scene);MIX.clipAction(osoba.animations[0]).play();MIX.setTime(3);}}   // člověk 175 cm na cestě v zahradě
-  {const L=[];groups.house.obj.traverse(o=>{if(o.isMesh&&!o.userData.lo&&(o.material.name||'')==='trava')L.push(o);});TRAVA=L.length?vytvorTravnik(THREE,L,{mobil:PHONE,vitr:VITR}):null;if(TRAVA)scene.add(TRAVA.grp);}
+  if(osoba){try{LIDE=vytvorPostavy(THREE,{muz:osoba,kluk,holka,mapa:chuze,slunce:SUNV,jenDen,klid:KLID});scene.add(LIDE.grp);window.__v.LIDE=LIDE;}catch(e){console.warn('postavy',e);}}   // muž, kluk a holčička v zahradě
+  {const L=[];groups.house.obj.traverse(o=>{if(o.isMesh&&!o.userData.lo&&(o.material.name||'')==='trava')L.push(o);});TRAVA=L.length?vytvorTravnik(THREE,L,{mobil:PHONE,vitr:VITR}):null;if(TRAVA)scene.add(TRAVA.grp);
+   if(tul){TRAVA2=vytvorTravnik(THREE,[],{mobil:PHONE,vitr:VITR,krok:.05,tri:tul});if(TRAVA2)scene.add(TRAVA2.grp);}}
   NOC.postav({zem:freeGround});
   posInit();
   prepTextures(); leafVis(); apply();
@@ -1283,7 +1282,7 @@ addEventListener('keydown',e=>{if(MV&&e.key==='Escape'){posEnd(false);e.stopImme
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function plNear(kind,P){let best=null,bd=3;for(const r of [...Object.values(PLE),...Object.values(PLF)]){if(r.kind!==kind||!r.p)continue;const d=Math.hypot(r.p[0]-P.x,r.p[2]-P.z);if(d<bd){bd=d;best=r;}}return best;}
 // ---- perennial beds from the owner's planting plans (modely/zahony.json, plant models in rostliny3d.js) ----
-let ZAH=null,TRU=null,TRAVA=null,CLOVEK=null,MIX=null;const zN=(n,a,b,c)=>`${n} ${n===1?a:n<5?b:c}`,zCm=v=>v<1?Math.round(v*100)+' cm':f1(v)+' m';
+let ZAH=null,TRU=null,TRAVA=null,TRAVA2=null,LIDE=null;const zN=(n,a,b,c)=>`${n} ${n===1?a:n<5?b:c}`,zCm=v=>v<1?Math.round(v*100)+' cm':f1(v)+' m';
 const zSun=b=>b.slunce==null?'ranní slunce (východ)':`${f1(b.slunce)} h denně (${b.slunce>=6?'slunce':b.slunce>=3?'polostín':'stín'})`;
 const zSum=b=>{let t=0,c=0;for(const r of b.rostliny)cibule(r[0])?c++:t++;return [t,c];};
 function zahCard(hit){const i=hit.zah?hit.zah.bi:ZAH.at(hit.point.x,hit.point.z);ZAH.zvyrazni(i>=0?i:null);if(i<0)return '';plantMark(null);
@@ -2113,17 +2112,17 @@ const SLUNCE=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMateria
 function intStav(vzdy){if(!INT.data)return;const ot=INT.rucne??WALK,vid=groups.interier.on&&(ot||INT.uvnitr(cam.position));if(!vzdy&&ot===INT.otevreno&&vid===INT.obj.visible)return;INT.otevreno=ot;INT.obj.visible=vid;INT.otvory();WS.ready=false;if(WS.bvh)WS.bvh=null;sh.needsUpdate=true;if(WALK)walkPrep();MENU.sync();}
 async function intNacti(){if(INT.data||INT.bezi)return;INT.bezi=true;INT.chyba=false;try{const o=await INT.nacti(await getBuf('modely/interier.glb'));groups.interier.obj=o;scene.add(o);bvhAdd(o);intStav(true);}catch(e){INT.chyba=true;console.warn('interiér',e);}INT.bezi=false;MENU.sync();}
 (async()=>{while(LODM.start)await nap(400);await nap(1500);intNacti();})();
-const FX={t:performance.now(),c:new THREE.Color()};window.__v.INT=INT;window.__v.FX={VITR,NOC,PAPR,CAST,get MIX(){return MIX;}};
+const FX={t:performance.now(),c:new THREE.Color()};window.__v.INT=INT;window.__v.FX={VITR,NOC,PAPR,CAST,get LIDE(){return LIDE;}};
 function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n;const v=groups.vitr.on&&!PT.on?+silaV.value:0,h=CG.h==null?0:CG.h,den=sun.visible&&PT.sunAlt>0?THREE.MathUtils.smoothstep(SUNV.y,.01,.12):0,ted=!SH.mode;
   VITR.tick(dt,v);SLUNCE.visible=!PT.on&&den>0;if(SLUNCE.visible){SLUNCE.position.copy(cam.position).addScaledVector(SUNV,2400);SLUNCE.quaternion.copy(cam.quaternion);SLUNCE.material.uniforms.b.value.copy(sun.color).multiplyScalar(den);}
-  if(MIX&&CLOVEK&&CLOVEK.visible&&!KLID&&!PT.on&&CLOVEK.position.distanceToSquared(cam.position)<2500)MIX.update(dt);
+  if(LIDE&&LIDE.grp.visible)LIDE.tick(dt,SH.mode||PT.on||!groups.shadows.on?0:den,cam.position,!PT.on&&LIDE.stred.distanceToSquared(cam.position)<3600,PT.sunAlt<-.07);
   PAPR.stiny();PAPR.tick(groups.paprsky.on&&groups.shadows.on&&ted&&!PT.on&&QL.i<3?.017*(1+.6*(1-THREE.MathUtils.smoothstep(SUNV.y,.15,.6)))*den*(1-THREE.MathUtils.smoothstep(h,30,55)):0);
   CAST.grp.visible=groups.castice.on&&!PT.on&&ted&&h<40;
   {intStav();const v=INT.uvnitr(cam.position)&&INT.obj.visible;NOC.uni.uVni.value=v?1:0;INT.zevnitr(v);}INT.pokoj.setRGB(1.02,1,.95).multiplyScalar(den);if(groups.svetla.on)INT.pokoj.r+=.34*(1-den),INT.pokoj.g+=.27*(1-den),INT.pokoj.b+=.19*(1-den);
   {const st=PT.sunAlt*180/Math.PI,n=groups.svetla.on&&!PT.on&&ted?1-THREE.MathUtils.smoothstep(st,-5,1.5):0;NOC.grp.visible=groups.svetla.on&&!PT.on&&cam.position.lengthSq()<48400;NOC.nebo.visible=!PT.on&&st<2;
     NOC.tick(KLID?0:dt,{n,cam,hlb:n>.004?PAPR.hloubka():null,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),hod:+hIn.value,mes:new Date(dIn.value).getMonth()+1,stup:st,mv:MESV,sv:PT.sunDir,amb:AMB,mb:st<0&&groups.shadows.on?FX.c.copy(sun.color).multiplyScalar(sun.intensity/Math.PI):FX.c.setRGB(0,0,0),zap:groups.castice.on&&ted});}
   if(CAST.grp.visible)CAST.tick(dt,{cam,slunce:SUNV,barvaS:FX.c.copy(sun.color).multiplyScalar(sun.intensity),vitr:v,smer:VITR.uni.uVsmer.value,mes:ZAH&&ZAH.mesic||new Date(dIn.value).getMonth()+1,den,vyska:h,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))});}
-renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(TRU&&TRU.grp.visible)TRU.tick(cam.position);farTick();if(CLOVEK)CLOVEK.visible=groups.house.on!==false&&CLOVEK.position.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick();if(ODR&&!ODR.hotova){ODR.hotovo();ODR.hotova=true;}if(ODR)ODR.tick(groups.odrazy.on&&!SH.mode&&QL.i<2&&!FLY&&!INT.uvnitr(cam.position));if(SONDA&&!FLY)SONDA.tick(sondaNaAuta);FILM.tick(KLID?0:performance.now()%997/7,1-THREE.MathUtils.smoothstep(PT.sunAlt*57.3,-6,3));composer.render(); qlTick();}PRAV.tik();});
+renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(TRU&&TRU.grp.visible)TRU.tick(cam.position);farTick();if(LIDE)LIDE.grp.visible=groups.house.on!==false&&LIDE.stred.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(TRAVA2&&(TRAVA2.grp.visible=groups.near.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA2.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick();if(ODR&&!ODR.hotova){ODR.hotovo();ODR.hotova=true;}if(ODR)ODR.tick(groups.odrazy.on&&!SH.mode&&QL.i<2&&!FLY&&!INT.uvnitr(cam.position));if(SONDA&&!FLY)SONDA.tick(sondaNaAuta);FILM.tick(KLID?0:performance.now()%997/7,1-THREE.MathUtils.smoothstep(PT.sunAlt*57.3,-6,3));composer.render(); qlTick();}PRAV.tik();});
 resize();
 }
 </script>

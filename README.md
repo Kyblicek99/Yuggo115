@@ -35,13 +35,15 @@ a otevři http://localhost:8000.
 | `modely/truhliky.json` | rostliny v okenních truhlících a slunce na nich |
 | `modely/interier.glb` | interiér a sklep |
 | `modely/listi.webp`, `modely/kura.webp` | listí a kůra stromů podle druhů |
-| `modely/clovek.glb` | postava 175 cm s klidovou animací (z dat MakeHuman, licence CC0; pohyb mocap.cs.cmu.edu) |
+| `modely/clovek.glb`, `kluk.glb`, `holka.glb` | muž 175 cm, chlapec a holčička s animacemi (z dat MakeHuman, licence CC0; pohyb mocap.cs.cmu.edu) |
+| `modely/chuze.json`, `modely/trava_ulice.bin` | kudy postavy chodí; plochy 3D trávy v ulici |
 | `modely/zavlaha.json` | návrh závlahy |
 | `menu.js` | podmenu ikon, okna a stránkování |
 | `zavlaha.js` | zobrazení návrhu závlahy |
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: otevřené dveře, světlo uvnitř, pohledy |
 | `travnik.js` | 3D trávník |
+| `postavy.js` | postavy v zahradě: chůze, hra, vyhýbání a stíny |
 | `vitr.js` | vítr pro květiny, trávu a listí |
 | `efekty.js` | sluneční paprsky, pyl, padající listí a motýli |
 | `noc.js` | večerní světla, rozsvícená okna, oheň, hvězdy, měsíc a světlušky |

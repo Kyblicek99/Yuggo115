@@ -14,7 +14,7 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
   // zevnitř se stěny domu z veřejného modelu nekreslí, nahradí je stejné stěny ze souboru (materiály dup_*)
   I.zevnitr=on=>{if(on===I.byl)return;I.byl=on;uni.uVnN.value=on&&I.data.vnitrek?1:0;if(I.data)I.obj.children.forEach(m=>{if(m.material.name.startsWith('dup_'))m.visible=on;});};
   I.vOtvoru=(x,y,z)=>!!I.data&&I.otevreno&&I.data.otevrit.some(b=>x>b[0]&&x<b[3]&&y>b[1]&&y<b[4]&&z>b[2]&&z<b[5]);
-  I.uvnitr=p=>!!I.data&&I.box.containsPoint(p);
+  I.uvnitr=p=>!!I.data&&p.x>.05&&p.x<8.6&&p.y>-.6&&p.y<14.4&&p.z>(p.y>11.35?.42:-.42)&&p.z<8.86;   // jen mezi zdmi, balkon a zahrada u domu jsou venku (#170)
   I.odeber=()=>{if(!I.obj)return null;const o=I.obj;o.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();}});for(let i=lampy.length;i--;)if(lampy[i].vnitrni)lampy.splice(i,1);I.obj=I.data=null;uni.uOtN.value=uni.uVnN.value=0;I.byl=null;return o;};
   I.nacti=async buf=>{let g;try{g=await parse(buf);}catch(e){throw new Error('Tohle není 3D model, který umím otevřít.');}
     const x=g.scene.userData||{};if(!x.jug115_interier)throw new Error('V souboru není interiér tohoto domu.');

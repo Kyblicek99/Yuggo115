@@ -59,7 +59,10 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `oslun_rust.py` | slunce na trávníku a záhonech podle roku od výsadby |
 | `fotovoltaika.py` | rozmístění panelů na střeše, stín a výroba |
 | `stromy_textury.py` | listí a kůra stromů: `python3 scripts/stromy_textury.py ../modely` |
-| `clovek.py` | postava 175 cm z dat MakeHuman (CC0; data nejsou v repozitáři, stáhnou se z projektu a z npm balíčku `makehuman-data`; pohyb ze souborů `139_02.bvh` a `113_21.bvh` z github.com/una-dinosauria/cmu-mocap), pak `clovek_min.mjs` |
+| `clovek.py` | postavy v zahradě (`muz`, `kluk`, `holka`) z dat MakeHuman (CC0; data nejsou v repozitáři, stáhnou se z projektu a z npm balíčku `makehuman-data`; pohyb ze souborů `139_02`, `113_21`, `07_04`, `08_04`, `16_35`, `49_02` a `79_69` z github.com/una-dinosauria/cmu-mocap), pak `clovek_min.mjs` |
+| `chuze.py` | výšky povrchu a osa cesty pro postavy, spouští se po domu |
+| `trava_ulice.py` | plochy 3D trávy v ulici, spouští se po `build_v4.py` |
+| `../cislo115.json` | obrysy číslic 115 z písma Gelasio SemiBold (licence SIL OFL 1.1), vysazuje je `build_house_v6.py` |
 | `car_v4.py`, `parked_cars.py` | auta |
 | `fetch_i3s.py`, `build_buildings.py` | stažení budov z 3D modelu Brna |
 | `dsm_feat.py`, `dsm_rast.py` | komíny a vikýře z modelu povrchu |

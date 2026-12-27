@@ -71,3 +71,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Závlaha vychází ze změřeného tlaku a průtoku a z postřikovačů, které majitel vybral. Trávník nesmí mít suchá místa. Kapková hadice je kreslená jako jeden tah, podle kterého ji jde položit.
 - Grafika má být co nejvíc filmová: normálové mapy a mapy drsnosti, zastínění v koutech, měkké stíny, odrazy, prosvítání listů, paprsky a barevné ladění jako ve filmu. Každý efekt jde vypnout ve Vrstvách.
 - Zahrada a dům mají být vidět i večer: světla v oknech, na terase a podél cesty, oheň v ohništi, světlušky.
+- V zahradě se postavy pohybují: muž se pomalu prochází, dvě malé děti (kluk a holčička) si hrají na jednom trávníku a pak přeběhnou na druhý.
+- Číslo domu 115 je na cihle vedle vchodu, stejným písmem jako na načítací obrazovce.
+- Stříšky nad vchodem a garáží jsou oplechované shora i z boků až ke zdi. Pás mezi soklovými římsami má materiál říms.
+- 3D tráva je i na veřejné zeleni před domem.
+- Závěsy v oknech visí rovně, okna nesmí působit zaobleně.
