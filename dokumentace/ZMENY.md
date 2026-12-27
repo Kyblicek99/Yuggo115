@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.28 · 27. 12. 2026
+### Přidáno
+- Při pohledu zvenku je za okny skutečný interiér, ve dne i v noci (#199). Platí do 34 m od domu, na mobilu do 12 m.
+
+### Opraveno
+- Parkety ve 4. NP končí u rámu balkonových dveří (#198).
+- Odrazy v oknech nejsou zvlněné (#200).
+
 ## 1.0.27 · 27. 12. 2026
 ### Přidáno
 - Zrcadla v koupelnách a na WC ukazují skutečný odraz (#190). Jen na počítači.

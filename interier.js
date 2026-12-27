@@ -3,7 +3,7 @@
 try{indexedDB.deleteDatabase('jug115_soubory');}catch(e){}   // do verze 1.0.17 byl interiér soukromý soubor uložený v prohlížeči
 const cislo=a=>Array.isArray(a)&&a.every(Number.isFinite);
 
-export function vytvorInterier(THREE,{parse,uni,povrch,dvere,zrcadla}){
+export function vytvorInterier(THREE,{parse,uni,povrch,dvere,zrcadla,skrz}){
   const I={obj:null,data:null,box:new THREE.Box3()};
   // spočítané světlo domu (zdroje/interier/svetlo.py): x = den, y = lampy v místnostech bez oken, z = ostatní lampy; w = na jaké světlo je zvyklé oko (lx)
   const prazdna=()=>{const t=new THREE.Data3DTexture(new Uint8Array([90,128,128,128]),1,1,1);t.needsUpdate=true;return t;},S={uSv0:{value:prazdna()},uSv1:{value:prazdna()},uSv2:{value:prazdna()},uSvA:{value:new THREE.Vector3()},uSvR:{value:new THREE.Vector3(1,1,1)},uSvK:{value:.2},uSvG:{value:1},uSvP:{value:0},uMiN:{value:-1},uMiA:{value:Array.from({length:12},()=>new THREE.Vector3())},uMiB:{value:Array.from({length:12},()=>new THREE.Vector3())},uSvV:{value:new THREE.Vector4(1,1,0,230)}};I.svetlo=S;const SVIT=[];
@@ -17,16 +17,17 @@ export function vytvorInterier(THREE,{parse,uni,povrch,dvere,zrcadla}){
   I.nastavSvetlo=(den,vecer,oko,zisk)=>{S.uSvG.value=zisk;S.uSvV.value.set(den,vecer>=0?1:0,Math.max(0,vecer),oko);for(const [m,druh,b] of SVIT)m.emissiveIntensity=b*(druh==='s'?(vecer>=0?1:0):Math.max(0,vecer));};
   // uvnitř nesvítí obloha ze všech stran: místo ní je spočítané světlo, přímé slunce oknem zůstává.
   // Při pohledu zvenku se z interiéru kreslí jen místnosti za otevřenými dveřmi (uMi*), jinak by jeho stěny ležely přes fasádu (#175)
-  function svit(m,zrcadlo){m.onBeforeCompile=s=>{Object.assign(s.uniforms,S);s.vertexShader='varying vec3 vPw;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvPw=(modelMatrix*vec4(transformed,1.)).xyz;');
-    s.fragmentShader=`varying vec3 vPw;uniform highp sampler3D uSv0,uSv1,uSv2;uniform vec3 uSvA,uSvR;uniform float uSvK,uSvG,uSvP;uniform int uMiN;uniform vec3 uMiA[12],uMiB[12];uniform vec4 uSvV;
+  function svit(m,zrcadlo){m.onBeforeCompile=s=>{Object.assign(s.uniforms,S,{uSkN:uni.uSkN,uSkA:uni.uSkA,uSkB:uni.uSkB});s.vertexShader='varying vec3 vPw;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvPw=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader=skrz+`varying vec3 vPw;uniform highp sampler3D uSv0,uSv1,uSv2;uniform vec3 uSvA,uSvR;uniform float uSvK,uSvG,uSvP;uniform int uMiN;uniform vec3 uMiA[12],uMiB[12];uniform vec4 uSvV;
 float svE(highp sampler3D t,vec3 q,vec3 n){vec4 s=texture(t,q);float e=s.r*s.r;e*=e*20000.;return e*max(1.+2.*dot(s.gba*2.-1.,n),.06);}
-`+s.fragmentShader.replace('#include <opaque_fragment>',`if(uMiN>=0){bool vm=false;for(int i=0;i<12;i++)if(i<uMiN&&all(greaterThan(vPw,uMiA[i]))&&all(lessThan(vPw,uMiB[i])))vm=true;if(!vm)discard;}{vec3 gn=normalize(cross(dFdx(vPw),dFdy(vPw)));if(dot(gn,cameraPosition-vPw)<0.)gn=-gn;vec3 w=inverseTransformDirection(normal,viewMatrix);vec3 q=(vPw+gn*uSvK*1.25-uSvA)*uSvR;
+`+s.fragmentShader.replace('#include <opaque_fragment>',`if(uMiN>=0){bool vm=false;for(int i=0;i<12;i++)if(i<uMiN&&all(greaterThan(vPw,uMiA[i]))&&all(lessThan(vPw,uMiB[i])))vm=true;if(!vm&&!skrz(vPw))discard;}{vec3 gn=normalize(cross(dFdx(vPw),dFdy(vPw)));if(dot(gn,cameraPosition-vPw)<0.)gn=-gn;vec3 w=inverseTransformDirection(normal,viewMatrix);vec3 q=(vPw+gn*uSvK*1.25-uSvA)*uSvR;
 vec3 E=vec3(0.);if(uSvV.x>.002)E+=vec3(.97,.99,1.)*uSvV.x*svE(uSv0,q,w);if(uSvV.y>.002)E+=vec3(1.05,1.,.90)*uSvV.y*svE(uSv1,q,w);if(uSvV.z>.002)E+=vec3(1.16,.98,.74)*uSvV.z*svE(uSv2,q,w);
 float l=max(dot(E,vec3(.2126,.7152,.0722)),.01);float kj=uSvG/(l+uSvV.w);E*=kj;
-outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEmissiveRadiance+reflectedLight.indirectSpecular*mix(min(l*kj*${zrcadlo?'1.6':'.55'}+${zrcadlo?'.08':'0.'},1.),1.,uSvP)+diffuseColor.rgb*(1.-metalnessFactor*.92*uSvP)*E;}\n#include <opaque_fragment>`);};m.customProgramCacheKey=()=>'pokoj7'+(zrcadlo?1:0);}
+outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEmissiveRadiance+reflectedLight.indirectSpecular*mix(min(l*kj*${zrcadlo?'1.6':'.55'}+${zrcadlo?'.08':'0.'},1.),1.,uSvP)+diffuseColor.rgb*(1.-metalnessFactor*.92*uSvP)*E;}\n#include <opaque_fragment>`);};m.customProgramCacheKey=()=>'pokoj8'+(zrcadlo?1:0);}
   // zevnitř se stěny domu z veřejného modelu nekreslí, nahradí je stejné stěny ze souboru (materiály dup_*); zvenku to v místnosti za otevřenými dveřmi zařídí dvere.js
   // odrazy místnosti: okolí sejmuté z místa kamery (sonda) místo oblohy
   const LESK=[];I.sonda=t=>{for(const m of LESK){if(!m.envMap)m.needsUpdate=true;m.envMap=t;m.envMapIntensity=m.name==='int_sklo'?.5:1;}S.uSvP.value=1;};
+  let SK=[];I.okny=on=>{uni.uSkN.value=on?SK.length:0;};
   I.zevnitr=on=>{if(on===I.byl)return;I.byl=on;dvere.jeUvnitr(on);uni.uVnN.value=on&&I.data.vnitrek?1:0;};
   I.uvnitr=p=>!!I.data&&p.x>.05&&p.x<8.6&&p.y>-.6&&p.y<14.4&&p.z>(p.y>11.35?.42:-.42)&&p.z<(p.y>8.3?9.62:8.86);   // jen mezi zdmi, balkon a zahrada u domu jsou venku (#170)
   I.nacti=async buf=>{let g;try{g=await parse(buf);}catch(e){throw new Error('Tohle není 3D model, který umím otevřít.');}
@@ -42,5 +43,5 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
       if(/^d[vp]\d+~/.test(o.name)){DV.push(o);continue;}grp.add(o);}
     grp.name='interier';I.obj=grp;I.data=D;I.box.setFromObject(grp);I.box.expandByScalar(.05);
     dvere.interier(S);dvere.nacti(D.dvere,DV);grp.add(dvere.grp);
-    if(cislo(x.dole)&&x.dole.length===2)uni.uVnD.value.fromArray(x.dole);if(D.vnitrek){uni.uVnA.value.fromArray(D.vnitrek);uni.uVnB.value.fromArray(D.vnitrek,3);}I.byl=null;I.zevnitr(false);return grp;};
+    if(cislo(x.dole)&&x.dole.length===2)uni.uVnD.value.fromArray(x.dole);if(D.vnitrek){uni.uVnA.value.fromArray(D.vnitrek);uni.uVnB.value.fromArray(D.vnitrek,3);}if(cislo(x.balkon)&&x.balkon.length===3)uni.uVnC.value.fromArray(x.balkon);SK=(x.skrz||[]).filter(b=>cislo(b)&&b.length===6).slice(0,10);SK.forEach((b,i)=>{uni.uSkA.value[i].fromArray(b);uni.uSkB.value[i].fromArray(b,3);});I.byl=null;I.zevnitr(false);return grp;};
   return I;}

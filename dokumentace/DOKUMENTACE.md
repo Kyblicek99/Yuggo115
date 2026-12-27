@@ -140,6 +140,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 
 - Odrazy uvnitř (`vnitrOdrazy` v `index.html`): zrcadla kreslí druhá instance `vytvorOdrazy` s volbou `zrcadlo`, vždy jen nejbližší zrcadlo na stejném patře. Lesklé materiály dostanou jako okolí sondu 128 px sejmutou z místa kamery, nově po metru chůze nebo po změně světla (`INT.sonda`). Na mobilu ani jedno.
 - Hranice „kamera je uvnitř“ (`INT.uvnitr`) sahá od 3. NP až ke sklu (z 9,62), níž k 8,86.
+- Pohled zvenku okny (`INT.okny`, `uSk*`): do 34 m od domu (na mobilu do 12 m) se v kvádrech místností z extras `skrz` nekreslí vnitřek veřejného modelu, ale interiér. Kvádry začínají těsně za sklem, protože hned za ním má model domu černou desku. Dál od domu zůstávají naznačené místnosti z `noc.js`.
 - Parapety dělá `detaily.parapety` podle oken v modelu: uvnitř deska z masivu, venku `int_rimsa`.
 
 ## Kamera při chůzi

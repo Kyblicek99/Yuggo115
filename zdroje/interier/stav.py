@@ -115,7 +115,9 @@ def rampa(T):
     for q,mez in ((T[m],9222.),(T[~m],9999.)):                             # od 3. NP po líc oken, dál zase dům
         if len(q) and (q[:,:,2].max(1)>mez+.5).any(): g=trimesh.Trimesh(q.reshape(-1,3),np.arange(len(q)*3).reshape(-1,3),process=False);v,f,_=trimesh.intersections.slice_faces_plane(g.vertices,g.faces,[0,0,-1.],[0,0,mez]);q=v[f]
         o.append(q)
-    return np.concatenate(o)
+    T=np.concatenate(o);m=(T[:,:,1].min(1)>11390)&(T[:,:,0].min(1)>2300)&(T[:,:,2].min(1)<695)     # podlaha a stěny končí u rámu, dál je dlažba balkonu (#198)
+    if m.any(): g=trimesh.Trimesh(T[m].reshape(-1,3),np.arange(m.sum()*3).reshape(-1,3),process=False);v,f,_=trimesh.intersections.slice_faces_plane(g.vertices,g.faces,[0,0,1.],[0,0,695.]);T=np.concatenate([T[~m],v[f]])
+    return T
 for k in [k for k in B if k.startswith('dup_')]: B[k]=[rampa(np.concatenate(B[k]))]
 for k,L in B.items():
     T=np.concatenate(L+[np.zeros((0,3,3))])/1000.;a=area(T);T=T[a>1e-7];T[:,:,2]-=.30
@@ -137,7 +139,9 @@ for k,L in B.items():
     else: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(material=PBRMaterial(name=kn,baseColorFactor=[int(255*v) for v in c]+[45 if k=='int_sklo' else 255],roughnessFactor=r,metallicFactor=me,**(dict(alphaMode='BLEND') if k=='int_sklo' else {}))),process=False)
     cel+=len(m.faces);sc.add_geometry(m,node_name=k0,geom_name=k0)
 print('trojúhelníků',cel,{k:sum(map(len,v)) for k,v in B.items()},'vynecháno',drop)
-extra={'jug115_interier':1,'vnitrek':[.10,-.02,-.535,8.42,14.3,9.70],'dole':[8.3,8.92],'otevrit':[],'dvere':DVL,
+extra={'jug115_interier':1,'vnitrek':[.10,-.02,-.535,8.42,14.3,9.70],'dole':[8.3,8.92],'balkon':[11.39,2.3,.395],
+ # kvádry místností: při pohledu zvenku okny se v nich místo vnitřku veřejného modelu kreslí interiér (#199)
+ 'skrz':[[.10,-.02,-.545,2.25,12.40,8.56],[.10,12.3,0,2.25,12.7,8.5],[.10,12.6,.4,2.25,13.1,8.5],[.10,13.0,.8,2.25,13.5,8.5],[.10,13.4,1.2,2.25,13.68,8.5],[2.2,-.02,.02,8.42,2.15,8.595],[2.2,2.1,-.078,8.42,8.45,8.515],[2.2,8.4,-.545,8.42,11.3,9.645],[2.2,11.25,.455,8.42,13.68,9.645],[.10,8.4,8.4,2.25,13.68,9.645]],'otevrit':[],'dvere':DVL,
  'pohledy':[['Schodiště',[1.45,2.65,-.15],[1.0,1.35,1.9]],['Garáž',[6.7,1.63,.6],[6.5,1.2,7]],['Sklep',[3.1,1.63,7.7],[.8,1.1,5.6]],['1. NP',[4.75,4.03,5.6],[7.7,3.2,7.0]],['2. NP',[4.75,7.13,3.6],[7.8,6.5,7.6]],
   ['Obývací pokoj',[3.4,10.23,4.6],[7.4,9.2,1.0]],['Ložnice',[2.9,10.23,8.7],[5.3,9.2,6.9]],['Pracovna',[5.2,13.03,1.2],[7.9,12.2,3.5]],['Pokoj v podkroví',[3.1,13.03,5.5],[1.0,12.0,7.8]]],
  'svetla':[[6.6,2.0,1.7],[6.6,2.0,5.2],[6.6,2.0,7.6],[1.9,2.0,6.6],[3.0,2.0,3.2],[1.3,2.0,3.2],[6.2,5.1,1.9],[6.4,5.1,5.8],[2.0,5.1,6.8],[3.1,5.1,2.6],[6.2,8.2,1.9],[6.4,8.2,5.8],[2.0,8.2,6.8],[3.1,8.2,2.6],[6.4,10.9,1.2],[5.6,10.9,4.2],[3.3,10.9,3.6],[1.2,10.9,6.6],[4.6,10.9,7.6],[7.4,10.9,7.8],[1.2,13.7,2.0],[3.4,13.7,1.7],[6.6,13.7,1.9],[4.0,13.7,3.7],[2.0,13.7,6.4],[6.9,13.7,6.4]]}
