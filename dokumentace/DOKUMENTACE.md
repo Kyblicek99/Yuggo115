@@ -143,8 +143,16 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `zdroje/scripts/truhliky.py` spočítá slunce na třech oknech věže (8 bodů, krok 30 minut, stíní dům, zábradlí, sousedé i koruny) a napíše `modely/truhliky.json`. Spustit po změně domu nebo okolí.
 - Letničky jsou v `rostliny3d.js` (`L_`): místní osa +x míří ven přes hranu truhlíku. Kreslí je stejný kód jako záhony, od listopadu do dubna v truhlíku nejsou.
 
-## Mladé a dospělé stromy
-- Strom s polem `dosp` v `modely/stromy.json` má dvě podoby. `buildTrees` vyrobí obě, `dospele(true/false)` přepne viditelnost, údaje na kartě a výpočet slunce. Rozměry se zadávají v `trees_real.py`.
+## Růst stromů
+- Strom s polem `rust` v `modely/stromy.json` má odhad výšky, šířky a nasazení koruny pro roky 0, 5, 10 a 20. Pole `faze` drží tvar za 8 a 20 let. `rustNa(rok)` ukáže nejbližší tvar a natáhne ho na rozměry daného roku, přepíše údaje na kartě a slunce v zahradě. Rozměry se zadávají v `trees_real.py`.
+- Slunce v zahradě pro jednotlivé roky počítá `zdroje/scripts/oslun_rust.py` do `modely/oslun_zahrady.json` (verze 6), prohlížeč mezi roky dopočítává.
+
+## Fotovoltaika
+- `zdroje/scripts/fotovoltaika.py` rozmístí panely na střechu, spočítá stín a výrobu a napíše `modely/fotovoltaika.json`. Sluneční data jsou v `zdroje/slunce_brno.json` (NASA POWER, dlouhodobý průměr). Spustit po změně střechy nebo okolních výšek.
+- Panely kreslí `fotovoltaika.js`, v modelu domu nejsou.
+
+## Pravítko
+- `pravitko.js` kreslí do SVG nad scénou. Bod se do 11 px přichytí k vrcholu trojúhelníku, na který se kliklo. Výšky jsou v m n. m. (0,00 domu = 242,00).
 
 ## Postava
 - `modely/clovek.glb`, 175 cm. Není to podoba konkrétního člověka. Tělo, kostra, oblečení, vlasy a kůže jsou z projektu MakeHuman (CC0), postoj a barvy upravuje `zdroje/scripts/clovek.py`, zmenšuje `nastroje/clovek_min.mjs`.
@@ -202,5 +210,5 @@ Postup zapracování:
 1. Druh ověřit v odborném zdroji a dohledat navazující údaje: latinský název, obvyklá výška a šířka, tvar koruny, olistění, barva a doba květu. Co majitel zadal, má přednost. Dohledané údaje se v kartě neuvádějí jako změřené.
 2. Strom: upravit `zdroje/scripts/trees_real.py` (druh, výška, šířka, tvar koruny), v `index.html` případně `LATIN`, `SPNAME` a vzhled listí, a sestavit nové `modely/stromy.json`. Zkontrolovat, že ostatním stromům zůstal stejný `seed`.
 3. Záhon, truhlík, živý plot: upravit výsadbu v `build_house_v6.py` nebo `build_v4.py`, znovu sestavit dlaždice a zapsat údaje do `rostliny.json` pod klíčem `k` (`k`, `kind`, `p`, `n`, `lat`, `h`, `w`, `note`).
-4. Když se změní strom, který stíní zahradu, přepočítat `modely/oslun_zahrady.json` a texty v okně Slunce na zahradě. Verze 5 souboru má výchozí stav s čerstvě zasazenou břízou a třešní a na konci šest měsíců s dorostlými stromy (`zdroje/scripts/oslun_vysadba.py`).
+4. Když se změní strom, který stíní zahradu, přepočítat `modely/oslun_zahrady.json` a texty v okně Slunce na zahradě. Počítá ho `zdroje/scripts/oslun_rust.py`.
 5. Hlášení v `hlaseni.json` označit `stav: opraveno` s odpovědí. Tím doplnění zmizí z prohlížeče majitele a karta ukazuje údaje z modelu.

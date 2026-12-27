@@ -368,21 +368,32 @@ for A, B in _seg:
     extra.append(("corten", trimesh.convex.convex_hull(np.array(Q)))); _nob += 1
 print("edging lawn/bed", _nob, "segments", round(sum(float(np.hypot(*(np.array(a) - b))) for a, b in _seg), 1), "m")
 # timber crossing: larch boards across the path so that one can walk from lawn to lawn (#137)
-from shapely.geometry import Polygon as _Pg, box as _bx
+from shapely.geometry import Polygon as _Pg, Point as _Pt, box as _bx
 from shapely.ops import unary_union as _uu
 from shapely import affinity as _af
-MUSTEK = _Pg([(5.70, 21.60), (4.42, 24.05), (3.12, 22.60), (4.05, 20.80)])            # model z = scene z + 0.30; long sides reach over both edges of the path
+# the owner wants a plain rectangle (#160): both ends square to the path and parallel, 13 equal boards; the axis is fitted to the edges of the path
+MUST_L, MUST_N, MUST_S = 1.50, 13, np.array([4.41, 22.045])                               # board length = width of the path, number of boards, middle (model z = scene z + 0.30)
 _dl = (_mz == "dlazba") & (_nz[:, 1] > .7) & (np.abs(_cz[:, 2] - 22.3) < 4); _pth = _uu([_Pg(t[:, [0, 2]]).buffer(.002) for t in _Tz[_dl]]).buffer(-.002)
-_reg = MUSTEK.intersection(_pth); _pp = _Tz[_dl].reshape(-1, 3); _pp = _pp[np.hypot(_pp[:, 0] - 4.3, _pp[:, 2] - 22.3) < 2.5]
+_pp = _Tz[_dl].reshape(-1, 3); _pp = _pp[np.hypot(_pp[:, 0] - 4.3, _pp[:, 2] - 22.3) < 2.5]
 _co = np.linalg.lstsq(np.column_stack([_pp[:, 0], _pp[:, 2], np.ones(len(_pp))]), _pp[:, 1], rcond=None)[0]
-MUST_UH = float(np.arctan2(22.82 - 21.70, 5.06 - 3.58)); _r0 = _af.rotate(_reg, -np.degrees(MUST_UH), origin=(4.3, 22.3)); _u0, _v0, _u1, _v1 = _r0.bounds; _nb = 0
+from shapely.geometry import LineString as _Ls
+_ax = np.array([.518, -.8553]); _hl = (MUST_N * .146 - .006) / 2
+for _ in range(4):                                                                       # axis and middle of the path between both ends
+    _nn = np.array([-_ax[1], _ax[0]]); _q = []
+    for _s in np.linspace(-_hl, _hl, 15):
+        _o = MUST_S + _ax * _s; _l = _pth.intersection(_Ls([_o - _nn * 1.2, _o + _nn * 1.2])); _e = np.concatenate([(np.array(g.coords) - _o) @ _nn for g in getattr(_l, "geoms", [_l])]); _q.append((_s, _e.min(), _e.max()))
+    _q = np.array(_q); _k = np.polyfit(_q[:, 0], _q[:, 1:].mean(1), 1); MUST_S = MUST_S + _nn * _k[1]; _ax = _ax + _nn * _k[0]; _ax /= np.linalg.norm(_ax)
+print("crossing: path width", (_q[:, 2] - _q[:, 1]).round(3).min(), (_q[:, 2] - _q[:, 1]).round(3).max(), "edge off by max", round(float(np.abs(np.abs(_q[:, 1:]) - MUST_L / 2).max()), 3), "m")
+MUST_UH = float(np.arctan2(_nn[1], _nn[0])); _nb = 0
+_c0 = _af.rotate(_Pt(*MUST_S), -np.degrees(MUST_UH), origin=(4.3, 22.3)); _r0 = _bx(_c0.x - MUST_L / 2, _c0.y - _hl, _c0.x + MUST_L / 2, _c0.y + _hl); _u0, _v0, _u1, _v1 = _r0.bounds
+_reg = _af.rotate(_r0, np.degrees(MUST_UH), origin=(4.3, 22.3))
 def _deska(g, y0, y1, name):
     for q in getattr(g, "geoms", [g]):
         if q.area < .002: continue
         b = trimesh.creation.extrude_polygon(q, 1.); v = b.vertices.copy(); x, z = v[:, 0], v[:, 1]
         b = trimesh.Trimesh(np.column_stack([x, _co[0] * x + _co[1] * z + _co[2] + np.where(v[:, 2] > .5, y1, y0), z]), b.faces[:, ::-1], process=False); extra.append((name, b))
 _deska(_reg, -.03, .003, "mustek_podklad")
-for _k, _v in enumerate(np.arange(_v0, _v1, .146)):
+for _k, _v in enumerate(_v0 + .146 * np.arange(MUST_N)):
     _deska(_af.rotate(_r0.intersection(_bx(_u0 - 1, _v, _u1 + 1, min(_v + .140, _v1))), np.degrees(MUST_UH), origin=(4.3, 22.3)), -.01, .013, "drevo_mustek"); _nb += 1
 print("timber crossing", round(_reg.area, 2), "m2", _nb, "boards")
 # perennial beds (owner: the raised edges of the garden are perennial beds): low clumps on mulch
@@ -398,6 +409,14 @@ def _blade(base, h, w, lean, rng):                      # tapered, bent grass bl
 # perennial beds: plants are placed by scripts/zahony.py and drawn by the viewer (rostliny3d.js), the model holds only the mulch
 # fire pit already in the model; hoggin circle around it comes from the garden surface classes
 # balcony deck in front of the mansard doors was missing: one could look through the house (#9, #10)
+# brick pillar under the outer north corner of the garden balcony (#158): two bricks side by side, the next course turned by 90 degrees
+_PX, _PZ, _rs = 4.63, 9.64 + .30, np.random.default_rng(158)                              # 29 x 29 cm, 12 courses of 75 mm up to the slab at 2.20
+extra.append(("ostatni", box(_PX + .012, _PX + .278, 1.10, 2.20, _PZ + .012, _PZ + .278)))    # mortar
+extra.append(("rimsa", box(_PX - .03, _PX + .32, 1.05, 1.30, _PZ - .03, _PZ + .32)))         # footing
+for _k in range(12):
+    for _j in (0, 1):
+        _y, _o = 1.31 + _k * .075, _j * .15
+        extra.append((f"cihla_kus{_rs.integers(4)}", box(*((_PX, _PX + .29) if _k % 2 else (_PX + _o, _PX + _o + .14)), _y, _y + .065, *((_PZ + _o, _PZ + _o + .14) if _k % 2 else (_PZ, _PZ + .29)))))
 extra.append(("dlazba_balkon", box(2.66, 8.76, 11.30, 11.385, -0.52, 0.71)))
 extra.append(("dlazba_balkon", box(2.44, 8.57, 11.36, 11.402, -0.29, 0.355)))      # the slab of the model is 1.5 cm higher and showed as a white patch
 # verge flashing: sheet-metal strip along the mansard edge on the 113-side gable (#12)
@@ -609,6 +628,7 @@ for name, parts in buckets.items():
         mesh.visual = TextureVisuals(uv=UV, material=mat)
     if name != "spz":                                   # house to the street line: facade with 20 cm ETICS on the KN line
         vv = mesh.vertices.copy(); vv[:, 2] = house_dz(vv[:, 2]); mesh.vertices = vv
+    if name in ("solar", "solar_ram"): continue          # panels are drawn by fotovoltaika.js, three variants (#159)
     sc.add_geometry(mesh, node_name=name, geom_name=name); stats[name] = len(mesh.faces)
 res_car, _, _ = car_v3.build_world(CAR_WHEELS)           # procedural Superb B9 L&K (garage car is behind the closed door: omitted)
 for name, Vc, Nc in res_car:

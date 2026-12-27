@@ -60,13 +60,14 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Květiny, stromy a objekty typu lavička má jít posunout přímo v prohlížeči.
 - Bříza himálajská je vícekmenná. Bříza a třešeň se teprve budou sázet: v modelu jsou malé a skoro nestíní, záhony kolem nich počítají se sluncem.
 - Obrubník mezi trávníkem a záhony je stejně vysoký jako u chodníku.
-- Přes chodník vede dřevěný přechod mezi trávníky.
-- Pod balkonem nejsou sloupy. Pod balkonem, nad garáží a nad vchodem jsou polokulová světla, v cihlové zdi u cesty ze sklepa zapuštěná.
+- Přes chodník vede dřevěný přechod mezi trávníky. Okraje jsou kolmo k chodníku a navzájem rovnoběžné, prkna stejně dlouhá, aby se snadno vyrobil.
+- Balkon podpírá jeden cihlový sloup, dvě cihly vedle sebe. Pod balkonem, nad garáží a nad vchodem jsou polokulová světla, v cihlové zdi u cesty ze sklepa zapuštěná.
 - Zadní hranice pozemku je šikmá.
 - Zábradlí balkonu ve 4. NP je beze změny z původního modelu, nezjednodušuje se.
 - Oplechování má stojaté falce i na vodorovných okrajích střechy a falce jsou celé z plechu.
 - Truhlíky na věži: rostliny podle spočítaného slunce, modelované podrobně jako trvalky.
-- Mezi mladou a dospělou břízou a třešní jde přepínat.
+- Růst stromů jde přehrát po letech. Stromy k výsadbě: tři břízy, třešeň, švestka a muchovník Lamarckův. Dvě břízy u severního plotu se koupí vyšší, s tenkým kmenem a malou korunou.
+- Fotografie a vizualizace interiéru se nikam veřejně nedávají, do modelu jdou jen vlastní textury a tvary podle nich.
 - Závlaha vychází ze změřeného tlaku a průtoku a z postřikovačů, které majitel vybral. Trávník nesmí mít suchá místa. Kapková hadice je kreslená jako jeden tah, podle kterého ji jde položit.
 - Grafika má být co nejvíc filmová: normálové mapy a mapy drsnosti, zastínění v koutech, měkké stíny, odrazy, prosvítání listů, paprsky a barevné ladění jako ve filmu. Každý efekt jde vypnout ve Vrstvách.
 - Zahrada a dům mají být vidět i večer: světla v oknech, na terase a podél cesty, oheň v ohništi, světlušky.

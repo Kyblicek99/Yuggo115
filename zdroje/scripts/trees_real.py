@@ -52,12 +52,26 @@ t = _near(9.35, -4.15); t.update(x=8.82, y=1.355, z=-4.8)                       
 items.append(dict(x=15.1, y=1.65, z=26.77, h=4.2, r=1.6, cb=0.3, druh="tis červený (podle tebe)", zdroj="hlášení", sp_fix="jehlican"))   # #84
 for (bx, by, bz) in ((0.72, 1.50, 16.05), (0.72, 1.59, 19.09)):                      # #92, #93: two birches by the north fence
     items.append(dict(x=bx, y=by, z=bz, h=7.0, r=2.0, cb=1.3, druh="bříza (podle tebe, u severního plotu)", zdroj="hlášení", sp_fix="briza"))
-# the young birch and cherry also get their grown-up shape, the viewer switches between them (#153)
-for (x, z, kw) in ((7.58, 19.42, dict(h=8.0, r=2.6, cb=1.2, druh="bříza himálajská, vícekmenná (dospělá)")), (7.03, 28.8, dict(h=6.0, r=2.8, cb=1.6, druh="třešeň (dospělá)"))):
-    k = next(i for i, u in enumerate(items) if u is _near(x, z)); items.append({**{a: b for a, b in items[k].items() if a != "km"}, **kw, "mlady": k})
+items.append(dict(x=4.75, y=1.31, z=10.81, h=2.2, r=.6, cb=.35, druh="muchovník Lamarckův, vícekmenný (k výsadbě)", zdroj="hlášení", sp_fix="listnac", km=.02))      # #157
+# trees the owner is going to buy: size when planted and the likely growth over the years (#153, #155-#157). Estimates for a town garden, no measurements;
+# the viewer scales the nearest of the three shapes (planted, 8 and 20 years) to the height and spread of the chosen year.
+ROKY = (0, 5, 10, 20)
+RUST = [((7.58, 19.42), "bříza himálajská, vícekmenná", .034, (3.4, 5.0, 6.6, 9.0), (.85, 1.5, 2.1, 2.9), (.55, .8, 1.0, 1.3)),
+        ((.72, 16.05), "bříza bělokorá", .024, (5.0, 7.0, 9.0, 12.5), (.75, 1.4, 2.0, 2.9), (1.9, 2.1, 2.3, 2.6)),              # bought tall: slim stem, girth about 14 cm, small crown
+        ((.72, 19.09), "bříza bělokorá", .023, (4.8, 6.7, 8.7, 12.0), (.7, 1.35, 1.95, 2.8), (1.8, 2.0, 2.2, 2.5)),
+        ((7.03, 28.8), "třešeň", .034, (3.0, 4.2, 5.4, 6.8), (.7, 1.5, 2.2, 3.1), (1.15, 1.3, 1.5, 1.7)),
+        ((1.12, 35.25), "švestka", .028, (2.6, 3.6, 4.5, 5.4), (.6, 1.3, 1.9, 2.5), (1.0, 1.1, 1.3, 1.5)),
+        ((4.75, 10.81), "muchovník Lamarckův, vícekmenný", .02, (2.2, 3.1, 4.0, 5.0), (.6, .95, 1.2, 1.4), (.35, .5, .7, 1.0))]     # kept narrow by pruning: 1.9 m to the wall, 0.8 m to the balcony
+for (x, z), druh, km, H, R, CB in RUST:
+    t = _near(x, z); k = next(i for i, u in enumerate(items) if u is t); at = lambda A, y: round(float(np.interp(y, ROKY, A)), 2)
+    t.update(h=H[0], r=R[0], cb=CB[0], km=km, druh=druh + " (k výsadbě)", rust=dict(r=ROKY, h=H, w=R, cb=CB, d=druh))
+    for y in (8, 20): items.append({**{a: b for a, b in t.items() if a not in ("km", "rust")}, "h": at(H, y), "r": at(R, y), "cb": at(CB, y), "faze": (k, y), "druh": druh})
+# grown trees of the garden only keep growing slowly
+for (x, z), H, R in (((7.12, 47.56), (11.5, 12.1, 12.6, 13.5), (6.0, 6.3, 6.6, 7.0)), ((.18, 22.07), (9.33, 10.2, 11.0, 12.2), (2.59, 2.8, 3.0, 3.3))):
+    t = _near(x, z); t["rust"] = dict(r=ROKY, h=H, w=R, cb=[t["cb"]] * 4, d=t["druh"])
 out = []; meshes = []
 for i, t in enumerate(items):
-    rnd = np.random.default_rng(1000 + t.get("mlady", i))
+    rnd = np.random.default_rng(1000 + (t["faze"][0] if "faze" in t else i))
     sp = t.get("sp_fix") or ("orech" if t["druh"].startswith("ořech") else species(t, rnd))
     h, r = float(t["h"]), float(t["r"])
     if "cb" in t: cb = t["cb"]
@@ -100,9 +114,9 @@ for i, t in enumerate(items):
             for _ in range(2):
                 e = np.array(c[:3]) + rnd.normal(0, 0.45, 3) * c[3]
                 br.append([*b, r0 * 0.3, *e, 0.02])
-    out.append(dict(x=t["x"], y=t["y"], z=t["z"], h=h, r=r, cb=round(cb, 2), sp=sp, druh=t["druh"], zdroj=t["zdroj"], seed=1000 + i, **({"km": t["km"]} if "km" in t else {}),
+    out.append(dict(x=t["x"], y=t["y"], z=t["z"], h=h, r=r, cb=round(cb, 2), sp=sp, druh=t["druh"], zdroj=t["zdroj"], seed=1000 + i, **{a: t[a] for a in ("km", "rust") if a in t},
                     cl=[[round(float(v), 2) for v in c] for c in clumps], br=[[round(float(v), 2) for v in b] for b in br]))
-    if "mlady" in t: q = out.pop(); out[t["mlady"]]["dosp"] = {a: q[a] for a in ("h", "r", "cb", "druh", "cl", "br")}; continue
+    if "faze" in t: q = out.pop(); k, y = t["faze"]; out[k].setdefault("faze", []).append(dict(rok=y, **{a: q[a] for a in ("h", "r", "cb", "cl", "br")})); continue
     # SolidWorks massing (metres -> later mm)
     parts = []
     for b in br:

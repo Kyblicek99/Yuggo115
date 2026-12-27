@@ -55,7 +55,9 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `geodata.py` | zmenší stažená otevřená data do `geodata/` |
 | `zahony.py` | rozmístění trvalkových záhonů (potřebuje plány majitele, v repozitáři nejsou) |
 | `zahony_prekazky.py` | rozestoupí rostliny kolem kládové lavičky, spouští se po `zahony.py` |
-| `trees_real.py` | stromy do 150 m |
+| `trees_real.py` | stromy do 150 m, růst stromů po letech |
+| `oslun_rust.py` | slunce na trávníku a záhonech podle roku od výsadby |
+| `fotovoltaika.py` | rozmístění panelů na střeše, stín a výroba |
 | `stromy_textury.py` | listí a kůra stromů: `python3 scripts/stromy_textury.py ../modely` |
 | `clovek.py` | postava 175 cm z dat MakeHuman (CC0; data nejsou v repozitáři, stáhnou se z projektu a z npm balíčku `makehuman-data`; pohyb ze souborů `139_02.bvh` a `113_21.bvh` z github.com/una-dinosauria/cmu-mocap), pak `clovek_min.mjs` |
 | `car_v4.py`, `parked_cars.py` | auta |

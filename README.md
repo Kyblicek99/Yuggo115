@@ -81,8 +81,14 @@ Při chůzi jsou vrata a dveře otevřené: jde projít z ulice garáží na zah
 ## Trávník a závlaha
 Kliknutím na trávník se ukáže jeho plocha, druh směsi, kolik má slunce a návrh závlahy. Celý návrh zapne ikona kapky v nabídce zahrady: postřikovače s výsečemi, kapkové hadice jako souvislé tahy se směrem, potrubí a množství vody barvou. Čísla a délky jsou v [ZAVLAHA.md](dokumentace/ZAVLAHA.md), plán k vytištění v [PDF](dokumentace/zavlaha-plan.pdf).
 
-## Mladé a dospělé stromy
-Ikona Dospělé stromy v nabídce zahrady přepne břízu himálajskou a třešeň mezi čerstvě zasazenou a dospělou podobou. Změní se i stíny a výpočet slunce pro rostliny.
+## Růst stromů
+Ikona stromu v nabídce zahrady otevře posuvník 0 až 20 let od výsadby. Porostou tři břízy, třešeň, švestka, muchovník a ořech, změní se i stíny a výpočet slunce pro rostliny. Výšky jsou odhad.
+
+## Pravítko
+Je v nabídce Pohledy, při chůzi u panáčka a na klávese M. Dvě kliknutí změří vzdálenost, vodorovnou vzdálenost, převýšení a sklon. Bod se přichytí k blízkému rohu.
+
+## Fotovoltaika
+Ikona panelu v nabídce Pohledy ukáže návrh ve třech variantách: počet panelů, výkon v kWp a výrobu po měsících. Vybraná varianta se nakreslí na střechu. Výroba je odhad asi ±10 %.
 
 ## Chůze
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.

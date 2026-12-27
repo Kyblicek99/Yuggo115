@@ -2,6 +2,18 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.20 · 27. 12. 2026
+### Přidáno
+- Růst stromů: posuvník 0 až 20 let od výsadby v nabídce zahrady, i s přehráním. Mění velikost stromů, stíny i slunce pro rostliny.
+- Muchovník Lamarckův u domu, dvě vyšší břízy u severního plotu a mladá švestka.
+- Návrh fotovoltaiky ve třech variantách: počet panelů, výkon, výroba po měsících. Vybraná varianta je na střeše.
+- Pravítko: vzdálenost dvou bodů, vodorovná vzdálenost, převýšení a sklon. V nabídce Pohledy, při chůzi a na klávese M.
+- Cihlový sloup pod balkonem.
+
+### Změněno
+- Dřevěný přechod je obdélník ze stejně dlouhých prken, okraje jsou kolmo k chodníku.
+- Přepínač dospělých stromů nahradil posuvník růstu.
+
 ## 1.0.19 · 27. 12. 2026
 ### Přidáno
 - Obloha s mraky ve vysokém rozsahu jasu. Mraky mají objem, mění barvu podle slunce a svítí i na scénu.

@@ -14,11 +14,9 @@ Vnitřek domu i sklep jsou součástí webu. Zbývá:
 ## Další v pořadí
 | Funkce | Co přinese | Náročnost |
 |---|---|---|
-| Růst zahrady | přepínač mladé a dospělé stromy už je, zbývá posuvník „za 1, 5, 10, 20 let“: jak doroste bříza a třešeň, kolik slunce ubude a které záhony to pozná | střední |
 | Roční období | jaro s cibulovinami, podzimní barvy, zima se sněhem a holými stromy | střední |
 | Barvy a materiály fasády | přepínání omítky, cihly a plechu přímo v prohlížeči, porovnání dvou verzí vedle sebe | střední |
 | Před a po nástavbě | posuvník přes obrazovku mezi dnešním domem a nástavbou ze stejného místa | malá |
-| Měření | klepnout na dva body: vzdálenost, výškový rozdíl, plocha | malá |
 | Přehrání dne | slunce projde od východu do západu za pár vteřin, i jako video | malá |
 | Závlaha: ceny | počty a metry jsou hotové v [ZAVLAHA.md](ZAVLAHA.md), zbývá odhad ceny | malá |
 

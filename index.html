@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.19">
+<meta name="version" content="1.0.20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -155,6 +155,11 @@ aside select{appearance:none;-webkit-appearance:none;width:100%;min-height:42px;
 button.dal{width:100%;margin-top:10px;min-height:38px;font-size:14px;color:var(--acc)}
 #zahTab{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 6px}#zahTab button{min-height:0;height:36px;padding:0;border-radius:18px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}#zahTab button[aria-pressed=true]{background:#ffcc00;color:#1c1c1e}#zahNaz{min-height:36px}
 #zahMes{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:6px}#zahMes button{min-height:0;height:32px;padding:0;border-radius:16px;font-size:12px}
+#rustL{display:grid;gap:2px;margin-top:4px;font-size:13.5px}#rustL div{display:flex;gap:8px;justify-content:space-between;padding:3px 0}#rustL div+div{border-top:1px solid var(--line)}#rustL b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fvv{display:flex;gap:6px}.fvv button{flex:1;font-size:13px;padding:6px 4px;min-height:40px;line-height:1.15}.fvc{display:flex;gap:10px;margin:12px 0 8px}.fvc div{flex:1}.fvc b{display:block;font-size:22px;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}.fvc span{font-size:12px;color:var(--mute)}.fvg{display:flex;gap:2px;height:112px}.fvg div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:default}.fvg div::before{content:'';flex:1}.fvg i{display:block;width:72%;max-height:calc(100% - 18px);background:var(--acc);border-radius:4px 4px 0 0;flex:0 1 auto}.fvg div:not(.on) i{opacity:.82}.fvg span{font-size:10.5px;color:var(--mute);height:18px;line-height:18px;flex:none}.fvt{font-size:12.5px;min-height:36px;margin-top:6px}
+@media(max-height:470px){.fvg{height:64px}.fvc{margin:8px 0 2px}.fvt{min-height:0;margin-top:2px}}
+#pravitko{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}#pravitko line{stroke-linecap:round}#pravitko .h{stroke:#ffcc00;stroke-width:3}#pravitko .hs{stroke:rgba(0,0,0,.45);stroke-width:5.500}#pravitko .v{stroke:#fff;stroke-width:1.800;stroke-dasharray:5 6}#pravitko .vs{stroke:rgba(0,0,0,.35);stroke-width:3.500}#pravitko circle{fill:#ffcc00;stroke:#1c1c1e;stroke-width:2}#pravitko rect{fill:#1c1c1e;fill-opacity:.9}#pravitko text{fill:#fff;font:600 13px -apple-system,system-ui,sans-serif;text-anchor:middle;font-variant-numeric:tabular-nums}#pravitko .m rect{fill-opacity:.6}#pravitko .m text{font-weight:500}body.meri canvas{cursor:crosshair}
+.prv p{margin:4px 0 8px}.prv dl{margin:6px 0;display:grid;gap:2px}.prv dl div{display:flex;justify-content:space-between;gap:18px}.prv dt{color:var(--mute)}.prv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}.prv .row button{flex:1;min-height:38px}
 #cards[data-k=nakup]{width:min(760px,calc(100vw - 90px))}#zahBuy{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:3px 16px;font-size:12.5px}#zahBuy>div{line-height:1.3;padding:2px 0 2px 36px;position:relative}#zahBuy b{position:absolute;left:0;font-variant-numeric:tabular-nums}#zahBuy i{opacity:.6;display:block;font-size:11.5px}
 @media(max-width:760px),(max-height:460px){#sub{left:8px;right:8px;padding:0;gap:8px}#sub .sr{flex-wrap:wrap;gap:6px 2px}#sub button{width:62px;height:auto;background:none!important;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;gap:3px;border-radius:12px;color:inherit}
 #sub button>svg,#sub .num{width:42px;height:42px;padding:10px;border-radius:21px;background:var(--glass);box-shadow:0 4px 16px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px)}#sub .num{display:grid;place-items:center;padding:0}
@@ -260,13 +265,14 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 <button id="bugBtn" class="glass" type="button" aria-label="Hlášení chyb" title="Hlášení chyb – zobrazit nebo nahlásit chybu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 7.6a3.8 3.8 0 0 1 7.6 0"/><path d="M9.6 4.2 8.4 2.8M14.4 4.2l1.2-1.4"/><path d="M6.4 10.4c0-1.6 1.3-2.8 2.9-2.8h5.4c1.6 0 2.9 1.2 2.9 2.8v3.8a5.6 5.6 0 0 1-11.2 0z"/><path d="M12 7.6v12.2"/><path d="M6.4 12H3.6M20.4 12h-2.8M6.8 16.4l-2.6 1.4M17.2 16.4l2.6 1.4M6.6 9.2 4.4 7.6M17.4 9.2l2.2-1.6"/><circle cx="9.4" cy="12.4" r=".9" fill="currentColor" stroke="none"/><circle cx="14.6" cy="12.4" r=".9" fill="currentColor" stroke="none"/><circle cx="9.6" cy="16" r=".9" fill="currentColor" stroke="none"/><circle cx="14.4" cy="16" r=".9" fill="currentColor" stroke="none"/></svg></button>
 <button id="svBtn" class="glass" type="button" aria-label="Pohled chodce: klikni, nebo přetáhni panáčka na místo" title="Pohled chodce – klikni, nebo přetáhni panáčka na místo"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.2" cy="4" r="1.9" fill="currentColor" stroke="none"/><path d="M12.6 8.2 11 14.6"/><path d="M11 14.6l2.8 2.8.6 4.4"/><path d="M11 14.6 9.4 18l-2.6 3.4"/><path d="M12.6 8.2 9.2 10l-1.2 3.2"/><path d="M12.6 8.2l1.6 3 3 1.2"/></svg></button>
 <div id="wkMenu" role="toolbar" aria-label="Chůze"><div class="wkr" id="wkViews"></div><div class="wkr">
+<button type="button" class="glass" id="wkRul" aria-pressed="false" data-t="Pravítko" aria-label="Pravítko"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 16 16 3.500l4.500 4.500L8 20.500z"/><path d="m7 12.500 2 2M10 9.500l2.500 2.500M13 6.500l2 2"/></svg></button>
 <button type="button" class="glass" id="wkGear" data-t="Výška a objektiv" aria-label="Výška a objektiv"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.500h9M18.500 7.500H20M4 16.500h1.500M11 16.500h9"/><circle cx="15.700" cy="7.500" r="2.600"/><circle cx="8.300" cy="16.500" r="2.600"/></svg></button>
 <button type="button" class="glass" id="walkLock" data-t="Myš jako ve hře" aria-label="Myš jako ve hře"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.500" y="3" width="11" height="18" rx="5.500"/><path d="M12 6.800v3.400"/></svg></button>
 <button type="button" class="glass" id="walkExit" data-t="Ukončit chůzi" aria-label="Ukončit chůzi"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
 <div id="wkSet" class="glass" hidden>
 <label class="t"><span>Tvoje výška</span><span><input type="number" id="wkH" min="100" max="220" step="1" value="175"> cm</span></label>
 <label class="t"><span>Objektiv</span><select id="wkLens"><option value="24" selected>24 mm – široký</option><option value="28">28 mm – mobil</option><option value="35">35 mm</option><option value="50">50 mm – oko</option></select></label>
-<div class="mute keys">W A S D chůze · Shift běh · mezerník skok · + a − rychlost · kolečko objektiv · B hlášení chyby · Esc konec</div>
+<div class="mute keys">W A S D chůze · Shift běh · mezerník skok · + a − rychlost · kolečko objektiv · M pravítko · B hlášení chyby · Esc konec</div>
 </div>
 <button id="panelBtn" class="glass" type="button" aria-label="Nabídka" title="Nabídka" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.500h14M5 12h14M5 16.500h14"/></svg></button>
 <div id="menu" role="toolbar" aria-label="Nabídka"><button type="button" class="glass" data-m="pohled" data-t="Pohledy" aria-label="Pohledy" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.600-2.500h6.800L17 8.500h3a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 20 19.500H4A1.500 1.500 0 0 1 2.500 18v-8A1.500 1.500 0 0 1 4 8.500z"/><circle cx="12" cy="13.600" r="3.300"/></svg></button><button type="button" class="glass" data-m="slunce" data-t="Slunce a stíny" aria-label="Slunce a stíny" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/></svg></button><button type="button" class="glass" data-m="studie" data-t="Stín před a po nástavbě" aria-label="Stín před a po nástavbě" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19.500h18"/><path d="M5 19.500V11l4-3 4 3v8.500"/><path d="M5 11V6.500l4-3 4 3V11" stroke-dasharray="1.600 2.200"/><path d="M13 19.500 20.500 14"/></svg></button><button type="button" class="glass" data-m="zahrada" data-t="Slunce na zahradě" aria-label="Slunce na zahradě" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 14c0-4 2.600-6.500 7.500-6.500 0 4.500-2.600 6.900-7.500 6.500z"/><path d="M12 12C12 8.300 9.600 5.800 4.800 5.800c0 4.200 2.500 6.500 7.200 6.200z"/></svg></button><button type="button" class="glass" data-m="uvnitr" data-t="Uvnitř domu" aria-label="Uvnitř domu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V4.500h10V20M4 20h16"/><circle cx="14" cy="12.500" r=".7" fill="currentColor"/></svg></button><button type="button" class="glass" data-m="vrstvy" data-t="Vrstvy" aria-label="Vrstvy" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.500 8.500 4.500L12 12.500 3.500 8z"/><path d="m3.500 12 8.500 4.500 8.500-4.500"/><path d="m3.500 16 8.500 4.500 8.500-4.500"/></svg></button><button type="button" class="glass" data-m="info" data-t="O modelu" aria-label="O modelu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.800"/><path d="M12 11v5.200"/><circle cx="12" cy="7.900" r=".6" fill="currentColor"/></svg></button></div>
@@ -289,7 +295,7 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 </section></div>
 <div data-c="garSet" hidden><section id="garSec"><div class="mh"><h2>Slunce pro rostliny</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="row"><select id="garSc" aria-label="Stromy" style="flex:1">
-<option value="all">Dnes: bříza a třešeň čerstvě zasazené</option><option value="old">Až bříza a třešeň dorostou</option><option value="1">Dnes, bez ořechu</option><option value="0">Dnes, bez švestky</option><option value="2">Dnes, bez švestky a ořechu</option><option value="none">Bez stromů (jen domy, ploty, terén)</option></select></div>
+<option value="all">Stromy podle zvoleného roku</option><option value="1">Rok výsadby, bez ořechu</option><option value="0">Rok výsadby, bez švestky</option><option value="2">Rok výsadby, bez švestky a ořechu</option><option value="none">Bez stromů (jen domy, ploty, terén)</option></select></div>
 <div class="row" style="margin-top:8px"><select id="garPer" aria-label="Období" style="flex:1">
 <option value="s">Celá sezóna (duben–září)</option><option value="0">duben (stromy bez listí)</option><option value="1">květen</option><option value="2">červen</option><option value="3">červenec</option><option value="4">srpen</option><option value="5">září</option></select></div>
 <label class="t"><span>Skrýt koruny a trvalky</span><input type="checkbox" id="garHide" checked></label>
@@ -297,7 +303,7 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 <button type="button" data-okno="garTxt" class="dal">Které stromy stíní</button>
 </section></div>
 <div data-c="garTxt" hidden><section class="mute"><div class="mh"><h2>Co zahradě stíní</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="pg"><p><b>Bříza himálajská a třešeň</b> se teprve budou sázet, takže zatím skoro nestíní: trávník má průměrně 5,9 h slunce denně a v pořádku je 74 m². Až dorostou (třešeň asi 6 m, bříza 8 m), klesne průměr na 4,2 h a v pořádku zůstane jen 7 m².</p><p>Kolik hodin slunce denně by zahrada získala bez daného stromu (sečteno přes plochu, průměr sezóny):<br><b>ořech (konec zahrady)</b>: trávník +118, záhony +81<br><b>švestka (u severního plotu)</b>: trávník +3, záhony +62<br>jehličnan u č. 113: trávník +11, záhony +9<br>strom souseda za koncem zahrady: trávník +28<br>strom z tvého modelu u severního plotu: záhony +18<br>habry na kmínku u domu: záhony +11</p><p>Tkanina na jižním plotu: do 50 cm od plotu zbude asi 1,5 h slunce denně, do 1 m kolem 3 h. Záhon těsně u plotu je proto stinný i bez stromů.</p><p>Kolik hodin přímého slunce denně dostane každé místo zahrady ve vegetační sezóně. Počítá se po 20 minutách v polovině každého měsíce, se sousedními domy, ploty (jižní plot s pletivem a zelenou tkaninou do výšky asi 1,8 m propustí asi 12 % slunce), terénem, stromy (olistěná koruna propustí asi pětinu světla) a domem po nástavbě. Trávník: kde hrozí řídnutí a mech.</p><p>Trvalkové záhony: slunné, polostinné a stinné.</p></div>
+<div class="pg"><p><b>Nové stromy</b> (tři břízy, třešeň, švestka a muchovník) po výsadbě skoro nestíní: trávník má průměrně 6,0 h slunce denně a v pořádku je 76 m². Za 10 let klesne průměr na 5,0 h (46 m²), za 20 let na 4,3 h a v pořádku zůstane jen 5 m².</p><p>Kolik hodin slunce denně by zahrada získala bez daného stromu (sečteno přes plochu, průměr sezóny):<br><b>ořech (konec zahrady)</b>: trávník +127, záhony +65<br>jehličnan u č. 113: trávník +11, záhony +9<br>strom souseda za koncem zahrady: trávník +28<br>strom z tvého modelu u severního plotu: záhony +18<br>habry na kmínku u domu: záhony +11</p><p>Tkanina na jižním plotu: do 50 cm od plotu zbude asi 1,5 h slunce denně, do 1 m kolem 3 h. Záhon těsně u plotu je proto stinný i bez stromů.</p><p>Kolik hodin přímého slunce denně dostane každé místo zahrady ve vegetační sezóně. Počítá se po 20 minutách v polovině každého měsíce, se sousedními domy, ploty (jižní plot s pletivem a zelenou tkaninou do výšky asi 1,8 m propustí asi 12 % slunce), terénem, stromy (olistěná koruna propustí asi pětinu světla) a domem po nástavbě. Trávník: kde hrozí řídnutí a mech.</p><p>Trvalkové záhony: slunné, polostinné a stinné.</p></div>
 </section></div>
 <div data-c="zahony" hidden><section id="zahSec"><div class="mh"><h2>Trvalkové záhony</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div id="zahSum" class="mute"></div>
@@ -312,6 +318,17 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 <div data-c="zavTxt" hidden><section class="mute"><div class="mh"><h2>Návrh závlahy</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="pg" id="zavTxt"></div>
 </section></div>
+<div data-c="rustC" hidden><section><div class="mh"><h2>Růst stromů</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="row" style="align-items:center"><button type="button" id="rustHr" aria-label="Přehrát 20 let" style="flex:none;width:44px;padding:0"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M7 4.500v15l12-7.500z"/></svg></button><output id="rustT" for="rustV" class="big" style="font-size:19px">Rok výsadby</output></div>
+<input type="range" id="rustV" min="0" max="20" step="1" value="0" aria-label="Kolik let od výsadby">
+<div id="rustL"></div>
+<button type="button" data-okno="rustTxt" class="dal">Jak je růst odhadnutý</button>
+</section></div>
+<div data-c="rustTxt" hidden><section class="mute"><div class="mh"><h2>Odhad růstu</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="pg"><p>Výšky a šířky korun jsou odhad pro městskou zahradu, ne měření. Skutečný růst určí odrůda, půda, zálivka a řez.</p><p><b>Břízy u severního plotu</b> jsou zadané jako vzrostlé sazenice: asi 5 m, štíhlý kmen s obvodem kolem 14 cm a malá koruna. Za 20 let můžou mít přes 12 m.</p><p><b>Muchovník</b> má do zdi domu 1,9 m a k balkonu 0,8 m. Volně rostoucí by měl korunu 4 až 8 m, proto je počítaný s řezem na šířku pod 3 m.</p><p><b>Habry na kmínku</b> se tvarují, takže jejich velikost zůstává.</p><p>Podle zvoleného roku se mění i stíny a okno Slunce pro rostliny.</p></div></section></div>
+<div data-c="fvC" hidden><section><div class="mh"><h2>Fotovoltaika</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="fvK"></div><button type="button" data-okno="fvTxt" class="dal">Jak je to spočítané</button></section></div>
+<div data-c="fvTxt" hidden><section class="mute"><div class="mh"><h2>Výpočet fotovoltaiky</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="pg"><p>Panely 1762 × 1134 mm, 450 Wp. Roční výroba je odhad s přesností asi ±10 %.</p><p>Sluneční záření a teploty jsou dlouhodobé průměry NASA POWER pro okolí Brna (1 136 kWh/m² za rok na vodorovnou plochu). Na ztráty měniče, kabelů a špíny je odečteno 14 %, zvlášť je počítané přehřívání panelů a slabé světlo.</p><p>Stíny jsou z tohoto 3D modelu po půl hodině: okolní domy, komín, atika, stromy a řady panelů mezi sebou.</p><p><b>Řady na jih</b> dávají nejvíc z jednoho panelu a nechávají kolem krajů asi půl metru. <b>Východ a západ</b> vyrobí víc celkem a rovnoměrněji přes den, ale panely jsou 11 cm od světlíku a 23 cm od atiky, takže se k nim hůř dostane.</p><p>Než se objedná: únosnost střechy se zelení a zátěží, odstup od komína a požární odstupy, přístup ke světlíku, připojení u distributora. To model neověřuje.</p></div></section></div>
 <div data-c="vitrC" hidden><section><div class="mh"><h2>Síla větru</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <label for="silaV" class="mute"><output id="silaVt" for="silaV">mírný</output></label>
 <input type="range" id="silaV" min="0.2" max="2" step="0.1" value="0.8">
@@ -347,6 +364,8 @@ import {mekkeStiny,polostin,prosvit,vytvorPovrch,druhPovrchu,POVRCH,vytvorOblohu
 import {vytvorPaprsky,vytvorCastice} from './efekty.js';
 import {vytvorInterier} from './interier.js';
 import {vytvorNoc,mesicPos} from './noc.js';
+import {vytvorFV} from './fotovoltaika.js';
+import {vytvorPravitko} from './pravitko.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
@@ -466,7 +485,7 @@ document.getElementById('wkGear').addEventListener('click',()=>{wkSet.hidden=!wk
 const WK_CFG={h:175,mm:24};try{Object.assign(WK_CFG,JSON.parse(localStorage.getItem('jug115_chodec')||'{}'));}catch(e){}
 const EYE=()=>Math.max(0.9,WK_CFG.h/100-0.12);
 function walkFov(){if(!WALK)return;const hf=2*Math.atan(18/WK_CFG.mm);cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(hf/2)/Math.max(0.3,cam.aspect)));cam.updateProjectionMatrix();}
-let INT=null;window.__wf=()=>walkFov();let WALK=false;const WS={yaw:0,pitch:0,vel:new THREE.Vector3(),eye:0,ready:false,gy:null,air:false,fy:0,vy:0};
+let INT=null,FV=null;window.__wf=()=>walkFov();let WALK=false;const WS={yaw:0,pitch:0,vel:new THREE.Vector3(),eye:0,ready:false,gy:null,air:false,fy:0,vy:0};
 function walk(on,pos,dir){if(FLY){FLY=null;if(!on&&!WALK){cam.fov=50;cam.updateProjectionMatrix();ctl.enabled=true;}}
   if(on){WALK=true;if(cam.near!==0.12){cam.near=0.12;cam.updateProjectionMatrix();}ctl.enabled=false;if(pos)cam.position.copy(pos);
     if(dir){WS.yaw=Math.atan2(-dir.x,-dir.z);WS.pitch=Math.asin(Math.max(-0.99,Math.min(0.99,dir.y)));}
@@ -597,13 +616,17 @@ let LEAFTEX=null;const leafTex=()=>LEAFTEX||(LEAFTEX=leafAtlas());
 function barkTex(kind){const ok=BARKIMG.complete&&BARKIMG.naturalWidth,W=PHONE?256:512,H=W*2,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');if(ok)g.drawImage(BARKIMG,kind*BARKIMG.naturalWidth/8,0,BARKIMG.naturalWidth/8,BARKIMG.naturalHeight,0,0,W,H);else{g.fillStyle='#7a6e60';g.fillRect(0,0,W,H);}
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
 let TREES=[];
-// mladé stromy, které mají i dospělou podobu (t.dosp): obě se vyrobí, vidět je jedna (#153)
-const DOSP={on:false,L:[]};
-function dospele(on){DOSP.on=!!on;for(const d of DOSP.L){d.mlady.visible=!on;d.stary.visible=!!on;Object.assign(d.t,on?d.D:d.M);if(!on)d.t.km=d.km;else delete d.t.km;}try{localStorage.setItem('jug115_dospele',on?'1':'');}catch(e){}
-  if(garSc.value==='all'||garSc.value==='old'){garSc.value=on?'old':'all';if(GAR.on)garUpdate();}
+// růst stromů (#153, #155): t.rust = odhad výšky a koruny po letech, t.faze = tvar za 8 a 20 let. Vidět je tvar nejbližší zvolenému roku, natažený na jeho rozměry.
+const RUST={rok:0,L:[]},mezi=(X,Y,x)=>{let i=1;while(i<X.length-1&&x>X[i])i++;const k=Math.min(1,Math.max(0,(x-X[i-1])/(X[i]-X[i-1])));return Y[i-1]+(Y[i]-Y[i-1])*k;};
+const rostly=(t,y)=>({h:mezi(t.rust.r,t.rust.h,y),r:mezi(t.rust.r,t.rust.w,y),cb:mezi(t.rust.r,t.rust.cb,y)});
+function rustNa(y,konec=true){y=Math.max(0,Math.min(20,+y||0));RUST.rok=y;for(const d of RUST.L){const q=rostly(d.t,y);let f=d.F[0];for(const g of d.F)if(Math.abs(g.rok-y)<Math.abs(f.rok-y))f=g;
+    for(const g of d.F)if(g.lod){g.lod.visible=g===f;if(g===f){g.lod.scale.set(q.r/g.r,q.h/g.h,q.r/g.r);g.lod.updateMatrixWorld(true);}}
+    Object.assign(d.t,q);if(d.km)d.t.druh=y?d.t.rust.d:d.druh;if(d.km&&!y)d.t.km=d.km;else delete d.t.km;}
+  sh.needsUpdate=true;if(!konec)return;try{y?localStorage.setItem('jug115_rok',y):localStorage.removeItem('jug115_rok');}catch(e){}
   const p=document.getElementById('probe');if(!p.hidden&&PLCUR&&PLCUR.kind==='strom'){p.hidden=true;plantMark(null);}
-  bvhIdle();if(PT.on)PT.rebuild();sh.needsUpdate=true;}
-function buildTrees(trees){TREES=trees;const list=[...trees];trees.forEach((t,i)=>{if(!t.dosp)return;const {dosp,km,...z}=t;DOSP.L.push({t,i,j:list.length,km,M:{h:t.h,r:t.r,cb:t.cb,druh:t.druh},D:{h:dosp.h,r:dosp.r,cb:dosp.cb,druh:dosp.druh}});list.push({...z,...dosp});});
+  if(y&&+garSc.value>=0)garSc.value='all';if(GAR.on)garUpdate();if(PT.on)PT.rebuild();}
+function buildTrees(trees){TREES=trees;const list=[...trees],RI=new Map();trees.forEach((t,i)=>{if(!t.rust)return;const d={t,i,km:t.km,druh:t.druh,F:[{rok:0,h:t.h,r:t.r}]};RI.set(i,[d,d.F[0]]);
+    const {rust,faze,km,...z}=t;for(const q of faze||[]){const f={rok:q.rok,h:q.h,r:q.r};d.F.push(f);RI.set(list.length,[d,f]);list.push({...z,...q,druh:rust.d});}RUST.L.push(d);});
   // Procedural trees from the measured position, height, crown base and crown shape (clusters) of each tree:
   // trunk -> scaffold branches -> branches -> twigs (pipe model radii), leaves in clumps at the twig tips
   // (crowns get depth and gaps), species bark; conifers are built from whorls of drooping branches with sprays.
@@ -636,7 +659,7 @@ function buildTrees(trees){TREES=trees;const list=[...trees];trees.forEach((t,i)
     const sp=SP[t.sp]||SP.listnac, O=v3(t.x,t.y,t.z), vz=vzhled(t), buf=B[vz.k], pole=vz.l;VZ.push(vz);
     const hue=(rnd()-.5)*sp.v*2, ct=vz.ct||[1,1,1], base=[ct[0]*(1.04+hue*1.2),ct[1]*(1.04+hue*.4),ct[2]*(1.04-hue)];   // barvu nesou textury, tady jen odstín stromu
     const kt=vz.kt||[1,1,1],kj=.94+rnd()*.12,bk=[kt[0]*kj,kt[1]*kj*(.98+rnd()*.03),kt[2]*kj*(.96+rnd()*.05)];
-    const s=sp.s*Math.min(1.15,.62+t.r*.13)*(t.km?.5:1);
+    const s=sp.s*Math.min(1.15,.62+t.r*.13)*(t.km?.29:1);
     const rT=t.km||Math.min(0.45,0.03+0.010*t.h+0.018*t.r),HL=PHONE||Math.hypot(t.x-4.3,t.z-18)>45?1:2;   // HL = hladší kmeny u domu
                           // trunk radius at the base
     if(t.sp==='jehlican'){                                                   // conifer: straight leader + whorls
@@ -702,7 +725,7 @@ function buildTrees(trees){TREES=trees;const list=[...trees];trees.forEach((t,i)
       const E=cs.reduce((a,p)=>a.add(p),v3(0,0,0)).divideScalar(cs.length);
       let St=si===nS?ttop.clone():O.clone().lerp(ttop,0.55+0.45*rnd()).add(v3(0,(si%2)*0.15,0));
       if(stems){let bd=1e9;for(const pp of stems)for(let i=3;i<pp.length;i++){const d=pp[i].distanceToSquared(E);if(d<bd){bd=d;St=pp[i].clone();}}}
-      const dE=E.clone().sub(St),L=dE.length();if(L<0.2)continue;
+      const dE=E.clone().sub(St);let L=dE.length();if(L<(t.km?.04:.2)){if(!t.km)continue;dE.set(.03,.03,0);L=.04;}
       const End=St.clone().addScaledVector(dE,0.82),Mid=St.clone().addScaledVector(dE,0.45).add(v3(0,si===nS?0:L*0.12,0));
       const kv=t.km?.3:1,rS=Math.max(0.03*kv,rT*(t.km?.35:0.8)*Math.sqrt(cs.length/tot)),path=bez(St,Mid,End,6);
       polyTube(path,path.map((_,i)=>rS*(1-0.7*i/6)+0.01*kv),7,buf,bk);
@@ -713,7 +736,7 @@ function buildTrees(trees){TREES=trees;const list=[...trees];trees.forEach((t,i)
         for(let k=0;k<3;k++){const q=p.clone().add(v3((rnd()-.5)*1.1,(rnd()-.2)*0.8,(rnd()-.5)*1.1).multiplyScalar(rc));polyTube([p.clone(),q],[0.009*kv,0.004*kv],3,buf,bk);}
         // leaves: a clump of cards around the tip, darker inside the crown (self shading)
         const out=p.clone().sub(ctr);const od=Math.min(1,out.length()/Math.max(1,t.r));out.normalize();
-        const hf=(p.y-O.y-t.cb)/Math.max(1,t.h-t.cb),nc=t.km?4+Math.round(rnd()*4):PHONE?8+Math.round(rnd()*5):17+Math.round(rnd()*9),dl=vz.visi?1.5:.8;
+        const hf=(p.y-O.y-t.cb)/Math.max(1,t.h-t.cb),nc=t.km?(PHONE?8:15)+Math.round(rnd()*7):PHONE?8+Math.round(rnd()*5):17+Math.round(rnd()*9),dl=vz.visi?1.5:.8;
         for(let k=0;k<nc;k++){const u=rnd()*2-1,a=rnd()*6.28,q=Math.sqrt(1-u*u),rr=rc*Math.pow(rnd(),0.6);
           const lp=p.clone().add(v3(q*Math.cos(a)*rr,u*rr*dl-(vz.visi?rc*.5:0),q*Math.sin(a)*rr));
           const nn=out.clone().multiplyScalar(0.6).add(v3(q*Math.cos(a),u,q*Math.sin(a)).multiplyScalar(0.4));nn.y+=0.2;nn.normalize();
@@ -747,7 +770,7 @@ function buildTrees(trees){TREES=trees;const list=[...trees];trees.forEach((t,i)
     if(!off)return null;const g=geo(p,n,u,c,ix);g.userData.rz=rz;return g;}
   // one LOD per 25 m tile: detail up to 45 m from the camera, the far version beyond
   const grp=new THREE.Group(),leafMeshes=[],tiles=new Map();
-  list.forEach((t,i)=>{const d=DOSP.L.find(q=>q.i===i||q.j===i),k=d?(d.i===i?'mlady_':'dospely_')+d.t.sp:Math.floor(t.x/25)+'_'+Math.floor(t.z/25);if(!tiles.has(k))tiles.set(k,[]);tiles.get(k).push(i);});
+  list.forEach((t,i)=>{const k=RI.has(i)?'rust_'+i:Math.floor(t.x/25)+'_'+Math.floor(t.z/25);if(!tiles.has(k))tiles.set(k,[]);tiles.get(k).push(i);});
   for(const [k,trees] of tiles){let cx=0,cy=0,cz=0;for(const i of trees){cx+=list[i].x;cy+=list[i].y;cz+=list[i].z;}cx/=trees.length;cy/=trees.length;cz/=trees.length;
     const set=new Set(trees),lod=new THREE.LOD();let loLeaf=null;lod.name='stromy_'+k;lod.position.set(cx,cy,cz);
     for(const lo of [false,true]){const g=new THREE.Group();
@@ -756,7 +779,8 @@ function buildTrees(trees){TREES=trees;const list=[...trees];trees.forEach((t,i)
       lod.addLevel(g,lo?(PHONE?45:75):0,0.1);}
     {const g=new THREE.Group(),lm0=loLeaf;if(lm0){const lm=new THREE.Mesh(lm0.geometry,m);lm.name='stromy_listi_lo2';lm.customDepthMaterial=dm;lm.castShadow=true;lm.receiveShadow=true;lm.userData.lo=true;g.add(lm);leafMeshes.push(lm);}
       lod.addLevel(g,130,0.1);}
-    lod.traverse(o=>{if(o.isMesh&&o.userData.lo)o.userData.bk='trees';});grp.add(lod);const d=DOSP.L.find(q=>q.i===trees[0]||q.j===trees[0]);if(d){const st=d.j===trees[0];d[st?'stary':'mlady']=lod;lod.visible=!st;lod.raycast=()=>{};lod.traverse(o=>{if(!o.isMesh)return;let F=null;Object.defineProperty(o,'raycast',{configurable:true,get:()=>lod.visible?F||THREE.Mesh.prototype.raycast:()=>{},set:f=>{F=f;}});});}}
+    grp.add(lod);const f=RI.get(trees[0])?.[1];if(!f)lod.traverse(o=>{if(o.isMesh&&o.userData.lo)o.userData.bk='trees';});       // rostoucí stromy se neslučují, mění měřítko
+    else{f.lod=lod;lod.visible=!f.rok;lod.raycast=()=>{};lod.traverse(o=>{if(!o.isMesh)return;let F=null;Object.defineProperty(o,'raycast',{configurable:true,get:()=>lod.visible?F||THREE.Mesh.prototype.raycast:()=>{},set:f=>{F=f;}});});}}
   const lv={_v:true,get visible(){return this._v;},set visible(v){this._v=v;leafMeshes.forEach(o=>o.visible=v);}};
   grp.userData.cards=cards;grp.userData.leaves=lv;
   // building blocks for distant trees and shrubs (addFar): leaves and wood of one tree around its foot
@@ -1081,8 +1105,8 @@ function lodPill(){lodPillEl.hidden=!((LODM.busy>0||LODM.tbusy>0)&&!document.get
 const T_LOAD=performance.now();let loadSec=0;const barTo=(p,t)=>{const b=document.getElementById('loadBar');if(b)b.style.width=(p*100).toFixed(1)+'%';ld.textContent=`${t} ${Math.round(p*100)} %`;};
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{try{
-  const [man,base,tl,clo,zd,dal,ad,cmin,osoba,,tru]=await Promise.all([fetch('modely/lod.json').then(r=>r.json()),getBuf('modely/zaklad.glb').then(parse),
-    getBuf('modely/stromy.json').then(b=>JSON.parse(new TextDecoder().decode(b))),getBuf('modely/auta_lo.glb').then(parse).catch(e=>{console.warn('auta',e);return null;}),fetch('modely/zahony.json').then(r=>r.json()).catch(e=>{console.warn('záhony',e);return null;}),fetch('modely/zelen_dal.json').then(r=>r.json()).catch(e=>{console.warn('zeleň',e);return null;}),fetch('modely/auta_dal.json').then(r=>r.json()).catch(()=>[]),getBuf('modely/auta_min.glb').then(parse).catch(()=>null),getBuf('modely/clovek.glb').then(parse).catch(e=>{console.warn('postava',e);return null;}),fetch('modely/objekty.json').then(r=>r.json()).then(posObj).catch(e=>console.warn('objekty',e)),fetch('modely/truhliky.json').then(r=>r.json()).catch(e=>{console.warn('truhlíky',e);return null;})]);PARK.push(...ad);
+  const [man,base,tl,clo,zd,dal,ad,cmin,osoba,,tru,fv]=await Promise.all([fetch('modely/lod.json').then(r=>r.json()),getBuf('modely/zaklad.glb').then(parse),
+    getBuf('modely/stromy.json').then(b=>JSON.parse(new TextDecoder().decode(b))),getBuf('modely/auta_lo.glb').then(parse).catch(e=>{console.warn('auta',e);return null;}),fetch('modely/zahony.json').then(r=>r.json()).catch(e=>{console.warn('záhony',e);return null;}),fetch('modely/zelen_dal.json').then(r=>r.json()).catch(e=>{console.warn('zeleň',e);return null;}),fetch('modely/auta_dal.json').then(r=>r.json()).catch(()=>[]),getBuf('modely/auta_min.glb').then(parse).catch(()=>null),getBuf('modely/clovek.glb').then(parse).catch(e=>{console.warn('postava',e);return null;}),fetch('modely/objekty.json').then(r=>r.json()).then(posObj).catch(e=>console.warn('objekty',e)),fetch('modely/truhliky.json').then(r=>r.json()).catch(e=>{console.warn('truhlíky',e);return null;}),fetch('modely/fotovoltaika.json').then(r=>r.json()).catch(e=>{console.warn('fotovoltaika',e);return null;})]);PARK.push(...ad);
   LODM.man=man;
   for(const [id,t] of Object.entries(man.tiles)){const box=new THREE.Box3(new THREE.Vector3(...t.b[0]),new THREE.Vector3(...t.b[1]));
     LODM.tiles.set(id,{id,f:t.f,box,boxX:box.clone().expandByScalar(4),lo:[],hi:null,keys:new Set(),state:'lo',seen:0});}
@@ -1093,7 +1117,8 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   for(const [key,files] of Object.entries(man.mats)){const m=LODM.mats.get(key);if(!m)continue;const nm=(m.name||'').toLowerCase();
     const r=RELIEF.find(([re])=>re.test(nm));LODM.tex.set(key,{mat:m,files,state:'lo',need:0,relief:r&&!files.normalMap?r[1]:0});}
   await Promise.all([LEAFIMG.decode().catch(()=>{}),BARKIMG.decode().catch(()=>{})]);groups.trees.obj=buildTrees(tl);scene.add(groups.trees.obj);if(dal)addFar(dal);
-  try{if(localStorage.getItem('jug115_dospele'))dospele(true);}catch(e){}
+  try{localStorage.removeItem('jug115_dospele');const y=+localStorage.getItem('jug115_rok');if(y)rustNa(y);}catch(e){}
+  if(fv){FV=vytvorFV(THREE,fv,{mobil:PHONE});let v='jih';try{v=localStorage.getItem('jug115_fv')||v;}catch(e){}FV.vyber(v);groups.house.obj.add(FV.grp);}
   if(clo){addParked(clo,'lo');addHero(clo,'lo');if(cmin)addParkedMin(cmin);}
   // the house is what the page is about: wait for its detail before lifting the curtain
   await loadTile(LODM.tiles.get('dum'));
@@ -1137,6 +1162,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
   const r=renderer.domElement.getBoundingClientRect(); pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   ray.setFromCamera(pt,cam);if(MV){posClick(ray.ray);return;}
+  if(PRAV.on){const l=document.pointerLockElement===renderer.domElement;PRAV.klik(l?r.left+r.width/2:e.clientX,l?r.top+r.height/2:e.clientY);return;}
   const objs=Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible);
   let hit=ray.intersectObjects(objs,true)[0];let zh=ZAH&&ZAH.grp.visible?ZAH.pick(ray.ray,hit?hit.distance:1e9):null;const zt=TRU&&TRU.grp.visible?TRU.pick(ray.ray,zh?zh.t:hit?hit.distance+.15:1e9):null;if(zt)zh={...zt,tru:1};
   if(zh)hit={point:ray.ray.at(zh.t,new THREE.Vector3()),distance:zh.t,zah:zh,object:{name:'zahon_'+zh.k,material:{name:DRUHY[zh.k].lat}}};
@@ -1144,6 +1170,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   actLog(hit?{p:hit.point.toArray().map(v=>+v.toFixed(3)),o:hit.object.name||'–',m:(hit.object.material&&hit.object.material.name)||'–',d:+hit.distance.toFixed(2)}:{o:'obloha'});
   if(TRU)TRU.zvyrazni(null);if(!hit){p.hidden=true;plantMark(null);if(ZAH)ZAH.zvyrazni(null);return;}p.hidden=false;clearTimeout(p._t);
   const bpv=hit.point.y+Y0, rel=bpv-PM0;
+  if(FV&&FV.je(hit.object)){plantMark(null);if(ZAH)ZAH.zvyrazni(null);p.innerHTML=FV.popis();return;}
   const pc=plantCard(hit);
   p.innerHTML=(pc||`<b>${bpv.toFixed(2).replace('.',',')} m n. m.</b><br><span class="mute">${rel>=0?'+':''}${rel.toFixed(2).replace('.',',')} m od ±0 · ${(hit.point.y*1000).toFixed(0)} mm v sestavě</span>`)+shProbe(hit.point)+garProbe(hit.point);
 });
@@ -1153,7 +1180,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
 // Only what is really known is shown: the species from the Brno tree register or from the owner's own notes;
 // trees found only in the surface model and the generic perennial beds say that no species is set yet.
 const LATIN={'lípa zelená':'Tilia × euchlora','třešeň pilovitá kultivar':'Prunus serrulata (kultivar)','šácholan japonský':'Magnolia kobus',
-  'bříza himálajská, vícekmenná (čerstvě zasazená)':'Betula utilis','ořech (tvůj, velká koruna)':'Juglans regia','tis červený (podle tebe)':'Taxus baccata',
+  'bříza himálajská, vícekmenná':'Betula utilis','bříza bělokorá':'Betula pendula','muchovník Lamarckův, vícekmenný':'Amelanchier lamarckii','třešeň':'Prunus avium','švestka':'Prunus domestica','ořech (tvůj, velká koruna)':'Juglans regia','tis červený (podle tebe)':'Taxus baccata',
   'švestka (plán)':'Prunus domestica','habr, tvarovaný na kmínku (plán, větší koruna podle tebe)':'Carpinus betulus'};
 const SPNAME={lipa:'Lípa',tresen:'Třešeň',magnolie:'Magnolie',jehlican:'Jehličnatý strom',listnac:'Listnatý strom',habr:'Habr',briza:'Bříza',orech:'Ořešák',svestka:'Švestka'};
 const ZDROJ={'pasport':'pasport zeleně města Brna','pasport, poloha upřesněna podle fotky':'pasport zeleně Brna, poloha podle fotky',
@@ -1220,7 +1247,8 @@ function posMesh(o,only){if(!OBJ.length)return;const nm=posName(o),v=new THREE.V
   const S=o.userData.mv||(o.userData.mv={});let s=S[e.k];if(!s){o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position,I=[];for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);if(v.x>e.a[0]-.03&&v.x<e.b[0]+.03&&v.y>e.a[1]-.03&&v.y<e.b[1]+.03&&v.z>e.a[2]-.03&&v.z<e.b[2]+.03)I.push(i);}s=S[e.k]={I,na:e.z};}
   if(!s.I.length)continue;const na=posAt(e),d=na.map((q,i)=>q-s.na[i]);if(d.some(q=>Math.abs(q)>1e-4)){posShift(o,s.I,d);s.na=[...na];}}}
 function posTree(i,na){const t=TREES[i],d=[na[0]-t.x,na[1]-t.y,na[2]-t.z],done=new Set();if(d.every(q=>Math.abs(q)<1e-4))return;t.x=na[0];t.y=na[1];t.z=na[2];
-  groups.trees.obj.traverse(o=>{const g=o.geometry,R=g&&g.userData.rz;if(!R||done.has(g))return;done.add(g);const I=[];for(const [q,a,b] of R)if(q===i||DOSP.L.some(d=>d.i===i&&d.j===q))for(let k=a;k<b;k++)I.push(k);if(I.length)posShift(o,I,d);});}
+  const u=RUST.L.find(q=>q.i===i);if(u){for(const f of u.F)if(f.lod){f.lod.position.add(posV.set(...d));f.lod.updateMatrixWorld(true);}sh.needsUpdate=true;return;}
+  groups.trees.obj.traverse(o=>{const g=o.geometry,R=g&&g.userData.rz;if(!R||done.has(g))return;done.add(g);const I=[];for(const [q,a,b] of R)if(q===i)for(let k=a;k<b;k++)I.push(k);if(I.length)posShift(o,I,d);});}
 // put the object with this key to the given place
 function posPut(e,na){if(e.typ==='strom'){const i=TREES.findIndex(t=>'t'+t.seed===e.k);if(i>=0)posTree(i,na);}
   else if(e.typ==='kvetina'){const q=e.k.split('_');if(ZAH)ZAH.presun(+q[1],+q[2],na);}
@@ -1288,8 +1316,8 @@ function plantCard(hit){
   if(isTreeObj(o)){if(ZAH)ZAH.zvyrazni(null);const t=treeAt(hit.point);plantMark(t);if(!t)return '';
     const known=!!t.druh&&!/^strom z tvého/.test(t.druh);let name=known?t.druh.replace(/\s*\(.*\)\s*$/,''):(SPNAME[t.sp]||'Strom');name=name.charAt(0).toUpperCase()+name.slice(1);
     const note=known?(t.druh.match(/\((.*)\)/)||[])[1]:'';
-    const rows=[['Výška',f1(t.h)+' m'],['Koruna','⌀ '+f1(2*t.r)+' m, nasazená ve '+f1(t.cb)+' m'],['Zdroj',ZDROJ[t.zdroj]||t.zdroj]];
-    {const {cl,br,...src}=t;PLCUR={k:'t'+t.seed,kind:'strom',p:[t.x,t.y,t.z],ico:ICO_TREE,hit,src:JSON.parse(JSON.stringify(src)),def:{n:name,lat:LATIN[t.druh]||'',note:note||'',un:!known},rows,mv:t.dal?null:{typ:'strom',z:(POS['t'+t.seed]||{z:[t.x,t.y,t.z]}).z}};}return plRender();}
+    const rows=[['Výška',f1(t.h)+' m'+(t.rust&&RUST.rok<20?` (za 20 let asi ${f1(t.rust.h[3])} m)`:'')],['Koruna','⌀ '+f1(2*t.r)+' m, nasazená ve '+f1(t.cb)+' m'],['Zdroj',ZDROJ[t.zdroj]||t.zdroj]];
+    {const {cl,br,...src}=t;PLCUR={k:'t'+t.seed,kind:'strom',p:[t.x,t.y,t.z],ico:ICO_TREE,hit,src:JSON.parse(JSON.stringify(src)),def:{n:name,lat:LATIN[t.druh]||LATIN[(t.druh||'').replace(/ \(.*/,'')]||'',note:note||'',un:!known},rows,mv:t.dal?null:{typ:'strom',z:(POS['t'+t.seed]||{z:[t.x,t.y,t.z]}).z}};}return plRender();}
   plantMark(null);if(ZAH&&/^(mulc|zemina)/.test(o.material&&o.material.name||o.name)){const c=zahCard(hit);if(c)return c;}else if(ZAH)ZAH.zvyrazni(null);
   const ti=ZAV.d&&/^trava$/.test(o.material&&o.material.name||'')?vTravniku(ZAV.d,hit.point.x,hit.point.z):-1;
   if(ti>=0){const t=ZAV.c.travniky[ti],P=hit.point,V=ZAV.c.travniky.reduce((a,q)=>a+q.plocha,0),ex=plNear('Trávník',P);
@@ -1561,8 +1589,8 @@ const garOn=document.getElementById('garOn'),garHide=document.getElementById('ga
 async function garLoad(){if(GAR.d)return GAR.d;garStat.textContent='Načítám výsledky…';
   const js=await (await fetch(GARSUN_URL)).json(),bs=atob(js.b),b=new Uint8Array(bs.length);for(let k=0;k<bs.length;k++)b[k]=bs.charCodeAt(k);const dv=new DataView(b.buffer);const nx=dv.getUint16(0,true),nz=dv.getUint16(2,true),N=nx*nz;
   let o=4;const Y=new Float32Array(N);for(let q=0;q<N;q++)Y[q]=dv.getUint16(o+q*2,true)/100-5;o+=N*2;
-  const C=b.slice(o,o+N);o+=N;const M=[];for(let k=0;k<6;k++){M.push(b.slice(o,o+N));o+=N;}const OLD=b.slice(o,o+N);o+=N;const NT=[];for(let k=0;k<6;k++){NT.push(b.slice(o,o+N));o+=N;}const SCG=[];for(let k=0;k<4&&o<b.length;k++){SCG.push(b.slice(o,o+N));o+=N;}const AD=[];for(let k=0;k<6;k++){AD.push(b.slice(o,o+N));o+=N;}   // AD = birch and cherry grown up
-  GAR.d={nx,nz,N,x0:0.1,z0:8.75,s:0.2,Y,C,M,OLD,NT,SCG,AD};return GAR.d;}
+  const C=b.slice(o,o+N);o+=N;const M=[];for(let k=0;k<6;k++){M.push(b.slice(o,o+N));o+=N;}const OLD=b.slice(o,o+N);o+=N;const NT=[];for(let k=0;k<6;k++){NT.push(b.slice(o,o+N));o+=N;}const SCG=[];for(let k=0;k<4&&o<b.length;k++){SCG.push(b.slice(o,o+N));o+=N;}const LET=[M];for(let q=0;q<3;q++){const A=[];for(let k=0;k<6;k++){A.push(b.slice(o,o+N));o+=N;}LET.push(A);}const AD=LET[3];   // LET = v roce výsadby, za 5, 10 a 20 let
+  GAR.d={nx,nz,N,x0:0.1,z0:8.75,s:0.2,Y,C,M,OLD,NT,SCG,AD,LET};return GAR.d;}
 function garHours(D,per,M=D.M){const H=new Float32Array(D.N);for(let q=0;q<D.N;q++){if(per==='s'){let s=0;for(let k=0;k<6;k++)s+=M[k][q];H[q]=s/60;}else H[q]=M[+per][q]/10;}return H;}
 function garSmooth(D,H){const S=new Float32Array(D.N);   // 3x3 blur inside the same surface type (lawn / bed)
   for(let i=0;i<D.nx;i++)for(let j=0;j<D.nz;j++){const q=i*D.nz+j,c=D.C[q];let s=0,w=0;
@@ -1594,7 +1622,9 @@ function garBuild(D){
 function garPlants(){const hide=GAR.on&&garHide.checked||ZAV.on;if(ZAH)ZAH.grp.visible=!hide&&(!groups.house||groups.house.on!==false);if(TRU)TRU.grp.visible=!groups.house||groups.house.on!==false;
   if(groups.house.obj)groups.house.obj.traverse(o=>{if(o.isMesh&&/^(trvalk|trava_okras|kvet)/.test((o.material.name||o.name).toLowerCase()))o.visible=!hide;});
   const t=groups.trees.obj;if(t&&t.userData.leaves)t.userData.leaves.visible=!hide&&shLeaf.checked;}
-const garM=D=>garSc.value==='none'?D.NT:garSc.value==='old'?D.AD:D.M;
+const GRR=[0,5,10,20],garM=D=>{if(garSc.value==='none')return D.NT;const y=+garSc.value>=0?0:RUST.rok;if(!y)return D.M;if(D.mr===y)return D.mm;let i=1;while(i<3&&y>GRR[i])i++;const k=(y-GRR[i-1])/(GRR[i]-GRR[i-1]);
+  D.mr=y;return D.mm=D.M.map((_,m)=>{const A=D.LET[i-1][m],B=D.LET[i][m],o=new Float32Array(D.N);for(let q=0;q<D.N;q++)o[q]=A[q]+(B[q]-A[q])*k;return o;});};
+const garOk=D=>{const S=garSmooth(D,garHours(D,'s',garM(D)));let a=0,n=0,h=0;for(let q=0;q<D.N;q++)if(D.C[q]===0){n++;h+=S[q];if(S[q]>=6)a+=D.s*D.s;}return [a,h/n];};
 async function garUpdate(){
   GAR.on=garOn.checked;garLeg.hidden=!GAR.on;if(GAR.on&&ZAV.on)zavUkaz(false);
   if(!GAR.on){if(GAR.mesh)GAR.mesh.visible=false;garStat.textContent='';garPlants();return;}
@@ -1604,7 +1634,7 @@ async function garUpdate(){
   const S=garSmooth(D,H),A=GAR.mesh.geometry.attributes.aH;A.array.set(S);A.needsUpdate=true;GAR.mesh.visible=true;GAR.H=H;
   const a=[0,0,0,0,0,0],cs=D.s*D.s;for(let q=0;q<D.N;q++){const h=S[q];if(D.C[q]===0)a[h>=6?0:h>=4?1:2]+=cs;else if(D.C[q]===2)a[h>=6?3:h>=3?4:5]+=cs;}
   const f=v=>Math.round(v)+' m²';
-  let dOld='';if(sc==='all'){const S2=garSmooth(D,garHours(D,garPer.value,D.AD));let ok=0;for(let q=0;q<D.N;q++)if(D.C[q]===0&&S2[q]>=6)ok+=cs;dOld+=` Až bříza a třešeň dorostou, zbude v pořádku jen ${f(ok)} trávníku.`;}
+  let dOld='';if(sc==='all'){dOld+=RUST.rok?` Stromy za ${roku(RUST.rok)} od výsadby.`:'';if(RUST.rok<20){const S2=garSmooth(D,garHours(D,garPer.value,D.AD));let ok=0;for(let q=0;q<D.N;q++)if(D.C[q]===0&&S2[q]>=6)ok+=cs;dOld+=` Za 20 let zbude v pořádku asi ${f(ok)} trávníku.`;}}
   if(garPer.value==='s'&&sc==='all'){let sn=0,so=0,hn=0,n=0;for(let q=0;q<D.N;q++)if(D.C[q]===0||D.C[q]===2){sn+=(D.AD[0][q]+D.AD[1][q]+D.AD[2][q]+D.AD[3][q]+D.AD[4][q]+D.AD[5][q])/60;hn+=H[q];so+=D.OLD[q]/10;n++;}
     const dm=(so-sn)/n*60;dOld+=` Nástavba zahradě slunce prakticky neubere: v průměru ${dm<1?'méně než minutu':dm.toFixed(0)+' min'} denně (zahrada má průměrně ${(hn/n).toFixed(1).replace('.',',')} h). Ráno ji zastiňuje už dnešní dům a sousední domy.`;}
   a.forEach((v,k)=>document.getElementById('gl'+k).textContent=f(v));garStat.textContent=dOld.trim()||'Kliknutím na místo zobrazíš hodiny po měsících.';if(!cards.hidden)MENU.misto();
@@ -1614,7 +1644,7 @@ function garProbe(P){if(!GAR.on||!GAR.d)return '';const D=GAR.d;const i=Math.rou
   const MM=garM(D);const mm=['IV','V','VI','VII','VIII','IX'].map((n,k)=>n+' '+(MM[k][q]/10).toFixed(1).replace('.',',')).join(' · ');
   const h=GAR.H[q],cl=c===0?(h>=6?'trávník v pořádku':h>=4?'trávník hraniční':'trávník v riziku'):(h>=6?'slunné':h>=3?'polostín':'stín');
   return `<div style="margin-top:6px;font-size:13px"><b>Zahrada: ${h.toFixed(1).replace('.',',')} h slunce denně</b> (${cl})<br><span class="mute">${mm} h${+garSc.value>=0?' (po měsících se všemi stromy)':''}</span></div>`;}
-const garSc=document.getElementById('garSc');garSc.addEventListener('change',()=>{const v=garSc.value;if((v==='old')!==DOSP.on&&(v==='old'||v==='all'))dospele(v==='old');else if(GAR.on)garUpdate();});garOn.addEventListener('change',garUpdate);garHide.addEventListener('change',garPlants);garPer.addEventListener('change',()=>{if(garPer.value!=='s'&&+garSc.value>=0)garSc.value='all';if(GAR.on)garUpdate();});
+const garSc=document.getElementById('garSc');garSc.addEventListener('change',()=>{if(+garSc.value>=0&&RUST.rok)rustNa(0);else if(GAR.on)garUpdate();rustUI();});garOn.addEventListener('change',garUpdate);garHide.addEventListener('change',garPlants);garPer.addEventListener('change',()=>{if(garPer.value!=='s'&&+garSc.value>=0)garSc.value='all';if(GAR.on)garUpdate();});
 document.getElementById('garGo').addEventListener('click',()=>{garShora();if(!garOn.checked){garOn.checked=true;garUpdate();}});
 
 // ================= error reports: right click in the scene =================
@@ -1664,12 +1694,13 @@ const bt=id=>document.getElementById(id),vrstva=(k,i,t,s)=>({t,s,i:IK[i],on:()=>
   pohled=(n,i,t,s)=>{const q=views.findIndex(v=>v[0]===n);return {t,s,i:IK[i],on:()=>vb.querySelector(`[data-i="${q}"]`)?.getAttribute('aria-pressed')==='true',f:()=>go(q),zavri:1};},
   cas=(n,i,t)=>({t,i:IK[i],f:()=>[...casy.children].find(b=>b.textContent===n).click()}),den=(d,n,t)=>({t,n,s:t,on:()=>dIn.value.slice(5)===d,f:()=>pr.querySelector(`[data-d="${d}"]`).click()}),
   MENU=vytvorMenu({menuEl,panelBtn,cards,rusit:()=>!!RD,priOtevreni:()=>{bugShow(false);wkOpen(false);},SUB:{
-    pohled:[[pohled('Z ulice','ulice','Z ulice'),pohled('Z ulice od severu','uliceS','Z ulice od severu','Od severu'),pohled('Ptačí pohled','ptak','Ptačí pohled','Ptačí'),pohled('Ze zahrady','zahrada','Ze zahrady'),pohled('Shora','shora','Shora'),pohled('Na sousedy','sousedi','Na sousedy','Sousedi')]],
+    pohled:[[pohled('Z ulice','ulice','Z ulice'),pohled('Z ulice od severu','uliceS','Z ulice od severu','Od severu'),pohled('Ptačí pohled','ptak','Ptačí pohled','Ptačí'),pohled('Ze zahrady','zahrada','Ze zahrady'),pohled('Shora','shora','Shora'),pohled('Na sousedy','sousedi','Na sousedy','Sousedi')],
+      [{t:'Pravítko: vzdálenost a převýšení',s:'Pravítko',i:IK.pravitko,on:()=>PRAV.on,f:()=>PRAV.zapni(!PRAV.on),zavri:1},{t:'Návrh fotovoltaiky',s:'Fotovoltaika',i:IK.panel,card:'fvC'}]],
     slunce:[[cas('Ráno','rano','Ráno'),cas('Den','den','Poledne'),cas('Západ','zapad','Před západem','Západ'),cas('Večer','vecer','Večer'),cas('Noc','noc','Noc')],
       [den('03-21','21. 3.','Jaro'),den('06-21','21. 6.','Léto'),den('12-21','21. 12.','Zima'),{t:'Vlastní datum a čas',s:'Vlastní',i:IK.posuv,card:'cas'}]],
     studie:[[{t:'Stín v nastaveném čase',s:'V čase',i:IK.stinCas,on:()=>SH.mode==='now',dis:()=>bt('shNow').disabled,f:()=>bt(SH.mode==='now'?'shOff':'shNow').click(),zavri:1},{t:'Stín za celý den',s:'Celý den',i:IK.stinDen,on:()=>SH.mode==='day',dis:()=>bt('shDay').disabled,f:()=>bt(SH.mode==='day'?'shOff':'shDay').click(),zavri:1},
       {t:'Listí na stromech',s:'Listí',i:IK.list,on:()=>shLeaf.checked,f:()=>shLeaf.click()},{t:'Výsledek a vysvětlení',s:'Výsledek',i:IK.info,card:'stTxt'}]],
-    zahrada:[[{t:'Slunce pro rostliny',s:'Slunce',i:IK.slunceZ,on:()=>garOn.checked,f:()=>garOn.click()},{t:'Nastavit slunce',s:'Nastavit',i:IK.posuv,card:'garSet'},{t:'Zahrada shora',s:'Shora',i:IK.shora,f:()=>garShora(),zavri:1},{t:'Bříza a třešeň dospělé',s:'Dospělé stromy',i:IK.strom,on:()=>DOSP.on,f:()=>dospele(!DOSP.on)}],
+    zahrada:[[{t:'Slunce pro rostliny',s:'Slunce',i:IK.slunceZ,on:()=>garOn.checked,f:()=>garOn.click()},{t:'Nastavit slunce',s:'Nastavit',i:IK.posuv,card:'garSet'},{t:'Zahrada shora',s:'Shora',i:IK.shora,f:()=>garShora(),zavri:1},{t:'Růst stromů po letech',s:'Růst stromů',i:IK.strom,card:'rustC'}],
       [{t:'Trvalkové záhony',s:'Záhony',i:IK.kvet,card:'zahony'},{t:'Návrh závlahy',s:'Závlaha',i:IK.voda,on:()=>ZAV.on,f:()=>zavUkaz(!ZAV.on),zavri:1},{t:'Závlaha podrobně',s:'Podrobně',i:IK.info,card:'zavTxt'}]],
     get uvnitr(){if(!INT||!INT.data)return [[{t:INT&&INT.chyba?'Interiér se nenačetl':'Interiér se načítá',s:INT&&INT.chyba?'Zkusit znovu':'Načítám',i:IK.dvere,f:()=>intNacti()}]];
       const P=INT.data.pohledy.map(([t,p,k])=>({t,s:t,i:IK.dvere,zavri:1,f:()=>{const A=new THREE.Vector3(...p),d=new THREE.Vector3(...k).sub(A).normalize();if(!groups.interier.on)bt('l-interier').click();const jdi=()=>walk(true,A,d);if(WALK)jdi();else walkTo(A,d);}})),R=[];for(let i=0;i<P.length;i+=4)R.push(P.slice(i,i+4));
@@ -1679,7 +1710,25 @@ const bt=id=>document.getElementById(id),vrstva=(k,i,t,s)=>({t,s,i:IK[i],on:()=>
       [vrstva('paprsky','paprsky','Sluneční paprsky','Paprsky'),vrstva('castice','castice','Pyl, listí, motýli a světlušky','Částice'),vrstva('svetla','svetla','Večerní světla a oheň','Světla'),vrstva('vitr','vitr','Vítr'),{t:'Síla větru',s:'Síla větru',i:IK.posuv,card:'vitrC'}],
       [vrstva('film','film','Filmové barvy a záře','Film'),vrstva('mraky','mrak','Mraky na obloze','Mraky'),vrstva('mekke','mekke','Měkké stíny','Měkké stíny'),...(ODR?[vrstva('odrazy','odraz','Odrazy v oknech domu','Odrazy')]:[]),vrstva('povrch','povrch','Drobný povrch materiálů','Povrchy')]]}});
 const {menuCard,menuOpen}=MENU;
-cards.addEventListener('okno',e=>{if(e.detail==='zavTxt')zavText();});
+cards.addEventListener('okno',e=>{if(e.detail==='zavTxt')zavText();if(e.detail==='rustC')rustUI();if(e.detail==='fvC')fvUI();});
+// ---- pravítko (#161) ----
+const PRAV=vytvorPravitko(THREE,{cam,platno:renderer.domElement,Y0,zmena:()=>{MENU.sync&&MENU.sync();document.getElementById('wkRul').setAttribute('aria-pressed',String(PRAV.on));},
+  panel:h=>{const p=document.getElementById('probe');clearTimeout(p._t);if(ZAH)ZAH.zvyrazni(null);plantMark(null);p.hidden=!h;p.innerHTML=h?`<div class="prv">${h}</div>`:'';},
+  trefa:(x,y)=>{const q=renderer.domElement.getBoundingClientRect();pt.set((x-q.left)/q.width*2-1,-(y-q.top)/q.height*2+1);ray.setFromCamera(pt,cam);return ray.intersectObjects(Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible),true)[0];}});
+document.getElementById('probe').addEventListener('click',e=>{const a=e.target.closest('[data-pr]');if(a)a.dataset.pr==='konec'?PRAV.zapni(false):PRAV.smaz();else if(e.target.closest('[data-fvk]')){e.stopPropagation();menuOpen(true);menuCard('fvC');}});
+document.getElementById('wkRul').addEventListener('click',()=>{PRAV.zapni(!PRAV.on);if(PRAV.on)wkOpen(false);});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')||RD||MV)return;if(e.key==='Escape'&&PRAV.on&&!document.pointerLockElement){PRAV.zpet();e.stopImmediatePropagation();}else if(e.code==='KeyM'&&!e.ctrlKey&&!e.metaKey)PRAV.zapni(!PRAV.on);},true);
+// ---- fotovoltaika (#159) ----
+function fvUI(){if(FV)FV.karta(document.getElementById('fvK'));}
+document.getElementById('fvK').addEventListener('click',e=>{const b=e.target.closest('[data-fv]');if(!b||!FV)return;FV.vyber(b.dataset.fv);try{localStorage.setItem('jug115_fv',b.dataset.fv);}catch(e){}fvUI();sh.needsUpdate=true;if(PT.on)PT.rebuild();});
+// ---- růst stromů (#155) ----
+const rustV=document.getElementById('rustV'),roku=n=>n===1?'1 rok':n<5?n+' roky':n+' let';let rustT=0;
+async function rustUI(){const y=RUST.rok;rustV.value=y;document.getElementById('rustT').textContent=y?'Za '+roku(y):'Rok výsadby';
+  const L=RUST.L.filter(d=>d.km),el=document.getElementById('rustL'),rad=(n,h)=>`<div><span>${n}</span><b>${h}</b></div>`,m=t=>`${f1(t.h)} m, šířka ${f1(2*t.r)} m`;let i=0;
+  el.innerHTML=L.map(d=>rad(d.t.rust.d.replace(', vícekmenná','').replace(', vícekmenný','').replace(/^./,c=>c.toUpperCase())+(/bělokorá/.test(d.t.rust.d)?' '+(++i):''),m(d.t))).join('')+(GAR.d?(q=>rad('Trávník v pořádku',`${Math.round(q[0])} m², ${f1(q[1])} h slunce`))(garOk(GAR.d)):'');
+  if(!GAR.d&&!rustUI.b){rustUI.b=1;try{await garLoad();garStat.textContent='';rustUI();}catch(e){}if(!cards.hidden)MENU.misto();}}
+rustV.addEventListener('input',()=>{clearInterval(rustT);rustNa(rustV.value,false);rustUI();});rustV.addEventListener('change',()=>{rustNa(rustV.value);rustUI();});
+document.getElementById('rustHr').addEventListener('click',()=>{clearInterval(rustT);let y=RUST.rok>=20?0:RUST.rok;rustT=setInterval(()=>{y=Math.min(20,y+.25);rustNa(y,false);if(y%1===0)rustUI();if(y>=20){clearInterval(rustT);rustNa(20);rustUI();}},90);});
 document.getElementById('legB').addEventListener('click',e=>{const k=e.target.closest('[data-off]')?.dataset.off;if(k==='sh')bt('shOff').click();if(k==='gar'){garOn.checked=false;garUpdate();}if(k==='zav')zavUkaz(false);MENU.sync();});
 // ---- irrigation proposal ----
 const ZAV={d:null,grp:null,on:false};window.__zav=ZAV;
@@ -2074,7 +2123,7 @@ function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n
   {const st=PT.sunAlt*180/Math.PI,n=groups.svetla.on&&!PT.on&&ted?1-THREE.MathUtils.smoothstep(st,-5,1.5):0;NOC.grp.visible=groups.svetla.on&&!PT.on&&cam.position.lengthSq()<48400;NOC.nebo.visible=!PT.on&&st<2;
     NOC.tick(KLID?0:dt,{n,cam,hlb:n>.004?PAPR.hloubka():null,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),hod:+hIn.value,mes:new Date(dIn.value).getMonth()+1,stup:st,mv:MESV,sv:PT.sunDir,amb:AMB,mb:st<0&&groups.shadows.on?FX.c.copy(sun.color).multiplyScalar(sun.intensity/Math.PI):FX.c.setRGB(0,0,0),zap:groups.castice.on&&ted});}
   if(CAST.grp.visible)CAST.tick(dt,{cam,slunce:SUNV,barvaS:FX.c.copy(sun.color).multiplyScalar(sun.intensity),vitr:v,smer:VITR.uni.uVsmer.value,mes:ZAH&&ZAH.mesic||new Date(dIn.value).getMonth()+1,den,vyska:h,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))});}
-renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(TRU&&TRU.grp.visible)TRU.tick(cam.position);farTick();if(CLOVEK)CLOVEK.visible=groups.house.on!==false&&CLOVEK.position.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick();if(ODR&&!ODR.hotova){ODR.hotovo();ODR.hotova=true;}if(ODR)ODR.tick(groups.odrazy.on&&!SH.mode&&QL.i<2&&!FLY&&!INT.uvnitr(cam.position));if(SONDA&&!FLY)SONDA.tick(sondaNaAuta);FILM.tick(KLID?0:performance.now()%997/7,1-THREE.MathUtils.smoothstep(PT.sunAlt*57.3,-6,3));composer.render(); qlTick();}});
+renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(TRU&&TRU.grp.visible)TRU.tick(cam.position);farTick();if(CLOVEK)CLOVEK.visible=groups.house.on!==false&&CLOVEK.position.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick();if(ODR&&!ODR.hotova){ODR.hotovo();ODR.hotova=true;}if(ODR)ODR.tick(groups.odrazy.on&&!SH.mode&&QL.i<2&&!FLY&&!INT.uvnitr(cam.position));if(SONDA&&!FLY)SONDA.tick(sondaNaAuta);FILM.tick(KLID?0:performance.now()%997/7,1-THREE.MathUtils.smoothstep(PT.sunAlt*57.3,-6,3));composer.render(); qlTick();}PRAV.tik();});
 resize();
 }
 </script>
