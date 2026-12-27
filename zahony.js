@@ -6,19 +6,19 @@ export {DRUHY};
 export const cibule=k=>DRUHY[k].w<=.2;
 export const MES=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
 export const kveteni=k=>{const v=DRUHY[k].kv;return v?(v[0]===v[1]?MES[v[0]-1]:MES[v[0]-1]+'–'+MES[v[1]-1]):'nekvete, ozdobné listy';};
-export function vytvorZahony(THREE,data,{near=5,stred=17,mobil=false,vitr=null}={}){
-  const grp=new THREE.Group();grp.name='zahony';const beds=data.zahony,S={};
+export function vytvorZahony(THREE,data,{near=5,stred=17,mobil=false,vitr=null,jmeno='zahony',ven=null}={}){
+  const grp=new THREE.Group();grp.name=jmeno;const beds=data.zahony,S={};
   let sd=20;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.72,metalness:0,envMapIntensity:.8});mat.name='zahon_rostliny';
   mat.onBeforeCompile=s=>{if(vitr){vitr.kvetina(s);s.uniforms.uDen=vitr.uni.uDen;}s.fragmentShader='uniform float uDen;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*0.13*uDen;\n#include <opaque_fragment>');};   // světlo prosvítající listy
   const Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),SC=new THREE.Vector3();
   beds.forEach((b,bi)=>b.rostliny.forEach(([k,x,y,z],ri)=>{const s=S[k]||(S[k]={k,I:[],hi:null,md:null,lo:null,sig:''});const sc=.88+rnd()*.22,l=.9+rnd()*.16;
-    s.I.push({bi,ri,x,y,z,sc,m:new THREE.Matrix4().compose(V.set(x,y-.008,z),Q.setFromAxisAngle(Y,rnd()*6.283),SC.set(sc*(.95+rnd()*.1),sc,sc*(.95+rnd()*.1))),c:new THREE.Color(l*(.96+rnd()*.08),l,l*(.94+rnd()*.1))});s.I[s.I.length-1].m.elements[3]=ZNACKA;}));
+    s.I.push({bi,ri,x,y,z,sc,m:new THREE.Matrix4().compose(V.set(x,y-.008,z),Q.setFromAxisAngle(Y,ven==null?rnd()*6.283:ven+(rnd()-.5)*.3),SC.set(sc*(.95+rnd()*.1),sc,sc*(.95+rnd()*.1))),c:new THREE.Color(l*(.96+rnd()*.08),l,l*(.94+rnd()*.1))});s.I[s.I.length-1].m.elements[3]=ZNACKA;}));
   const mk=(s,q)=>{const g=rostlina(THREE,s.k,q);const B=new THREE.Sphere(new THREE.Vector3(4.2,1.5,17),30);const im=new THREE.InstancedMesh(g,mat,s.I.length);im.name='zahon_'+s.k+(q===1?'':q?'_md':'_lo');im.boundingSphere=B;im.castShadow=!mobil||q===1;im.receiveShadow=true;im.setColorAt(0,s.I[0].c);im.count=0;im.userData.lo=q!==1;im.raycast=()=>{};grp.add(im);season(s,g);return im;};
   const dosah=k=>cibule(k)?(mobil?10:35):(mobil?45:130);   // na jakou vzdálenost se druh ještě kreslí (m)
   const Z={grp,beds,data,mesic:0,ready:false};let px=1e9,py=0,pz=0;
   function season(s,g){const d=DRUHY[s.k],m=Z.mesic,kv=d.kv;let f=true,list=true;
-    if(m){const gr=/tis |Calam|Misc|Achnat|Molin|Desch|Sesl|Chasm|Boutel|Briza/.test(d.lat+' ');f=!!kv&&m>=kv[0]&&(m<=kv[1]||(gr&&m<=11));if(cibule(s.k))list=m>=kv[0]-1&&m<=kv[1]+1;}
+    if(m){const gr=/tis |Calam|Misc|Achnat|Molin|Desch|Sesl|Chasm|Boutel|Briza/.test(d.lat+' ');f=!!kv&&m>=kv[0]&&(m<=kv[1]||(gr&&m<=11));if(cibule(s.k))list=m>=kv[0]-1&&m<=kv[1]+1;if(d.let)f=list=m>=5&&m<=10;}
     s.vid=list;g.setDrawRange(0,f?g.userData.vse:g.userData.list);}
   Z.setMesic=m=>{Z.mesic=m;for(const s of Object.values(S))for(const q of ['hi','md','lo'])if(s[q])season(s,s[q].geometry);px=1e9;};
   // rozdělí rostliny na blízké a vzdálené; podrobné modely se vyrábějí postupně, aby se obraz nesekal
@@ -32,8 +32,8 @@ export function vytvorZahony(THREE,data,{near=5,stred=17,mobil=false,vitr=null}=
   // podrobné modely předem (počítač): po vstupu do modelu se už nic nevyrábí
   Z.predem=async(nap,krok)=>{const L=Object.values(S);for(let i=0;i<L.length;i++){for(const [n,q] of [['hi',1],['md',.5]])if(!L[i][n]){const o=L[i][n]=mk(L[i],q);o.setMatrixAt(0,L[i].I[0].m);o.count=1;L[i].sig='';}if(i%6===5){krok&&krok(i/L.length);await nap(0);}}};
   // rostlina pod paprskem: válec o výšce a šířce druhu
-  Z.pick=(ray,max)=>{let best=null,bd=max;const o=ray.origin,d=ray.direction;for(const s of Object.values(S)){if(!s.vid)continue;const D=DRUHY[s.k],small=cibule(s.k);for(const i of s.I){const h=D.h*i.sc,r=Math.max(small?.035:.05,D.w*i.sc*(small?.3:.42)),ox=o.x-i.x,oz=o.z-i.z,a=d.x*d.x+d.z*d.z,b=ox*d.x+oz*d.z,c=ox*ox+oz*oz-r*r;let t;
-      if(a<1e-9){if(c>0)continue;t=(i.y+h-o.y)/d.y;}else{const q=b*b-a*c;if(q<0)continue;const w=Math.sqrt(q);t=(-b-w)/a;const t2=(-b+w)/a,y=o.y+d.y*t;if(y>i.y+h&&d.y<0){t=(i.y+h-o.y)/d.y;if(t>t2)continue;}else if(y<i.y||y>i.y+h)continue;}
+  Z.pick=(ray,max)=>{let best=null,bd=max;const o=ray.origin,d=ray.direction;for(const s of Object.values(S)){if(!s.vid)continue;const D=DRUHY[s.k],small=cibule(s.k);for(const i of s.I){const h=D.h*i.sc,y0=D.let?i.y-.25:i.y,r=Math.max(small?.035:.05,D.w*i.sc*(small?.3:.42)),ox=o.x-i.x,oz=o.z-i.z,a=d.x*d.x+d.z*d.z,b=ox*d.x+oz*d.z,c=ox*ox+oz*oz-r*r;let t;
+      if(a<1e-9){if(c>0)continue;t=(i.y+h-o.y)/d.y;}else{const q=b*b-a*c;if(q<0)continue;const w=Math.sqrt(q);t=(-b-w)/a;const t2=(-b+w)/a,y=o.y+d.y*t;if(y>i.y+h&&d.y<0){t=(i.y+h-o.y)/d.y;if(t>t2)continue;}else if(y<y0||y>i.y+h)continue;}
       if(t>0&&t<bd){bd=t;best=i;best.k=s.k;}}}return best&&{...best,t:bd};};
   // přesun jedné rostliny; původní místo zůstává v s.p0
   const najdi=(bi,ri)=>{const r=beds[bi]&&beds[bi].rostliny[ri],s=r&&S[r[0]];return s&&s.I.find(i=>i.bi===bi&&i.ri===ri);};

@@ -2,6 +2,23 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.18 · 27. 12. 2026
+### Přidáno
+- Interiér a sklep jsou součástí webu a načtou se samy. Při chůzi jsou vrata a dveře otevřené, jde projít celým domem i garáží na zahradu.
+- Přepínač mladé a dospělé břízy a třešně v nabídce zahrady, mění stíny i slunce pro rostliny.
+- Osázené truhlíky na věži podle spočítaného slunce (3,6 až 4,3 h denně, jen dopoledne): fuchsie, begónie, lobelka a popenec. Kliknutím se ukáže slunce po měsících a péče.
+- [Podrobnosti závlahy](ZAVLAHA.md) a plán k vytištění v PDF.
+
+### Změněno
+- Závlaha trávníku je spočítaná znovu podle změřeného tlaku a průtoku: 19 postřikovačů Hunter MP1000 ve třech okruzích, bez suchých míst.
+- Kapkové hadice jsou souvislé tahy se začátkem, směrem a koncem, celkem 287 m.
+- Zadní okraj střechy má stojaté falce.
+
+### Opraveno
+- Zábradlí balkonu ve 4. NP je beze změny z původního modelu a kamera ho zblízka neořízne.
+- Zmizela deska nad vikýřem souseda, zdvojený okap u balkonu, trojúhelník v cihlové věži a bílý pruh na podlaze balkonu.
+- Balkonové dveře mají ostění, falce jsou celé z plechu.
+
 ## 1.0.17 · 27. 12. 2026
 ### Přidáno
 - Uvnitř domu: ikona dveří v nabídce otevře soubor s interiérem z tvého zařízení. Zůstane jen v prohlížeči, na webu ani v repozitáři není.

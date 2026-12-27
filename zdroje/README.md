@@ -2,8 +2,7 @@
 
 Vstupní data a skripty, ze kterých se sestavují soubory ve složce `modely/`. Prohlížeč tuto složku nepotřebuje.
 
-**Interiér tu není.** Z modelu domu je ponechaný jen plášť, předprostor a zahrada. Původní STEP s interiérem, projektová
-dokumentace a fotky do veřejného repozitáře nepatří.
+**Interiér je hotový v `modely/interier.glb`**, skripty k němu jsou v `interier/`. Zdroj domu tady obsahuje jen plášť, předprostor a zahradu. Původní STEP a projektová dokumentace do veřejného repozitáře nepatří.
 
 ## Co je uvnitř
 | Soubor | Obsah |
@@ -62,7 +61,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `car_v4.py`, `parked_cars.py` | auta |
 | `fetch_i3s.py`, `build_buildings.py` | stažení budov z 3D modelu Brna |
 | `dsm_feat.py`, `dsm_rast.py` | komíny a vikýře z modelu povrchu |
-| `step_tess.py` | převod STEP na trojúhelníky. **Výstup obsahuje interiér, nenahrávej ho.** |
+| `step_tess.py` | převod STEP na trojúhelníky. Výstup je celý původní model, do repozitáře nepatří. |
 
 ## Co tu chybí
 - Originály detailních aut (stažené modely třetích stran), hotová jsou v `modely/auta.glb`.

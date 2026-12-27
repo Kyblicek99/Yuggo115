@@ -9,7 +9,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Každá změna se zapíše do `ZMENY.md`, nová preference sem.
 - Aplikace je samostatná: žádné prvky Claude, bubliny chatu ani sdílení.
 - Mapy Google, Street View a letecké snímky Googlu se nepoužívají jako textury.
-- Repozitář je veřejný. Nepatří do něj osobní údaje, projektová dokumentace ani interiér domu.
+- Repozitář je veřejný. Nepatří do něj osobní údaje ani projektová dokumentace. Interiér domu od verze 1.0.18 veřejný je.
 - Zdrojové modely a skripty se ukládají do složky `zdroje/`.
 
 ## Vzhled a ovládání
@@ -17,7 +17,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Na počítači je nabídka ikon stále vidět, na telefonu se vysouvá tlačítkem. Okna jsou na začátku zavřená a ve scéně nejsou zbytečné popisky.
 - Hlavní nabídka jsou samostatné ikony s malými okny, stejně jako u panáčka. Žádný velký boční panel.
 - Najetím na ikonu hlavní nabídky se vysunou další ikony jako podmenu, všude, kde to dává smysl. Na telefonu klepnutím.
-- Interiér domu je jen v soukromém souboru, který si majitel otevře ve svém prohlížeči. Na web ani do hlášení se nedostane.
+- Interiér a sklep jsou součástí veřejného modelu a načtou se každému.
 - V nabídkách se neposouvá. Okna se vejdou celá, dlouhé seznamy mají stránky.
 - Vysvětlení barev jsou bubliny ve stejném stylu jako nabídka.
 - Úvodní obrazovka: krémové pozadí, skica domu, nápis „Jugoslávská 115“ a ukazatel načítání. Skládání modelu není vidět.
@@ -63,4 +63,10 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Přes chodník vede dřevěný přechod mezi trávníky.
 - Pod balkonem nejsou sloupy. Pod balkonem, nad garáží a nad vchodem jsou polokulová světla, v cihlové zdi u cesty ze sklepa zapuštěná.
 - Zadní hranice pozemku je šikmá.
+- Zábradlí balkonu ve 4. NP je beze změny z původního modelu, nezjednodušuje se.
+- Oplechování má stojaté falce i na vodorovných okrajích střechy a falce jsou celé z plechu.
+- Truhlíky na věži: rostliny podle spočítaného slunce, modelované podrobně jako trvalky.
+- Mezi mladou a dospělou břízou a třešní jde přepínat.
+- Závlaha vychází ze změřeného tlaku a průtoku a z postřikovačů, které majitel vybral. Trávník nesmí mít suchá místa. Kapková hadice je kreslená jako jeden tah, podle kterého ji jde položit.
+- Grafika má být co nejvíc filmová: normálové mapy a mapy drsnosti, zastínění v koutech, měkké stíny, odrazy, prosvítání listů, paprsky a barevné ladění jako ve filmu.
 - Zahrada a dům mají být vidět i večer: světla v oknech, na terase a podél cesty, oheň v ohništi, světlušky.

@@ -40,6 +40,7 @@ def facade(T, n, c):
     r = ~street
     m[r & (ay > 0.97)] = "rimsa"
     m[r & (ax > 0.97) & (x > -0.2) & (x < 8.7)] = "rimsa"
+    m[tower & (ax > 0.97) & (x > 2.5) & (y > 11.3) & (y < 14.0) & (z < 0.75) & (z > -0.45)] = "cihla"      # whole side of the tower above the balcony, up to the dormer front (#146)
     # roofs
     roofish = ay > 0.2                                   # only the sloped / horizontal roof surfaces are metal
     m[(y > 11.35) & ~tower & roofish] = "plech"
@@ -54,6 +55,8 @@ def facade(T, n, c):
     m[(y > 14.52) & (ay < 0.5) & (x > 0.25) & (x < 2.3)] = "cihla"             # brick chimney stack on the roof (#57)
     # dormer cheeks of the mansard are sheet metal (#11)
     m[(y > 11.35) & (ax > 0.97) & (x > 2.75) & (x < 8.6) & (z > 0.3) & (z < 3.0) & (m == "omitka")] = "plech"
+    e_ = np.linalg.norm(T - np.roll(T, 1, 1), axis=2); lng = e_.max(1); wid = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1) / (lng + 1e-9)
+    sx = np.ptp(T[:, :, 0], axis=1)
     top = (y > 14.3) & (n[:, 1] > 0.97)
     m[top] = "plech"; m[top & (np.abs(y - 14.49) < 0.03)] = "sedum"
     zmx = T[:, :, 2].max(1)                                                    # rear wall plane at z 10.20
@@ -61,6 +64,8 @@ def facade(T, n, c):
     m[(z > 9.0) & (y > 14.0) & (y < 14.335) & (ay < 0.5)] = "omitka"           # box under the roof edge: plaster (#113)
     m[(z > 1.0) & (y > 14.335) & (y < 14.545) & (ay < 0.5)] = "plech"          # roof edge flashed all round (#112)
     m[(y > 15.012) & (x > 0.25) & (x < 2.3)] = "plech"                          # flue pots (#108)
+    m[(y > 14.53) & (y < 14.60) & np.isin(m, ("omitka", "rimsa"))] = "plech"                                             # seams on the side rims
+    m[(y > 11.45) & ((z < 1.7) | (y > 14.3)) & (lng > 0.08) & (wid < 0.06) & (sx < 0.06) & (np.isin(m, ("omitka", "rimsa")) | ((m == "cihla") & (y > 14.5) & (z < 1.9)))] = "plech"      # standing seams are sheet metal on all their faces (#148)
     return m
 
 def thin_vertical(T, sel):
@@ -333,11 +338,10 @@ for side in ("ulice",):
     ye = Tf[sel][:, :, 1].min()
     zs = Tf[sel][:, :, 2]; ze = zs.min() if side == "ulice" else zs.max()
     off = -0.08 if side == "ulice" else 0.08
-    extra.append(("klempir", cyl([2.7, ye - 0.03, ze + off], [8.75, ye - 0.03, ze + off], 0.07, 10)))
+    # no gutter along the balcony edge: it doubled the cornice (#145); the pipe drains the balcony through the cornice
     zp = (-0.2 - 0.07) if side == "ulice" else 9.23 + 0.07
     ybot = fc_height(8.55, -0.6) if side == "ulice" else 1.3
-    extra.append(("klempir", cyl([8.58, ye - 0.03, ze + off], [8.58, ye - 0.25, zp], 0.05, 10)))
-    extra.append(("klempir", cyl([8.58, ye - 0.25, zp], [8.58, ybot + 0.05, zp], 0.05, 10)))
+    extra.append(("klempir", cyl([8.58, ye - 0.05, zp], [8.58, ybot + 0.05, zp], 0.05, 14)))
 print("sills", ns, "eaves ok")
 # steel edging between lawn / hoggin and the beds, as high as the one along the path (#133)
 _NAD = .055; _Vz, _Fz, _mz = ZAHR; _Tz, _nz, _cz, _ = tri_info(_Vz, _Fz)
@@ -395,6 +399,7 @@ def _blade(base, h, w, lean, rng):                      # tapered, bent grass bl
 # fire pit already in the model; hoggin circle around it comes from the garden surface classes
 # balcony deck in front of the mansard doors was missing: one could look through the house (#9, #10)
 extra.append(("dlazba_balkon", box(2.66, 8.76, 11.30, 11.385, -0.52, 0.71)))
+extra.append(("dlazba_balkon", box(2.44, 8.57, 11.36, 11.402, -0.29, 0.355)))      # the slab of the model is 1.5 cm higher and showed as a white patch
 # verge flashing: sheet-metal strip along the mansard edge on the 113-side gable (#12)
 _sel = (mf == "plech") & (np.abs(nf[:, 1]) > 0.2) & (Tf[:, :, 0].max(1) > 8.6)
 _E = []
@@ -441,22 +446,20 @@ for wmn, wmx in windows:
     if not nb_(wmn[0]): extra.append(("rimsa", box(wmn[0], wmn[0] + 0.012, wmn[1], wmx[1], z0, z1)))
     if not nb_(wmx[0]): extra.append(("rimsa", box(wmx[0] - 0.012, wmx[0], wmn[1], wmx[1], z0, z1)))     # not between coupled windows (#81)
     extra.append(("rimsa", box(wmn[0], wmx[0], wmx[1] - 0.012, wmx[1], z0, z1))); nrv += 1
+# reveals of the balcony doors in the mansard: jambs and lintel from the surround (z 0.50) to the frame (z 0.70), one could look past them (#147)
+for x0_, x1_ in ((3.12, 3.92), (5.23, 7.63)):
+    extra.append(("rimsa", box(x0_ - 0.012, x0_ + 0.002, 11.38, 13.612, 0.36, 0.78))); extra.append(("rimsa", box(x1_ - 0.002, x1_ + 0.012, 11.38, 13.612, 0.36, 0.78)))
+    extra.append(("rimsa", box(x0_ - 0.012, x1_ + 0.012, 13.598, 13.612, 0.36, 0.78)))
 print("reveal liners", nrv)
-# window boxes with flowers on the tower windows behind the ornamental railings (#65-#67)
-rgf = np.random.default_rng(65)
+# window boxes on the tower windows behind the ornamental railings (#65-#67); plants: scripts/truhliky.py (#150)
+_hot = set()
 for wmn, wmx in windows:
-    if not (wmx[0] <= 2.7 and wmx[2] < 1.0 and 3.0 < wmn[1] < 11.3): continue
-    xa_, xb_ = wmn[0] + 0.06, wmx[0] - 0.06; zf_ = -0.5 - 0.02; zb_ = zf_ + 0.17; yb_ = wmn[1] - 0.03
-    extra.append(("truhlik", box(xa_, xb_, yb_, yb_ + 0.17, zf_, zb_)))
-    for xx in np.arange(xa_ + 0.06, xb_ - 0.04, 0.09):
-        for zz in (zf_ + 0.05, zf_ + 0.12):
-            cp_ = np.array([xx + rgf.uniform(-0.03, 0.03), yb_ + 0.2 + rgf.uniform(0, 0.06), zz])
-            extra.append((rgf.choice(["zelen", "zelen3"]), trimesh.Trimesh(_ico0.vertices * rgf.uniform(0.05, 0.08) + cp_, _ico0.faces.copy(), process=False)))
-    for k in range(int((xb_ - xa_) / 0.045)):                 # petunia / pelargonium flowers, some hanging over the edge
-        cp_ = np.array([rgf.uniform(xa_, xb_), yb_ + rgf.uniform(0.1, 0.3), rgf.uniform(zf_ - 0.04, zb_ - 0.02)])
-        if cp_[2] < zf_: cp_[1] -= rgf.uniform(0.0, 0.12)
-        extra.append((rgf.choice(["kvet_cerv", "kvet_ruz", "kvet_fial", "kvet_bila"], p=[0.4, 0.3, 0.15, 0.15]),
-                      trimesh.Trimesh(_ico0.vertices * rgf.uniform(0.025, 0.04) + cp_, _ico0.faces.copy(), process=False)))
+    if not (wmx[0] <= 2.7 and wmx[2] < 1.0 and 3.0 < wmn[1] < 11.3) or (k_ := (round(wmn[0], 1), round(wmn[1], 1))) in _hot: continue
+    _hot.add(k_); xa_, xb_ = wmn[0] + 0.06, wmx[0] - 0.06; zf_ = -0.5 - 0.02; zb_ = zf_ + 0.17; yb_ = wmn[1] - 0.03
+    print("window box x", round(xa_, 3), round(xb_, 3), "y", round(yb_, 3), "z scene", round(zf_ - .3, 3), round(zb_ - .3, 3))
+    for a_ in (box(xa_, xb_, yb_, yb_ + 0.17, zf_, zf_ + .012), box(xa_, xb_, yb_, yb_ + 0.17, zb_ - .012, zb_), box(xa_, xa_ + .012, yb_, yb_ + .17, zf_, zb_), box(xb_ - .012, xb_, yb_, yb_ + .17, zf_, zb_), box(xa_, xb_, yb_, yb_ + .012, zf_, zb_),
+               box(xa_ - .008, xb_ + .008, yb_ + .155, yb_ + .175, zf_ - .008, zf_ + .014), box(xa_ - .008, xb_ + .008, yb_ + .155, yb_ + .175, zb_ - .014, zb_ + .008)): extra.append(("truhlik", a_))
+    extra.append(("zemina", box(xa_ + .012, xb_ - .012, yb_ + .05, yb_ + .145, zf_ + .012, zb_ - .012)))
 # loose pebbles on the pebble bed under the balcony (#116, #117)
 _kr = np.random.default_rng(116); _ka = trimesh.triangles.area(_kt); _ks = {1: [], 2: [], 3: []}; _kn = int(_ka.sum() * 260)
 for _i in _kr.choice(len(_kt), _kn, p=_ka / _ka.sum()):
@@ -546,53 +549,19 @@ for mn_, mx_, th, inward in WINS:
     elif st == 2:
         yb_ = y1w - (y1w - y0w) * rgw.uniform(0.2, 0.5)
         strip(a0, a1, yb_, y1w, d, "zaluzie")
-# ---- the STEP sheet carries raised seam strips every ~1 m that read as extra / doubled seams: drop them (#30, #82) ----
-_ns = 0
-for _k, (V_, F_) in enumerate(buckets["plech"]):
-    T_ = V_[F_]; c_ = T_.mean(1); xe = T_[:, :, 0].max(1) - T_[:, :, 0].min(1)
-    L_ = np.stack([np.linalg.norm(T_[:, i] - T_[:, (i + 1) % 3], axis=1) for i in range(3)], 1).max(1)
-    strip = (xe < 0.06) & (L_ > 0.3) & (c_[:, 1] > 11.3) & (c_[:, 1] < 14.45) & (c_[:, 0] > 0.0) & (c_[:, 0] < 8.45) & (np.abs(c_[:, 0] - 2.66) > 0.08)
-    if strip.any(): buckets["plech"][_k] = (V_, F_[~strip]); _ns += int(strip.sum())
-for _k, (V_, F_) in enumerate(buckets["rimsa"]):                 # the same strips on the tower roof were classified as trim (white lines)
-    T_ = V_[F_]; c_ = T_.mean(1); xe = T_[:, :, 0].max(1) - T_[:, :, 0].min(1)
-    L_ = np.stack([np.linalg.norm(T_[:, i] - T_[:, (i + 1) % 3], axis=1) for i in range(3)], 1).max(1)
-    strip = (xe < 0.06) & (L_ > 0.3) & (c_[:, 1] > 12.2) & (c_[:, 1] < 14.45) & (c_[:, 0] > 0.3) & (c_[:, 0] < 2.62)
-    if strip.any(): buckets["rimsa"][_k] = (V_, F_[~strip]); _ns += int(strip.sum())
-print("seam strip faces removed", _ns)
-# ---- standing seams on the sloped metal roof (visualization: vertical seams every ~0.5 m) ----
-from shapely.geometry import Polygon as SPoly, LineString as SLine
-from shapely.ops import unary_union as sunion
-Vp = np.vstack([V for V, F in buckets["plech"]]); Fp = np.vstack([F + o for (V, F), o in zip(buckets["plech"], np.cumsum([0] + [len(V) for V, F in buckets["plech"]])[:-1])])
-Tp, np_, cp_, ap_ = tri_info(Vp, Fp)
-slope = (np_[:, 1] > 0.15) & (np_[:, 1] < 0.97) & (ap_ > 1e-5)
-keys = np.round(np_[slope] * 20).astype(int); seams = 0
-for key in []:                       # the sheet already has its seams in the model: added ones doubled them (#30, #82)
-    idx = np.where(slope)[0][(keys == key).all(1)]
-    if ap_[idx].sum() < 0.8: continue
-    nrm = np_[idx].mean(0); nrm /= np.linalg.norm(nrm)
-    fall = np.array([0, -1.0, 0]) - nrm * (-nrm[1]); fall /= np.linalg.norm(fall)
-    acr = np.cross(nrm, fall); org = cp_[idx[0]]
-    for plane_off in np.unique(np.round((cp_[idx] - org) @ nrm, 2)):
-        sel = idx[np.abs((cp_[idx] - org) @ nrm - plane_off) < 0.02]
-        polys = [SPoly([((p - org) @ acr, (p - org) @ fall) for p in Tp[i]]).buffer(0.002) for i in sel]
-        reg = sunion(polys).buffer(-0.04)
-        if reg.is_empty: continue
-        u0, v0, u1, v1 = reg.bounds
-        for u in np.arange(u0 + 0.25, u1, 0.52):
-            seg = reg.intersection(SLine([(u, v0 - 1), (u, v1 + 1)]))
-            for g in getattr(seg, "geoms", [seg]):
-                if g.is_empty or g.length < 0.3: continue
-                (ua, va), (ub, vb) = g.coords[0], g.coords[-1]
-                pa = org + nrm * plane_off + acr * ua + fall * va; pb = org + nrm * plane_off + acr * ub + fall * vb
-                L_ = np.linalg.norm(pb - pa); bx = trimesh.creation.box([0.022, 0.028, L_])
-                M_ = np.eye(4); M_[:3, 0] = acr; M_[:3, 1] = nrm; M_[:3, 2] = (pb - pa) / L_; M_[:3, 3] = (pa + pb) / 2 + nrm * 0.014
-                bx.apply_transform(M_); extra.append(("plech", bx)); seams += 1
-print("standing seams", seams)
+# ---- standing seams: the sheet of the mansard has them in the model every 0.62 m, the flat rim of the roof gets the same ones (#149) ----
+def _seam(p, q, up=(0, 1, 0), w=0.02, h=0.03):
+    p, q, up = np.array(p, float), np.array(q, float), np.array(up, float); d = q - p; L_ = np.linalg.norm(d); d /= L_; s_ = np.cross(up, d); b = trimesh.creation.box([w, h, L_]); M_ = np.eye(4); M_[:3, 0] = s_; M_[:3, 1] = up; M_[:3, 2] = d; M_[:3, 3] = (p + q) / 2 + up * h / 2; b.apply_transform(M_); extra.append(("plech", b))
+_YR, _n = 14.54, 0
+for _x in np.arange(0.215, 8.6, 0.6195):                      # rear rim: same lines as the seams of the front slope, folded over the edge
+    _seam([_x, _YR, 9.60], [_x, _YR, 10.50]); _seam([_x, _YR + 0.03, 10.50], [_x, 14.36, 10.50], (0, 0, 1), h=0.025); _n += 1
+# both side rims have their seams in the model already, every 0.9 m
+print("rim seams", _n)
 for name, msh in extra:
     key = "spz" if name.startswith("spz") else name
     buckets.setdefault(key, []).append((msh.vertices, msh.faces))
 
-SIMPL = {"zabradli": 0.25, "kov_pozink": 0.6, "clovek": 0.7, "mulc": 0.5, "zidka": 0.5}
+SIMPL = {"kov_pozink": 0.6, "clovek": 0.7, "mulc": 0.5, "zidka": 0.5}
 sc = trimesh.Scene(); stats = {}
 for name, parts in buckets.items():
     texname, col, met, rou = MAT[name]

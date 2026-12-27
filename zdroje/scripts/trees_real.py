@@ -52,9 +52,12 @@ t = _near(9.35, -4.15); t.update(x=8.82, y=1.355, z=-4.8)                       
 items.append(dict(x=15.1, y=1.65, z=26.77, h=4.2, r=1.6, cb=0.3, druh="tis červený (podle tebe)", zdroj="hlášení", sp_fix="jehlican"))   # #84
 for (bx, by, bz) in ((0.72, 1.50, 16.05), (0.72, 1.59, 19.09)):                      # #92, #93: two birches by the north fence
     items.append(dict(x=bx, y=by, z=bz, h=7.0, r=2.0, cb=1.3, druh="bříza (podle tebe, u severního plotu)", zdroj="hlášení", sp_fix="briza"))
+# the young birch and cherry also get their grown-up shape, the viewer switches between them (#153)
+for (x, z, kw) in ((7.58, 19.42, dict(h=8.0, r=2.6, cb=1.2, druh="bříza himálajská, vícekmenná (dospělá)")), (7.03, 28.8, dict(h=6.0, r=2.8, cb=1.6, druh="třešeň (dospělá)"))):
+    k = next(i for i, u in enumerate(items) if u is _near(x, z)); items.append({**{a: b for a, b in items[k].items() if a != "km"}, **kw, "mlady": k})
 out = []; meshes = []
 for i, t in enumerate(items):
-    rnd = np.random.default_rng(1000 + i)
+    rnd = np.random.default_rng(1000 + t.get("mlady", i))
     sp = t.get("sp_fix") or ("orech" if t["druh"].startswith("ořech") else species(t, rnd))
     h, r = float(t["h"]), float(t["r"])
     if "cb" in t: cb = t["cb"]
@@ -99,6 +102,7 @@ for i, t in enumerate(items):
                 br.append([*b, r0 * 0.3, *e, 0.02])
     out.append(dict(x=t["x"], y=t["y"], z=t["z"], h=h, r=r, cb=round(cb, 2), sp=sp, druh=t["druh"], zdroj=t["zdroj"], seed=1000 + i, **({"km": t["km"]} if "km" in t else {}),
                     cl=[[round(float(v), 2) for v in c] for c in clumps], br=[[round(float(v), 2) for v in b] for b in br]))
+    if "mlady" in t: q = out.pop(); out[t["mlady"]]["dosp"] = {a: q[a] for a in ("h", "r", "cb", "druh", "cl", "br")}; continue
     # SolidWorks massing (metres -> later mm)
     parts = []
     for b in br:

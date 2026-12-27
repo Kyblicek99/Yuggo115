@@ -1,0 +1,3 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptDecoder,MeshoptEncoder} from 'meshoptimizer';import {meshopt,weld} from '@gltf-transform/functions';import fs from 'fs';
+await MeshoptEncoder.ready;await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
+const [a,b,e]=process.argv.slice(2);const d=await io.read(a);d.getRoot().listScenes()[0].setExtras(JSON.parse(fs.readFileSync(e)));await d.transform(weld(),meshopt({encoder:MeshoptEncoder,level:'high'}));await io.write(b,d);console.log(fs.statSync(b).size);

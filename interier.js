@@ -1,15 +1,10 @@
-// Interiér domu: na webu ani v repozitáři není. Majitel si vlastní soubor (GLB) otevře z disku a prohlížeč si ho uloží
-// jen u sebe (IndexedDB). Nikam se neposílá, ani v hlášeních chyb.
-// Soubor pozná podle značky jug115_interier v extras scény. Z extras čte i otvory (dveře, které jdou otevřít),
-// místa pro pohledy a světla, takže tady o vnitřku domu nic není.
-const DB='jug115_soubory',ST='soubory',KL='interier';
-const db=()=>new Promise((ok,ne)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>ok(r.result);r.onerror=()=>ne(r.error);});
-const akce=async(m,f)=>{const d=await db();try{return await new Promise((ok,ne)=>{const t=d.transaction(ST,m),q=f(t.objectStore(ST));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>ne(t.error);});}finally{d.close();}};
-export const ulozeny=()=>akce('readonly',s=>s.get(KL)),uloz=b=>akce('readwrite',s=>s.put(b,KL)),smaz=()=>akce('readwrite',s=>s.delete(KL));
+// Interiér domu z modely/interier.glb (vyrábí zdroje/interier/). Značku, otvory (dveře, které jdou otevřít),
+// místa pro pohledy a světla čte z extras scény.
+try{indexedDB.deleteDatabase('jug115_soubory');}catch(e){}   // do verze 1.0.17 byl interiér soukromý soubor uložený v prohlížeči
 const cislo=a=>Array.isArray(a)&&a.every(Number.isFinite);
 
 export function vytvorInterier(THREE,{parse,uni,jenDen,lampy}){
-  const pokoj={value:new THREE.Color(1,1,1)},I={pokoj:pokoj.value,obj:null,data:null,otevreno:true,box:new THREE.Box3()};
+  const pokoj={value:new THREE.Color(1,1,1)},I={pokoj:pokoj.value,obj:null,data:null,otevreno:false,box:new THREE.Box3()};
   // otvory: v těchto kvádrech se nekreslí dům (vrata, dveře) a dá se jimi projít
   // uvnitř nesvítí obloha ze všech stran: místo ní je rovnoměrné světlo pokoje, přímé slunce oknem zůstává
   function svit(m,zrcadlo){m.onBeforeCompile=s=>{s.uniforms.uPokoj=pokoj;s.fragmentShader='uniform vec3 uPokoj;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`{vec3 w=inverseTransformDirection(normal,viewMatrix);float k=.80+.20*abs(w.z)-.10*max(-w.y,0.)+.06*max(w.y,0.);

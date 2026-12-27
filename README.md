@@ -32,12 +32,14 @@ a otevři http://localhost:8000.
 | `modely/zelen_dal.json`, `modely/auta_dal.json` | vzdálené stromy a keře, auta v okolních ulicích |
 | `modely/objekty.json` | předměty, které jde v prohlížeči posunout |
 | `modely/zahony.json` | rozmístění rostlin v trvalkových záhonech |
+| `modely/truhliky.json` | rostliny v okenních truhlících a slunce na nich |
+| `modely/interier.glb` | interiér a sklep |
 | `modely/listi.webp`, `modely/kura.webp` | listí a kůra stromů podle druhů |
 | `modely/clovek.glb` | postava 175 cm s klidovou animací (z dat MakeHuman, licence CC0; pohyb mocap.cs.cmu.edu) |
 | `modely/zavlaha.json` | návrh závlahy |
 | `menu.js` | podmenu ikon, okna a stránkování |
 | `zavlaha.js` | zobrazení návrhu závlahy |
-| `interier.js` | otevření soukromého souboru s interiérem |
+| `interier.js` | interiér: otevřené dveře, světlo uvnitř, pohledy |
 | `travnik.js` | 3D trávník |
 | `vitr.js` | vítr pro květiny, trávu a listí |
 | `efekty.js` | sluneční paprsky, pyl, padající listí a motýli |
@@ -72,11 +74,14 @@ Když na ikonu najedeš myší (na telefonu klepneš), vysunou se z ní další 
 Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
 
 ## Uvnitř domu
-Vnitřek domu na webu není. Kdo má soubor s interiérem, otevře si ho ikonou dveří v nabídce. Zůstane uložený jen v jeho prohlížeči a nikam se neposílá.
-Potom jde projít domem, otevřít vrata a dveře a přejít garáží na zahradu. **Soubor nenahrávej do repozitáře**, je veřejný.
+Interiér a sklep se načtou samy chvíli po hlavním modelu. Ikona dveří v nabídce přenese do jednotlivých místností.
+Při chůzi jsou vrata a dveře otevřené: jde projít z ulice garáží na zahradu nebo po schodech celým domem. V nabídce je jde otevřít i při pohledu zvenku.
 
 ## Trávník a závlaha
-Kliknutím na trávník se ukáže jeho plocha, druh směsi, kolik má slunce a návrh závlahy. Celý návrh (postřikovače, kapkové hadice, trasa výkopu) zapne ikona kapky v nabídce zahrady.
+Kliknutím na trávník se ukáže jeho plocha, druh směsi, kolik má slunce a návrh závlahy. Celý návrh zapne ikona kapky v nabídce zahrady: postřikovače s výsečemi, kapkové hadice jako souvislé tahy se směrem, potrubí a množství vody barvou. Čísla a délky jsou v [ZAVLAHA.md](dokumentace/ZAVLAHA.md), plán k vytištění v [PDF](dokumentace/zavlaha-plan.pdf).
+
+## Mladé a dospělé stromy
+Ikona Dospělé stromy v nabídce zahrady přepne břízu himálajskou a třešeň mezi čerstvě zasazenou a dospělou podobou. Změní se i stíny a výpočet slunce pro rostliny.
 
 ## Chůze
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.
