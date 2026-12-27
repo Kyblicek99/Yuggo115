@@ -26,11 +26,32 @@ def steny(T, zaklad):
     wc = R(150, 2330, 5040, 5945, *p3); s(wc, 'int_travertin'); s(wc & (y < 9800), 'int_zelene'); m[po & wc] = 'int_terazo'
     b4 = R(2400, 4530, 690, 3100, *p4); s(b4, 'int_travertin'); s(b4 & (x < 3190) & (z > 2330), 'int_kremove'); m[po & b4] = 'int_travertin'
     s(R(2400, 3300, 515, 2005, -20, 2110) | R(330, 1300, 5010, 5120, -20, 2110) | R(330, 440, 5010, 6000, -20, 2110) | (R(3390, 4250, 2790, 2900, -20, 2110) & (n[:, 2] > .7)), 'int_obklad_s')
-    return T, m
+    return parapety(T, m)
+OKNA = []; PARAP = {}
+def okna(P):
+    """okna s parapetem: x od–do, spodní hrana, tloušťka rámu v ose z, strana místnosti"""
+    for n, T in P:
+        b = T.reshape(-1, 3); a, c = b.min(0), b.max(0); y = a[1]
+        if n.startswith('OKNO') and 2400 < y and min(abs(y - f) for f in (2400, 5500, N3, N4)) > 200 and a[0] > 2166 or n.startswith('OKNO') and y in (3364., 6464., 9230.) and a[0] < 2166: OKNA.append((a[0], c[0], y, a[2], c[2], 1 if c[2] < 4000 else -1))
+def parapety(T, m):
+    """parapet uvnitř je z masivu, venku za rámem má materiál římsy (#189)"""
+    for x0, x1, y, z0, z1, s in OKNA:
+        c = T.mean(1); k = (nor(T)[:, 1] > .9) & (np.abs(c[:, 1] - y) < 130) & (c[:, 0] > x0 - 40) & (c[:, 0] < x1 + 40) & (np.abs(c[:, 2] - z0) < 700)
+        if not k.any(): continue
+        q = rez(rez(T[k], 2, z0), 2, z1); e = q.mean(1)[:, 2]; vni = e > z1 if s > 0 else e < z0; ven = e < z0 if s > 0 else e > z1; mm = np.where(vni, '_pryc', np.where(ven, 'int_rimsa', '_pryc')).astype(object)
+        if vni.any(): d = q[vni][:, :, 2]; p = PARAP.setdefault((x0, x1, y, z0, z1, s), [d.min(), d.max(), q[vni][:, :, 1].max()]); p[0] = min(p[0], d.min()); p[1] = max(p[1], d.max())
+        T = np.concatenate([T[~k], q]); m = np.concatenate([m[~k], mm])
+    k = m != '_pryc'; return T[k], m[k]
+UVO = []                                                               # (materiál, trojúhelníky, uv v metrech textury)
+def deska(m, x0, x1, y0, y1, z0, z1, osa=0, mer=1.2):
+    """dřevěná deska s kresbou podél osy (0 = x, 2 = z)"""
+    t = trimesh.creation.box(bounds=[[x0, y0, z0], [x1, y1, z1]]).triangles; o = 2 - osa; n = np.abs(nor(t)); q = np.where(n[:, 1:2] > .5, t[:, :, o], t[:, :, 1]) / 1000 / mer; UVO.append((m, t, np.stack([q, t[:, :, osa] / 1000 / mer], -1)))
 def deleni(n, full, T):
     n = ''.join(c for c in n if c.isprintable())
     # [(materiál, trojúhelníky)] pro díly složené z více materiálů, None = platí obecná pravidla
     b = T.reshape(-1, 3); y0 = b[:, 1].min(); y1 = b[:, 1].max(); c = T.mean(1); N = nor(T); hor = y0 > 8500
+    if n.startswith('PARAPET'): return []                                          # nahrazuje deska z masivu (#189)
+    if n.startswith('Kopie SPODNLITA - SCHODIT4NP'): return []                     # druhá kopie panelů posunutá o 29 cm, překrývala se (#196)
     if n.startswith('LAMPA - S') or n.startswith('OBRAZ') and hor: return []
     if n.startswith('OBRAZ'): return [('int_papir', T)]
     if n.startswith('TALUZA') and hor: return []
@@ -59,7 +80,9 @@ def deleni(n, full, T):
             if pl[k].sum() > .45 * A: s |= k
         return [('int_zrcadlo', T[s]), ('int_med' if hor else 'int_cerna', T[~s])]
     if re.search('BATERIE|TOPNEBK|TOPN EBK', n): return [('int_med', T)]
-    if n == 'VANA': s = (c[:, 1] > y0 + 640) | (N[:, 2] < -.7) & (c[:, 2] < b[:, 2].min() + 25) & (c[:, 1] < y0 + 560); return [('int_zelene', T[s]), ('int_keramika_b', T[~s])]
+    if n == 'VANA':
+        s = (c[:, 1] > y0 + 640) | (np.abs(N[:, 1]) < .1) & (N[:, 2] < -.2) & (c[:, 2] < 8862) & (c[:, 1] < y0 + 560)      # i oblé rohy pod vanou (#192)
+        return [('int_zelene', T[s]), ('int_keramika_b', T[~s])]
     if n.startswith('ZTA'): return [('int_sklo', T)]
     if n.startswith('SPRCHOVKOUT'): s = c[:, 1] > y0 + 90; return [('int_sklo', T[s]), ('int_keramika_b', T[~s])]
     if n.startswith('ZHOD') or n.startswith('ZACHOD'):
@@ -81,7 +104,9 @@ def deleni(n, full, T):
     if y1 < 2350:
         if re.match(r'SVLO', n): s = N[:, 1] < -.9; return [('int_svetlo', T[s]), ('int_cerna', T[~s])]
         if n.startswith('UPE'): return [('int_sklep_z', T)]
-        if n.startswith('REG_'): regal(b.min(0), b.max(0)); return []
+        if n.startswith('REG_'):
+            if b[:, 2].max() > 4000: regal(b.min(0), b.max(0))                       # čtyři regály v místnosti u garáže majitel odstranil (#205)
+            return []
         if n.startswith('FRENCH'): return [('int_osb', T)]
     return None
 # ---------------------------------------------------------------- doplněné kusy
@@ -180,6 +205,12 @@ def pohovka(m, x0, x1, z0, z1, y):
     for i in (0, 1): polstar(m, (x0 + d + x1) / 2 + 10, y + 390, z0 + d + p * (i + .5), x1 - x0 - d + 20, 190, p - 8, e=.35); polstar(m, x0 + d + 70, y + 620, z0 + d + p * (i + .5), 170, 420, p - 20, e=.45)
 def doplnky(casti):
     """casti: název → trojúhelníky původních dílů, o které se doplňky opírají"""
+    L = []
+    for (x0, x1, y, z0, z1, s), (a, b, yy) in sorted(PARAP.items(), key=lambda q: (q[0][2], q[0][3], q[0][0])):      # křídla vedle sebe mají jednu desku
+        q = L[-1] if L else None
+        if q and q[2:6] == [y, z0, z1, s] and abs(q[1] - x0) < 5: q[1] = x1; q[6] = min(q[6], a); q[7] = max(q[7], b); q[8] = max(q[8], yy)
+        else: L.append([x0, x1, y, z0, z1, s, a, b, yy])
+    for x0, x1, y, z0, z1, s, a, b, yy in L: deska('int_dub', x0 - 4, x1 + 4, yy, yy + 22, *((z1 - 6, b + 28) if s > 0 else (a - 28, z0 + 6)))
     # ---- obývací pokoj
     x, z = 7280., 1510.; tyc('int_bila', [x, 11100, z], [x, 10420, z], 4); soust('int_bila', x, z, [(0, 0), (60, 0), (60, 22), (0, 24)], 24, 11076)
     for P in ([(28, 330), (150, 318), (175, 285), (150, 292), (30, 318)], [(35, 262), (205, 236), (238, 196), (205, 210), (40, 246)], [(40, 180), (270, 130), (310, 74), (270, 98), (45, 164)], [(40, 60), (125, 40), (150, 4), (125, 20), (45, 48)]): soust('int_bila', x, z, P, 40, 10100)

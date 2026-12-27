@@ -138,6 +138,10 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Když je kamera uvnitř, venkovní model domu se v kvádru `vnitrek` nekreslí a nahradí ho stejné stěny z interiéru (materiály `dup_*`). Pod 3. NP končí dům dřív, mez je v `dole` [výška, z]; za ní se kreslí zahrada.
 - Světlo místnosti vzniká v `interier.js` ze `svetlo.bin`. Jas převádí na obraz křivka zisk·E/(E+oko). Oko se přizpůsobí světlu kolem kamery (`okoTick`, `INT.kolem`): 50 + 1,35 × osvětlenost, tmavší místnost tak zůstane o něco tmavší. Větší násobek znamená tmavší interiér. Při pohledu zvenku je oko přizpůsobené dennímu světlu.
 
+- Odrazy uvnitř (`vnitrOdrazy` v `index.html`): zrcadla kreslí druhá instance `vytvorOdrazy` s volbou `zrcadlo`, vždy jen nejbližší zrcadlo na stejném patře. Lesklé materiály dostanou jako okolí sondu 128 px sejmutou z místa kamery, nově po metru chůze nebo po změně světla (`INT.sonda`). Na mobilu ani jedno.
+- Hranice „kamera je uvnitř“ (`INT.uvnitr`) sahá od 3. NP až ke sklu (z 9,62), níž k 8,86.
+- Parapety dělá `detaily.parapety` podle oken v modelu: uvnitř deska z masivu, venku `int_rimsa`.
+
 ## Kamera při chůzi
 - Obraz je obyčejná rovná perspektiva. Verze 1.0.25 ho převáděla na válcovou (Panini) projekci, z pohybu v ní bylo majiteli špatně, od 1.0.26 je pryč.
 - Výchozí objektiv je 24 mm venku a 21 mm v domě (`WK_CFG.mm`, `mmIn`, snímek široký 36 mm). Uložené nastavení má `v:3`, starší objektivy se nepřevezmou.

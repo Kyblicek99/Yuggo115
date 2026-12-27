@@ -2,6 +2,22 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.27 · 27. 12. 2026
+### Přidáno
+- Zrcadla v koupelnách a na WC ukazují skutečný odraz (#190). Jen na počítači.
+- Kovy a lesklé plochy uvnitř odrážejí místnost kolem kamery, dřív odrážely oblohu. Kovy v koupelně jsou broušený bronz (#193).
+- Vnitřní parapety z dubového masivu, vnější část s materiálem římsy (#189).
+
+### Změněno
+- Stěny a stropy v bytech jsou hladká sádrová omítka s malbou, bez fleků (#187).
+- Z místnosti ve sklepě zmizely čtyři kovové regály (#205). Světlo interiéru je přepočítané.
+
+### Opraveno
+- U oken ve 3. a 4. NP nezčerná obraz (#188).
+- Panely na schodišti ve 4. NP se nepřekrývají (#196).
+- Obklad na zaoblených rozích vany (#192) a stěna vedle garážových vrat (#206).
+- Odrazy v oknech domu už nejsou zvlněné (část #200).
+
 ## 1.0.26 · 27. 12. 2026
 ### Opraveno
 - Ohýbaný obraz při chůzi z verze 1.0.25 je pryč. Kamera má zase obyčejný rovný obraz, 24 mm venku a 21 mm v domě. Uložené objektivy se vrátí na výchozí.

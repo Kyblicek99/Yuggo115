@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.26">
+<meta name="version" content="1.0.27">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -2128,11 +2128,20 @@ const LISTNATE={n:null,L:[]},listnate=()=>{if(LISTNATE.n!==TREES){LISTNATE.n=TRE
 const CAST=vytvorCastice(THREE,{stin:PAPR.uniStin,stromy:listnate,kvety:kvetouci,mobil:PHONE});scene.add(CAST.grp);
 NOC=vytvorNoc(THREE,{output:outPass,stin:PAPR.uniStin,mobil:PHONE});NOC.grp.visible=false;scene.add(NOC.grp,NOC.nebo);
 DVE=vytvorDvere(THREE,{uni:SHU,priZmene:()=>{sh.needsUpdate=true;}});window.__v.DVE=DVE;
-INT=vytvorInterier(THREE,{parse,uni:SHU,dvere:DVE,povrch:m=>povrch(m,druhPovrchu(m.name))});
+const ZRC=HRUBE?null:vytvorOdrazy(THREE,{renderer,scene,cam,zrcadlo:true,skryj:()=>{const L=[];for(const o of [CAST.grp,SLUNCE])if(o&&o.visible){o.visible=false;L.push(o);}return ()=>L.forEach(o=>o.visible=true);}});
+INT=vytvorInterier(THREE,{parse,uni:SHU,dvere:DVE,zrcadla:ZRC,povrch:m=>povrch(m,druhPovrchu(m.name))});
 const FILM=vytvorFilm(THREE,{output:outPass,composer,mobil:PHONE});window.__v.FILM=FILM;
 window.__v.ODR=ODR;
 // auta odrážejí skutečnou ulici, ne jen oblohu
 if(!PHONE){SONDA=vytvorSondu(THREE,{renderer,scene,misto:new THREE.Vector3(3.7,1.9,-7.6),skryj:()=>{const z=vZrcadle(),L=[HERO.hi,HERO.lo].filter(o=>o&&o.visible);L.forEach(o=>o.visible=false);return ()=>{z();L.forEach(o=>o.visible=true);};}});setTimeout(()=>SONDA.znovu(),2500);window.__v.SONDA=SONDA;}
+// uvnitř domu: zrcadla kreslí skutečný odraz, kovy a lesklé plochy odrážejí místnost kolem kamery (nové sejmutí po metru chůze nebo po změně světla)
+const VNO={p:new THREE.Vector3(1e6,0,0),s:-1,t:0};let SONDAV=null;
+function vnitrOdrazy(){const v=INT.uvnitr(cam.position)&&INT.obj.visible&&!SH.mode;if(ZRC)ZRC.tick(v);if(PHONE||!v)return;
+  if(!SONDAV)SONDAV=vytvorSondu(THREE,{renderer,scene,misto:cam.position,vel:128,near:.08,far:90,skryj:()=>{const L=[];for(const o of [CAST.grp,SLUNCE,TRAVA&&TRAVA.grp])if(o&&o.visible){o.visible=false;L.push(o);}return ()=>L.forEach(o=>o.visible=true);}});
+  const s=Math.round(INT.svetlo.uSvV.value.x*20)+Math.round(INT.svetlo.uSvV.value.z*20)*100+Math.round(INT.svetlo.uSvV.value.w/25)*1e4;
+  if(!SONDAV.bezi&&performance.now()-VNO.t>400&&(VNO.p.distanceTo(cam.position)>1||VNO.s!==s)){VNO.p.copy(cam.position);VNO.s=s;VNO.t=performance.now();SONDAV.presun(cam.position);}
+  SONDAV.tick(INT.sonda);}
+window.__v.VNO=()=>({ZRC,SONDAV});
 function sondaNaAuta(t){const f=o=>{if(!o.isMesh&&!o.isInstancedMesh)return;for(const m of [].concat(o.material))if(m&&m.isMeshStandardMaterial&&/lak|sklo|glass|chrom|metal|alumin|gloss|brake|wheel|disk|kov/i.test(m.name)){if(!m.envMap)m.needsUpdate=true;m.envMap=t;m.envMapIntensity=scene.environmentIntensity*1.5;}};for(const g of [HERO.hi,HERO.lo,PARKL.pg])if(g)g.traverse(f);}
 lb.addEventListener('change',e=>{const k=e.target.id.slice(2);if(k==='mraky')skyEnvSoon();if(k==='film')FILM.on=groups.film.on;if(k==='povrch')POVRCH.value=groups.povrch.on?1:0;});
 const SLUNCE=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,uniforms:{b:{value:new THREE.Color()}},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -2162,7 +2171,7 @@ function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n
   {const st=PT.sunAlt*180/Math.PI,n=groups.svetla.on&&!PT.on&&ted?1-THREE.MathUtils.smoothstep(st,-5,1.5):0;NOC.grp.visible=groups.svetla.on&&!PT.on&&cam.position.lengthSq()<48400;NOC.nebo.visible=!PT.on&&st<2;
     NOC.tick(KLID?0:dt,{n,cam,hlb:n>.004?PAPR.hloubka():null,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),hod:+hIn.value,mes:new Date(dIn.value).getMonth()+1,stup:st,mv:MESV,sv:PT.sunDir,amb:AMB,mb:st<0&&groups.shadows.on?FX.c.copy(sun.color).multiplyScalar(sun.intensity/Math.PI):FX.c.setRGB(0,0,0),zap:groups.castice.on&&ted});}
   if(CAST.grp.visible)CAST.tick(dt,{cam,slunce:SUNV,barvaS:FX.c.copy(sun.color).multiplyScalar(sun.intensity),vitr:v,smer:VITR.uni.uVsmer.value,mes:ZAH&&ZAH.mesic||new Date(dIn.value).getMonth()+1,den,vyska:h,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))});}
-renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(TRU&&TRU.grp.visible)TRU.tick(cam.position);farTick();if(LIDE)LIDE.grp.visible=groups.house.on!==false&&LIDE.stred.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(TRAVA2&&(TRAVA2.grp.visible=groups.near.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA2.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick();if(ODR&&!ODR.hotova){ODR.hotovo();ODR.hotova=true;}if(ODR)ODR.tick(groups.odrazy.on&&!SH.mode&&QL.i<2&&!FLY&&!INT.uvnitr(cam.position));if(SONDA&&!FLY)SONDA.tick(sondaNaAuta);FILM.tick(KLID?0:performance.now()%997/7,1-THREE.MathUtils.smoothstep(PT.sunAlt*57.3,-6,3));composer.render(); qlTick();}PRAV.tik();});
+renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(TRU&&TRU.grp.visible)TRU.tick(cam.position);farTick();if(LIDE)LIDE.grp.visible=groups.house.on!==false&&LIDE.stred.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(TRAVA2&&(TRAVA2.grp.visible=groups.near.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA2.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick();if(ODR&&!ODR.hotova){ODR.hotovo();ODR.hotova=true;}if(ODR)ODR.tick(groups.odrazy.on&&!SH.mode&&QL.i<2&&!FLY&&!INT.uvnitr(cam.position));if(SONDA&&!FLY)SONDA.tick(sondaNaAuta);if(!FLY)vnitrOdrazy();FILM.tick(KLID?0:performance.now()%997/7,1-THREE.MathUtils.smoothstep(PT.sunAlt*57.3,-6,3));composer.render(); qlTick();}PRAV.tik();});
 resize();
 }
 </script>

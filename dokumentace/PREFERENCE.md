@@ -83,3 +83,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Stříšky nad vchodem a garáží jsou oplechované shora i z boků až ke zdi. Pás mezi soklovými římsami má materiál říms.
 - 3D tráva je i na veřejné zeleni před domem.
 - Závěsy v oknech visí rovně, okna nesmí působit zaobleně.
+
+## Interiér
+- Stěny a stropy v bytech: sádrová omítka a Primalex Plus, hladké a bez fleků.
+- Kovy v koupelně jsou broušený bronz s odlesky.
+- Vnitřní parapety z masivu, venkovní z materiálu římsy.
+- Zrcadla mají zrcadlit.
