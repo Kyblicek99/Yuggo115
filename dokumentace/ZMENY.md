@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.37 · 27. 12. 2026
+### Změněno
+- Konstrukce: nový návrh pro cihlovou nástavbu. Štíty stojí na bočních zdech domu, pět hlavních nosníků je o 20 cm nižších (HEB 400 místo HEB 600) a betonový pás na zahradě je užší.
+- Konstrukce: nově je vidět uložení štítů na boční zdi a místo, kde se dva nosníky opírají o vnitřní zeď.
+
 ## 1.0.36 · 27. 12. 2026
 ### Změněno
 - Květiny: i z větší dálky mají skutečné okvětní lístky a každý květ trochu jiný odstín. Velké listy jsou prohnuté se žebrem místo plochých mnohoúhelníků.
