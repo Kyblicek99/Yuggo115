@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.41 · 27. 12. 2026
+### Opraveno
+- Statika: půdorysy nosníků a patek byly zrcadlově obrácené. Teď jsou při pohledu shora, č. 117 je na severu nahoře nebo vlevo.
+
 ## 1.0.40 · 27. 12. 2026
 ### Přidáno
 - Nabídka Statika: konstrukce nástavby se přesunula z Vrstev do vlastní nabídky. Jde zobrazit v domě, samotná bez domu a okolí, nebo po dílech.

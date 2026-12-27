@@ -15,28 +15,28 @@ function skladba(L,k,popis){
   return `<svg viewBox="0 0 328 ${Math.ceil(Math.max(y,last)+8)}" width="100%" role="img" aria-label="${popis}">${o}</svg>`;}
 const VRCH=[[15,'pod','podlaha 15 mm'],[50,'anh','anhydrit s topením 50 mm'],[35,'vat','vata proti kroku 35 mm']];
 
-// půdorys nosníků: vlevo zahrada, vpravo ulice, nahoře č. 113
+// půdorys nosníků při pohledu shora: vlevo zahrada, vpravo ulice, nahoře (sever) č. 117; y se měří od č. 113
 function pudorys(){
-  const s=26,X=x=>30+(x+1)*s,Y=y=>22+y*s,L=(a,b,c,d,w,k='rost')=>`<path d="M${X(a)} ${Y(b)}L${X(c)} ${Y(d)}" stroke="${B(k)}" stroke-width="${w}" fill="none"/>`,
-    R=(x,y,w,h,f,e='')=>`<rect x="${X(x)}" y="${Y(y)}" width="${w*s}" height="${h*s}" fill="${f}" ${e}/>`,
+  const s=26,X=x=>30+(x+1)*s,Y=y=>22+(8.48-y)*s,L=(a,b,c,d,w,k='rost')=>`<path d="M${X(a)} ${Y(b)}L${X(c)} ${Y(d)}" stroke="${B(k)}" stroke-width="${w}" fill="none"/>`,
+    R=(x,y,w,h,f,e='')=>`<rect x="${X(x)}" y="${Y(y+h)}" width="${w*s}" height="${h*s}" fill="${f}" ${e}/>`,
     C=(x,y,n)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="8" fill="var(--card)" stroke="${INK}" stroke-width="1"/><text x="${X(x)}" y="${Y(y)+4}" font-size="11" font-weight="600" text-anchor="middle" fill="${INK}">${n}</text>`;
   let o=R(0,0,9.12,.18,B('bok'))+R(0,8.3,9.42,.18,B('bok'))+R(5.55,6.35,3.5,1.9,'none',`stroke="${MUT}" stroke-dasharray="4 3"`)+t(X(7.3),Y(7.45),'schodiště','text-anchor="middle"');
   for(const y of [1.4,2.8,4.2])o+=L(-.85,y,9.19,y,3);for(const y of [5.85,6.16])o+=L(-.85,y,9.19,y,4);
   o+=L(-.85,7.25,5.37,7.25,3)+L(5.37,6.16,5.37,8.3,3)+L(-.85,.1,-.85,8.38,3)+L(9.19,.1,9.19,5.92,3)+L(9.46,5.84,9.46,8.38,3);
   for(const y of [.13,4.33,8.23])o+=R(-1,y-.15,.3,.3,B('zahrada'));for(const [x,y] of [[9.13,.2],[9.13,3.63],[9.13,5.82],[9.4,8.3]])o+=R(x,y-.1,.12,.2,B('ulice'),`stroke="${B('ulice')}" stroke-width="2"`);
   o+=C(3.6,1.4,1)+C(3.6,2.8,1)+C(3.6,4.2,1)+C(3.6,6,2)+C(2.2,7.25,3)+C(5.37,7.45,4)+C(-.85,2.4,5)+C(9.19,1.9,6);
-  return `<svg viewBox="0 0 328 266" width="100%" role="img" aria-label="Schéma nosníků shora">${o}${t(4,14,'zahrada')}${t(324,14,'ulice','text-anchor="end"')}${t(164,14,'soused č. 113','text-anchor="middle"')}${t(164,260,'soused č. 117','text-anchor="middle"')}</svg>`;}
+  return `<svg viewBox="0 0 328 266" width="100%" role="img" aria-label="Schéma nosníků shora">${o}${t(4,14,'zahrada')}${t(324,14,'ulice','text-anchor="end"')}${t(164,14,'soused č. 117','text-anchor="middle"')}${t(164,260,'soused č. 113','text-anchor="middle"')}</svg>`;}
 
 // řez základem v ulici: vlevo dům, vpravo ulice; metry nad ±0,000
 function rezUlice(){const s=82,X=x=>118+x*s,Y=y=>14+(.75-y)*s,R=(x0,x1,y0,y1,f,e='')=>`<rect x="${X(x0)}" y="${Y(y1)}" width="${(x1-x0)*s}" height="${(y1-y0)*s}" fill="${f}" ${e}/>`,
     V=(x,y,tx,ty,n)=>`<path d="M${X(x)} ${Y(y)}L${tx-3} ${ty-4}" stroke="${MUT}" stroke-width=".8" fill="none"/>`+t(tx,ty,n);
   const z=-1.6,o=R(.0,1.05,-3.95,z,'#b79f7c','opacity=".35"')+R(-1.1,0,-3.95,-2.9,'#b79f7c','opacity=".35"')+R(-.45,0,-2.5,.75,'#c98f6b')+R(-1.1,-.45,-2.9,-2.5,'#c9c9c4')+R(-.55,0,-3.04,-2.5,B('stary'))+R(-.55,.5,-3.84,-3.04,B('zaklad'))+R(-.02,.3,-3.04,-1.65,B('zaklad'))+R(0,.2,z,.75,'#f2d774')+R(-.01,.21,-1.65,-1.62,'#8d1f17')+R(0,.12,-1.62,.75,B('ulice'));
   return `<svg viewBox="0 0 328 402" width="100%" role="img" aria-label="Řez základem v ulici">${o}<path d="M${X(.2)} ${Y(z)}H${X(1.05)}" stroke="${INK}" stroke-width="1.5"/>${t(X(-1.1),26,'dům')}${t(212,26,'ulice')}${V(.06,-.2,212,80,'ocelový sloup')}${V(.17,-.6,212,118,'zateplení')}${t(212,Y(z)-5,'terén')}${V(.25,-2.2,212,Y(-2.2)+4,'betonový sokl')}${V(-.3,-2.8,212,Y(-2.75)+4,'dnešní základ')}${V(.4,-3.4,212,Y(-3.4)+4,'nový základ')}${t(X(-1.1),Y(-2.5)-5,'sklep')}</svg>`;}
-// půdorys patek na zahradě: nahoře dům, dole zahrada
-function patky(){const s=36,X=x=>10+(8.48-x)*s,Y=z=>30+(z-8.2)*s,R=(x0,x1,z0,z1,f,e='')=>`<rect x="${X(x1)}" y="${Y(z0)}" width="${(x1-x0)*s}" height="${(z1-z0)*s}" fill="${f}" ${e}/>`;
+// půdorys patek při pohledu shora: nahoře dům, dole zahrada, vlevo (sever) č. 117
+function patky(){const s=36,X=x=>10+x*s,Y=z=>30+(z-8.2)*s,R=(x0,x1,z0,z1,f,e='')=>`<rect x="${X(x0)}" y="${Y(z0)}" width="${(x1-x0)*s}" height="${(z1-z0)*s}" fill="${f}" ${e}/>`;
   let o=R(0,8.48,8.2,8.75,B('stary'));for(const [a,b,z] of [[2.45,5.85,10.35],[7.92,8.48,11.1],[0,1,10.35]])o+=R(a,b,8.8,z,B('zaklad'));
   for(const [a,b,z] of [[.6,1,10.75],[3,3.4,10.75],[5.9,6.3,12],[7.5,7.9,12]])o+=R(a,b,8.75,z,B('zidky'),'opacity=".6"');for(const x of [8.33,4.15,.15])o+=R(x-.15,x+.15,9.425,9.725,B('zahrada'));
-  return `<svg viewBox="0 0 328 186" width="100%" role="img" aria-label="Patky na zahradě shora">${t(10,20,'č. 113')}${t(X(4.24),20,'dnešní základ domu','text-anchor="middle"')}${t(316,20,'č. 117','text-anchor="end"')}${o}${t(X(6.9),Y(10.6),'rampa','text-anchor="middle"')}${t(X(1.72),Y(9.7),'dvorek','text-anchor="middle"')}${t(X(4.6),Y(10.85),'zahrada','text-anchor="middle"')}</svg>`;}
+  return `<svg viewBox="0 0 328 186" width="100%" role="img" aria-label="Patky na zahradě shora">${t(10,20,'č. 117')}${t(X(4.24),20,'dnešní základ domu','text-anchor="middle"')}${t(316,20,'č. 113','text-anchor="end"')}${o}${t(X(6.9),Y(10.6),'rampa','text-anchor="middle"')}${t(X(1.72),Y(9.7),'dvorek','text-anchor="middle"')}${t(X(4.6),Y(10.85),'zahrada','text-anchor="middle"')}</svg>`;}
 
 export const OKNA={
   stSkl:['Skladby podlah',()=>[
