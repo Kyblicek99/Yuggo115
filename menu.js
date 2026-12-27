@@ -69,15 +69,15 @@ export function vytvorMenu({menuEl,panelBtn,cards,SUB,priOtevreni,rusit}){
   const stav=()=>{hl.forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.m===kde)));document.body.classList.toggle('mopen',!!karta||(!!kde&&RADA.matches));};
   function podmenu(k){if(k===kde)return;kde=k;const R=k&&SUB[k];
     if(!R){sub.classList.remove('on');sub.innerHTML='';stav();return;}
-    let n=0;sub.innerHTML=R.map((r,j)=>`<div class="sr">${r.map((x,i)=>`<button type="button" class="glass" data-r="${j}" data-i="${i}" data-t="${x.t}" aria-label="${x.t}" style="transition-delay:${(r.length-1-i)*20}ms">${x.i||T(x.n)}<small>${x.s||x.t}</small></button>`).join('')}</div>`).join('');
-    const b=najdi(k).getBoundingClientRect();if(RADA.matches){sub.style.top=b.bottom+10+'px';sub.style.right='';}else{sub.style.top=Math.max(8,Math.min(b.top,innerHeight-R.length*50-10))+'px';sub.style.right=innerWidth-b.left+'px';}
+    let n=0;sub.innerHTML=R.map((r,j)=>`<div class="sr">${r.map((x,i)=>`<button type="button" class="glass" data-r="${j}" data-i="${i}" data-t="${x.t}" aria-label="${x.t}" style="transition-delay:${(r.length-1-i)*20}ms">${x.i||T(x.n)}<small>${x.s||x.t}</small><em>${x.t}</em></button>`).join('')}</div>`).join('');
+    const b=najdi(k).getBoundingClientRect();if(RADA.matches){sub.style.top=b.bottom+10+'px';sub.style.right='';}else{n=R.reduce((a,r)=>a+r.length,0);const v=Math.max(3,Math.min(n,Math.floor((innerHeight-24)/42)));sub.style.setProperty('--n',v);sub.style.top=Math.max(12,Math.min(b.top,innerHeight-v*42-12))+'px';sub.style.right=innerWidth-b.left+'px';}
     sub.classList.toggle('nad',!RADA.matches&&b.top>40);sub.classList.remove('on');sub.offsetWidth;sub.classList.add('on');sync();stav();}
   // okno: vždy celé na obrazovce, bez posuvníku
   function misto(){if(!karta)return;cards.style.cssText='';const c=cards.querySelector(`[data-c="${karta}"]`),L=c.querySelector('.pg');
     if(L){strankuj(L,1e6);const max=innerHeight-(RADA.matches?(innerHeight<=460?66:80):28),h=cards.getBoundingClientRect().height,l=L.getBoundingClientRect().height;strankuj(L,Math.max(90,max-(h-l)));}
-    if(RADA.matches)return;const r=cards.getBoundingClientRect(),s=sub.getBoundingClientRect(),m=najdi(kde)?.getBoundingClientRect();let top=kde&&SUB[kde]?s.bottom+6:m?m.top:14;
-    if(top+r.height>innerHeight-14){if(kde&&SUB[kde]&&innerWidth-s.left+r.width+20<innerWidth)cards.style.right=innerWidth-s.left-20+'px';top=Math.max(14,Math.min(kde&&SUB[kde]?s.top:top,innerHeight-14-r.height));}
-    cards.style.top=top+'px';}
+    if(RADA.matches)return;const r=cards.getBoundingClientRect(),m=menuEl.getBoundingClientRect(),z=kde&&SUB[kde];sub.classList.remove('skryt');
+    const s=sub.getBoundingClientRect(),vedle=z&&s.left-r.width>8;sub.classList.toggle('skryt',!!z&&!vedle);cards.style.right=innerWidth-(vedle?s.left-2:m.left-10)+'px';   // vedle seznamu, na úzkém okně místo něj
+    cards.style.top=Math.max(14,Math.min(z?s.top:najdi(kde)?.getBoundingClientRect().top??14,innerHeight-14-r.height))+'px';}
   function menuCard(k){karta=k||null;cards.hidden=!k;cards.querySelectorAll('[data-c]').forEach(c=>c.hidden=c.dataset.c!==k);
     if(k){priOtevreni();sub.classList.toggle('skryt',RADA.matches);cards.dataset.k=k;misto();cards.dispatchEvent(new CustomEvent('okno',{detail:k}));misto();}else{sub.classList.remove('skryt');if(!drzi)podmenu(null);}
     if(kde&&SUB[kde])sync();stav();}

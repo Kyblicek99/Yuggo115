@@ -2,6 +2,15 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.26 · 27. 12. 2026
+### Opraveno
+- Ohýbaný obraz při chůzi z verze 1.0.25 je pryč. Kamera má zase obyčejný rovný obraz, 24 mm venku a 21 mm v domě. Uložené objektivy se vrátí na výchozí.
+- Koruny obou habrů a javoru jsou o metr níž (#201, #202). Mapa slunce se nepřepočítávala.
+
+### Změněno
+- Boční menu je na počítači svislý seznam ikon s názvy, stejně i položky pod nimi (#185, #186).
+- Při změně objektivu kolečkem se ukáže, kolik milimetrů je nastaveno.
+
 ## 1.0.25 · 27. 12. 2026
 ### Změněno
 - Dům a okolí při chůzi nepůsobí tak malé. Nová projekce nechá široký výhled a střed obrazu je o 17 až 21 % větší, okraje se neroztahují.

@@ -139,10 +139,10 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Světlo místnosti vzniká v `interier.js` ze `svetlo.bin`. Jas převádí na obraz křivka zisk·E/(E+oko). Oko se přizpůsobí světlu kolem kamery (`okoTick`, `INT.kolem`): 50 + 1,35 × osvětlenost, tmavší místnost tak zůstane o něco tmavší. Větší násobek znamená tmavší interiér. Při pohledu zvenku je oko přizpůsobené dennímu světlu.
 
 ## Kamera při chůzi
-- Obyčejná perspektiva se širokým výhledem zmenší střed a roztáhne okraje. `kamera.js` proto obraz při chůzi převede na Panini (válcovou) projekci: vodorovný výhled zůstane, svislice jsou svislé a střed je při 90° o 21 % větší, při 84° o 17 %.
-- Scéna se kreslí běžnou kamerou, převod je ve výstupním shaderu a nestojí další průchod. `vytvorKameru` se musí volat až po `vytvorPaprsky`, `vytvorNoc` a `vytvorFilm`, protože přepisuje jejich čtení obrazu (`vUv` na `pU`).
-- Bod na obrazovce se na paprsek převádí přes `zObrazu()`, nikdy přímo `ray.setFromCamera`.
-- `WK_CFG.mm` a `mmIn` určují šířku výhledu jako u objektivu (36 mm široký snímek). Uložené nastavení má `v:2`, starší objektivy se nepřevezmou.
+- Obraz je obyčejná rovná perspektiva. Verze 1.0.25 ho převáděla na válcovou (Panini) projekci, z pohybu v ní bylo majiteli špatně, od 1.0.26 je pryč.
+- Výchozí objektiv je 24 mm venku a 21 mm v domě (`WK_CFG.mm`, `mmIn`, snímek široký 36 mm). Uložené nastavení má `v:3`, starší objektivy se nepřevezmou.
+- V hlášeních byl v domě nastavený objektiv 15 až 16 mm (úhel 100°), interiér proto působil malý. Kolečko teď při změně objektivu ukáže popisek.
+- Bod na obrazovce se na paprsek převádí přes `zObrazu()`.
 - Oči jsou 12 cm pod výškou postavy. Rychlost je `KROK` 1,5 m/s a `BEH` 4,2 m/s.
 
 ## Závlaha

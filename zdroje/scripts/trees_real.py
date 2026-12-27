@@ -69,6 +69,16 @@ for (x, z), druh, km, H, R, CB in RUST:
 # grown trees of the garden only keep growing slowly
 for (x, z), H, R in (((7.12, 47.56), (11.5, 12.1, 12.6, 13.5), (6.0, 6.3, 6.6, 7.0)), ((.18, 22.07), (9.33, 10.2, 11.0, 12.2), (2.59, 2.8, 3.0, 3.3))):
     t = _near(x, z); t["rust"] = dict(r=ROKY, h=H, w=R, cb=[t["cb"]] * 4, d=t["druh"])
+# #201, #202: the crowns of both hornbeams and of the maple sit one metre lower than in the plan (nobody walks upright under the hornbeams)
+NIZ = [_near(.42, 11.64, .3), _near(1.61, 12.22, .3), _near(.18, 22.07, .3)]
+def dolu(t, d=1.0):
+    t["h"] = round(t["h"] - d, 2); t["cb"] = round(t["cb"] - d, 2)
+    for c in t["cl"]: c[1] = round(c[1] - d, 2)
+    for b in t["br"]:
+        if b[1] > .05: b[1] = round(b[1] - d, 2)                                       # the foot of the trunk stays
+        b[5] = round(b[5] - d, 2)
+    if "rust" in t: t["rust"] = {**t["rust"], "h": [round(v - d, 2) for v in t["rust"]["h"]], "cb": [round(v - d, 2) for v in t["rust"]["cb"]]}
+    return t
 out = []; meshes = []
 for i, t in enumerate(items):
     rnd = np.random.default_rng(1000 + (t["faze"][0] if "faze" in t else i))
@@ -116,6 +126,7 @@ for i, t in enumerate(items):
                 br.append([*b, r0 * 0.3, *e, 0.02])
     out.append(dict(x=t["x"], y=t["y"], z=t["z"], h=h, r=r, cb=round(cb, 2), sp=sp, druh=t["druh"], zdroj=t["zdroj"], seed=1000 + i, **{a: t[a] for a in ("km", "rust") if a in t},
                     cl=[[round(float(v), 2) for v in c] for c in clumps], br=[[round(float(v), 2) for v in b] for b in br]))
+    if any(t is u for u in NIZ): h, cb = dolu(out[-1])["h"], out[-1]["cb"]; clumps = [np.array(c) for c in out[-1]["cl"]]; br = [list(b) for b in out[-1]["br"]]
     if "faze" in t: q = out.pop(); k, y = t["faze"]; out[k].setdefault("faze", []).append(dict(rok=y, **{a: q[a] for a in ("h", "r", "cb", "cl", "br")})); continue
     # SolidWorks massing (metres -> later mm)
     parts = []

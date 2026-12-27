@@ -27,12 +27,14 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Hlášení se posílají přímo z prohlížeče, bez předávání souborů. Obsahují všechna data, která pomůžou chybu najít.
 - Doplnění údajů k rostlině je hlášení. Zapracuje se pořádně: ověřený druh, navazující údaje i úprava modelu, ne jen text na kartě.
 - Brouček má tři karty: kreslení tužkou, napsat, testování. Vše k řešení hlášení je na kartě testování.
+- Boční menu na počítači: ikony pod sebou s názvy, stejně i jejich položky.
 - Vše k chůzi patří k ikoně panáčka, ne do hlavního menu.
 - Prohlížeč načítá jen to, co je v záběru, a používá úrovně detailu.
 - Úvodní obrázek musí působit jako kresba, ne jako filtr přes render.
 
 ## Chůze
-- Výchozí výška postavy 175 cm. Interiér ani okolí nesmí při chůzi působit malé: široký výhled ano, ale ne zmenšený střed obrazu (`kamera.js`). Výchozí výhled je 84° venku a 90° v domě, přepne se sám.
+- Výchozí výška postavy 175 cm. Výchozí objektiv je 24 mm venku a 21 mm v domě, přepne se sám. Interiér ani okolí nesmí působit malé.
+- Obraz při chůzi se nesmí ohýbat ani jinak deformovat, majiteli je z toho špatně. Pocit velikosti řešit jinak.
 - Chodí se skutečnou rychlostí 1,5 m/s, rychleji s klávesou Shift.
 - Nabídka chůze je na počítači vysunutá pořád.
 - Všechny dveře, vchod i garážová vrata se otevírají levým tlačítkem. Nabídka se ukáže, když chodec přijde blíž.

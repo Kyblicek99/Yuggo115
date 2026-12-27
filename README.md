@@ -43,7 +43,6 @@ a otevři http://localhost:8000.
 | `zavlaha.js` | zobrazení návrhu závlahy |
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |
-| `kamera.js` | projekce při chůzi: široký výhled bez zmenšeného středu |
 | `dvere.js` | otevírání dveří a vrat |
 | `travnik.js` | 3D trávník |
 | `postavy.js` | postavy v zahradě: chůze, hra, vyhýbání a stíny |
