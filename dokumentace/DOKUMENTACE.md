@@ -19,6 +19,8 @@ Související: [seznam změn](ZMENY.md) · [preference a rozhodnutí](PREFERENCE
 | Lavičky, koše, kontejnery, hřiště, koleje | otevřená data Brna, tvary jsou obecné |
 | Stromy | pasport zeleně města Brna, výšky z modelu povrchu ČÚZK, vlastní zadání |
 | Přiřazení fasád k adresám | RÚIAN |
+| Barvy střech a fasád, okna okolních domů, střešní okna, předměty na dvorech, listnatý/jehličnatý strom | odhad ze 3D záznamu okolí od majitele (`zdroje/geodata/odhad_okoli.json`); záznam sám v repozitáři není. Ruční údaje ulice Jugoslávská mají přednost |
+| Komíny, vikýře a požární zídky dál od domu | výškový model DMP 2025 nad střechami LOD2 |
 | Ulice Jugoslávská | dopočtená z terénu, upravená podle fotek a hlášení |
 
 Barvy, okna, vstupy a vikýře sousedních domů jsou odhadnuté z fotek, nejsou zaměřené.
@@ -121,7 +123,8 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 ### Večer a noc
 - `noc.js`, `vytvorNoc`: lampy nejsou světla three.js. V posledním průchodu se z hloubky spočítá místo a sklon povrchu, z jeho barvy v nočním šeru (`AMB`, měsíc) jeho odstín a přičte se světlo nejbližších lamp: 26 na počítači, 12 na telefonu. Ve dne se nic nepočítá a materiály se nepřekládají.
 - Čas: posuvník do 23:45. Tlačítka Den, Západ, Večer a Noc hledají čas podle výšky slunce, takže platí pro každé datum. `skyTexture` tmavne plynule od 6° nad obzorem do 14° pod ním, po setmění svítí měsíc ve správné poloze a fázi (`mesicPos`, přesnost asi 1°).
-- Okna: `priprav` dá každé tabuli střed a náhodné číslo (atribut `aO`), podle kterého svítí nebo je tma a jaká je místnost. Místnost za sklem je vymyšlená a počítá se v shaderu, skutečný interiér v repozitáři není. Vzdálené domy svítí přes texturu `fasada_okna`. Podíl rozsvícených oken klesá s hodinou (`uPodil`).
+- Okna: `priprav` dá každé tabuli střed a náhodné číslo (atribut `aO`), podle kterého svítí nebo je tma a jaká je místnost. Místnost za sklem je vymyšlená a počítá se v shaderu, skutečný interiér v repozitáři není. Podíl rozsvícených oken klesá s hodinou (`uPodil`).
+- Okna okolních domů (`detail_okna_sklo`): jeden obdélník na okno, barva vrcholu nese polohu v okně, náhodné číslo a barvu rámu. `priprav` ji převede na `aO`, rám i rozsvícenou místnost kreslí shader. Do dálky jde stejná síť `budovy_lo_okna`.
 - Zahrada: sloupky u cesty, žárovky pod pergolou, světlo pod balkonem a nad garáží, oheň v ohništi. Polohy jsou v `postav`. Je to návrh, ne projekt. Vypíná se ve Vrstvách (Večerní světla a oheň).
 - Světlušky létají v červnu a červenci po soumraku, patří k vrstvě částic.
 - Vlastní svit listí, květin a postavy se v noci tlumí společnou hodnotou `uDen`.

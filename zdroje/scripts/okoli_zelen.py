@@ -7,6 +7,8 @@ from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from skimage.feature import peak_local_max
 from skimage.segmentation import watershed
+import dvory
+LIS = cKDTree(np.array(json.load(open("geodata/odhad_okoli.json"))["listnate"]))
 X0, Y1, PS, N = -597230.0, -1158535.0, .25, 2640; R = 299
 g = lambda n: np.cumsum(np.load(f"geodata/{n}_025.npz")["d"].astype(np.int32), 1) / 100. + 200
 DMT, DMP = g("dmt"), g("dmp"); H = nd.median_filter(DMP - DMT, 3); T = nd.gaussian_filter(DMT, 4)
@@ -38,7 +40,7 @@ for i in range(len(pk)):
     r = float(np.sqrt(A[i] / np.pi)); h = float(hm[i]); near = q[i] < max(2.5, r)
     if near: used.add(int(w[i]))
     if not 148 < np.hypot(sx[i] - 4, sz[i]) < R or od[i] < 3.5 or h < 3 or r < .7 or h > 30: continue
-    f = reg[w[i]] if near else None; sp = druh(f) if near else ("jehlican" if h > 8 and h / r > 5 else "listnac")
+    f = reg[w[i]] if near else None; sp = druh(f) if near else ("jehlican" if h > 8 and h / r > 5 and LIS.query([sx[i], sz[i]])[0] > .6 else "listnac")
     stromy.append([round(float(sx[i]), 1), round(float(ground(*pk[i])), 2), round(float(sz[i]), 1), round(h, 1), round(min(max(r, h * .13), 6.5), 1), sp, f["nazev_cz"] if near else ""])
 rx, rz = sc(RP[:, 0], RP[:, 1]); od = cKDTree(old).query(np.column_stack([rx, rz]))[0]
 for i, f in enumerate(reg):                                     # mladé stromy z pasportu, které výškový model ještě nevidí
@@ -55,7 +57,7 @@ for k, sl in enumerate(nd.find_objects(lb), 1):
     if G.geom_type == "Polygon" and res < .13 and a / G.area > .5: kul.append((G, float(np.median(hh)), float(np.median(DMT[sl][m]))))
 pickle.dump(kul, open("viz/kulny.pkl", "wb")); km = ras(shapely.union_all([k[0].buffer(.6) for k in kul])) if kul else np.zeros((N, N), bool)
 # --- keře: nízká zeleň v zahradách a parcích, po jednom keři na metr
-sh = (H > .7) & (H < 3.2) & ~dom & ~km & green & ~own & ~lane & (dist < R) & ~nd.binary_dilation(L > 0, iterations=2); sh = nd.binary_opening(sh, iterations=1); lb, n = nd.label(sh); sz = np.bincount(lb.ravel()) * PS * PS; sh &= (sz[lb] > .9) & (sz[lb] < 400)
+sh = (H > .7) & (H < 3.2) & ~dom & ~km & green & ~own & ~lane & (dist < R) & ~dvory.obsazeno(x, z) & ~nd.binary_dilation(L > 0, iterations=2); sh = nd.binary_opening(sh, iterations=1); lb, n = nd.label(sh); sz = np.bincount(lb.ravel()) * PS * PS; sh &= (sz[lb] > .9) & (sz[lb] < 400)
 dt = nd.distance_transform_edt(sh) * PS; hs = nd.gaussian_filter(np.where(sh, H, 0), 1.5) / np.maximum(nd.gaussian_filter(sh * 1., 1.5), .2); rng = np.random.default_rng(3); rr, cc = np.nonzero(sh); o = np.argsort(-(dt[rr, cc] + rng.uniform(0, .25, len(rr)))); free = np.ones((N, N), bool); kere = []
 for a, b in zip(rr[o], cc[o]):
     if not free[a, b]: continue

@@ -48,6 +48,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Osazovací plány jsou jen pro osobní potřebu majitele: samotné PDF, fotky ani texty z nich do repozitáře nepatří.
 - Oddálení na celé okolí musí být plynulé. Každý nový typ objektu potřebuje úroveň detailu pro dálku.
 - Povrchy okolí mají být 3D modely, ne ortofoto. Detail smí růst, dokud stačí paměť; na telefonu je nižší.
+- 3D záznam okolí od majitele je odhad: přebírají se z něj barvy, okna a předměty, ne samotné obrázky. Modely mají ostré vlastní materiály.
+- Okna domů mají být skutečné tvary na skutečných místech, ne nakreslená textura.
 - Římsy mají na všech plochách stejný materiál. Hrana střechy a komínky jsou plechové.
 - Pod balkonem je oblázkové kamení.
 - Květiny, stromy a objekty typu lavička má jít posunout přímo v prohlížeči.

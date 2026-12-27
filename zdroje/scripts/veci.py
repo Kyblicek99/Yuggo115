@@ -3,20 +3,20 @@ Polohy jsou z otevřených dat Brna a z výškového modelu; tvary jsou obecné 
 import json, pickle, numpy as np, shapely
 from scipy import ndimage as nd
 MAT = {  # název: (barva, kovovost, drsnost)
-    "okna_ram": ((.90, .89, .86), 0, .55), "okna_ram2": ((.42, .29, .19), 0, .6), "okna_sklo": ((.05, .065, .08), .55, .06), "okna_zaclona": ((.74, .73, .70), 0, .95), "okna_parapet": ((.60, .60, .59), .4, .5),
+    "okna_ram": ((.90, .89, .86), 0, .55), "okna_ram2": ((.42, .29, .19), 0, .6), "okna_sklo": ((.05, .065, .08), .55, .06), "lo_okna": ((.05, .065, .08), .55, .06), "okna_zaclona": ((.74, .73, .70), 0, .95), "okna_parapet": ((.60, .60, .59), .4, .5),
     "okna_rimsa": ((.80, .77, .71), 0, .9), "okna_sokl": ((.45, .43, .40), 0, .95), "okna_zlab": ((.36, .37, .38), .7, .45), "hala_stena": ((.70, .71, .72), .1, .8), "hala_pas": ((.25, .32, .38), .5, .2), "hala_strecha": ((.52, .53, .54), .1, .85),
     "kulna_stena": ((.40, .29, .20), 0, .9), "kulna_strecha": ((.30, .30, .31), 0, .95), "drevo_lavice": ((.52, .34, .19), 0, .8), "kov_tmavy": ((.12, .13, .14), .6, .5), "kos": ((.20, .32, .24), .2, .6),
     "kont_modry": ((.05, .20, .55), 0, .55), "kont_zluty": ((.85, .62, .04), 0, .55), "kont_zeleny": ((.05, .33, .14), 0, .55), "kont_hnedy": ((.33, .20, .10), 0, .55), "kont_bily": ((.80, .80, .78), 0, .55), "kont_viko": ((.10, .10, .11), 0, .6),
     "hriste_cervena": ((.70, .10, .07), .1, .5), "hriste_zluta": ((.90, .65, .05), .1, .5), "hriste_modra": ((.06, .25, .60), .1, .5), "kolej": ((.42, .40, .38), .8, .35)}
 _F = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
 class Veci:
-    def __init__(s): s.T = {}; s.obj = []; s._n = None
+    def __init__(s): s.T = {}; s.C = {}; s.obj = []; s._n = None; s.rs = np.random.default_rng(77); s.zdroj = "otevřená data Brna, tvar je obecný"
     def add(s, m, T):
         T = np.asarray(T, np.float32).reshape(-1, 3, 3); s.T.setdefault(m, []).append(T)
         if s._n: s._p.append(T.reshape(-1, 3)); s._m.add("veci_" + m)
     def predmet(s, n=None, x=0, y=0, z=0):     # začátek dalšího předmětu, který jde v prohlížeči posunout (None = konec)
         if s._n:
-            P = np.concatenate(s._p); s.obj.append([s._n[0], *[round(float(q), 2) for q in s._n[1:]], [round(float(q), 2) for q in P.min(0)], [round(float(q), 2) for q in P.max(0)], sorted(s._m), "otevřená data Brna, tvar je obecný"])
+            P = np.concatenate(s._p); s.obj.append([s._n[0], *[round(float(q), 2) for q in s._n[1:]], [round(float(q), 2) for q in P.min(0)], [round(float(q), 2) for q in P.max(0)], sorted(s._m), s.zdroj])
         s._n = (n, x, y, z) if n else None; s._p = []; s._m = set()
     def boxes(s, m, O, A, B, C, back=True):
         """hranoly: O (n,3) roh, A B C (n,3) hrany; back=False vynechá stěnu u zdi (C=0)"""
@@ -29,20 +29,36 @@ class Veci:
         if ax is None: A = np.stack([c[0] + ca, np.full(n + 1, y0), c[1] + sa], 1); B = A + [0, y1 - y0, 0]; top = np.array([c[0], y1, c[1]])
         else: d = np.array([np.cos(ax), 0, np.sin(ax)]); e = np.array([-d[2], 0, d[0]]); p = np.array([c[0], y0, c[1]]) - d * L / 2; A = p + e * ca[:, None] + np.array([0, 1, 0]) * sa[:, None]; B = A + d * L; top = p + d * L
         s.add(m, np.concatenate([np.stack([A[:-1], B[:-1], B[1:]], 1), np.stack([A[:-1], B[1:], A[1:]], 1), np.stack([B[:-1], np.repeat(top[None], n, 0), B[1:]], 1)]))
-def okna(V, stena, T, n0, t, smin, L, rep, ybase, rng, skryto):
-    """3D okna na místech oken z textury fasada_okna (modul L/rep x 3 m), hlavní římsa, žlab a sokl."""
-    cw = L / rep; o = T.reshape(-1, 3)[0]; o = o - t * (o @ t); o = np.array([o[0], 0, o[2]]); S = T @ t; Y = T[:, :, 1]; up = np.array([0, 1., 0])
+def tabule(V, P, k, w_, h_, t, hneda, dal=None):
+    """sklo okna jako jeden obdélník; barva vrcholu nese polohu v okně (r, g), náhodné číslo (b) a hnědý rám (a), kreslí to noc.js"""
+    s = 1 if (t[0] if abs(t[0]) > .2 else t[2]) >= 0 else 0; h = V.rs.integers(3, 252, k); C = np.zeros((k, 6, 4), np.uint8)
+    for j, (x, y) in enumerate(((0, 0), (1, 0), (1, 1), (0, 0), (1, 1), (0, 1))): C[:, j] = np.stack([np.full(k, 255 * (x if s else 1 - x)), np.full(k, 255 * y), h, np.full(k, 90 if hneda else 255)], 1)
+    for m, e in (("okna_sklo", .012), ("lo_okna", .10)):
+        a, b = P(0, 0, e), P(1, 1, e); c, d = P(1, 0, e), P(0, 1, e); V.add(m, np.stack([a, c, b, a, b, d], 1)); V.C.setdefault(m, []).append(C.reshape(-1, 4))
+def rozvrh(D, T, n0, t, o, smin, L, y0, y1):
+    """okna fasády: ze záznamu, jinak odhad podle šířky; vrací (a, b, c, d) nebo None"""
+    S = None; P, yb = (D["P"], D["y"]) if D else (3.1, None)
+    if D:
+        q = [s for s in D["steny"] if abs(s[0] * n0[0] + s[1] * n0[2]) > .97 and abs((s[2] - o[0]) * n0[0] + (s[3] - o[2]) * n0[2]) < .5 and smin - .5 < s[2] * t[0] + s[3] * t[2] < smin + L + .5]
+        if q:
+            w = [x for s in q for x in s[4] or []]
+            if w: w = np.array(w); c = w[:, 0] * t[0] + w[:, 2] * t[2]; return c - w[:, 3] / 2, c + w[:, 3] / 2, w[:, 1] - w[:, 4] / 2, w[:, 1] + w[:, 4] / 2, True
+            if any(s[4] is not None for s in q) and y1 - y0 > 4.5: return None
+    if L < 2.4: return None
+    k = max(1, round(L / 3.1)); w = 1.45 if L / k > 2.6 else 1.15; f = 1.65 if yb is None else (y1 - yb) % P; f += P * (f < 1.2); y = y1 - f - P * np.arange(12); y = y[y > y0 + 1.2]; nizka = y1 - y0 < 3.3; y = np.array([y0 + 1.55]) if nizka else y; v = .5 if nizka else .775; I, J = np.meshgrid(smin + (np.arange(k) + .5) * L / k, y); I, J = I.ravel(), J.ravel(); return I - w / 2, I + w / 2, J - v, J + v, False
+def okna(V, stena, T, n0, t, smin, L, ybase, rng, skryto, D=None, jen_ctene=False):
+    """3D okna, hlavní římsa, žlab a sokl. D = údaje domu z okna_domu.py, jen_ctene = bez záznamu nechá stěnu plnou"""
+    o = T.reshape(-1, 3)[0]; o = o - t * (o @ t); o = np.array([o[0], 0, o[2]]); S = T @ t; Y = T[:, :, 1]; up = np.array([0, 1., 0])
     poly = shapely.union_all(shapely.polygons(np.stack([S, Y], -1)[(np.abs(np.linalg.det(np.stack([np.stack([S, Y], -1)[:, 1] - np.stack([S, Y], -1)[:, 0], np.stack([S, Y], -1)[:, 2] - np.stack([S, Y], -1)[:, 0]], 1))) > 1e-4)])).buffer(.02)
     if poly.is_empty: return 0
-    y1 = Y.max(); I, J = np.meshgrid(np.arange(rep), np.arange(int((y1 - ybase) / 3) + 1)); I, J = I.ravel(), J.ravel()
-    a = smin + (I + .303) * cw; b = smin + (I + .699) * cw; c = ybase + (J + .217) * 3; d = ybase + (J + .75) * 3; shapely.prepare(poly)
+    y1 = Y.max(); R = rozvrh(D, T, n0, t, o, smin, L, Y.min(), y1); shapely.prepare(poly); R = None if R and jen_ctene and not R[4] else R; a, b, c, d = R[:4] if R else np.zeros((4, 0))
     ok = shapely.contains(poly, shapely.box(a - .05, c - .1, b + .05, d + .08)); mid = o + t * ((a + b) / 2)[:, None] + n0 * 1.6; ok &= ~skryto(mid[:, 0], mid[:, 2], (c + d) / 2); a, b, c, d = a[ok], b[ok], c[ok], d[ok]; k = len(a)
     P = lambda s, y, q: o + t * np.asarray(s)[:, None] + up * np.asarray(y)[:, None] + n0 * q
     if k:
-        w, h = b - a, d - c; ram = "okna_ram" if rng.random() < .8 else "okna_ram2"; f = .075; A = lambda v: t * np.asarray(v)[:, None]; H = lambda v: up * np.asarray(v)[:, None]; D = np.tile(n0 * .055, (k, 1)); F_ = lambda v: np.full(k, v)
-        for O_, a_, b_ in ((P(a, c, 0), A(F_(f)), H(h)), (P(b - f, c, 0), A(F_(f)), H(h)), (P(a + f, c, 0), A(w - 2 * f), H(F_(f))), (P(a + f, d - f, 0), A(w - 2 * f), H(F_(f))), (P((a + b) / 2 - .03, c + f, 0), A(F_(.06)), H(h - 2 * f)), (P(a + f, c + h * .30, 0), A(w - 2 * f), H(F_(.05)))): V.boxes(ram, O_, a_, b_, D, back=False)
+        w, h = b - a, d - c; siroke = w > 1.85; ram = "okna_ram" if rng.random() < .8 else "okna_ram2"; f = .075; A = lambda v: t * np.asarray(v)[:, None]; H = lambda v: up * np.asarray(v)[:, None]; D = np.tile(n0 * .055, (k, 1)); F_ = lambda v: np.full(k, v)
+        for O_, a_, b_ in ((P(a, c, 0), A(F_(f)), H(h)), (P(b - f, c, 0), A(F_(f)), H(h)), (P(a + f, c, 0), A(w - 2 * f), H(F_(f))), (P(a + f, d - f, 0), A(w - 2 * f), H(F_(f))), (P(np.where(siroke, a + w * .34, (a + b) / 2) - .03, c + f, 0), A(F_(.06)), H(h - 2 * f)), (P(np.where(siroke, a + w * .66, (a + b) / 2) - .03, c + f, 0), A(F_(.06)), H(h - 2 * f)), (P(a + f, c + h * .30, 0), A(w - 2 * f), H(F_(.05)))): V.boxes(ram, O_, a_, b_, D, back=False)
         q = lambda s0, s1, y0, y1_, e: np.concatenate([np.stack([P(s0, y0, e), P(s1, y0, e), P(s1, y1_, e)], 1), np.stack([P(s0, y0, e), P(s1, y1_, e), P(s0, y1_, e)], 1)])
-        V.add("okna_sklo", q(a + f, b - f, c + f, d - f, .012)); r = rng.random(k); z = r < .42
+        tabule(V, lambda i, j, e: P(b if i else a, d if j else c, e), k, w, h, t, ram == "okna_ram2"); r = rng.random(k); z = r < .42
         if z.any():
             m = rng.random(k) < .5; s0 = np.where(r < .18, a + f, np.where(m, a + f, (a + b) / 2)); s1 = np.where(r < .18, b - f, np.where(m, (a + b) / 2, b - f)); y0 = np.where(r < .18, c + h * rng.uniform(.3, .8, k), c + f); V.add("okna_zaclona", q(s0[z], s1[z], y0[z], (d - f)[z], .018))
         V.boxes("okna_parapet", P(a - .06, c - .05, 0), A(w + .12), H(F_(.045)), np.tile(n0 * .15, (k, 1)), back=False)

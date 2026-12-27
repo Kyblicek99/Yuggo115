@@ -2,6 +2,22 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.13 · 27. 12. 2026
+### Přidáno
+- Okna okolních domů stojí tam, kde jsou ve skutečnosti: polohy, šířky i výšky pater jsou odečtené z 3D záznamu okolí od majitele (237 fasád, asi 1 500 oken). Kde fasádu zakrývají stromy nebo je obraz moc rozmazaný, jsou okna rozmístěná odhadem.
+- Barvy střech a fasád po jednotlivých domech, plechové a ploché střechy, střešní okna (177), komíny (857), vikýře a požární zídky mezi domy.
+- Dvory a zahrady sousedů: bazény, kůlny, trampolíny, pískoviště, vyvýšené záhony, pařeniště, štěrkové dvory a auta na nich.
+
+### Změněno
+- Zmizela generovaná textura fasády s nakreslenými okny. Okna jsou všude skutečné tvary, i z dálky a v noci.
+- 28 stromů, které byly podle odhadu tvaru jehličnany, je podle záznamu listnatých.
+- Na štěrkových dvorech už nejsou keře místo aut.
+
+### Opraveno
+- Zaparkovaná auta z větší dálky byla useknutá.
+
+Všechno z tohoto záznamu je odhad z rozmazaného obrazu, ne zaměření. Samotný záznam ani jeho obrázky v repozitáři nejsou.
+
 ## 1.0.12 · 26. 12. 2026
 ### Přidáno
 - Večerní osvětlení: rozsvícená okna domu i okolí, sloupky podél cesty, žárovky pod pergolou, světlo pod balkonem a nad garáží, oheň v ohništi a pouliční lampy. Svítidla na zahradě jsou návrh, vypínají se ve Vrstvách (Večerní světla a oheň).

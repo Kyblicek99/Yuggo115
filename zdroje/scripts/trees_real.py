@@ -5,6 +5,7 @@ W = "."; OUT = "./model_okoli"
 trees = json.load(open(f"{W}/trees_v3.json"))
 P = pickle.load(lzma.open(f"{W}/house_v3.pkl.xz"))
 
+_lis = np.array(json.load(open(f"{W}/geodata/odhad_okoli.json"))["listnate"])          # brown or yellow crown in the autumn capture = not a conifer
 def species(t, rnd):
     d = (t.get("druh") or "").lower()
     if "lípa" in d: return "lipa"
@@ -12,7 +13,7 @@ def species(t, rnd):
     if "šácholan" in d or "magnolie" in d: return "magnolie"
     if "cypřiš" in d: return "jehlican"
     if d.startswith("ořech"): return "orech"
-    if t["h"] / (2 * t["r"]) > 1.6 and rnd.random() < 0.5 and np.hypot(t["x"] - 4.3, t["z"] - 4) > 25: return "jehlican"
+    if t["h"] / (2 * t["r"]) > 1.6 and rnd.random() < 0.5 and np.hypot(t["x"] - 4.3, t["z"] - 4) > 25: return "listnac" if np.hypot(*(_lis - [t["x"], t["z"]]).T).min() < .6 else "jehlican"
     return "listnac"
 
 items = []

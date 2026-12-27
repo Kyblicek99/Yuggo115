@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.12">
+<meta name="version" content="1.0.13">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -976,8 +976,7 @@ function prepCtxMesh(o,k){
     if(!textured&&!/^(detail|zahrada)/.test(mn)){m.metalness=0;m.roughness=1;}
     if(k==='terrain'&&m.map)antiTile(m,/trava|zemina|mlat|mulc|asfalt|vozovka|pas_zelene|pisek|tartan|hriste/.test(mn));
     if(k==='terrain'||k==='near')patchStudy(m);
-    if(mn.includes('fasada_okna'))NOC.fasada(m);
-    if((k==='near'||k==='far')&&o.geometry.attributes.color){m.vertexColors=true;if(!textured){m.flatShading=true;m.color.set(0xffffff);}}
+    if((k==='near'||k==='far')&&o.geometry.attributes.color&&!mn.includes('okna_sklo')){m.vertexColors=true;if(!textured){m.flatShading=true;m.color.set(0xffffff);}}
     if(/zivy_plot|tuje/.test(mn))listovka(m,/tuje/.test(mn)?14:3,/tuje/.test(mn)?1.5:1.25);
     if(/sklo|lampa|pletivo|sloupek/.test(mn)){m.envMapIntensity=mn.includes('okno_sklo')?0.6:mn.includes('sklo')?1.5:0.7;}
     if(k==='lod2'){m.transparent=true;m.opacity=0.55;m.depthWrite=false;}
@@ -1346,7 +1345,7 @@ function addParked(cr,lvl){
   PARKL.ready=true;PARKL.near='x';parkAssign();}
 // fourth level: one coloured mesh of a few hundred triangles per model, for all cars farther than PARK_LO
 function addParkedMin(cr){const m=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.42,metalness:.15,side:THREE.DoubleSide});m.name='auto_dal';
-  cr.scene.updateMatrixWorld(true);cr.scene.traverse(o=>{if(!o.isMesh)return;const md=PARKL.models[o.name]||PARKL.models[o.parent&&o.parent.name];if(!md)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);
+  cr.scene.updateMatrixWorld(true);cr.scene.traverse(o=>{if(!o.isMesh)return;const md=PARKL.models[o.name]||PARKL.models[o.parent&&o.parent.name];if(!md)return;const g=o.geometry.clone();for(const k of ['position','normal']){const A=g.attributes[k];if(!A)continue;const f=new Float32Array(A.count*3);for(let i=0;i<A.count;i++){f[i*3]=A.getX(i);f[i*3+1]=A.getY(i);f[i*3+2]=A.getZ(i);}g.setAttribute(k,new THREE.BufferAttribute(f,3));}g.applyMatrix4(o.matrixWorld);   // packed values would be cut off by the scale
     const im=new THREE.InstancedMesh(g,m,md.idx.length);im.name='parkauto_dal';im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.userData.lo=true;im.count=0;im.setColorAt(0,PARKL.C[md.idx[0]]);PARKL.pg.add(im);md.min=[im];});PARKL.near='x';parkAssign();}
 function parkAssign(){const p=cam.position,hasHi=Object.values(PARKL.models).some(m=>m.hi.length);
   const dd=PARK.map(s=>Math.hypot(s[1]-p.x,s[2]-p.y,s[3]-p.z)),mn=Object.values(PARKL.models).some(m=>m.min.length),near=dd.map(d=>hasHi&&(PT.on||LODM.freeze||d<PARK_NEAR)),gone=dd.map((d,i)=>(mn?d>PARK_LO:d>160||PHONE&&d>45&&PARK[i].length>6)&&!PT.on);

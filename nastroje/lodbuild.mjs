@@ -84,9 +84,9 @@ for(const node of ctx.getRoot().listNodes()){const mesh=node.getMesh();if(!mesh)
     const isTer=/teren|ulice/.test(nm),isDet=/_det_/.test(nm);
     for(const [id,tris] of byTile){const hi=subset(g,tris);const bb=bboxOf(hi);grow(id,bb);triHi+=tris.length;
       const tname=nm+'@'+id;
-      if(/^teren_lo_/.test(nm)){triLo+=hi.idx.length/3;addMesh(base,tname,hi,await matIn(base,src,key,true,256)).setExtras({tile:id,lo:1});tileDoc(id);continue;}   // ready-made coarse ground
+      if(/^(teren|budovy)_lo_/.test(nm)){triLo+=hi.idx.length/3;addMesh(base,tname,hi,await matIn(base,src,key,true,256)).setExtras({tile:id,lo:1});tileDoc(id);continue;}   // ready-made coarse ground
       addMesh(tileDoc(id),tname,hi,await matIn(tileDoc(id),src,key,false));
-      if(/^(teren_|budovy_okna_)/.test(nm))continue;      // far away the facade texture shows the windows
+      if(/^(teren_|budovy_okna_)/.test(nm))continue;      // far away budovy_lo_okna shows the windows
       // low detail: terrain keeps its shape closely; buildings less; small details almost vanish
       const lo=simplify(hi,isTer?0.16:isDet?0.1:0.35,isTer?0.004:isDet?0.03:0.01,isDet);
       if(lo.idx.length>=3){triLo+=lo.idx.length/3;addMesh(base,tname,lo,await matIn(base,src,key,true,256)).setExtras({tile:id,lo:1});}}}}

@@ -50,6 +50,8 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `build_house_v6.py` | dům a zahrada: materiály, trvalky, okna |
 | `povrchy.py`, `teren.py` | rozdělení okolí na plochy a síť terénu s obrubníky |
 | `okoli_zelen.py` | stromy nad 150 m, keře a kůlny z výškového modelu |
+| `odhad_okoli.py`, `okna_domu.py` | barvy, okna, komíny a zídky okolních domů ze 3D záznamu majitele (FBX není v repozitáři). Napřed `DOMY=/tmp/domy.pkl python3 scripts/build_v4.py . ./model_okoli ./viz`, pak `python3 scripts/odhad_okoli.py zaznam.fbx /tmp/domy.pkl`. Spouští se jen při novém záznamu |
+| `dvory.py` | použití odhadu: střechy, komíny, zídky a ručně zapsané předměty na dvorech (bazény, kůlny, auta) |
 | `veci.py` | okna a římsy okolních domů, haly, mobiliář, koleje, auta |
 | `geodata.py` | zmenší stažená otevřená data do `geodata/` |
 | `zahony.py` | rozmístění trvalkových záhonů (potřebuje plány majitele, v repozitáři nejsou) |

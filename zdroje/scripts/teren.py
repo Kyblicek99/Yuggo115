@@ -9,7 +9,7 @@ MATS = {  # plocha: (textura, dlaždice m, barva, drsnost, síla proměnlivosti)
     "trava": ("trava", 2.5, (0.97, 0.88, 0.80), 1, .17), "zemina": ("zemina", 1.0, (0.95, 0.90, 0.82), 1, .12), "dlazba_dvur": ("dlazba", 1.6, (0.72, 0.69, 0.64), .92, .10),
     "asfalt_dvur": ("asfalt", 4.0, (0.80, 0.79, 0.76), .95, .08), "tartan": ("asfalt", 2.0, (0.95, 0.36, 0.22), .95, .03), "hriste": ("asfalt", 2.0, (0.34, 0.62, 0.50), .95, .03),
     "mulc": ("mulc", 0.8, (1, 1, 1), 1, .08), "t_dlazba": ("dlazba", 1.6, (0.9, 0.88, 0.85), .9, .04), "t_mlat": ("mlat", 1.2, (1, 1, 1), 1, .05), "t_asfalt": ("asfalt", 4.0, (0.9, 0.9, 0.9), .95, .05),
-    "t_pisek": ("mlat", 1.2, (1.1, 1.02, 0.85), 1, .04), "podklad": ("dlazba", 1.6, (0.66, 0.64, 0.61), .92, .08)}
+    "sterk": ("mlat", 1.6, (.98, .92, .84), 1, .14), "t_pisek": ("mlat", 1.2, (1.1, 1.02, 0.85), 1, .04), "podklad": ("dlazba", 1.6, (0.66, 0.64, 0.61), .92, .08)}
 _rng = np.random.default_rng(115); _n = [ndimage.gaussian_filter(_rng.standard_normal((512, 512)), s, mode="wrap") for s in (1.2, 1.2, 1.2)]; _n = [a / a.std() for a in _n]
 def sum_(E, N, k, L): return ndimage.map_coordinates(_n[k], [np.asarray(N) / L, np.asarray(E) / L], order=1, mode="grid-wrap")
 def tint(E, N, name):

@@ -25,28 +25,16 @@ vec3 nSmer(vec3 w,out vec3 T){vec3 n=normalize(cross(dFdx(w),dFdy(w))),r=normali
 q=batchingMatrix*q;
 #endif
 vNW=(modelMatrix*q).xyz;}${a}`);};
-  // fasáda s okny v textuře: okno je v každém poli na stejném místě
-  function fasada(m){if(m.userData.noc)return;m.userData.noc=1;const prev=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{prev.call(m,s,r);pos(s,'','');
-    s.fragmentShader='varying vec3 vNW;\n'+POKOJ+s.fragmentShader.replace('#include <opaque_fragment>',`
-#ifdef USE_MAP
-if(uN>.01){vec2 c=floor(vMapUv),f=vMapUv-c;f.y=1.-f.y;float se=0.;
-#ifdef USE_COLOR
-se=dot(floor(vColor.rgb*40.+.5),vec3(1.7,5.3,9.1));
-#endif
-#ifdef USE_COLOR_ALPHA
-se=dot(floor(vColor.rgb*40.+.5),vec3(1.7,5.3,9.1));
-#endif
-float h=nH(c+se);vec2 e=vec2(max(length(dFdx(vMapUv)),length(dFdy(vMapUv))));float w=smoothstep(.335-e.x,.335+e.x,f.x)*(1.-smoothstep(.665-e.x,.665+e.x,f.x))*smoothstep(.250-e.x,.250+e.x,f.y)*(1.-smoothstep(.72-e.x,.72+e.x,f.y));
-if(h<uPodil&&w>.01){vec3 T;vec3 d=nSmer(vNW,T);vec2 p=vec2((f.x-.5)*2.4,(f.y-.483)*3.);w*=smoothstep(.02,.05,abs(f.x-.5)+e.x*.5);w*=smoothstep(.012,.026,abs(f.y-.41)+e.x*.5);
-float z=fract(h*41.);vec3 k=z<.45?vec3(.62+.12*sin(p.x*46.))*(1.-.25*step(.2,z)):nPokoj(p,d,h);outgoingLight=mix(outgoingLight,vec3(0.),w*uN)+k*nBarva(h)*w*uN*.85;}}
-#endif
-#include <opaque_fragment>`);};m.customProgramCacheKey=()=>'nocfasada'+(m.userData.st?1:0);}
-  // 3D okna: i = pozadí za sklem, c = záclona nebo žaluzie, g = sklo domu, s = sklo souseda, v = okno na fasádě s texturou (v noci uhne té fasádě)
-  function okno(m,druh){m.userData.noc=1;m.userData.okn=/[icg]/.test(druh);const prev=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{prev.call(m,s,r);const a=/[icg]/.test(druh);pos(s,a?'attribute vec3 aO;varying vec3 vO;\n':'',a?'vO=aO;':'');
-      s.fragmentShader='varying vec3 vNW;\n'+(a?'varying vec3 vO;\n':'')+POKOJ+s.fragmentShader.replace('#include <opaque_fragment>',(druh==='v'?'if(uN>.5)discard;':druh==='s'?'diffuseColor.a*=1.-.75*uN;':druh==='c'?'if(uN>.01&&vO.z<uPodil)outgoingLight=outgoingLight*(1.-uN)+nBarva(vO.z)*(.30+.34*smoothstep(-1.4,1.2,vO.y))*(.75+.25*abs(normal.x))*uN;'
-        :`if(uN>.01&&vO.z<uPodil){vec3 T;vec3 d=nSmer(vNW,T);vec3 k=nPokoj(vO.xy,d,vO.z)*nBarva(vO.z)*uN;outgoingLight=outgoingLight*(1.-uN*.8)+k*${druh==='g'?'.62;diffuseColor.a=mix(diffuseColor.a,.62,uN);':'1.15;'}}`)+'\n#include <opaque_fragment>');};
+  // rám okna okolního domu nakreslený ve skle, ať je vidět i z dálky, kde 3D rám není
+  const RAM=`#include <color_fragment>
+float oR;{vec2 q=abs(vO.xy)/vec2(1.4,1.5),e=fwidth(vO.xy)/vec2(1.4,1.5)+1e-4,s=min(vec2(1.),.06/e);oR=max(smoothstep(.445-e.x,.445+e.x,q.x),smoothstep(.45-e.y,.45+e.y,q.y));
+oR=max(oR*max(s.x,.35),max((1.-smoothstep(.02,.02+e.x,q.x))*s.x,(1.-smoothstep(.017,.017+e.y,abs(vO.y/1.5+.18)))*s.y));diffuseColor.rgb=mix(diffuseColor.rgb,vO.z>1.?vec3(.42,.29,.19):vec3(.86,.85,.82),oR);}`;
+  // 3D okna: i = pozadí za sklem, c = záclona nebo žaluzie, g = sklo domu, s = sklo souseda, t = okno okolních domů (rám, sklo i místnost v jednom obdélníku), v = jeho záclona (v noci uhne)
+  function okno(m,druh){m.userData.noc=1;m.userData.okn=/[icgt]/.test(druh);const prev=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{prev.call(m,s,r);const a=/[icgt]/.test(druh);pos(s,a?'attribute vec3 aO;varying vec3 vO;\n':'',a?'vO=aO;':'');
+      s.fragmentShader='varying vec3 vNW;\n'+(a?'varying vec3 vO;\n':'')+POKOJ+s.fragmentShader.replace('#include <opaque_fragment>',(druh==='v'?'if(uN>.5)discard;':druh==='t'?`if(uN>.01&&fract(vO.z)<uPodil){vec3 T;vec3 d=nSmer(vNW,T);float h=fract(vO.z),z=fract(h*41.);vec3 k=z<.45?vec3(.62+.12*sin(vO.x*46.))*(1.-.25*step(.2,z)):nPokoj(vO.xy,d,h);float w=(1.-oR)*uN;outgoingLight=mix(outgoingLight,vec3(0.),w)+k*nBarva(h)*w*.85;}`:druh==='s'?'diffuseColor.a*=1.-.75*uN;':druh==='c'?'if(uN>.01&&vO.z<uPodil)outgoingLight=outgoingLight*(1.-uN)+nBarva(vO.z)*(.30+.34*smoothstep(-1.4,1.2,vO.y))*(.75+.25*abs(normal.x))*uN;'
+        :`if(uN>.01&&vO.z<uPodil){vec3 T;vec3 d=nSmer(vNW,T);vec3 k=nPokoj(vO.xy,d,vO.z)*nBarva(vO.z)*uN;outgoingLight=outgoingLight*(1.-uN*.8)+k*${druh==='g'?'.62;diffuseColor.a=mix(diffuseColor.a,.62,uN);':'1.15;'}}`)+'\n#include <opaque_fragment>');if(druh==='t')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',RAM).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.6,oR);metalnessFactor*=1.-oR;');};
     const k=m.customProgramCacheKey;m.customProgramCacheKey=()=>'nocokno'+druh+(m.userData.st?1:0);}
-  const druhOkna=n=>/okna_(sklo|zaclona)/.test(n)?'v':/okno_interier/.test(n)?'i':/okno_(zaclona|zaluzie)/.test(n)?'c':/okno_sklo/.test(n)?'s':n==='sklo'?'g':n==='zaclona'||n==='zaluzie'?'c':null;
+  const druhOkna=n=>/okna_sklo/.test(n)?'t':/okna_zaclona/.test(n)?'v':/okno_interier/.test(n)?'i':/okno_(zaclona|zaluzie)/.test(n)?'c':/okno_sklo/.test(n)?'s':n==='sklo'?'g':n==='zaclona'||n==='zaluzie'?'c':null;
   // ke každému oknu patří střed a náhodné číslo, podle kterého se svítí; záclony si najdou nejbližší okno
   const OKNA=new Map(),W=new THREE.Vector3();
   function kusy(o,mez){const P=o.geometry.attributes.position,I=o.geometry.index,n=P.count,p=new Float32Array(n*3),par=new Int32Array(n);o.updateWorldMatrix(true,false);const id=new Map(),f=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i;};
@@ -57,7 +45,8 @@ float z=fract(h*41.);vec3 k=z<.45?vec3(.62+.12*sin(p.x*46.))*(1.-.25*step(.2,z))
     return {p,L};}
   const smer=(x,z)=>{const l=Math.hypot(x,z)||1;x/=l;z/=l;return (Math.abs(x)>.2?x<0:z<0)?[-x,-z]:[x,z];};
   const rnd=c=>{const s=Math.sin(Math.round(c.x*2)*12.9898+Math.round(c.y*2)*78.233+Math.round(c.z*2)*37.719)*43758.5453;return s-Math.floor(s);};
-  function priprav(ms){const Q=[];for(const o of ms){const n=(o.material.name||o.name||'').toLowerCase(),d=druhOkna(n);if(!d)continue;o.userData.okno=d;if(!/[icg]/.test(d)||!o.geometry.attributes.position)continue;Q.push([d==='c'?1:0,o,d]);}
+  function priprav(ms){const Q=[];for(const o of ms){const n=(o.material.name||o.name||'').toLowerCase(),d=druhOkna(n);if(!d)continue;o.userData.okno=d;if(d==='t'){const g=o.geometry,C=g.attributes.color;if(C){const A=new Float32Array(C.count*3);for(let i=0;i<C.count;i++){A[i*3]=(C.getX(i)-.5)*1.4;A[i*3+1]=(C.getY(i)-.5)*1.5;A[i*3+2]=C.getZ(i)*.99+(C.getW(i)<.6?1:0);}g.setAttribute('aO',new THREE.BufferAttribute(A,3));g.deleteAttribute('color');}continue;}
+      if(!/[icg]/.test(d)||!o.geometry.attributes.position)continue;Q.push([d==='c'?1:0,o,d]);}
     Q.sort((a,b)=>a[0]-b[0]);for(const [,o,d] of Q){const g=o.geometry,A=new Float32Array(g.attributes.position.count*3);
       if(d!=='c'){const {p,L}=kusy(o,d==='g'?.75:0);for(const q of L){const c=q.b.getCenter(new THREE.Vector3());let far=0,t=[1,0];const a=q.v[0];for(const i of q.v){const x=p[i*3]-p[a*3],z=p[i*3+2]-p[a*3+2],l=x*x+z*z;if(l>far){far=l;t=[x,z];}}t=smer(...t);const h=rnd(c)*(d==='g'?.62:1);
           OKNA.set(Math.round(c.x*2)+'_'+Math.round(c.y*2)+'_'+Math.round(c.z*2),{c,t,h});for(const i of q.v){A[i*3]=(p[i*3]-c.x)*t[0]+(p[i*3+2]-c.z)*t[1];A[i*3+1]=p[i*3+1]-c.y;A[i*3+2]=h;}}}
@@ -131,7 +120,7 @@ float f=smoothstep(0.,.42,w-abs(p.x)+(a-.55)*.75*(.25+p.y));f*=1.-smoothstep(.62
     MES.scale.setScalar(2300*.0052*6*2*1.7);for(const o of [HV,MES]){o.frustumCulled=false;o.renderOrder=-1;nebo.add(quiet(o));}nebo.name='nocni_nebe';}
 
   const F=new THREE.Frustum(),PM=new THREE.Matrix4(),sp=new THREE.Sphere(),qi=new THREE.Quaternion();
-  return {uni,grp,nebo,lampy:L,fasada,okno,druhOkna,priprav,postav,
+  return {uni,grp,nebo,lampy:L,okno,druhOkna,priprav,postav,
     tick(dt,{n,cam,hlb,px,hod,mes,stup,mv,mk,sv,amb,mb,zap}){       // n = kolik se svítí, stup = výška slunce ve stupních, mv = směr k měsíci, sv = směr ke slunci
       uni.uCasN.value=(uni.uCasN.value+dt)%3600;uni.uN.value=n;uni.uPodil.value=hod>=17&&hod<21.5?.62:hod>=21.5&&hod<22.5?.5:hod>=22.5?.32:hod<5?.07:.38;const t=uni.uCasN.value;
       if(HV){const noc=THREE.MathUtils.smoothstep(-stup,5,13);HV.visible=noc>.01;HV.material.uniforms.uH.value=noc*.9;HV.material.uniforms.uD.value=Math.max(1,px/750);nebo.position.copy(cam.position);const so=THREE.MathUtils.smoothstep(-stup,-1,7);MES.visible=so>.01&&mv.y>-.02;if(MES.visible){MES.position.copy(mv).multiplyScalar(2300);MES.quaternion.copy(cam.quaternion);MES.material.uniforms.uH.value=so;MES.material.uniforms.s.value.copy(sv).applyQuaternion(qi.copy(cam.quaternion).invert()).normalize();}}

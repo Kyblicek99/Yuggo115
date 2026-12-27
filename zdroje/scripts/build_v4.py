@@ -519,6 +519,7 @@ import pickle, shapely, teren
 from shapely.geometry import box as _box, Point as _Pt
 NEAR_BB = (-596985.0, -1158950.0, -596815.0, -1158780.0)
 _pv = pickle.load(open(os.path.join(W, "viz/povrchy.pkl"), "rb"))                              # surfaces from povrchy.py
+import dvory; dvory.sterk(_pv["plochy"], _pv["domy"], world)
 _nb = _box(NEAR_BB[0] + 1, NEAR_BB[1] + 1, NEAR_BB[2] - 1, NEAR_BB[3] - 1); _disk = _Pt(*M).buffer(R, 48)
 _En, _Nn, _Hn = terrain(2, fine=True); _Ef, _Nf, _Hf = terrain(2)
 TER = {"near": teren.sit(_En, _Nn, _Hn, _pv["plochy"], _pv["domy"], _nb), "far": teren.sit(_Ef, _Nf, _Hf, _pv["plochy"], _pv["domy"], _disk.difference(_nb))}
@@ -598,13 +599,17 @@ for _bi, _ib in enumerate(ibo_ids):
     if _ib == 19123957: SPECIAL[_bi] = dict(name='117', wall=[160, 163, 144], roof=[186, 84, 62])
 print('special', SPECIAL.keys())
 SPECIAL_DONE = set()
-def recolour(col, n, bi):
+if os.environ.get("DOMY"):               # building parts for odhad_okoli.py, nothing else is built
+    _q = lambda L: [(np.asarray(m.vertices), np.asarray(m.faces), None) for m in L]
+    pickle.dump(dict(near=_q(near_parts), far=_q(far_parts), M=M, X0=X0, Z0=Z0, u=u, v=v, Y0=Y0), open(os.environ["DOMY"], "wb")); raise SystemExit
+ODHAD = json.load(open(os.path.join(W, "geodata/odhad_okoli.json"))); BARVY = dvory.Barvy(ODHAD); PLECH = {}
+def recolour(col, n, bi, T):
     rng = np.random.default_rng(1000 + bi); c = col.astype(float).copy()
-    wcol = PAL_W[rng.integers(len(PAL_W))] * rng.uniform(0.94, 1.03); rcol = PAL_R[rng.integers(len(PAL_R))]
-    if bi in SPECIAL: wcol = np.array(SPECIAL[bi]["wall"], float); rcol = np.array(SPECIAL[bi]["roof"], float)
-    elif TAG == 'near' and spec_of(bi): wcol = np.array(spec_of(bi)['wall'], float); rcol = np.array(spec_of(bi)['roof'], float)
-    wall = np.abs(n[:, 1]) < 0.3; flat = n[:, 1] > 0.97
-    c[wall, :, :3] = wcol; c[~wall & ~flat, :, :3] = rcol; c[flat, :, :3] = [198, 198, 194]
+    wcol = BARVY.fasada(TAG, bi)                                                        # estimate from the owner's 3D capture, walls of the street row by hand
+    if TAG == 'near' and bi in SPECIAL: wcol = np.array(SPECIAL[bi]["wall"], float)
+    elif TAG == 'near' and spec_of(bi): wcol = np.array(spec_of(bi)['wall'], float)
+    wall = np.abs(n[:, 1]) < 0.3; c[wall, :, :3] = wcol; PLECH[bi] = np.zeros(len(n), bool)
+    if (~wall).any(): _c, PLECH[bi][~wall] = BARVY.strecha(TAG, bi, T[~wall], n[~wall] * np.where(n[~wall, 1:2] < 0, -1, 1)); c[~wall, :, :3] = _c[:, None]
     return np.clip(c, 0, 255).astype(np.uint8)
 def bld_textured(parts, tag, detail):
     global TAG; TAG = tag
@@ -613,7 +618,7 @@ def bld_textured(parts, tag, detail):
         V = mesh.vertices; F = mesh.faces; col = mesh.visual.vertex_colors
         T = V[F]; n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); ln = np.linalg.norm(n, axis=1); ok = ln > 1e-9
         n[ok] /= ln[ok, None]; ybase = V[:, 1].min()
-        colF = recolour(col[F], n, bi)
+        colF = recolour(col[F], n, bi, T)
         wall = np.abs(n[:, 1]) < 0.3
         # coplanar wall groups
         key = np.round(np.column_stack([n[:, 0] * 10, n[:, 2] * 10, (T[:, 0] * n).sum(1) / 0.3]))
@@ -645,8 +650,8 @@ def bld_textured(parts, tag, detail):
                 (n0[2] < 0 and -3.5 < ctr[2] < 4.5) or (n0[2] > 0 and -31.5 < ctr[2] < -18.5))
             H = T[fl][:, :, 1].max() - ybase
             side = detail and abs(n0[0]) > 0.9 and -40 < ctr[2] < 15 and XS0 < ctr[0] < XS1 + 10   # gable/party walls of the street rows: no painted windows
-            mat = "fasada_plna" if (street and H > 3) or side else "fasada_okna"
-            if mat == "fasada_okna" and L > 1.2 and abs(n0[1]) < 0.15: NWIN[0] += veci.okna(VECI, True, T[fl], _out(ctr, n0), t, smin, L, rep, ybase, _VRNG, _hidden)
+            mat = "fasada_plna"; okn = not (street and H > 3)                   # windows are geometry, the plaster has none painted
+            if okn and L > 1.2 and abs(n0[1]) < 0.15: NWIN[0] += veci.okna(VECI, not side, T[fl], _out(ctr, n0), t, smin, L, ybase, _VRNG, _hidden, ODHAD["okna_domu"][tag].get(str(bi)), bool(side))
             gy0, gy1 = T[fl][:, :, 1].min(), T[fl][:, :, 1].max()
             if detail and abs(n0[2]) > 0.9 and XS0 < ctr[0] < XS1 and bi not in SPECIAL and gy0 > ybase + 4.0 and L > 0.9 and gy1 - gy0 > 0.9 and (
                     (n0[2] < 0 and -6 < ctr[2] < 8) or (n0[2] > 0 and -36 < ctr[2] < -18.5)):          # LOD2 dormer front: give it a window
@@ -655,7 +660,7 @@ def bld_textured(parts, tag, detail):
                 sp_ = spec_of(bi) or {}
                 win(o_, t, n0, wc_ - ww_ / 2, wc_ + ww_ / 2, gy0 + 0.3, gy1 - 0.25, ram=col_mat(sp_.get("frame", WHITE)), mull=1 if ww_ > 0.9 else 0, sill=True, surround=False)
             yield mat, T[fl], np.stack([uu, vv], -1), colF[fl]
-            if mat == "fasada_plna" and street:
+            if not okn:
                 if bi in SPECIAL:
                     if bi not in SPECIAL_DONE and n0[2] < 0 and L > 5:
                         SPECIAL_DONE.add(bi); special_detail(bi, T[fl], n0, t, parts[bi])
@@ -667,7 +672,7 @@ def bld_textured(parts, tag, detail):
         idx = np.where(rf)[0]
         if len(idx):
             Tr = T[idx]; nr_ = n[idx]
-            flat = nr_[:, 1] > 0.97
+            flat = PLECH[bi][idx]
             if flat.any():
                 Tf = Tr[flat]; yield "strecha_plocha", Tf, np.stack([Tf[:, :, 0] / 3.0, Tf[:, :, 2] / 3.0], -1), colF[idx[flat]]
             sl = ~flat
@@ -1155,7 +1160,7 @@ def mkw(name, T, UV, mat, col=None):     # like mk, equal corners merged (smooth
     m = trimesh.Trimesh(P[i, :3], inv.reshape(-1, 3), process=False); m.visual = TextureVisuals(uv=P[i, 3:], material=mat)
     if col is not None: m.visual.vertex_attributes["color"] = col.reshape(-1, 4)[i]
     return m
-import veci
+import veci; veci.MAT.update(dvory.MAT)
 VECI = veci.Veci(); _VRNG = np.random.default_rng(2025); NWIN = [0]
 _dp = np.cumsum(np.load(os.path.join(W, "geodata/dmp_025.npz"))["d"].astype(np.int32), 1) / 100.0 + 200 - Y0; _dt = np.cumsum(np.load(os.path.join(W, "geodata/dmt_025.npz"))["d"].astype(np.int32), 1) / 100.0 + 200 - Y0
 _dm = pickle.load(open(os.path.join(W, "viz/povrchy.pkl"), "rb"))["domy"]; shapely.prepare(_dm)
@@ -1165,7 +1170,7 @@ def _hidden(x, z, y):                    # wall covered by the neighbouring buil
     e, n = world(np.asarray(x, float), np.asarray(z, float)); i = np.clip(((-1158535.0 - n) / .25).astype(int), 0, 2639); j = np.clip(((e + 597230.0) / .25).astype(int), 0, 2639)
     return shapely.contains_xy(_dm, e, n) & (_dp[i, j] > np.asarray(y) + .3)
 sc = trimesh.Scene(); stl_out = {}
-BMAT = {"fasada_okna": pbr("fasada_okna", "fasada_okna", rou=0.92), "fasada_plna": pbr("fasada_plna", "fasada_plna", rou=0.92),
+BMAT = {"fasada_plna": pbr("fasada_plna", "fasada_plna", rou=0.92),
         "strecha_tasky": pbr("strecha_tasky", "strecha_tasky", rou=0.85), "strecha_plocha": pbr("strecha_plocha", "strecha_plocha", rou=0.95)}
 def _bright(n, f):
     im = timg(n); _tc[n] = Image.fromarray(np.clip(np.asarray(im, float) * f, 0, 255).astype(np.uint8))
@@ -1221,17 +1226,31 @@ def solid(name, lst, prefix):
 def _scn(E_, N_): d = np.column_stack([np.ravel(E_) - M[0], np.ravel(N_) - M[1]]); return X0 + d @ u, Z0 + d @ v
 _vek = json.load(open(os.path.join(W, "geodata/vektory.json"))); _kul = pickle.load(open(os.path.join(W, "viz/kulny.pkl"), "rb"))
 veci.okoli(VECI, _vek, _pv["haly"], _kul, _scn, lambda e, n: ter_h(e, n) - Y0, None)
+_uh = shapely.box(-7.7, -6, 17, 14)          # 113, own house, 117: hand-made
+_kx = np.array([[o["x"], o["z"]] for o in CHIMNEYS])
+def _skip(x, z, co):
+    if co < 3 and shapely.contains_xy(_uh, x, z): return True
+    if co == 1: return np.hypot(*(_kx - [x, z]).T).min() < 1.4
+    return co == 2 and XS0 < x < XS1 and -36 < z < 14
+dvory.strechy(VECI, ODHAD, _skip)
+_hm = lambda x, z: float(ter_h(*world(x, z))) - Y0
+def _hd(x, z, r):
+    e, n = world(x, z); i, j = int((-1158535.0 - n) / .25), int((e + 597230.0) / .25); k = int(r / .25); return np.median((_dp - _dt)[i - k:i + k + 1, j - k:j + k + 1])
+dvory.predmety(VECI, _hm, _hd)
 # movable objects for the viewer (#119): name, foot x y z, box min, box max, mesh names, source; the owner's garden pieces come from the STEP (z - 0.30)
 _own = [["Kládová lavička", 1.48, 1.59, 19.495, [1.19, 1.59, 18.51], [1.77, 1.79, 20.48], ["drevo"]], ["Lavička", 5.295, 2.16, 37.99, [4.52, 2.16, 37.62], [6.07, 2.56, 38.36], ["drevo"]], ["Ohniště", 4.995, 2.10, 36.2, [4.60, 2.10, 35.8], [5.39, 2.40, 36.6], ["kov_cerny"]]]
 json.dump([o + ["tvůj model"] for o in _own] + VECI.obj, open(os.path.join(W, "../modely/objekty.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 import povrchy_ras
-_cars = veci.auta(ndimage.median_filter(_dp - _dt, 3), _dt, povrchy_ras.ras(_pv["plochy"]["vozovka"].buffer(-.2)), povrchy_ras.ras(_pv["plochy"]["asfalt_dvur"].buffer(-.4)), -597230.0, -1158535.0, .25, _scn)
+_cars = veci.auta(ndimage.median_filter(_dp - _dt, 3), _dt, povrchy_ras.ras(_pv["plochy"]["vozovka"].buffer(-.2)), povrchy_ras.ras(_pv["plochy"]["asfalt_dvur"].union(_pv["plochy"]["sterk"]).buffer(-.4)), -597230.0, -1158535.0, .25, _scn)
 _cars = [c for c in _cars if not (XS0 - 8 < c[1] < XS1 + 8 and -26 < c[2] < 0)]                   # Jugoslavska has its own cars
+_cars = dvory.auta(_cars, world)
 json.dump([[c[4], round(c[1], 2), round(float(ter_h(*c[0])) - Y0 - teren.DROP * bool(_pv["plochy"]["vozovka"].contains(_Pt(c[0]))), 3), round(c[2], 2), 1, c[5], round(c[3], 3)] for c in _cars], open(os.path.join(W, "../modely/auta_dal.json"), "w"), separators=(",", ":"))
 print("windows", NWIN[0], "cars", len(_cars), {k: sum(len(a) for a in v_) for k, v_ in VECI.T.items()})
 for _k, _L in VECI.T.items():
-    _T = np.concatenate(_L); c, met, rou = veci.MAT[_k]; _nm = ("budovy_" if _k.startswith("okna") else "veci_") + _k
-    _m = trimesh.Trimesh(_T.reshape(-1, 3), np.arange(len(_T) * 3).reshape(-1, 3), process=False); _m.visual = TextureVisuals(material=PBRMaterial(name="detail_" + _k, baseColorFactor=np.array(list(c) + [1.0]), metallicFactor=met, roughnessFactor=rou, doubleSided=True)); sc.add_geometry(_m, node_name=_nm, geom_name=_nm)
+    _T = np.concatenate(_L); c, met, rou = veci.MAT[_k]; _nm = ("budovy_" if _k.startswith(("okna", "lo_")) else "veci_") + _k
+    _m = trimesh.Trimesh(_T.reshape(-1, 3), np.arange(len(_T) * 3).reshape(-1, 3), process=False); _m.visual = TextureVisuals(material=PBRMaterial(name="detail_okna_sklo" if _k == "lo_okna" else "detail_" + _k, baseColorFactor=np.array(list(c) + [1.0]), metallicFactor=met, roughnessFactor=rou, doubleSided=True))
+    if _k in VECI.C: _m.visual.vertex_attributes["color"] = np.concatenate(VECI.C[_k])
+    sc.add_geometry(_m, node_name=_nm, geom_name=_nm)
 for name, lst in det.items():
     m = solid(name, lst, "detail_"); sc.add_geometry(m, node_name="budovy_near_det_" + name, geom_name="budovy_near_det_" + name); stl_out.setdefault("detail", []).append(m)
     print(name, len(m.faces))
