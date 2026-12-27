@@ -6,22 +6,26 @@ const cislo=a=>Array.isArray(a)&&a.every(Number.isFinite);
 export function vytvorInterier(THREE,{parse,uni,povrch,dvere}){
   const I={obj:null,data:null,box:new THREE.Box3()};
   // spočítané světlo domu (zdroje/interier/svetlo.py): x = den, y = lampy v místnostech bez oken, z = ostatní lampy; w = na jaké světlo je zvyklé oko (lx)
-  const prazdna=()=>{const t=new THREE.Data3DTexture(new Uint8Array([90,128,128,128]),1,1,1);t.needsUpdate=true;return t;},S={uSv0:{value:prazdna()},uSv1:{value:prazdna()},uSv2:{value:prazdna()},uSvA:{value:new THREE.Vector3()},uSvR:{value:new THREE.Vector3(1,1,1)},uSvK:{value:.2},uSvZ:{value:-9},uSvV:{value:new THREE.Vector4(1,1,0,230)}};I.svetlo=S;const SVIT=[];
+  const prazdna=()=>{const t=new THREE.Data3DTexture(new Uint8Array([90,128,128,128]),1,1,1);t.needsUpdate=true;return t;},S={uSv0:{value:prazdna()},uSv1:{value:prazdna()},uSv2:{value:prazdna()},uSvA:{value:new THREE.Vector3()},uSvR:{value:new THREE.Vector3(1,1,1)},uSvK:{value:.2},uSvG:{value:1},uMiN:{value:-1},uMiA:{value:Array.from({length:12},()=>new THREE.Vector3())},uMiB:{value:Array.from({length:12},()=>new THREE.Vector3())},uSvV:{value:new THREE.Vector4(1,1,0,230)}};I.svetlo=S;const SVIT=[];
   I.nactiSvetlo=async buf=>{const u=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),[a,b,c]=h.n,L=a*b*c*4;
     for(let i=0;i<3;i++){const t=new THREE.Data3DTexture(u.slice(4+n+i*L,4+n+(i+1)*L),a,b,c);t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;S['uSv'+i].value.dispose();S['uSv'+i].value=t;}
-    S.uSvA.value.fromArray(h.a);S.uSvR.value.set(1/(a*h.k),1/(b*h.k),1/(c*h.k));S.uSvK.value=h.k;};
-  I.nastavSvetlo=(den,vecer,oko)=>{S.uSvV.value.set(den,vecer>=0?1:0,Math.max(0,vecer),oko);for(const [m,druh,b] of SVIT)m.emissiveIntensity=b*(druh==='s'?(vecer>=0?1:0):Math.max(0,vecer));};
-  // otvory: v těchto kvádrech se nekreslí dům (vrata, dveře) a dá se jimi projít
-  // uvnitř nesvítí obloha ze všech stran: místo ní je rovnoměrné světlo pokoje, přímé slunce oknem zůstává
+    S.uSvA.value.fromArray(h.a);S.uSvR.value.set(1/(a*h.k),1/(b*h.k),1/(c*h.k));S.uSvK.value=h.k;I.mriz={n:h.n,k:h.k,a:h.a,d:[0,1,2].map(i=>u.subarray(4+n+i*L,4+n+(i+1)*L))};};
+  // průměrné světlo kolem kamery (lx), podle něj se přizpůsobí oko; pořadí a váhy sad jako v shaderu
+  I.kolem=p=>{const M=I.mriz;if(!M)return 120;const [a,b,c]=M.n,V=S.uSvV.value,w=[V.x,V.y,V.z],i0=Math.floor((p.x-M.a[0])/M.k),j0=Math.floor((p.y-M.a[1])/M.k),k0=Math.floor((p.z-M.a[2])/M.k);
+    const prum=(d,kr)=>{let s=0,n=0;for(let k=-d;k<=d;k+=kr)for(let j=-d;j<=d;j+=kr)for(let i=-d;i<=d;i+=kr){const x=i0+i,y=j0+j,z=k0+k;if(x<0||y<0||z<2||x>=a||y>=b||z>=c-4)continue;const o=(x+a*(y+b*z))*4;let e=0;for(let q=0;q<3;q++)e+=w[q]*Math.pow(M.d[q][o]/255,4)*20000;s+=Math.log(Math.min(e,2500)+3);n++;}return n?s/n:Math.log(120);};
+    return Math.exp(.8*prum(1,1)+.2*prum(6,3));};   // hlavně místo, kde kamera stojí, sousední místnosti jen trochu
+  I.nastavSvetlo=(den,vecer,oko,zisk)=>{S.uSvG.value=zisk;S.uSvV.value.set(den,vecer>=0?1:0,Math.max(0,vecer),oko);for(const [m,druh,b] of SVIT)m.emissiveIntensity=b*(druh==='s'?(vecer>=0?1:0):Math.max(0,vecer));};
+  // uvnitř nesvítí obloha ze všech stran: místo ní je spočítané světlo, přímé slunce oknem zůstává.
+  // Při pohledu zvenku se z interiéru kreslí jen místnosti za otevřenými dveřmi (uMi*), jinak by jeho stěny ležely přes fasádu (#175)
   function svit(m,zrcadlo){m.onBeforeCompile=s=>{Object.assign(s.uniforms,S);s.vertexShader='varying vec3 vPw;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvPw=(modelMatrix*vec4(transformed,1.)).xyz;');
-    s.fragmentShader=`varying vec3 vPw;uniform highp sampler3D uSv0,uSv1,uSv2;uniform vec3 uSvA,uSvR;uniform float uSvK,uSvZ;uniform vec4 uSvV;
+    s.fragmentShader=`varying vec3 vPw;uniform highp sampler3D uSv0,uSv1,uSv2;uniform vec3 uSvA,uSvR;uniform float uSvK,uSvG;uniform int uMiN;uniform vec3 uMiA[12],uMiB[12];uniform vec4 uSvV;
 float svE(highp sampler3D t,vec3 q,vec3 n){vec4 s=texture(t,q);float e=s.r*s.r;e*=e*20000.;return e*max(1.+2.*dot(s.gba*2.-1.,n),.06);}
-`+s.fragmentShader.replace('#include <opaque_fragment>',`${/omitka|strop|sklep/.test(m.name)?'if(vPw.z<uSvZ)discard;':''}{vec3 gn=normalize(cross(dFdx(vPw),dFdy(vPw)));if(dot(gn,cameraPosition-vPw)<0.)gn=-gn;vec3 w=inverseTransformDirection(normal,viewMatrix);vec3 q=(vPw+gn*uSvK*1.25-uSvA)*uSvR;
+`+s.fragmentShader.replace('#include <opaque_fragment>',`if(uMiN>=0){bool vm=false;for(int i=0;i<12;i++)if(i<uMiN&&all(greaterThan(vPw,uMiA[i]))&&all(lessThan(vPw,uMiB[i])))vm=true;if(!vm)discard;}{vec3 gn=normalize(cross(dFdx(vPw),dFdy(vPw)));if(dot(gn,cameraPosition-vPw)<0.)gn=-gn;vec3 w=inverseTransformDirection(normal,viewMatrix);vec3 q=(vPw+gn*uSvK*1.25-uSvA)*uSvR;
 vec3 E=vec3(0.);if(uSvV.x>.002)E+=vec3(.97,.99,1.)*uSvV.x*svE(uSv0,q,w);if(uSvV.y>.002)E+=vec3(1.05,1.,.90)*uSvV.y*svE(uSv1,q,w);if(uSvV.z>.002)E+=vec3(1.16,.98,.74)*uSvV.z*svE(uSv2,q,w);
-float l=max(dot(E,vec3(.2126,.7152,.0722)),.01);E*=1.35/(l+uSvV.w);
-outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEmissiveRadiance+reflectedLight.indirectSpecular*min(l*1.35/(l+uSvV.w)*${zrcadlo?'1.6':'.55'}+${zrcadlo?'.08':'0.'},1.)+diffuseColor.rgb*E;}\n#include <opaque_fragment>`);};m.customProgramCacheKey=()=>'pokoj4'+(zrcadlo?1:0)+(/omitka|strop|sklep/.test(m.name)?'z':'');}
+float l=max(dot(E,vec3(.2126,.7152,.0722)),.01);float kj=uSvG/(l+uSvV.w);E*=kj;
+outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEmissiveRadiance+reflectedLight.indirectSpecular*min(l*kj*${zrcadlo?'1.6':'.55'}+${zrcadlo?'.08':'0.'},1.)+diffuseColor.rgb*E;}\n#include <opaque_fragment>`);};m.customProgramCacheKey=()=>'pokoj5'+(zrcadlo?1:0);}
   // zevnitř se stěny domu z veřejného modelu nekreslí, nahradí je stejné stěny ze souboru (materiály dup_*); zvenku to v místnosti za otevřenými dveřmi zařídí dvere.js
-  I.zevnitr=on=>{if(on===I.byl)return;I.byl=on;dvere.jeUvnitr(on);S.uSvZ.value=on?-9:-.31;uni.uVnN.value=on&&I.data.vnitrek?1:0;};
+  I.zevnitr=on=>{if(on===I.byl)return;I.byl=on;dvere.jeUvnitr(on);uni.uVnN.value=on&&I.data.vnitrek?1:0;};
   I.uvnitr=p=>!!I.data&&p.x>.05&&p.x<8.6&&p.y>-.6&&p.y<14.4&&p.z>(p.y>11.35?.42:-.42)&&p.z<8.86;   // jen mezi zdmi, balkon a zahrada u domu jsou venku (#170)
   I.nacti=async buf=>{let g;try{g=await parse(buf);}catch(e){throw new Error('Tohle není 3D model, který umím otevřít.');}
     const x=g.scene.userData||{};if(!x.jug115_interier)throw new Error('V souboru není interiér tohoto domu.');
@@ -33,6 +37,6 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
       if(/svetlo|stinidlo/.test(m.name)&&!m.userData.sv){m.userData.sv=1;m.emissive.copy(m.color);SVIT.push([m,/_s$/.test(m.name)?'s':'v',/stinidlo/.test(m.name)?.8:1.5]);}
       if(/^d[vp]\d+~/.test(o.name)){DV.push(o);continue;}grp.add(o);}
     grp.name='interier';I.obj=grp;I.data=D;I.box.setFromObject(grp);I.box.expandByScalar(.05);
-    dvere.nacti(D.dvere,DV);grp.add(dvere.grp);
+    dvere.interier(S);dvere.nacti(D.dvere,DV);grp.add(dvere.grp);
     if(D.vnitrek){uni.uVnA.value.fromArray(D.vnitrek);uni.uVnB.value.fromArray(D.vnitrek,3);}I.byl=null;I.zevnitr(false);return grp;};
   return I;}

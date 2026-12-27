@@ -133,10 +133,10 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Z extras scény se bere `dvere`, `pohledy` a `vnitrek`.
 - Jestli je kamera uvnitř, určuje `INT.uvnitr` podle obvodových zdí. Balkony, stříšky a zahrada u domu jsou venku.
 - `dvere.js` dveře otevírá: `pred` najde dveře na dosah, na které se chodec dívá, `prepni` je otevře nebo zavře, `naraz` zastaví chůzi o zavřené křídlo. Nabídku a kliknutí má na starosti `dvTick` a `dvKlik` v `index.html`. Kliknutí u dveří má přednost před popisem místa.
-- V otvoru otevřených dveří ven se dům nekreslí (`uOtA`, `uOtB`, až 12 kvádrů) a do překážek se nepočítá. Při pohledu zvenku totéž platí pro vnitřní stěny místnosti za dveřmi (`PROSTOR`).
+- V otvoru otevřených dveří ven se dům nekreslí (`uOtA`, `uOtB`, až 12 kvádrů) a do překážek se nepočítá. Při pohledu zvenku totéž platí pro vnitřní stěny místnosti za dveřmi (`PROSTOR`). Ze stejných kvádrů se zvenku kreslí i interiér, všude jinde se zahodí, aby jeho stěny neležely přes fasádu (`uMiA`, `uMiB`).
 - `intStav`: když jsou dveře ven zavřené a kamera je venku, vnitřek se nekreslí a nic nestojí.
 - Když je kamera uvnitř, venkovní model domu se v kvádru `vnitrek` nekreslí a nahradí ho stejné stěny z interiéru (materiály `dup_*`).
-- Světlo místnosti vzniká v `interier.js` ze `svetlo.bin`. Jas převádí na obraz křivka 1,35·E/(E+190), kde 190 lx je přizpůsobení oka (`OKO`). Menší číslo znamená světlejší interiér.
+- Světlo místnosti vzniká v `interier.js` ze `svetlo.bin`. Jas převádí na obraz křivka zisk·E/(E+oko). Oko se přizpůsobí světlu kolem kamery (`okoTick`, `INT.kolem`): 50 + 1,35 × osvětlenost, tmavší místnost tak zůstane o něco tmavší. Větší násobek znamená tmavší interiér. Při pohledu zvenku je oko přizpůsobené dennímu světlu.
 
 ## Závlaha
 - `zdroje/scripts/zavlaha.py` píše `modely/zavlaha.json`, `dokumentace/ZAVLAHA.md` a `dokumentace/zavlaha-plan.pdf`. Samotné hadice a trubky bez nového hledání trysek: `python3 scripts/zavlaha.py hadice`.

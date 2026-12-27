@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.23">
+<meta name="version" content="1.0.24">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -2136,14 +2136,17 @@ function dvTick(dt){DVE.tick(dt);let o=null;if(WALK&&INT.data&&groups.interier.o
   const k=o?(o.cil?'1':'0')+DVE.D.indexOf(o):'';if(k===dvTip._o)return;dvTip._o=k;dvTip.hidden=!o;if(o)dvTip.lastElementChild.textContent=(matchMedia('(pointer:coarse)').matches?'Klepnutím ':'Kliknutím ')+DVE.popis(o).replace(/^./,c=>c.toLowerCase());}
 async function intNacti(){if(INT.data||INT.bezi)return;INT.bezi=true;INT.chyba=false;try{const o=await INT.nacti(await getBuf('modely/interier.glb'));groups.interier.obj=o;scene.add(o);bvhAdd(o);intStav(true);getBuf('modely/svetlo.bin').then(INT.nactiSvetlo).catch(e=>console.warn('světlo interiéru',e));}catch(e){INT.chyba=true;console.warn('interiér',e);}INT.bezi=false;MENU.sync();}
 (async()=>{while(LODM.start)await nap(400);await nap(1500);intNacti();})();
-const OKO={value:190};window.__v.OKO=OKO;
+// jas interiéru: uvnitř se oko přizpůsobí světlu kolem kamery (tmavá místnost zůstane o něco tmavší než světlá), zvenku je přizpůsobené dennímu světlu
+const OKO={value:190,zisk:1,t:0,cil:190};window.__v.OKO=OKO;
+function okoTick(dt,den){const v=INT.uvnitr(cam.position);if((OKO.t-=dt)<0){OKO.t=.2;OKO.cil=v?50+1.35*INT.kolem(cam.position):190+210*den;}
+  const k=OKO.uvn===undefined||KLID?1:1-Math.exp(-dt*3);OKO.uvn=v;OKO.value+=(OKO.cil-OKO.value)*k;OKO.zisk+=((v?1:1-.4*den)-OKO.zisk)*k;return [OKO.value,OKO.zisk];}
 const FX={t:performance.now(),c:new THREE.Color()};window.__v.INT=INT;window.__v.FX={VITR,NOC,PAPR,CAST,get LIDE(){return LIDE;}};
 function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n;const v=groups.vitr.on&&!PT.on?+silaV.value:0,h=CG.h==null?0:CG.h,den=sun.visible&&PT.sunAlt>0?THREE.MathUtils.smoothstep(SUNV.y,.01,.12):0,ted=!SH.mode;
   VITR.tick(dt,v);SLUNCE.visible=!PT.on&&den>0;if(SLUNCE.visible){SLUNCE.position.copy(cam.position).addScaledVector(SUNV,2400);SLUNCE.quaternion.copy(cam.quaternion);SLUNCE.material.uniforms.b.value.copy(sun.color).multiplyScalar(den);}
   if(LIDE&&LIDE.grp.visible)LIDE.tick(dt,SH.mode||PT.on||!groups.shadows.on?0:den,cam.position,!PT.on&&LIDE.stred.distanceToSquared(cam.position)<3600,PT.sunAlt<-.07);
   PAPR.stiny();PAPR.tick(groups.paprsky.on&&groups.shadows.on&&ted&&!PT.on&&QL.i<3?.017*(1+.6*(1-THREE.MathUtils.smoothstep(SUNV.y,.15,.6)))*den*(1-THREE.MathUtils.smoothstep(h,30,55)):0);
   CAST.grp.visible=groups.castice.on&&!PT.on&&ted&&h<40;
-  {intStav();const v=INT.uvnitr(cam.position)&&INT.obj.visible;NOC.uni.uVni.value=v?1:0;INT.zevnitr(v);}dvTick(dt);INT.nastavSvetlo(den*(.45+.55*THREE.MathUtils.smoothstep(SUNV.y,.05,.5)),groups.svetla.on?1-den:0,OKO.value);
+  {intStav();const v=INT.uvnitr(cam.position)&&INT.obj.visible;NOC.uni.uVni.value=v?1:0;INT.zevnitr(v);}dvTick(dt);INT.nastavSvetlo(den*(.45+.55*THREE.MathUtils.smoothstep(SUNV.y,.05,.5)),groups.svetla.on?1-den:0,...okoTick(dt,den));
   {const st=PT.sunAlt*180/Math.PI,n=groups.svetla.on&&!PT.on&&ted?1-THREE.MathUtils.smoothstep(st,-5,1.5):0;NOC.grp.visible=groups.svetla.on&&!PT.on&&cam.position.lengthSq()<48400;NOC.nebo.visible=!PT.on&&st<2;
     NOC.tick(KLID?0:dt,{n,cam,hlb:n>.004?PAPR.hloubka():null,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),hod:+hIn.value,mes:new Date(dIn.value).getMonth()+1,stup:st,mv:MESV,sv:PT.sunDir,amb:AMB,mb:st<0&&groups.shadows.on?FX.c.copy(sun.color).multiplyScalar(sun.intensity/Math.PI):FX.c.setRGB(0,0,0),zap:groups.castice.on&&ted});}
   if(CAST.grp.visible)CAST.tick(dt,{cam,slunce:SUNV,barvaS:FX.c.copy(sun.color).multiplyScalar(sun.intensity),vitr:v,smer:VITR.uni.uVsmer.value,mes:ZAH&&ZAH.mesic||new Date(dIn.value).getMonth()+1,den,vyska:h,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))});}

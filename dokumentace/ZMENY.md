@@ -2,6 +2,15 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.24 · 27. 12. 2026
+### Opraveno
+- Fasáda svítila bíle, když byly otevřené některé dveře ven. Kreslily se přes ni stěny interiéru (#175).
+- Tmavá spára mezi bočnicí a podhledem domovního schodiště.
+
+### Změněno
+- Jas v interiéru se přizpůsobí místu, kde stojíš, podobně jako oko. Bílé stěny ve sklepě, garáži a na schodišti už nesvítí naplno a stíny jsou výraznější.
+- Při pohledu zvenku ve dne jsou místnosti za otevřenými dveřmi tmavší než ulice.
+
 ## 1.0.23 · 27. 12. 2026
 ### Přidáno
 - Otevírání dveří: vchod, garážová vrata, dveře do zahrady, balkony i všechny dveře v bytech a ve sklepě. Při chůzi se u dveří ukáže nabídka a levé tlačítko (nebo E) je otevře či zavře. Zavřené dveře zastaví chůzi, vrata vyjedou pod strop.

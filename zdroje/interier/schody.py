@@ -80,7 +80,7 @@ def rameno(casti, y0, y1, n, zd=ZD, desk=130.):
         PBx = PB.union(Polygon([q[k] - f * 12, vn[k] - f * 12, vn[k], q[k]]).buffer(0)) if PB.area > 1 else PB; PBx = PBx.convex_hull
         if PBx.area > 1:
             hor('int_omitka', PBx, y + 12); zed('int_omitka', q[k] - f * 12, vn[k] - f * 12, y - h - 5, y + 12, y - h - 5, y + 12, -f); m_ = e[k] + e[k + 1]
-            zed('int_omitka', q[k] - f * 12, q[k + 1], b0, y + 12, b1, y + 12, -m_); zed('int_omitka', vn[k] - f * 12, vn[k + 1], y - 5, y + 12, y - 5, y + 12, m_)
+            zed('int_omitka', q[k] - f * 12, q[k + 1], b0 - 14, y + 12, b1 - 14, y + 12, -m_); zed('int_omitka', vn[k] - f * 12, vn[k + 1], y - 5, y + 12, y - 5, y + 12, m_)
         # podhled: plynulá plocha pod stupni
         ob = [o[k], *r, o[k + 1]]; L = np.r_[0, np.cumsum([np.linalg.norm(b - a) for a, b in zip(ob[:-1], ob[1:])])]; yb = b0 + (b1 - b0) * L / L[-1]; p3 = [np.array([p[0], v, p[1]]) for p, v in zip(ob, yb)]; i0, i1 = np.array([q[k][0], b0, q[k][1]]), np.array([q[k + 1][0], b1, q[k + 1][1]])
         for a, b in zip(p3[:-1], p3[1:]):

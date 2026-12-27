@@ -17,7 +17,8 @@ export function vytvorDvere(THREE,{uni,priZmene}){
   const PROSTOR=[[/Vchod/,[.10,-.02,-.30,2.30,14.2,4.7]],[/Garáž|zahradu/,[3.3,-.02,-.30,8.42,2.15,8.84]]];
   const mistnost=o=>{const P=PROSTOR.find(p=>p[0].test(o.n));return P?P[1]:[2.3,o.b[1]-.05,o.b[1]>11?.6:.25,8.42,o.b[1]+2.85,8.42];};
   function box(n,b){uni.uOtA.value[n].fromArray(b);uni.uOtB.value[n].fromArray(b,3);}
-  function otvory(){let n=0;const M=new Set();for(const o of D){const on=!o.ven||aktivni(o);o.g.visible=o.f.visible=on;if(o.ven&&on){box(n++,o.ven);if(!I.uvnitr)M.add(mistnost(o));}}for(const b of M)if(n<uni.uOtA.value.length)box(n++,b);uni.uOtN.value=grp.visible?n:0;}
+  let S=null;I.interier=s=>{S=s;};
+  function otvory(){let n=0;const M=new Set();for(const o of D){const on=!o.ven||aktivni(o);o.g.visible=o.f.visible=on;if(o.ven&&on){box(n++,o.ven);if(!I.uvnitr)M.add(mistnost(o));}}for(const b of M)if(n<uni.uOtA.value.length)box(n++,b);uni.uOtN.value=grp.visible?n:0;if(S){S.uMiN.value=I.uvnitr?-1:n;for(let i=0;i<n;i++){S.uMiA.value[i].copy(uni.uOtA.value[i]);S.uMiB.value[i].copy(uni.uOtB.value[i]);}}}
   I.otvory=otvory;I.jeUvnitr=on=>{if(on!==I.uvnitr){I.uvnitr=on;otvory();}};
   I.vOtvoru=(x,y,z)=>D.some(o=>o.ven&&x>o.ven[0]&&x<o.ven[3]&&y>o.ven[1]+.02&&y<o.ven[4]&&z>o.ven[2]&&z<o.ven[5]);
   I.venOtevreno=()=>D.some(o=>o.ven&&(o.t>0||o.cil>0));
