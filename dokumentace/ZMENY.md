@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.22 · 27. 12. 2026
+### Přidáno
+- Domovní schodiště podle skutečnosti: polotočité s kosými stupni, šedomodré linoleum, drážkované hrany, bílá stupňovitá bočnice a ocelové zábradlí. Dá se po něm vyjít od vchodu až do 3. NP. V nabídce interiéru je nový pohled Schodiště.
+- Dubové schodiště do podkroví s kovovými sloupky a mosaznými koulemi.
+- Sklep: dlažba s dekorem dřeva se soklíkem, tmavý obklad u umyvadel a na WC, dubové dveře v černých zárubních, světla v černém rámu, kovové regály.
+- Vybavení bytu: nástěnná svítidla, obrazy, knihy a vázy v knihovně, polštáře a přehozy, koberce, závěsná lampa, kulaté stolky, pohovka v pracovně.
+
+### Změněno
+- Materiály 3. a 4. NP podle vizualizací: parkety do stromečku, dubové oblouky a dveře, šedobéžné obložené stěny, zelený a krémový obklad, travertin, bronzové baterie, kuchyň s dubovým ostrovem.
+
 ## 1.0.21 · 27. 12. 2026
 ### Přidáno
 - Pohyb v zahradě: muž se pomalu prochází po cestě, kluk a holčička si hrají na trávníku a pak přeběhnou na druhý (#173).

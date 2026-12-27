@@ -123,8 +123,11 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Při pomalém vykreslování se nejdřív vypnou odrazy (`QL.i`).
 
 ## Interiér
-- `modely/interier.glb` (3,3 MB) se načte po hlavním modelu (`intNacti`). Od verze 1.0.18 je veřejný, dřív to byl soukromý soubor v prohlížeči.
+- `modely/interier.glb` (5,1 MB) se načte po hlavním modelu (`intNacti`). Od verze 1.0.18 je veřejný, dřív to byl soukromý soubor v prohlížeči.
 - Skripty jsou v `zdroje/interier/`: `vyber.py` vybere díly, `stav.py` je zjednoduší a přiřadí materiály, `z.mjs` zmenší. Potřebují původní model domu, který v repozitáři není (velikost a projektová data).
+- `schody.py` počítá domovní schodiště: polotočité, s kosými stupni u podest a u okna. Výšku stupně určuje rozdíl podlaží, šířka je na výstupní čáře stejná a u vnitřní hrany se plynule zužuje. Vedle toho kreslí dubové schodiště do podkroví.
+- `detaily.py` určuje materiál podle místnosti, do které plocha kouká (`steny`), rozdělí složené díly na dub, bronz, keramiku a látku (`deleni`) a doplní vybavení (`doplnky`): svítidla, obrazy, knihy, koberce, dveře a regály ve sklepě.
+- `textury.py` všechny textury počítá (parkety, obklady, travertin, linoleum, dlažba s dekorem dřeva). Žádná není výřez z fotografie ani vizualizace. Obraz všech textur: `python3 textury.py`.
 - Z extras scény se bere `otevrit` (kvádry vrat a dveří), `pohledy`, `svetla` a `vnitrek`.
 - Jestli je kamera uvnitř, určuje `INT.uvnitr` podle obvodových zdí. Balkony, stříšky a zahrada u domu jsou venku.
 - Kvádry `otevrit` se v materiálech domu nekreslí a nepočítají se do překážek při chůzi (`uOtA`, `uOtB`).

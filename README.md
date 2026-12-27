@@ -77,7 +77,7 @@ Když na ikonu najedeš myší (na telefonu klepneš), vysunou se z ní další 
 Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
 
 ## Uvnitř domu
-Interiér a sklep se načtou samy chvíli po hlavním modelu. Ikona dveří v nabídce přenese do jednotlivých místností.
+Interiér a sklep se načtou samy chvíli po hlavním modelu. Ikona dveří v nabídce přenese do jednotlivých místností a na schodiště, po schodech se dá projít celým domem.
 Při chůzi jsou vrata a dveře otevřené: jde projít z ulice garáží na zahradu nebo po schodech celým domem. V nabídce je jde otevřít i při pohledu zvenku.
 
 ## Trávník a závlaha

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.21">
+<meta name="version" content="1.0.22">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -426,7 +426,7 @@ function fitShadow(){
 }
 const target = new THREE.Object3D(); target.position.set(4.3, 0, 4); scene.add(target); sun.target = target;
 scene.add(sun);
-window.__v={renderer,scene,sun,hemi,gtao,composer};
+window.__v={renderer,scene,sun,hemi,gtao,composer};queueMicrotask(()=>{window.__v.WS=WS;window._walk=walk;});
 
 const PT={on:false,pt:null,sunDir:new THREE.Vector3(0,1,0),sunAlt:1,save:false,busy:false};
 const mat = c => new THREE.MeshStandardMaterial({color:c, roughness:0.95, metalness:0, flatShading:true, side:THREE.DoubleSide});
@@ -1876,7 +1876,7 @@ const _wr=new THREE.Ray();
 async function walkPrep(){if(WS.ready||WS.busy)return;WS.busy=true;
   const {MeshBVH}=await import('three-mesh-bvh');await new Promise(r=>setTimeout(r,30));
   // one compact index of the street and gardens only; tiny detail (grass blades, flowers, curtains, window interiors) is left out
-  const SKIP=/dup_|int_(zaves|zelen|svetlo|zrcadlo|koberec|obraz)|strom|listi|clovek|kvet|trvalk|trava_okras|zaclona|zaluzie|interier|klika|spz|auto0_(?!auto_lak)/i;
+  const SKIP=/dup_|int_(zaves|zelen|svetlo|zrcadlo|koberec|obraz|rohoz|papir|lista|sokl|kniha|oliva|ruzova|kura)|strom|listi|clovek|kvet|trvalk|trava_okras|zaclona|zaluzie|interier|klika|spz|auto0_(?!auto_lak)/i;
   const pos=[],flag=[];const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
   for(const root of walkObjs())root.traverse(o=>{if(!o.isMesh||o.isBatchedMesh||!o.visible)return;const nm=o.name+(o.material.name||'');if(SKIP.test(nm))return;const gnd=GSKIP.test(nm)?0:1;
     o.updateMatrixWorld();const g=o.geometry,P=g.attributes.position,I=g.index,mw=o.matrixWorld,n=I?I.count:P.count;
