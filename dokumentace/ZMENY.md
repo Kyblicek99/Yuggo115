@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.38 · 27. 12. 2026
+### Změněno
+- Konstrukce: nosníky leží nad dnešním stropem 2. NP a nedotýkají se ho, opravený byt tak zůstane. Dva nosníky jsou kvůli tomu o 5 cm vyšší a vnitřní zdi z nástavby nenesou nic.
+
 ## 1.0.37 · 27. 12. 2026
 ### Změněno
 - Konstrukce: nový návrh pro cihlovou nástavbu. Štíty stojí na bočních zdech domu, pět hlavních nosníků je o 20 cm nižších (HEB 400 místo HEB 600) a betonový pás na zahradě je užší.

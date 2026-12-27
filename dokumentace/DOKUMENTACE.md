@@ -180,7 +180,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Panely kreslí `fotovoltaika.js`, v modelu domu nejsou.
 
 ## Nosná konstrukce
-- `konstrukce.js` kreslí nosníky, věnec pod štíty na bočních zdech, uložení na vnitřní zeď, sloupy, nosníky balkonů, nové základy, základy opěrných zídek (`ZID`) a uliční čáru. Polohy sloupů jsou v `ULICE` a `ZAHRADA`, barvy a popisy v `DILY`.
+- `konstrukce.js` kreslí nosníky, věnec pod štíty na bočních zdech, sloupy, nosníky balkonů, nové základy, základy opěrných zídek (`ZID`) a uliční čáru. Polohy sloupů jsou v `ULICE` a `ZAHRADA`, barvy a popisy v `DILY`.
 - Každý díl je dvakrát: normálně a průsvitně s obrácenou hloubkou, proto je vidět i skrz dům a zem. Vzdálenější díly slábnou.
 - Zapíná ji `konUkaz` ve Vrstvách. Při startu je vypnutá a vytvoří se až při prvním zapnutí. V modelu domu není.
 - Dům v modelu už má 20 cm zateplení. Uliční sloupy leží mezi zdí a zatepleným lícem (zeď z −0,30 a −0,59, líc −0,50 a −0,78), uliční čára je na zatepleném líci. Statický výpočet v repozitáři není a nepatří sem.

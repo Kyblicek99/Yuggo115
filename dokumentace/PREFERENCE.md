@@ -93,7 +93,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - 3D tráva je i na veřejné zeleni před domem.
 - Nástavba: cihlová kvůli akustice, bez zásahu do zrekonstruovaného sklepa. Na uliční fasádu přijde 20 cm zateplení, v modelu už je. Nosné sloupy se schovají do něj a před zateplený líc nic nevystoupí. Základy bez mikropilot. Nové opěrné zídky v zahradě se neruší, jejich základy jsou 40 cm široké a 80 cm hluboké. Na zahradě ji mohou nést sloupy na okraji vyložení a balkony se jim smí přizpůsobit.
 - Představa nosné konstrukce smí být veřejná, statický výpočet ne.
-- Nástavba zůstane cihlová. Využít únosnost stávajících zdí, nosníky co nejmenší, betonové sloupy jsou možné, do sklepa se nezasahuje.
+- Nástavba zůstane cihlová. Využít únosnost stávajících zdí, nosníky co nejmenší, betonové sloupy jsou možné, do sklepa se nezasahuje. Strop nad 2. NP zůstává, byt pod ním je opravený (zásah jen v krajním případě).
 - Závěsy v oknech visí rovně, okna nesmí působit zaobleně.
 
 ## Interiér
