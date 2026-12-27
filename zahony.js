@@ -17,14 +17,16 @@ export function vytvorZahony(THREE,data,{near=5,stred=17,mobil=false,vitr=null,j
     s.I.push({bi,ri,x,y,z,sc,m:new THREE.Matrix4().compose(V.set(x,y-.008,z),Q.setFromAxisAngle(Y,ven==null?rnd()*6.283:ven+(rnd()-.5)*.3),SC.set(sc*(.95+rnd()*.1),sc,sc*(.95+rnd()*.1))),c:new THREE.Color(l*(.96+rnd()*.08),l,l*(.94+rnd()*.1))});s.I[s.I.length-1].m.elements[3]=ZNACKA;}));
   const mk=(s,q)=>{const g=rostlina(THREE,s.k,q);const B=new THREE.Sphere(new THREE.Vector3(4.2,1.5,17),30);const im=new THREE.InstancedMesh(g,mat,s.I.length);im.name='zahon_'+s.k+(q===1?'':q?'_md':'_lo');im.boundingSphere=B;im.castShadow=!mobil||q===1;im.receiveShadow=true;im.setColorAt(0,s.I[0].c);im.count=0;im.userData.lo=q!==1;im.raycast=()=>{};grp.add(im);season(s,g);return im;};
   const dosah=k=>cibule(k)?(mobil?10:35):(mobil?45:130);   // na jakou vzdálenost se druh ještě kreslí (m)
-  const Z={grp,beds,data,mesic:0,ready:false};let px=1e9,py=0,pz=0;
+  const Z={grp,beds,data,mesic:0,ready:false};let px=1e9,py=0,pz=0;const fw=new THREE.Vector3(),fp=new THREE.Vector3();
   function season(s,g){const d=DRUHY[s.k],m=Z.mesic,kv=d.kv;let f=true,list=true;
     if(m){const gr=/tis |Calam|Misc|Achnat|Molin|Desch|Sesl|Chasm|Boutel|Briza/.test(d.lat+' ');f=!!kv&&m>=kv[0]&&(m<=kv[1]||(gr&&m<=11));if(cibule(s.k))list=m>=kv[0]-1&&m<=kv[1]+1;if(d.let)f=list=m>=5&&m<=10;}
     s.vid=list;g.setDrawRange(0,f?g.userData.vse:g.userData.list);}
   Z.setMesic=m=>{Z.mesic=m;for(const s of Object.values(S))for(const q of ['hi','md','lo'])if(s[q])season(s,s[q].geometry);px=1e9;};
   // rozdělí rostliny na blízké a vzdálené; podrobné modely se vyrábějí postupně, aby se obraz nesekal
-  Z.tick=(p,all)=>{const mv=Math.hypot(p.x-px,p.y-py,p.z-pz);if(mv<.5&&Z.ready&&!all)return;let made=0,wait=false;
-    for(const s of Object.values(S)){if(!s.lo)s.lo=mk(s,0);const nI=[],mI=[],fI=[];const far2=dosah(s.k)**2;if(s.vid)for(const i of s.I){const d2=(i.x-p.x)**2+(i.y-p.y)**2+(i.z-p.z)**2;if(d2<near*near)nI.push(i);else if(d2<stred*stred)mI.push(i);else if(d2<far2)fI.push(i);}
+  // kam (telefon): rostliny mimo záběr se nekreslí, zbyde tak výkon na podrobnější květy; přepočet po otočení o 9°
+  Z.tick=(p,all,kam)=>{let uh=-1;if(kam){kam.getWorldDirection(fw);const t=Math.tan(kam.fov*Math.PI/360);uh=Math.cos(Math.min(3,Math.atan(t*Math.hypot(1,kam.aspect))+.3));}
+    const mv=Math.hypot(p.x-px,p.y-py,p.z-pz);if(mv<.5&&Z.ready&&!all&&(!kam||fw.dot(fp)>.9877))return;fp.copy(fw);let made=0,wait=false;
+    for(const s of Object.values(S)){if(!s.lo)s.lo=mk(s,0);const nI=[],mI=[],fI=[];const far2=dosah(s.k)**2;if(s.vid)for(const i of s.I){const dx=i.x-p.x,dy=i.y+.3-p.y,dz=i.z-p.z,d2=dx*dx+dy*dy+dz*dz;if(uh>-1&&d2>6&&dx*fw.x+dy*fw.y+dz*fw.z<uh*Math.sqrt(d2))continue;if(d2<near*near)nI.push(i);else if(d2<stred*stred)mI.push(i);else if(d2<far2)fI.push(i);}
       if(nI.length&&!s.hi){if(made<2||all){s.hi=mk(s,1);made++;}else{wait=true;mI.push(...nI.splice(0));}}
       if(mI.length&&!s.md){if(made<4||all){s.md=mk(s,.5);made++;}else{wait=true;fI.push(...mI.splice(0));}}
       const kl=L=>L.map(i=>i.bi+'.'+i.ri).join(),sig=kl(nI)+'|'+kl(mI)+'|'+fI.length+'|'+(fI.length?fI.reduce((a,i)=>a+i.bi*131+i.ri,0):0);if(sig===s.sig)continue;s.sig=sig;

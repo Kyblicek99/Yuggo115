@@ -98,7 +98,7 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 
 ## Trvalkové záhony
 - `modely/zahony.json`: seznam `zahony`; každý má `plan`, `misto`, `slunce` (hodiny denně), `plocha`, `okraj` (body x, y, z) a `rostliny` (klíč druhu, x, y, z).
-- `rostliny3d.js`: `DRUHY` (název, latinsky, výška, šířka, měsíce květu) a tvar každého druhu ve třech úrovních detailu (zblízka, od 5 m, od 17 m; telefon 2,5 a 7 m). Nižší úroveň má méně květů a listů, ale větších, takže plocha i objem rostliny zůstávají stejné; `vypln` přidává listí v šířce výsadby, aby neprosvítala hlína.
+- `rostliny3d.js`: `DRUHY` (název, latinsky, výška, šířka, měsíce květu) a tvar každého druhu ve třech úrovních detailu (zblízka, od 5 m, od 20 m; telefon 3,5 a 14 m). Nižší úroveň má méně květů a listů, ale větších, takže plocha i objem rostliny zůstávají stejné; `vypln` přidává listí v šířce výsadby, aby neprosvítala hlína.
 - `zahony.js`: vykreslení, výběr podle vzdálenosti kamery, kliknutí a zvýraznění okraje.
 - Rozmístění vyrábí `zdroje/scripts/zahony.py` z plánů majitele. Plány v repozitáři nejsou, bez nich jde měnit jen hotový `zahony.json`.
 - Nový druh: přidat do `DRUHY` a do tvarů v `rostliny3d.js`, pak použít klíč v `zahony.json`.
@@ -226,4 +226,5 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `poCastech` (jen telefon): programy grafiky se překládají po čtyřech, jen pro to, co se kreslí, a do stejného cíle jako skutečný snímek. Scéna se potom rozsvěcí po částech. Dřív se překládalo všechno naráz a většinou dvakrát.
 - Telefon dál: podrobné stromy jen u domu a v zahradě, zjednodušené auto před domem, bez stínů v koutech, oparu, paprsků a poletujících částic (jdou zapnout ve Vrstvách), stíny 2048 px, vyhlazení 2×, nejvýš 1,2 milionu bodů. Interiér se stahuje až při chůzi.
 - Po postavení stromů se uvolní pracovní pole (`casti.uvolni`). Po něm už nejde volat `casti.list` ani `casti.kmen`.
+- Záhony na telefonu kreslí jen rostliny v záběru (`Z.tick` s kamerou, přepočet po otočení o 9°). Ušetřený výkon jde do podrobnějších květů.
 - Pojistka: `krok('…')` ukládá do paměti prohlížeče právě prováděný krok. Když stránku ukončí prohlížeč, krok tam zůstane, příští spuštění přejde na úspornější stupeň (`USP` 1, pak 2) a po načtení ukáže, kde to skončilo. Stupeň 1 má poloviční textury domu a méně bodů, stupeň 2 kreslí jen dům, zahradu, stromy a terén. Plnou kvalitu vrátí tlačítko.

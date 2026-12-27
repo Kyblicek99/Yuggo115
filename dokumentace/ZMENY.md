@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.36 · 27. 12. 2026
+### Změněno
+- Květiny: i z větší dálky mají skutečné okvětní lístky a každý květ trochu jiný odstín. Velké listy jsou prohnuté se žebrem místo plochých mnohoúhelníků.
+- Telefon: podrobné rostliny sahají dvakrát dál než dřív. Co není v záběru, se nekreslí, takže záhony jsou přitom z většiny míst méně náročné.
+
 ## 1.0.35 · 27. 12. 2026
 ### Opraveno
 - Telefon: model se po načtení znovu načítal od začátku. Příprava obrazu se teď dělá po malých částech a scéna je na telefonu výrazně lehčí.

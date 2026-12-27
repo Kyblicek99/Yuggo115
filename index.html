@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.35">
+<meta name="version" content="1.0.36">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1196,8 +1196,8 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   // the house is what the page is about: wait for its detail before lifting the curtain
   await loadTile(LODM.tiles.get('dum'));
   addShadeCloth();krok('záhony');
-  if(zd){ZAH=vytvorZahony(THREE,zd,{near:PHONE?2.5:5,stred:PHONE?7:17,mobil:PHONE,vitr:VITR});scene.add(ZAH.grp);zahUI();garPlants();if(!PHONE)await ZAH.predem(nap,k=>barTo(0.55+0.05*k,'Sázím záhony…'));}
-  if(tru){TRU=vytvorZahony(THREE,tru,{near:PHONE?6:11,stred:PHONE?14:30,mobil:PHONE,vitr:VITR,jmeno:'truhliky',ven:Math.PI/2});scene.add(TRU.grp);garPlants();if(!PHONE)await TRU.predem(nap);}
+  if(zd){ZAH=vytvorZahony(THREE,zd,{near:PHONE?(USP?2.5:3.5):5,stred:PHONE?(USP?9:14):20,mobil:PHONE,vitr:VITR});scene.add(ZAH.grp);zahUI();garPlants();if(!PHONE)await ZAH.predem(nap,k=>barTo(0.55+0.05*k,'Sázím záhony…'));}
+  if(tru){TRU=vytvorZahony(THREE,tru,{near:PHONE?6:11,stred:PHONE?22:34,mobil:PHONE,vitr:VITR,jmeno:'truhliky',ven:Math.PI/2});scene.add(TRU.grp);garPlants();if(!PHONE)await TRU.predem(nap);}
   if(osoba&&USP<2){try{LIDE=vytvorPostavy(THREE,{muz:osoba,kluk,holka,mapa:chuze,slunce:SUNV,jenDen,klid:KLID});scene.add(LIDE.grp);window.__v.LIDE=LIDE;getBuf('modely/kocka.bin').then(async b=>{const u=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());KOCKY=vytvorKocky(THREE,{data:rozbalKocku(u),vyska:LIDE.vyska,stin:LIDE.stin,srst:PHONE?0:12,jenDen,klid:KLID});LIDE.grp.add(KOCKY.grp);window.__v.KOCKY=KOCKY;}).catch(e=>console.warn('kočky',e));}catch(e){console.warn('postavy',e);}}   // muž, kluk a holčička v zahradě
   {const L=[];groups.house.obj.traverse(o=>{if(o.isMesh&&!o.userData.lo&&(o.material.name||'')==='trava')L.push(o);});TRAVA=L.length&&USP<2?vytvorTravnik(THREE,L,{mobil:PHONE,vitr:VITR}):null;if(TRAVA)scene.add(TRAVA.grp);
    if(tul&&!USP){TRAVA2=vytvorTravnik(THREE,[],{mobil:PHONE,vitr:VITR,krok:.05,tri:tul});if(TRAVA2)scene.add(TRAVA2.grp);}}
@@ -1217,7 +1217,7 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   // one hidden frame with everything drawn: textures, geometry and shaders go to the graphics card now, not during the first moves
   krok('slučování');btStart();krok('první snímek');
   LODM.last=0;lodTick(true);btSync();{const cul=[];if(!PHONE)scene.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;cul.push(o);}});
-    if(PHONE)await poCastech();else try{await renderer.compileAsync(scene,cam);}catch(e){}fitShadow();sh.needsUpdate=true;composer.render();cul.forEach(o=>o.frustumCulled=true);if(ZAH)ZAH.tick(cam.position,true);if(TRU)TRU.tick(cam.position,true);sh.needsUpdate=true;composer.render();}
+    if(PHONE)await poCastech();else try{await renderer.compileAsync(scene,cam);}catch(e){}fitShadow();sh.needsUpdate=true;composer.render();cul.forEach(o=>o.frustumCulled=true);if(ZAH)ZAH.tick(cam.position,true,PHONE?cam:null);if(TRU)TRU.tick(cam.position,true,PHONE?cam:null);sh.needsUpdate=true;composer.render();}
   barTo(1,'Připravuji scénu…');LODM.start=false;loadSec=+((performance.now()-T_LOAD)/1000).toFixed(1);
   ptBtn.disabled=false; shBtns.forEach(b=>b.disabled=false);
   {const L=document.getElementById('load');requestAnimationFrame(()=>requestAnimationFrame(()=>{L.classList.add('out');setTimeout(()=>{L.remove();lodPill();uspZprava();},750);}));}
@@ -2243,7 +2243,7 @@ function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n
     NOC.tick(KLID?0:dt,{n,cam,hlb:n>.004?PAPR.hloubka():null,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),hod:+hIn.value,mes:new Date(dIn.value).getMonth()+1,stup:st,mv:MESV,sv:PT.sunDir,amb:AMB,mb:st<0&&groups.shadows.on?FX.c.copy(sun.color).multiplyScalar(sun.intensity/Math.PI):FX.c.setRGB(0,0,0)});
    MLHA.tick(KLID?0:dt,{sila:groups.mlha.on&&!PT.on&&ted?1:0,obloha:skyBg,hlb:groups.mlha.on?PAPR.hloubka():null,smer:VITR.uni.uVsmer.value,vitr:v});}
   if(CAST.grp.visible)CAST.tick(dt,{cam,slunce:SUNV,barvaS:FX.c.copy(sun.color).multiplyScalar(sun.intensity),vitr:v,smer:VITR.uni.uVsmer.value,mes:ZAH&&ZAH.mesic||new Date(dIn.value).getMonth()+1,den,vyska:h,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))});}
-renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(TRU&&TRU.grp.visible)TRU.tick(cam.position);farTick();if(LIDE)LIDE.grp.visible=groups.house.on!==false&&LIDE.stred.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(TRAVA2&&(TRAVA2.grp.visible=groups.near.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA2.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick();if(ODR&&!ODR.hotova){ODR.hotovo();ODR.hotova=true;}if(ODR)ODR.tick(groups.odrazy.on&&!SH.mode&&QL.i<2&&!FLY&&!INT.uvnitr(cam.position));if(SONDA&&!FLY)SONDA.tick(sondaNaAuta);if(!FLY)vnitrOdrazy();FILM.tick(KLID?0:performance.now()%997/7,1-THREE.MathUtils.smoothstep(PT.sunAlt*57.3,-6,3));composer.render(); qlTick();}PRAV.tik();});
+renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position,false,PHONE?cam:null);if(TRU&&TRU.grp.visible)TRU.tick(cam.position,false,PHONE?cam:null);farTick();if(LIDE)LIDE.grp.visible=groups.house.on!==false&&LIDE.stred.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(TRAVA2&&(TRAVA2.grp.visible=groups.near.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA2.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick();if(ODR&&!ODR.hotova){ODR.hotovo();ODR.hotova=true;}if(ODR)ODR.tick(groups.odrazy.on&&!SH.mode&&QL.i<2&&!FLY&&!INT.uvnitr(cam.position));if(SONDA&&!FLY)SONDA.tick(sondaNaAuta);if(!FLY)vnitrOdrazy();FILM.tick(KLID?0:performance.now()%997/7,1-THREE.MathUtils.smoothstep(PT.sunAlt*57.3,-6,3));composer.render(); qlTick();}PRAV.tik();});
 resize();
 }
 </script>
