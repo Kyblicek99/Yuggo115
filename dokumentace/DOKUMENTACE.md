@@ -129,6 +129,9 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 - Světlušky létají v červnu a červenci po soumraku, patří k vrstvě částic.
 - Vlastní svit listí, květin a postavy se v noci tlumí společnou hodnotou `uDen`.
 
+### Úvodní kresba
+`node nastroje/uvodni_kresba.mjs kresba.png` nakreslí dům (souřadnice odečtené z vizualizace pohledu z ulice, interiér se nekreslí) a `python3 nastroje/vloz_kresbu.py kresba.png` ji vloží do `index.html`. Obrázek má bílý papír a s pozadím se násobí.
+
 ## Známá omezení
 - Lampy nevrhají stíny, světlo projde i tenkou stěnou v dosahu. Fotorealistický výpočet lampy, oheň ani rozsvícená okna neukazuje.
 - Zkoušeno jen v automatickém prohlížeči bez grafické karty; plynulost na konkrétním počítači a mobilu ověřená není.

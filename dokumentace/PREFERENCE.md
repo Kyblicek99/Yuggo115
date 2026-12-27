@@ -25,6 +25,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Brouček má tři karty: kreslení tužkou, napsat, testování. Vše k řešení hlášení je na kartě testování.
 - Vše k chůzi patří k ikoně panáčka, ne do hlavního menu.
 - Prohlížeč načítá jen to, co je v záběru, a používá úrovně detailu.
+- Úvodní obrázek musí působit jako kresba, ne jako filtr přes render.
 
 ## Chůze
 - Výchozí výška postavy 175 cm, objektiv 24 mm.

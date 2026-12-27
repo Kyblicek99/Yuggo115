@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.14 · 27. 12. 2026
+### Změněno
+- Úvodní obrazovka má novou kresbu domu: pohled z ulice nakreslený perem, šrafurou a akvarelem podle vizualizace. Není to upravený obrázek, každý tah se kreslí v `nastroje/uvodni_kresba.mjs`.
+
 ## 1.0.13 · 27. 12. 2026
 ### Přidáno
 - Okna okolních domů stojí tam, kde jsou ve skutečnosti: polohy, šířky i výšky pater jsou odečtené z 3D záznamu okolí od majitele (237 fasád, asi 1 500 oken). Kde fasádu zakrývají stromy nebo je obraz moc rozmazaný, jsou okna rozmístěná odhadem.
