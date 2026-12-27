@@ -72,7 +72,7 @@ Před nahráním ho zvedne `node nastroje/verze.mjs`, který zároveň založí 
 ### Odesílání hlášení
 Každé hlášení je jedno issue: text a blok JSON (místo `p`, kamera `c` a `g`, zasažená plocha `h`, stav scény `s`).
 Snímek je v komentářích po částech nejvýš 60 000 znaků. Pole `gh`, `ghi` a `ghok` drží číslo issue, počet odeslaných částí a dokončení, takže přerušené odeslání naváže.
-Do `hlaseni.json` je doplní `node nastroje/nacti_hlaseni.mjs`; bere jen issue založená vlastníkem repozitáře.
+Do `hlaseni.json` je doplní `node nastroje/nacti_hlaseni.mjs` (za proxy s `NODE_USE_ENV_PROXY=1`); bere jen issue založená vlastníkem repozitáře.
 Údaje obsahují typ prohlížeče a grafiky, klíč nikdy.
 
 ### Slučování hlášení
@@ -128,17 +128,19 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Při pomalém vykreslování se nejdřív vypnou odrazy (`QL.i`).
 
 ## Interiér
-- `modely/interier.glb` (5,1 MB) a `modely/svetlo.bin` (1,7 MB) se načte po hlavním modelu (`intNacti`). Od verze 1.0.18 je veřejný, dřív to byl soukromý soubor v prohlížeči.
+- `modely/interier.glb` (7,5 MB) a `modely/svetlo.bin` (1,7 MB) se načte po hlavním modelu (`intNacti`). Od verze 1.0.18 je veřejný, dřív to byl soukromý soubor v prohlížeči.
 - Skripty jsou v `zdroje/interier/`: `vyber.py` vybere díly, `stav.py` je zjednoduší a přiřadí materiály, `z.mjs` zmenší. Potřebují původní model domu, který v repozitáři není (velikost a projektová data).
 - `schody.py` počítá domovní schodiště: polotočité, mezi podlažími s podestou v rohu u okna a kosými stupni až od ní. Výšku stupně určuje rozdíl podlaží, šířka je na výstupní čáře stejná a u vnitřní hrany se plynule zužuje. Vedle toho kreslí dubové schodiště do podkroví. Do 3. NP vede 20 stupňů bez podesty u okna (`V3`), kosé stupně jdou celou půlotáčkou a dveře bytu zůstaly na původním místě.
 - `detaily.py` určuje materiál podle místnosti, do které plocha kouká (`steny`), rozdělí složené díly na dub, bronz, keramiku a látku (`deleni`) a doplní vybavení (`doplnky`): svítidla, obrazy, knihy, koberce, dveře a regály ve sklepě.
-- `textury.py` všechny textury počítá (parkety, obklady, travertin, leštěný beton, dlažba s dekorem dřeva). Žádná není výřez z fotografie ani vizualizace. Obraz všech textur: `python3 textury.py`.
-- `dvere.py` dělá z každých dveří samostatné křídlo se závěsem (uzly `dv0~materiál`, pevné části `dp0~materiál`) a popis zapíše do extras `dvere`. Dveře v seznamu `OPACNE` mají panty na druhé straně, než jak jsou nakreslené v modelu. Křídla dveří ven jsou prosklená, garážová vrata jsou rozřezaná po 9 cm, aby se při vyjíždění ohnula pod strop.
+- `textury.py` všechny textury počítá (rybina, glazované obklady i s normálami, travertin, světlé a tmavé teraco, dlažba s dekorem dřeva, dub, dřevo na stoly). Žádná není výřez z fotografie ani vizualizace. Obraz všech textur: `python3 textury.py`.
+- `dvere.py` dělá z každých dveří samostatné křídlo se závěsem (uzly `dv0~materiál`, pevné části `dp0~materiál`) a popis zapíše do extras `dvere`. Dveře v seznamu `OPACNE` mají panty na druhé straně, než jak jsou nakreslené v modelu. Křídla dveří ven jsou prosklená, garážová vrata jsou za vnitřním lícem zdi (z 0,16–0,19), rozřezaná po 9 cm, aby se při vyjíždění ohnula pod strop. Vedení, hřídel a pohon jsou v pevné části. Výklenek před vraty kreslí model domu, `nika` v extras říká, kde se dům nezahazuje ani při pohledu zevnitř.
 - `svetlo.py` počítá světlo uvnitř: v mřížce po 20 cm vyšle paprsky do všech stran a sečte oblohu okny, svítidla a pět odrazů od stěn. Výsledek je `modely/svetlo.bin` (gzip, tři sady: den, lampy v místnostech bez oken, ostatní lampy; v buňce je osvětlenost a směr). Svítivost lamp je odhad podle druhu svítidla, okna se počítají bez záclon a se zavřenými dveřmi ven. Běží asi minutu a potřebuje `embreex`; pustit znovu po každé změně interiéru.
 - Z extras scény se bere `dvere`, `pohledy` a `vnitrek`.
 - Jestli je kamera uvnitř, určuje `INT.uvnitr` podle obvodových zdí. Balkony, stříšky a zahrada u domu jsou venku.
 - `dvere.js` dveře otevírá: `pred` najde dveře na dosah, na které se chodec dívá, `prepni` je otevře nebo zavře, `naraz` zastaví chůzi o zavřené křídlo. Nabídku a kliknutí má na starosti `dvTick` a `dvKlik` v `index.html`. Kliknutí u dveří má přednost před popisem místa.
 - V otvoru otevřených dveří ven se dům nekreslí (`uOtA`, `uOtB`, až 12 kvádrů) a do překážek se nepočítá. Při pohledu zvenku totéž platí pro vnitřní stěny místnosti za dveřmi (`PROSTOR`). Ze stejných kvádrů se zvenku kreslí i interiér, všude jinde se zahodí, aby jeho stěny neležely přes fasádu (`uMiA`, `uMiB`).
+- Výřezy `PROSTOR` musí končit pod šikmou střechou, jinak zmizí její plech.
+- S uvolněnou myší hledá dveře `podKurzorem`: zavřené podle otvoru, otevřené podle křídla. Sklo v křídlech dveří ven má materiál `DVE.sklo` s hodnotami okenního skla.
 - `intStav`: když jsou dveře ven zavřené a kamera je venku, vnitřek se nekreslí a nic nestojí.
 - Když je kamera uvnitř, venkovní model domu se v kvádru `vnitrek` nekreslí a nahradí ho stejné stěny z interiéru (materiály `dup_*`). Pod 3. NP končí dům dřív, mez je v `dole` [výška, z]; za ní se kreslí zahrada.
 - Světlo místnosti vzniká v `interier.js` ze `svetlo.bin`. Jas převádí na obraz křivka zisk·E/(E+oko). Oko se přizpůsobí světlu kolem kamery (`okoTick`, `INT.kolem`): 50 + 1,35 × osvětlenost, tmavší místnost tak zůstane o něco tmavší. Větší násobek znamená tmavší interiér. Při pohledu zvenku je oko přizpůsobené dennímu světlu.

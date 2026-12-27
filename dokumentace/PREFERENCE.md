@@ -98,7 +98,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Domovní schodiště ústí do bytu ve 3. NP na původním místě, stupně navíc se řeší točením.
 - Statika má vlastní nabídku s podrobnostmi.
 - Za domem není souvislý betonový pás, sloupy mají samostatné patky. Základy opěrných zídek jsou všechny ve stejné rovině, 40 cm široké a 80 cm hluboké.
-- Společné schodiště: nášlapy z leštěného betonu, zábradlí kovářská černá.
+- Společné schodiště: leštěný prvorepublikový beton (teraco) bez hranových lišt, se sokly, designově sladěné. Zábradlí kovářská černá. U okna zábradlí nebude.
+- Garážová vrata jsou až uvnitř za zdí, aby se vešla konstrukce.
+- Dveře jdou v chůzi otevřít i s uvolněnou myší. Sklo oken a dveří se chová stejně, otevřené i zavřené.
 - Závěsy v oknech visí rovně, okna nesmí působit zaobleně.
 
 ## Interiér
@@ -109,3 +111,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Skříně jsou IKEA PAX, jdou otevřít a uvnitř je oblečení.
 - Kuchyň má troubu, baterii nad dřezem a varnou desku v ostrůvku.
 - Voda jde pustit a umyvadlo, dřez i vana napustit. Žehlicí prkno je vyjížděcí.
+- Sklep a společné schodiště: stěny jemný štuk a Primalex Plus.
+- Garáž a sklep: dlažba v tmavě hnědém dekoru dubu, obklad středně šedý beton 2 : 1.
+- Nástavba: podlaha světlý dub kladený do rybiny. Parapety a dveře světlý dub, stoly teplejší dřevo s výraznou kresbou.
+- Koupelny: lesklý ručně glazovaný obklad kladený svisle na sebe, krémový a zelený.
+- Vzory materiálů od majitele slouží jen jako předloha, do veřejné aplikace nepatří.

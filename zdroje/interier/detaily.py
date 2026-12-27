@@ -32,7 +32,7 @@ def okna(P):
     """okna s parapetem: x od–do, spodní hrana, tloušťka rámu v ose z, strana místnosti"""
     for n, T in P:
         b = T.reshape(-1, 3); a, c = b.min(0), b.max(0); y = a[1]
-        if n.startswith('OKNO') and 2400 < y and min(abs(y - f) for f in (2400, 5500, N3, N4)) > 200 and a[0] > 2166 or n.startswith('OKNO') and y in (3364., 6464., 9230.) and a[0] < 2166: OKNA.append((a[0], c[0], y, a[2], c[2], 1 if c[2] < 4000 else -1))
+        if n.startswith('OKNO') and 2400 < y and min(abs(y - f) for f in (2400, 5500, N3, N4)) > 200 and a[0] > 2166 or n.startswith('OKNO') and (y in (3364., 6464., 9230.) or y > 11600 and a[2] > 4000) and a[0] <= 2166: OKNA.append((a[0], c[0], y, a[2], c[2], 1 if c[2] < 4000 else -1))
 def parapety(T, m):
     """parapet uvnitř je z masivu, venku za rámem má materiál římsy (#189)"""
     for x0, x1, y, z0, z1, s in OKNA:
@@ -46,6 +46,14 @@ UVO = []                                                               # (materi
 def deska(m, x0, x1, y0, y1, z0, z1, osa=0, mer=1.2):
     """dřevěná deska s kresbou podél osy (0 = x, 2 = z)"""
     t = trimesh.creation.box(bounds=[[x0, y0, z0], [x1, y1, z1]]).triangles; o = 2 - osa; n = np.abs(nor(t)); q = np.where(n[:, 1:2] > .5, t[:, :, o], t[:, :, 1]) / 1000 / mer; UVO.append((m, t, np.stack([q, t[:, :, osa] / 1000 / mer], -1)))
+def podel(T):
+    """dřevěné díly: kresba podél nejdelší vodorovné strany každého dílu, u stojek svisle"""
+    o = []
+    for t in komp(T):
+        d = np.ptp(t.reshape(-1, 3), axis=0); a = 1 if d[1] > 1.6 * max(d[0], d[2]) else 0 if d[0] >= d[2] else 2; n = np.abs(nor(t)); j = np.argsort(-n, axis=1); u = np.where(j == a, 9, j)          # druhá osa: ta, která neleží ve směru normály
+        k = np.array([next(q for q in (0, 1, 2) if q != a and q != j[i, 0]) if j[i, 0] != a else (0 if a != 0 else 1) for i in range(len(t))]); v = np.take_along_axis(t, k[:, None, None].repeat(3, 1), 2)[..., 0]; s = (abs(hash((round(float(t[..., 0].mean())), round(float(t[..., 2].mean()))))) % 97) / 97
+        o.append((t, np.stack([v / 1200 + s, t[:, :, a] / 1200 + s * 3], -1)))
+    return o
 def drez(k): c = k.mean(1); return (np.abs(c[:, 0] - 2656) < 232) & (np.abs(c[:, 2] - 959) < 302) & (c[:, 1] > 9330) & (c[:, 1] < 9521) & (k[:, :, 0].max(1) < 2890)
 def deleni(n, full, T):
     n = ''.join(c for c in n if c.isprintable())
@@ -96,7 +104,7 @@ def deleni(n, full, T):
     if n == 'KUCHY':
         o = []
         for k in komp(T):
-            t = k.mean(1)[:, 1] - y0; q = k.reshape(-1, 3); d = (t > 874) & (t < 925); o += [('int_drevo' if q[:, 0].min() > 3500 else 'int_travertin', k[d]), ('int_kuchyn', k[~d & ~drez(k)]), ('int_kov', k[~d & drez(k)])]
+            t = k.mean(1)[:, 1] - y0; q = k.reshape(-1, 3); d = (t > 874) & (t < 925); o += [('int_stul' if q[:, 0].min() > 3500 else 'int_travertin', k[d]), ('int_kuchyn', k[~d & ~drez(k)]), ('int_kov', k[~d & drez(k)])]
         return o
     if n.startswith('CHAIR'): s = c[:, 1] > y0 + 330; return [('int_textil_t', T[s]), ('int_drevo', T[~s])]
     if n.startswith('BAROVA'): return [('int_drevo' if len(k) > 2500 else 'int_textil_t', k) for k in komp(T)]

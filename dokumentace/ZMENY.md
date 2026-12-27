@@ -2,6 +2,23 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.42 · 28. 12. 2026
+### Přidáno
+- Garáž: vedení, pružinová hřídel a pohon vrat (#208, #222).
+- Okno v koupelně ve 4. NP jde otevřít (#219).
+- Nové textury: dlažba a obklad v garáži a sklepě, rybina v nástavbě, dub na parapety a dveře, dřevo na stoly, glazovaný obklad v koupelnách.
+
+### Změněno
+- Garážová vrata jsou uvnitř za zdí, před nimi je omítnutý a vydlážděný výklenek (#208, #222).
+- Společné schodiště: leštěné teraco s oblou hranou bez lišt, tmavý sokl a lem podest (#220). U okna není zábradlí (#214).
+- Stěny ve sklepě a na společném schodišti jsou hladký štuk s bílou malbou (#209).
+- Ve dne je zvenku do domu vidět méně, na skle je odraz ulice (#213). Sklo oken a dveří má stejnou průhlednost i odraz (#212).
+
+### Opraveno
+- S uvolněnou myší se dveře v chůzi otevřou kliknutím přímo na ně (#217).
+- Střecha s otevřenými dveřmi (#211), škvíra u vchodu (#221), parapet ve 4. NP (#215), přechod podlahy a dlažby balkonu (#216, #218).
+- Potvrzeno z minulých verzí: stěna u schodiště (#207), Uvnitř domu v nabídce chůze (#210).
+
 ## 1.0.41 · 27. 12. 2026
 ### Opraveno
 - Statika: půdorysy nosníků a patek byly zrcadlově obrácené. Teď jsou při pohledu shora, č. 117 je na severu nahoře nebo vlevo.

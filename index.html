@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.41">
+<meta name="version" content="1.0.42">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1251,7 +1251,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   const r=renderer.domElement.getBoundingClientRect(); pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
   zObrazu();if(MV){posClick(ray.ray);return;}
   if(KON.sam&&!PRAV.on){const k=KON.d.vyber(ray),p=document.getElementById('probe');clearTimeout(p._t);p.hidden=false;p.innerHTML=k?KON.d.popis(k):KON.d.prehled();return;}
-  if(!PRAV.on&&e.button===0&&dvKlik())return;
+  if(!PRAV.on&&e.button===0&&(document.pointerLockElement!==renderer.domElement&&dvKurzor()||dvKlik()))return;
   if(PRAV.on){const l=document.pointerLockElement===renderer.domElement;PRAV.klik(l?r.left+r.width/2:e.clientX,l?r.top+r.height/2:e.clientY);return;}
   const objs=Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible);
   let hit=ray.intersectObjects(objs,true)[0];let zh=ZAH&&ZAH.grp.visible?ZAH.pick(ray.ray,hit?hit.distance:1e9):null;const zt=TRU&&TRU.grp.visible?TRU.pick(ray.ray,zh?zh.t:hit?hit.distance+.15:1e9):null;if(zt)zh={...zt,tru:1};
@@ -1451,7 +1451,7 @@ window.__plantMark=t=>{plantMark(t);if(!t&&ZAH)ZAH.zvyrazni(null);if(!t&&TRU)TRU
 // ================= shadow study: current house (Brno LOD2) vs. house with the extension =================
 const shBtns=['shNow','shDay','shOff'].map(id=>document.getElementById(id));
 const shStat=document.getElementById('shStat'), shLeg=document.getElementById('shLeg');
-const SHU={uSt:{value:null},uStOn:{value:0},uStDay:{value:0},uStBox:{value:new THREE.Vector4(-75,-55,0.25,0)},uStN:{value:new THREE.Vector2(481,481)},uOtN:{value:0},uVnN:{value:0},uVnA:{value:new THREE.Vector3()},uVnB:{value:new THREE.Vector3()},uVnD:{value:new THREE.Vector2(-99,0)},uVnC:{value:new THREE.Vector3(99,0,0)},uSkN:{value:0},uSkA:{value:Array.from({length:10},()=>new THREE.Vector3())},uSkB:{value:Array.from({length:10},()=>new THREE.Vector3())},uOtA:{value:Array.from({length:12},()=>new THREE.Vector3())},uOtB:{value:Array.from({length:12},()=>new THREE.Vector3())}};
+const SHU={uSt:{value:null},uStOn:{value:0},uStDay:{value:0},uStBox:{value:new THREE.Vector4(-75,-55,0.25,0)},uStN:{value:new THREE.Vector2(481,481)},uOtN:{value:0},uVnN:{value:0},uVnA:{value:new THREE.Vector3()},uVnB:{value:new THREE.Vector3()},uVnD:{value:new THREE.Vector2(-99,0)},uVnC:{value:new THREE.Vector3(99,0,0)},uVnG:{value:new THREE.Vector4(99,0,0,0)},uSkN:{value:0},uSkA:{value:Array.from({length:10},()=>new THREE.Vector3())},uSkB:{value:Array.from({length:10},()=>new THREE.Vector3())},uOtA:{value:Array.from({length:12},()=>new THREE.Vector3())},uOtB:{value:Array.from({length:12},()=>new THREE.Vector3())}};
 // ---- detailed car models (owner's files): Superb 2024 in front of the house, Octavia / Octavia Combi / Superb on the opposite kerb ----
 const PARK=[[0,-67.84,3.288,-14.62,1,5],[3,-61.9,3.039,-14.7,1,2],[0,-55.52,2.705,-14.76,1,5],[1,-49.85,2.522,-14.93,1,6],[0,-38.71,2.22,-14.69,1,5],[3,-33.29,2.01,-14.44,1,2],[3,-27.06,1.768,-14.26,1,3],[0,-21.68,1.558,-14.44,1,5],[0,-16.16,1.357,-14.62,1,0],[2,-10.71,1.157,-14.88,1,2],[1,-5.34,0.956,-14.95,1,5],[0,-0.15,0.794,-15.02,1,3],[0,5.78,0.723,-14.96,1,4],[0,11.78,0.705,-14.88,-1,7],[3,17.17,0.652,-14.95,-1,2],[0,22.83,0.514,-15.12,1,0],[1,28.77,0.271,-15.39,1,0],[2,34.48,0.271,-15.53,1,5],[0,39.92,0.338,-15.62,-1,2],[1,45.99,0.327,-15.76,1,4],[1,51.71,0.252,-15.97,-1,7],[3,56.95,0.198,-15.94,1,4],[0,68.17,0.078,-16.21,1,7],[0,74.29,0.012,-16.32,1,5],[1,80.34,-0.06,-16.44,1,1],[3,85.93,-0.133,-16.64,1,0],[3,91.24,-0.197,-16.71,1,2]];
 const PCOLS=[[0.02,0.02,0.025],[0.80,0.80,0.80],[0.48,0.49,0.51],[0.04,0.07,0.16],[0.45,0.05,0.04],[0.22,0.23,0.24],[0.70,0.71,0.72],[0.10,0.11,0.12]];
@@ -1514,9 +1514,9 @@ function patchStudy(m){
   m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);Object.assign(sh.uniforms,SHU);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vStW;').replace('#include <project_vertex>','#include <project_vertex>\nvStW=(modelMatrix*vec4(transformed,1.0)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vStW;uniform int uOtN,uVnN;uniform vec3 uOtA[12],uOtB[12],uVnA,uVnB;uniform vec2 uVnD;uniform vec3 uVnC;${SKRZ}uniform sampler2D uSt;uniform float uStOn,uStDay;uniform vec4 uStBox;uniform vec2 uStN;
+varying vec3 vStW;uniform int uOtN,uVnN;uniform vec3 uOtA[12],uOtB[12],uVnA,uVnB;uniform vec2 uVnD;uniform vec3 uVnC;uniform vec4 uVnG;${SKRZ}uniform sampler2D uSt;uniform float uStOn,uStDay;uniform vec4 uStBox;uniform vec2 uStN;
 float stEdge(float v,float t){float w=max(fwidth(v),1e-4);return clamp((v-t)/w+0.5,0.,1.);}
-float stLine(float v,float t){float w=max(fwidth(v),1e-4);return 1.-clamp(abs(v-t)/w-1.1,0.,1.);}`).replace('#include <clipping_planes_fragment>','for(int i=0;i<12;i++)if(i<uOtN&&all(greaterThan(vStW,uOtA[i]))&&all(lessThan(vStW,uOtB[i])))discard;\n'+(/^(sklo|zaclona|zaluzie)/.test(m.name)?'':'if(uVnN>0&&all(greaterThan(vStW,uVnA))&&all(lessThan(vStW,uVnB))&&(vStW.y>uVnD.x||vStW.z<uVnD.y)&&!(vStW.y>uVnC.x&&vStW.x>uVnC.y&&vStW.z<uVnC.z))discard;\nif(skrz(vStW))discard;\n')+'#include <clipping_planes_fragment>').replace('#include <opaque_fragment>',`
+float stLine(float v,float t){float w=max(fwidth(v),1e-4);return 1.-clamp(abs(v-t)/w-1.1,0.,1.);}`).replace('#include <clipping_planes_fragment>','for(int i=0;i<12;i++)if(i<uOtN&&all(greaterThan(vStW,uOtA[i]))&&all(lessThan(vStW,uOtB[i])))discard;\n'+(/^(sklo|zaclona|zaluzie)/.test(m.name)?'':'if(uVnN>0&&all(greaterThan(vStW,uVnA))&&all(lessThan(vStW,uVnB))&&(vStW.y>uVnD.x||vStW.z<uVnD.y)&&!(vStW.y>uVnC.x&&vStW.x>uVnC.y&&vStW.z<uVnC.z)&&!(vStW.x>uVnG.x&&vStW.x<uVnG.y&&vStW.y<uVnG.z&&vStW.z<uVnG.w))discard;\nif(skrz(vStW))discard;\n')+'#include <clipping_planes_fragment>').replace('#include <opaque_fragment>',`
 if(uStOn>0.5){
   vec3 fn=normalize(cross(dFdx(vStW),dFdy(vStW)));
   vec2 su=(vec2((vStW.x-uStBox.x)/uStBox.z,(vStW.z-uStBox.y)/uStBox.z)+0.5)/uStN;
@@ -2229,6 +2229,13 @@ function intStav(vzdy){if(!INT.data)return;OKNY=groups.interier.on&&!SH.mode&&!I
 // nabídka u dveří: v chůzi, na dosah a s pohledem na dveře; klepnutí do obrazu nebo na nabídku je otevře
 const dvTip=document.getElementById('dvTip');dvTip.addEventListener('click',()=>dvKlik());
 const DVI=dvTip.firstElementChild.innerHTML;function dvKlik(){if(WALK&&VODA&&VODA.ted){VODA.prepni(VODA.ted);return true;}if(!WALK||!DVE||!DVE.ted)return false;DVE.prepni(DVE.ted);intStav();dvTip._o=null;MENU.sync();return true;}
+// myš uvolněná klávesou Esc: dveře se otevírají přímo kurzorem, nemusí být uprostřed obrazu (#217)
+const dvPodKurzorem=()=>WALK&&INT.data&&groups.interier.on&&!MV&&bugPanel.hidden?DVE.podKurzorem(ray.ray,dvVidi):null;
+function dvKurzor(){const o=dvPodKurzorem();if(!o)return false;DVE.prepni(o);intStav();dvTip._o=null;MENU.sync();return true;}
+let _kt=0;renderer.domElement.addEventListener('pointermove',e=>{if(!WALK||e.pointerType!=='mouse'||e.buttons||document.pointerLockElement||PRAV.on)return;const t=performance.now();if(t-_kt<90)return;_kt=t;const r=renderer.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);zObrazu();renderer.domElement.style.cursor=dvPodKurzorem()?'pointer':'';});
+// sklo v křídlech dveří ven je stejné jako v oknech domu, takže se odraz ani průhlednost při otevření nezmění (#212)
+DVE.sklo=(()=>{const m=new THREE.MeshStandardMaterial({name:'int_sklo_ven',color:new THREE.Color().setRGB(.0432,.051,.0588),roughness:.03,metalness:0,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide,envMapIntensity:.7});
+  m.onBeforeCompile=s=>{s.uniforms.uVni=NOC.uni.uVni;s.fragmentShader='uniform float uVni;\n'+s.fragmentShader.replace('#include <opaque_fragment>','if(uVni>.9)diffuseColor.a*=.07;else if(uVni>.5){diffuseColor.a=.16;outgoingLight*=3.6;}\n#include <opaque_fragment>');};if(ODR)ODR.sklo(m);m.customProgramCacheKey=()=>'sklo_ven';return m;})();
 const _dv0=new THREE.Vector3(),_dv1=new THREE.Vector3();
 const dvVidi=(p,x,y,z)=>{if(!WS.ready)return true;_wr.origin.copy(p);_wr.direction.set(x,y,z).sub(p);const l=_wr.direction.length();if(l<.3)return true;_wr.direction.divideScalar(l);return !_first(_wr,false,l-.2);};
 function dvTick(dt){DVE.tick(dt);if(VODA&&INT.obj.visible)VODA.tick(dt);let o=null,vo=null;if(WALK&&INT.data&&groups.interier.on&&!PRAV.on&&!MV&&bugPanel.hidden)o=DVE.pred(cam.position,_dv1.set(-Math.sin(WS.yaw),0,-Math.cos(WS.yaw)),WS.gy,dvVidi);else DVE.ted=null;
@@ -2238,7 +2245,7 @@ async function intNacti(){if(INT.data||INT.bezi)return;INT.bezi=true;INT.chyba=f
 (async()=>{while(LODM.start)await nap(400);await nap(1500);while(PHONE&&!INT.data&&!INT.bezi&&!WALK)await nap(600);intNacti();})();
 // jas interiéru: uvnitř se oko přizpůsobí světlu kolem kamery (tmavá místnost zůstane o něco tmavší než světlá), zvenku je přizpůsobené dennímu světlu
 const OKO={value:190,zisk:1,t:0,cil:190};window.__v.OKO=OKO;
-function okoTick(dt,den){const v=INT.uvnitr(cam.position);if((OKO.t-=dt)<0){OKO.t=.2;OKO.cil=v?50+1.35*INT.kolem(cam.position):OKNY?34+34*den:190+210*den;}
+function okoTick(dt,den){const v=INT.uvnitr(cam.position);if((OKO.t-=dt)<0){OKO.t=.2;OKO.cil=v?50+1.35*INT.kolem(cam.position):190+760*den;}
   const k=OKO.uvn===undefined||KLID?1:1-Math.exp(-dt*3);OKO.uvn=v;OKO.value+=(OKO.cil-OKO.value)*k;OKO.zisk+=((v||OKNY?1:1-.4*den)-OKO.zisk)*k;return [OKO.value,OKO.zisk];}
 const FX={t:performance.now(),c:new THREE.Color()};window.__v.INT=INT;window.__v.FX={VITR,NOC,PAPR,CAST,get LIDE(){return LIDE;}};
 function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n;const v=groups.vitr.on&&!PT.on?+silaV.value:0,h=CG.h==null?0:CG.h,den=sun.visible&&PT.sunAlt>0?THREE.MathUtils.smoothstep(SUNV.y,.01,.12):0,ted=!SH.mode;

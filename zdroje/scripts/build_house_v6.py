@@ -431,6 +431,8 @@ for _c in "115":
     extra.append(("kov_cerny", trimesh.Trimesh(np.column_stack([_cx - _v[:, 0], 2.955 + _v[:, 1], -.506 - _v[:, 2]]), _b.faces, process=False))); _cx -= _cj[_c]["w"] * _ch
 extra.append(("dlazba_balkon", box(2.66, 8.76, 11.30, 11.385, -0.52, 0.71)))
 extra.append(("dlazba_balkon", box(2.44, 8.57, 11.36, 11.402, -0.29, 0.355)))      # the slab of the model is 1.5 cm higher and showed as a white patch
+for _a, _b in ((3.118, 3.914), (5.229, 7.625)):                        # paving and a steel sill in the window reveals, up to the frame (#216, #218)
+    extra.append(("dlazba_balkon", box(_a, _b, 11.36, 11.404, .35, .672))); extra.append(("kov_cerny", box(_a, _b, 11.36, 11.409, .672, .702)))
 # verge flashing: sheet-metal strip along the mansard edge on the 113-side gable (#12)
 _sel = (mf == "plech") & (np.abs(nf[:, 1]) > 0.2) & (Tf[:, :, 0].max(1) > 8.6)
 _E = []
@@ -555,12 +557,12 @@ for _z in (FB_Z0, FB_Z1): extra.append(("corten", box(FB_X0, float(fb_x(_z)) + 0
 _rq = np.random.default_rng(95); _fc = {}
 def _fadd(k, m): _fc.setdefault(k, []).append(m)
 # plants of this bed: scripts/zahony.py
-# sectional garage door, black, set flush right behind the reveal (closes the opening, no see-through gap)
-for k in range(4):
-    y0_, y1_ = -0.02 + k * 0.48, -0.02 + (k + 1) * 0.48 - 0.012
-    extra.append(("vrata", box(5.40, 7.98, y0_, min(y1_, 1.93), -0.185, -0.15)))
-extra.append(("vrata_spara", box(5.40, 7.98, -0.03, 1.93, -0.15, -0.12)))     # dark backing visible in the panel joints
-extra.append(("dlazba", box(5.36, 8.02, -0.06, 0.005, -0.36, -0.12)))     # paving runs to the door
+# sectional garage door, black, on the inner face of the wall (#208, #222); the niche in front of it is plastered and paved
+for k in range(4): extra.append(("vrata", box(5.43, 7.945, .465 * k, .465 * (k + 1) - .012, .462, .492)))
+extra.append(("vrata_spara", box(5.43, 7.945, 0, 1.86, .492, .50)))     # dark backing visible in the panel joints
+_nk = lambda x0, x1, y1, z0, z1: [box(x0 - .01, x0, -.02, y1, z0, z1), box(x1, x1 + .01, -.02, y1, z0, z1), box(x0 - .01, x1 + .01, y1, y1 + .01, z0, z1)]
+for _b in _nk(5.35, 8.05, 1.85, -.20, .0) + _nk(5.492, 7.882, 1.789, .0, .452) + [box(5.35, 5.492, -.02, 1.86, -.004, .0), box(7.882, 8.05, -.02, 1.86, -.004, .0), box(5.35, 8.05, 1.789, 1.86, -.004, .0)]: extra.append(("omitka", _b))
+extra.append(("dlazba", box(5.35, 8.05, -.06, .005, -.36, .47)))     # paving runs to the door
 # ---- curtains / blinds behind the glass (glass is semi-transparent in the viewer) ----
 rgw = np.random.default_rng(115)
 for mn_, mx_, th, inward in WINS:

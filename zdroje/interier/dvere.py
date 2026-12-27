@@ -11,7 +11,8 @@ MODEL = [('Dveře', 8600, (641, 3321), (1041, 3336), mX, Z, 0), ('Dveře', 8600,
 # prosklené dveře ven: podlaha, střed, závěs, c, o, otvor v domě (scéna, m)
 VEN = [('Vchodové dveře', 1050, (987, -264), (537, -229), X, Z, [.54, 1.06, -.75, 1.838, 3.152, -.2]), ('Dveře na zahradu', 0, (7163, 9189), (7613, 9224), mX, Z, [6.20, .01, 8.60, 7.63, 1.95, 9.22]),
        ('Balkonové dveře', 2400, (7080, 8839), (7510, 8804), mX, mZ, [6.652, 2.402, 8.40, 7.508, 4.752, 8.66]), ('Balkonové dveře', 5500, (7080, 8839), (7510, 8804), mX, mZ, [6.652, 5.502, 8.40, 7.508, 7.852, 8.66]),
-       ('Balkonové dveře', 11400, (6425, 732), (6025, 767), X, Z, [6.027, 11.402, .33, 6.823, 13.598, .56])]
+       ('Balkonové dveře', 11400, (6425, 732), (6025, 767), X, Z, [6.027, 11.402, .33, 6.823, 13.598, .56]),
+       ('Okno v koupelně', 11400, (3516, 732), (3918, 767), mX, Z, [3.118, 11.402, .33, 3.914, 13.598, .56])]
 # dveře s opačnou stranou pantů, než má nakreslené křídlo: index v MODEL (hlášení #178, #179, #182, #183)
 OPACNE = {0, 2, 6, 7}
 PEVNE = {(1050, 1637): 0, (0, 6463): 1}                               # pevné světlíky vedle křídla
@@ -61,18 +62,22 @@ def ven(T):
     return False
 PEV = []
 def vrata():
-    """sekční garážová vrata: rozřezaná po 9 cm, aby se při vyjíždění ohnula pod strop"""
-    x0, x1, z0, z1, H = 5405., 7975., -142., -112., 1890.; n = 21; Y = np.linspace(0, H, n + 1); T = []
+    """sekční garážová vrata uvnitř za zdí (#208, #222): rozřezaná po 9 cm, aby se při vyjíždění ohnula pod strop; s nimi vedení, pružinová hřídel a pohon u stropu"""
+    x0, x1, z0, z1, H = 5432., 7942., 462., 492., 1860.; n = 21; Y = np.linspace(0, H, n + 1); T = []
     for a, b in zip(Y[:-1], Y[1:]):
         for z, s in ((z0, 1), (z1, -1)):
             q = [[x0, a, z], [x0, b, z], [x1, b, z], [x1, a, z]]; q = q if s > 0 else q[::-1]; T += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
     S = []
-    for y in (472, 945, 1417):
+    for y in (465, 930, 1395):
         for z, s in ((z0 - 1.5, 1), (z1 + 1.5, -1)): q = [[x0, y - 5, z], [x0, y + 5, z], [x1, y + 5, z], [x1, y - 5, z]]; q = q if s > 0 else q[::-1]; S += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
-    K = trimesh.creation.box(bounds=[[6600, 330, z0 - 30], [6780, 345, z0]]).triangles
-    d = pridej('Garážová vrata', None, None, None, 0, {'int_vrata': np.array(T), 'int_cerna': np.array(S), 'int_kov': K}, [5.39, .005, -.50, 7.99, 1.895, .02]); d['typ'] = 'vrata'
-    bx = lambda p, q: trimesh.creation.box(bounds=[p, q]).triangles   # vodicí lišty a krycí profil pod překladem
-    d['pevne'] = {'int_vrata': np.concatenate([bx([5335, 0, -108], [5492, 1945, -2]), bx([7878, 0, -108], [8065, 1945, -2]), bx([5335, 1916, -108], [8065, 1948, -2])])}
+    bx = lambda p, q: trimesh.creation.box(bounds=[p, q]).triangles
+    d = pridej('Garážová vrata', None, None, None, 0, {'int_vrata': np.array(T), 'int_cerna': np.array(S), 'int_kov': bx([6600, 330, z0 - 30], [6780, 345, z0])}, [5.40, .006, .153, 7.99, 1.90, .30]); d['typ'] = 'vrata'; zs = (z0 + z1) / 2; K = []
+    for a, b in ((5404, 5428), (7946, 7970)):                         # svislé vedení, oblouk 17 cm a vodorovná dráha se závěsem
+        K += [bx([a, 0, zs - 24], [b, 1800, zs + 24]), bx([a, 1946, zs + 170], [b, 1994, 2620]), bx([a + 8, 1994, 2560], [b - 8, 2100, 2590])]; t = np.linspace(0, np.pi / 2, 7)
+        for u, v in zip(t[:-1], t[1:]):
+            P = [(1800 + r * np.sin(w), zs + 170 - r * np.cos(w)) for w, r in ((u, 146), (u, 194), (v, 194), (v, 146))]; V = np.array([[x, *p] for x in (a, b) for p in P]); K.append(trimesh.convex.convex_hull(V).triangles)
+    K += [trimesh.creation.cylinder(radius=13, segment=[[5404, 2062, 500], [7970, 2062, 500]], sections=12).triangles, *[trimesh.creation.cylinder(radius=26, segment=[[a, 2062, 500], [b, 2062, 500]], sections=16).triangles for a, b in ((5560, 6300), (7080, 7800))], *[bx([x - 4, 2030, 452], [x + 4, 2100, 530]) for x in (5500, 6687, 7880)]]
+    K += [bx([7035, 2046, 500], [7065, 2076, 3260])]; d['pevne'] = {'int_kov': np.concatenate(K), 'int_antracit': np.concatenate([bx([6950, 1975, 3200], [7150, 2092, 3560])])}
 def hotovo():
     """[(název uzlu, materiál, trojúhelníky mm)], popis pro prohlížeč a zavřená křídla pro výpočet světla"""
     vrata()
