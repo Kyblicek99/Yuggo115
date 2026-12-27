@@ -218,6 +218,14 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 ## Známá omezení
 - Lampy nevrhají stíny, světlo projde i tenkou stěnou v dosahu. Fotorealistický výpočet lampy, oheň ani rozsvícená okna neukazuje.
 - Zkoušeno jen v automatickém prohlížeči bez grafické karty; plynulost na konkrétním počítači a mobilu ověřená není.
+
+## Paměť na telefonu
+- Prohlížeč v telefonu stránku ukončí, když jí dojde paměť (řádově 1 až 1,5 GB). Do verze 1.0.33 si model bral 2,1 GB grafické paměti, teď asi 0,55 GB (emulace telefonu, ne skutečný přístroj). Nový obsah má zůstat pod 0,6 GB.
+- Textury: `python3 zdroje/scripts/textury_tel.py` vytvoří z `modely/textury` menší sadu `modely/textury_tel` (dům a zahrada do 1024 px, okolí do 512 px). **Spustit po každé změně textur nebo `lod.json`**, jinak telefon novou texturu nenajde a nechá hrubou.
+- Stejný soubor použitý ve víc materiálech se do grafické paměti nahraje jednou (`texSdil`, `texPust`), i na počítači.
+- Telefon dál: stíny 2048 px, vyhlazení 2×, nejvýš 1,7 milionu bodů, plné textury okolí do 25 m, detail dlaždic do 30 m (v záběru 45 m), zaparkovaná auta zjednodušená. Interiér se stahuje až při chůzi nebo do 12 m od domu.
+- Po postavení stromů se uvolní pracovní pole (`casti.uvolni`), asi 190 MB. Po něm už nejde volat `casti.list` ani `casti.kmen`.
+- Pojistka `USP`: značka `jug115_bezi` zůstane v paměti prohlížeče, jen když stránka skončila pádem. Další spuštění je pak úspornější (`jug115_uspora` 1, pak 2) a nabídne tlačítko Zkusit plnou kvalitu. Totéž nastane při ztrátě grafického kontextu.
 - U části stromů je zdrojem jen model povrchu, druh pak není určený. Modely trvalek jsou vytvořené podle fotek a údajů o odrůdách, skutečná rostlina se bude lišit.
 
 ### Přesun věci

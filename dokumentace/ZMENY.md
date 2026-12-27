@@ -2,6 +2,17 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.34 · 27. 12. 2026
+### Opraveno
+- Telefon: aplikace po načtení padala, protože jí došla paměť. Grafické paměti teď potřebuje zhruba čtvrtinu. Dům a zahrada zůstaly podrobné, ubralo se hlavně z textur okolí.
+
+### Přidáno
+- Když telefonu paměť přesto dojde, příští spuštění je samo úspornější. Tlačítkem jde vrátit plnou kvalitu.
+
+### Změněno
+- Telefon: interiér se stáhne až při chůzi nebo blízko domu, vzdálenější auta jsou jednodušší a stíny o něco hrubší.
+- Počítač: stejná textura se do paměti nahrává jen jednou, vzhled se nemění.
+
 ## 1.0.33 · 27. 12. 2026
 ### Změněno
 - Konstrukce: základy bez mikropilot. Na ulici rozšířený dnešní základ, na zahradě pás vložený mezi základy opěrných zídek, které zůstávají. Základy zídek jsou v modelu žlutě.
