@@ -111,6 +111,14 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 - `travnik.js` kreslí stébla kolem kamery na plochách s materiálem `trava` v zahradě: hustě do 4,4 m, řidčeji do 15 m (telefon 7 m), dál přechází do textury.
 - Směs VV-3/2 tvoří jen jemné kostřavy: stébla jsou úzká, 26–43 mm vysoká, tmavě zelená.
 
+## Interiér (soukromý soubor)
+- V repozitáři není a nesmí být: ani soubor, ani rozměry, ani skripty, které ho vyrábějí. `.gitignore` proto soubory `*interier*.glb` vynechává.
+- `interier.js` ho načte z disku a uloží do IndexedDB (`jug115_soubory`). Pozná ho podle `jug115_interier` v extras scény. Z extras bere i `otevrit` (kvádry vrat a dveří), `pohledy`, `svetla` a `vnitrek`.
+- Kvádry `otevrit` se v materiálech domu nekreslí a nepočítají se do překážek při chůzi (`uOtA`, `uOtB`).
+- Když je kamera uvnitř, dům z veřejného modelu se v kvádru `vnitrek` nekreslí a nahradí ho stejné stěny ze souboru (materiály `dup_*`). Zvenku je to naopak.
+- Uvnitř nesvítí obloha, ale rovnoměrné světlo pokoje (`INT.pokoj`), v noci lampy ze `svetla`.
+- Hlášení chyb chodí do veřejných Issues. Zevnitř domu se proto obrázek nepřikládá a při focení zvenku se interiér na okamžik schová (`bezInterieru`).
+
 ## Závlaha
 - `zdroje/scripts/zavlaha.py` čte plochy a výšky z `oslun_zahrady.json` a píše `modely/zavlaha.json`: hlavice (x, y, z, dostřik `r`, začátek a šířka výseče ve stupních), kapkové hadice a trasu výkopu.
 - Rozmístění hlavic hledá program sám: každé místo trávníku má zasáhnout víc hlavic a co nejméně vody jít mimo. Průtok počítá pro rotační trysky se srážkou asi 10 mm/h, hadice s kapkovačem 1,6 l/h po 33 cm.

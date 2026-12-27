@@ -2,14 +2,15 @@
 
 Návrhy, ne sliby. Pořadí je doporučené: nahoře to, co pomůže rozhodnout něco na domě nebo zahradě. Hotové se přesune do [seznamu změn](ZMENY.md).
 
-## Čeká na rozhodnutí
-### Interiér a sklep (hlášení #141, #142)
-Repozitář i stránka jsou veřejné a interiér domu do nich podle pravidel nepatří. Možnosti:
-1. **Soubor jen u tebe (doporučeno).** Interiér je samostatný soubor, který si do prohlížeče jednou nahraješ. Zůstane jen v tvém zařízení, na webu není nic.
-2. **Vlastní uzavřený web.** Druhá, neveřejná verze za přihlášením. Potřebuje jiné místo než GitHub Pages.
-3. **Zveřejnit.** Nejjednodušší, ale půdorys a vybavení domu uvidí kdokoliv.
+## Interiér
+Vnitřek domu je hotový jako soukromý soubor, který si majitel otevře ve svém prohlížeči. Na webu ani v repozitáři není. Zbývá:
 
-Teprve pak dává smysl otevřít garáž a projít domem na zahradu, protože uvnitř musí něco být.
+| Co | Poznámka | Náročnost |
+|---|---|---|
+| Skutečné materiály a barvy | teď jsou odhadnuté podle názvů dílů, pomůžou fotky nebo vizualizace | střední |
+| Otevírání jednotlivých dveří | teď jdou otevřít jen dveře ven a vrata, najednou | malá |
+| Řez po patrech | pohled shora do jednoho patra jako v půdorysu | střední |
+| Uzavřený web | verze za přihlášením, aby se soubor nemusel nahrávat v každém zařízení. Potřebuje jiné místo než GitHub Pages | střední |
 
 ## Další v pořadí
 | Funkce | Co přinese | Náročnost |

@@ -17,6 +17,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Na počítači je nabídka ikon stále vidět, na telefonu se vysouvá tlačítkem. Okna jsou na začátku zavřená a ve scéně nejsou zbytečné popisky.
 - Hlavní nabídka jsou samostatné ikony s malými okny, stejně jako u panáčka. Žádný velký boční panel.
 - Najetím na ikonu hlavní nabídky se vysunou další ikony jako podmenu, všude, kde to dává smysl. Na telefonu klepnutím.
+- Interiér domu je jen v soukromém souboru, který si majitel otevře ve svém prohlížeči. Na web ani do hlášení se nedostane.
 - V nabídkách se neposouvá. Okna se vejdou celá, dlouhé seznamy mají stránky.
 - Vysvětlení barev jsou bubliny ve stejném stylu jako nabídka.
 - Úvodní obrazovka: krémové pozadí, skica domu, nápis „Jugoslávská 115“ a ukazatel načítání. Skládání modelu není vidět.

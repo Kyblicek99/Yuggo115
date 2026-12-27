@@ -13,3 +13,7 @@ zdroje/house*.pkl
 __pycache__/
 *.step
 *.stp
+
+# soukromý interiér domu do veřejného repozitáře nepatří
+*interier*.glb
+_int.glb

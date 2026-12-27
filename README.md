@@ -37,6 +37,7 @@ a otevři http://localhost:8000.
 | `modely/zavlaha.json` | návrh závlahy |
 | `menu.js` | podmenu ikon, okna a stránkování |
 | `zavlaha.js` | zobrazení návrhu závlahy |
+| `interier.js` | otevření soukromého souboru s interiérem |
 | `travnik.js` | 3D trávník |
 | `vitr.js` | vítr pro květiny, trávu a listí |
 | `efekty.js` | sluneční paprsky, pyl, padající listí a motýli |
@@ -69,6 +70,10 @@ Do té doby je doplnění vidět na kartě v tvém prohlížeči se stavem „č
 Na počítači jsou ikony vpravo nahoře stále vidět, na telefonu je vysune tlačítko. Jsou to: pohledy, slunce a stíny, stín před a po nástavbě, zahrada, vrstvy a o modelu.
 Když na ikonu najedeš myší (na telefonu klepneš), vysunou se z ní další ikony. Kliknutím zůstanou otevřené. Okna mají jen věci, které ikonou nejdou, a vejdou se celá na obrazovku; delší obsah se listuje po stránkách.
 Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
+
+## Uvnitř domu
+Vnitřek domu na webu není. Kdo má soubor s interiérem, otevře si ho ikonou dveří v nabídce. Zůstane uložený jen v jeho prohlížeči a nikam se neposílá.
+Potom jde projít domem, otevřít vrata a dveře a přejít garáží na zahradu. **Soubor nenahrávej do repozitáře**, je veřejný.
 
 ## Trávník a závlaha
 Kliknutím na trávník se ukáže jeho plocha, druh směsi, kolik má slunce a návrh závlahy. Celý návrh (postřikovače, kapkové hadice, trasa výkopu) zapne ikona kapky v nabídce zahrady.

@@ -35,6 +35,9 @@ export const IK={
   paprsky:S('<circle cx="6" cy="6" r="2.600"/><path d="M10 7.500 20.500 11M9.300 9.300 18 18M7.500 10 11 20.500"/>'),
   castice:S('<circle cx="6" cy="7" r="1.200" fill="currentColor"/><circle cx="16.500" cy="5.500" r="1.500" fill="currentColor"/><circle cx="12" cy="12.500" r="1.100" fill="currentColor"/><circle cx="6.500" cy="17.500" r="1.500" fill="currentColor"/><circle cx="18" cy="16.500" r="1.200" fill="currentColor"/>'),
   svetla:S('<path d="M12 3.500v3M7 12a5 5 0 0 1 10 0z"/><path d="M8.500 15.500 7 19.500M12 15.500v4.500M15.500 15.500l1.500 4"/>'),
+  dvere:S('<path d="M7 20V4.500h10V20M4 20h16"/><circle cx="14" cy="12.500" r=".7" fill="currentColor"/>'),
+  vrata:S('<path d="M3.500 20V8.500L12 4l8.500 4.500V20"/><path d="M7 20v-8.500h10V20M7 14.500h10"/>'),
+  soubor:S('<path d="M3.500 18.500V6h6l2 2.500h9v10z"/><path d="M12 16v-4.500M10 13.300l2-2 2 2"/>'),
   prvky:S('<path d="M4 20.500h16"/><path d="M4 13.500h16v4H4z"/><path d="M7 13.500v-7M17 13.500v-7" stroke-dasharray="1.600 2.200"/>')
 };
 const T=t=>`<span class="num">${t}</span>`;

@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.17 · 27. 12. 2026
+### Přidáno
+- Uvnitř domu: ikona dveří v nabídce otevře soubor s interiérem z tvého zařízení. Zůstane jen v prohlížeči, na webu ani v repozitáři není.
+- S interiérem jde otevřít vrata a dveře a projít z ulice garáží na zahradu nebo po schodech celým domem.
+- K hlášení chyby zevnitř domu se nepřikládá obrázek, na snímcích zvenku interiér není.
+
+### Opraveno
+- Chůze počítala i se skrytými hrubými verzemi povrchů, na některých místech kvůli tomu zastavila nebo stála výš.
+- Při chůzi do strmějších schodů se postava nezasekne.
+
 ## 1.0.16 · 27. 12. 2026
 ### Přidáno
 - Podmenu ikon: najetím na ikonu nabídky (na telefonu klepnutím) se vysunou další ikony. Pohledy, denní doba a datum, studie stínu, zahrada i vrstvy jsou tak na jeden klik. Nová je denní doba Ráno.
