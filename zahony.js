@@ -2,6 +2,7 @@
 // Každý druh se kreslí najednou (instancovaně) ve třech úrovních: zblízka (hi), do střední vzdálenosti (md) a dál (lo).
 import {rostlina,DRUHY} from './rostliny3d.js';
 import {ZNACKA} from './vitr.js';
+import {prosvit} from './grafika.js';
 export {DRUHY};
 export const cibule=k=>DRUHY[k].w<=.2;
 export const MES=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
@@ -10,7 +11,7 @@ export function vytvorZahony(THREE,data,{near=5,stred=17,mobil=false,vitr=null,j
   const grp=new THREE.Group();grp.name=jmeno;const beds=data.zahony,S={};
   let sd=20;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.72,metalness:0,envMapIntensity:.8});mat.name='zahon_rostliny';
-  mat.onBeforeCompile=s=>{if(vitr){vitr.kvetina(s);s.uniforms.uDen=vitr.uni.uDen;}s.fragmentShader='uniform float uDen;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*0.13*uDen;\n#include <opaque_fragment>');};   // světlo prosvítající listy
+  mat.onBeforeCompile=s=>{if(vitr){vitr.kvetina(s);s.uniforms.uDen=vitr.uni.uDen;}s.fragmentShader='uniform float uDen;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*0.08*uDen;\n#include <opaque_fragment>');prosvit(s,{sila:.6,barva:[1.10,1.02,.62]});};   // světlo prosvítající listy
   const Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),SC=new THREE.Vector3();
   beds.forEach((b,bi)=>b.rostliny.forEach(([k,x,y,z],ri)=>{const s=S[k]||(S[k]={k,I:[],hi:null,md:null,lo:null,sig:''});const sc=.88+rnd()*.22,l=.9+rnd()*.16;
     s.I.push({bi,ri,x,y,z,sc,m:new THREE.Matrix4().compose(V.set(x,y-.008,z),Q.setFromAxisAngle(Y,ven==null?rnd()*6.283:ven+(rnd()-.5)*.3),SC.set(sc*(.95+rnd()*.1),sc,sc*(.95+rnd()*.1))),c:new THREE.Color(l*(.96+rnd()*.08),l,l*(.94+rnd()*.1))});s.I[s.I.length-1].m.elements[3]=ZNACKA;}));

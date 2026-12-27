@@ -39,6 +39,7 @@ a otevři http://localhost:8000.
 | `modely/zavlaha.json` | návrh závlahy |
 | `menu.js` | podmenu ikon, okna a stránkování |
 | `zavlaha.js` | zobrazení návrhu závlahy |
+| `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: otevřené dveře, světlo uvnitř, pohledy |
 | `travnik.js` | 3D trávník |
 | `vitr.js` | vítr pro květiny, trávu a listí |

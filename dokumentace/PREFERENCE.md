@@ -68,5 +68,5 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Truhlíky na věži: rostliny podle spočítaného slunce, modelované podrobně jako trvalky.
 - Mezi mladou a dospělou břízou a třešní jde přepínat.
 - Závlaha vychází ze změřeného tlaku a průtoku a z postřikovačů, které majitel vybral. Trávník nesmí mít suchá místa. Kapková hadice je kreslená jako jeden tah, podle kterého ji jde položit.
-- Grafika má být co nejvíc filmová: normálové mapy a mapy drsnosti, zastínění v koutech, měkké stíny, odrazy, prosvítání listů, paprsky a barevné ladění jako ve filmu.
+- Grafika má být co nejvíc filmová: normálové mapy a mapy drsnosti, zastínění v koutech, měkké stíny, odrazy, prosvítání listů, paprsky a barevné ladění jako ve filmu. Každý efekt jde vypnout ve Vrstvách.
 - Zahrada a dům mají být vidět i večer: světla v oknech, na terase a podél cesty, oheň v ohništi, světlušky.

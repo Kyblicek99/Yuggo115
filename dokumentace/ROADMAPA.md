@@ -22,14 +22,6 @@ Vnitřek domu i sklep jsou součástí webu. Zbývá:
 | Přehrání dne | slunce projde od východu do západu za pár vteřin, i jako video | malá |
 | Závlaha: ceny | počty a metry jsou hotové v [ZAVLAHA.md](ZAVLAHA.md), zbývá odhad ceny | malá |
 
-## Grafika (další na řadě)
-| Funkce | Co přinese | Náročnost |
-|---|---|---|
-| Odrazy a měkčí stíny | rovinné odrazy ve skle a lesklých plochách, stíny rozmazané podle vzdálenosti | střední |
-| Prosvítání listů a květů | skutečný rozptyl světla uvnitř listů místo dnešního zjednodušení | střední |
-| Obloha a filmové barvy | obloha s mraky ve vysokém rozsahu jasu, barevné ladění jako ve filmu | střední |
-| Normálové mapy a mapy drsnosti všude | teď je mají hlavní materiály domu a ulice | malá |
-
 ## Atmosféra
 | Funkce | Co přinese | Náročnost |
 |---|---|---|

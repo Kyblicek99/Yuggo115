@@ -3,7 +3,7 @@
 try{indexedDB.deleteDatabase('jug115_soubory');}catch(e){}   // do verze 1.0.17 byl interiér soukromý soubor uložený v prohlížeči
 const cislo=a=>Array.isArray(a)&&a.every(Number.isFinite);
 
-export function vytvorInterier(THREE,{parse,uni,jenDen,lampy}){
+export function vytvorInterier(THREE,{parse,uni,jenDen,lampy,povrch}){
   const pokoj={value:new THREE.Color(1,1,1)},I={pokoj:pokoj.value,obj:null,data:null,otevreno:false,box:new THREE.Box3()};
   // otvory: v těchto kvádrech se nekreslí dům (vrata, dveře) a dá se jimi projít
   // uvnitř nesvítí obloha ze všech stran: místo ní je rovnoměrné světlo pokoje, přímé slunce oknem zůstává
@@ -21,7 +21,7 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
     const D={vnitrek:cislo(x.vnitrek)&&x.vnitrek.length===6?x.vnitrek:null,otevrit:(x.otevrit||[]).filter(b=>cislo(b)&&b.length===6).slice(0,4),pohledy:(x.pohledy||[]).filter(p=>cislo(p[1])&&cislo(p[2])).slice(0,12),svetla:(x.svetla||[]).filter(cislo).slice(0,60)};
     const grp=new THREE.Group(),L=[];g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh)L.push(o);});
     for(const o of L){o.matrix.copy(o.matrixWorld);o.matrixAutoUpdate=false;const m=o.material;m.side=THREE.DoubleSide;o.receiveShadow=true;o.castShadow=!/^dup_/.test(m.name)&&/omitka|strop|podlaha|dlazba|sklep|schod|kasmir|drevo/.test(m.name);
-      svit(m,/zrcadlo/.test(m.name));if(m.map)m.map.anisotropy=4;
+      svit(m,/zrcadlo/.test(m.name));if(m.map)m.map.anisotropy=4;else if(povrch)povrch(m);
       if(/svetlo/.test(m.name)){m.emissive.copy(m.color);m.emissiveIntensity=.9;}
       grp.add(o);}
     grp.name='interier';I.obj=grp;I.data=D;I.box.setFromObject(grp);I.box.expandByScalar(.05);

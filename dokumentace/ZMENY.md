@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.19 · 27. 12. 2026
+### Přidáno
+- Obloha s mraky ve vysokém rozsahu jasu. Mraky mají objem, mění barvu podle slunce a svítí i na scénu.
+- Měkké stíny: čím dál je předmět, tím měkčí je okraj jeho stínu.
+- Rovinné odrazy v oknech domu a odraz skutečné ulice na autech.
+- Prosvítání světla listy, trávou a okvětními plátky.
+- Filmové barvy: záře jasných míst, teplejší světla, chladnější stíny, ztmavené rohy a jemné zrno.
+- Reliéf a proměnlivá drsnost dřeva, kovu, betonu, látek a omítek, které dosud neměly texturu.
+- Vypínače pro film, mraky, měkké stíny, odrazy a povrchy ve Vrstvách. Na telefonu měkké stíny, odrazy a záře nejsou.
+
 ## 1.0.18 · 27. 12. 2026
 ### Přidáno
 - Interiér a sklep jsou součástí webu a načtou se samy. Při chůzi jsou vrata a dveře otevřené, jde projít celým domem i garáží na zahradu.

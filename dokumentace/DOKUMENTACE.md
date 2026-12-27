@@ -111,6 +111,17 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 - `travnik.js` kreslí stébla kolem kamery na plochách s materiálem `trava` v zahradě: hustě do 4,4 m, řidčeji do 15 m (telefon 7 m), dál přechází do textury.
 - Směs VV-3/2 tvoří jen jemné kostřavy: stébla jsou úzká, 26–43 mm vysoká, tmavě zelená.
 
+## Grafika
+Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké stíny, odrazy ani záře.
+- **Obloha** (`vytvorOblohu`): základ barev počítá `skyTexture`, mraky se krokují jako objem 3D šumu a nasvítí podle slunce. Kreslí se jen po změně času, do krychle 1024 (telefon 512, bez grafické karty 256). Druhá malá krychle 128 svítí na scénu. Hotová HDRI fotka použitá není, protože by nesouhlasila s nastaveným sluncem. U slunce mraky mizí, aby seděly stíny.
+- **Měkké stíny** (`mekkeStiny`): upravují `shadowmap_pars_fragment`, a to před vznikem materiálů. Šířka polostínu roste se vzdáleností stínícího předmětu (`SLUNCE_T`). Zapíná je záporný `shadow.radius`.
+- **Odrazy v oknech** (`vytvorOdrazy`): sklo domu se rozdělí na roviny a každý druhý snímek se překreslí odraz jen pro tu nejviditelnější, do 45 m. Co v odrazu není, vyjmenovává `vZrcadle`.
+- **Odraz ulice na autech** (`vytvorSondu`): po změně slunce se z místa před domem sejme okolí, jedna stěna krychle za snímek.
+- **Prosvítání** (`prosvit`): světlo prošlé listem, stéblem nebo plátkem. Stín platí i pro ně.
+- **Povrchy** (`vytvorPovrch`): materiály bez textury dostanou normálu a drsnost podle názvu (`DRUHY`): dřevo, kov, beton, látka, omítka. Vidět jsou do 14 m.
+- **Film** (`vytvorFilm`): záře jasných míst, barvy, ztmavené rohy a zrno v posledním průchodu.
+- Při pomalém vykreslování se nejdřív vypnou odrazy (`QL.i`).
+
 ## Interiér
 - `modely/interier.glb` (3,3 MB) se načte po hlavním modelu (`intNacti`). Od verze 1.0.18 je veřejný, dřív to byl soukromý soubor v prohlížeči.
 - Skripty jsou v `zdroje/interier/`: `vyber.py` vybere díly, `stav.py` je zjednoduší a přiřadí materiály, `z.mjs` zmenší. Potřebují původní model domu, který v repozitáři není (velikost a projektová data).
