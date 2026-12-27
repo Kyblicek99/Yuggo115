@@ -2,6 +2,9 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.43 · 28. 12. 2026
+- Po vydání se už nemůže stát, že nová stránka použije starý model uložený v prohlížeči (vrata v garáži a schodiště zůstávaly po staru, i když „O modelu“ ukazovalo novou verzi). Adresa každého modelu, textury a modulu teď obsahuje otisk obsahu.
+
 ## 1.0.42 · 28. 12. 2026
 ### Přidáno
 - Garáž: vedení, pružinová hřídel a pohon vrat (#208, #222).

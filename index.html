@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.42">
+<meta name="version" content="1.0.43">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -375,7 +375,8 @@ aside{right:182px}
 </section>
 </aside>
 </main>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js","three-gpu-pathtracer":"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js"}}</script>
+<script src="otisky.js?v=6fa20f45"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js","three-gpu-pathtracer":"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js","./dvere.js":"./dvere.js?v=ce1b14a9","./efekty.js":"./efekty.js?v=5c0239d1","./fotovoltaika.js":"./fotovoltaika.js?v=72cff704","./grafika.js":"./grafika.js?v=1d6d354b","./interier.js":"./interier.js?v=fb2cf296","./kocky.js":"./kocky.js?v=4c71eca3","./konstrukce.js":"./konstrukce.js?v=ae453404","./menu.js":"./menu.js?v=c47a4bdc","./noc.js":"./noc.js?v=200a7924","./postavy.js":"./postavy.js?v=ca2ee30d","./pravitko.js":"./pravitko.js?v=3a27020e","./rostliny3d.js":"./rostliny3d.js?v=6af3176e","./statika.js":"./statika.js?v=63f56c21","./travnik.js":"./travnik.js?v=7090c4d9","./vitr.js":"./vitr.js?v=fcd2aefe","./voda.js":"./voda.js?v=2620233a","./zahony.js":"./zahony.js?v=6418ec91","./zavlaha.js":"./zavlaha.js?v=71f0931a"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -400,6 +401,7 @@ import {vytvorOkna as statikaOkna} from './statika.js';
 import {vytvorPravitko} from './pravitko.js';
 import {vytvorPostavy} from './postavy.js';
 import {vytvorKocky,rozbalKocku} from './kocky.js';
+THREE.DefaultLoadingManager.setURLModifier(window.ot);
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
@@ -655,7 +657,7 @@ dIn.addEventListener('input',upd); hIn.addEventListener('input',upd); upd();
 const SP={lipa:{s:1.05,v:.05},tresen:{s:1,v:.07},magnolie:{s:1,v:.05},listnac:{s:.95,v:.10},orech:{s:1.15,v:.05},jehlican:{s:.9,v:.07},briza:{s:.85,v:.05},habr:{s:.85,v:.04},svestka:{s:.9,v:.05}};
 // textury podle druhů (zdroje/scripts/stromy_textury.py): větévky ve 4 × 4 polích a kůra v osmi pruzích
 const LISTI=['lipa','sakura','magnolie','habr','briza','orech','svestka','muchovnik','javor','akat','jasan','dub','smrk','tis','zerav','tresen'],KURA=['ryhy','briza_himalajska','briza','tresen','hladka','orech','smrk','vlakna'];
-const LEAFIMG=new Image();LEAFIMG.src='modely/listi.webp';const BARKIMG=new Image();BARKIMG.src='modely/kura.webp';
+const LEAFIMG=new Image();LEAFIMG.src=window.ot('modely/listi.webp');const BARKIMG=new Image();BARKIMG.src=window.ot('modely/kura.webp');
 // druh → pole listí a pruh kůry; neurčené listnáče dostanou jeden z běžných tvarů podle čísla stromu
 function vzhled(t){const d=(t.druh||'').toLowerCase(),L=n=>LISTI.indexOf(n),K=n=>KURA.indexOf(n),v=(l,k,x)=>({l:L(l),k:K(k),...x});
   if(/^lípa/.test(d)||t.sp==='lipa')return v('lipa','ryhy');if(/pilovit/.test(d))return v('sakura','tresen');if(/^třeš/.test(d)||t.sp==='tresen')return v('tresen','tresen');if(/šáchol|magnol/.test(d)||t.sp==='magnolie')return v('magnolie','hladka',{kt:[1.12,1.1,1.06]});

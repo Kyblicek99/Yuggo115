@@ -67,7 +67,7 @@ Hlášení a doplnění rostlin se odesílají do Issues, ostatní zůstává je
 
 ### Verze
 Číslo verze je v `index.html` v `<meta name="version">`. Ukazuje se v nabídce v okně O modelu a ukládá se ke každému hlášení (`s.verze`).
-Před nahráním ho zvedne `node nastroje/verze.mjs`, který zároveň založí oddíl v `ZMENY.md`.
+Před nahráním ho zvedne `node nastroje/verze.mjs`, který zároveň založí oddíl v `ZMENY.md`. Přepočítá také `otisky.js` a mapu modulů v `index.html`: ke každému souboru v `modely/` a ke každému modulu přidá do adresy otisk jeho obsahu (`?v=…`). Prohlížeč tak změněný soubor vždy stáhne znovu a nezměněný si nechá uložený. Nový kód, který načítá soubor z `modely/` jinak než přes `fetch` nebo načítače three.js, musí adresu obalit `window.ot(…)`.
 
 ### Odesílání hlášení
 Každé hlášení je jedno issue: text a blok JSON (místo `p`, kamera `c` a `g`, zasažená plocha `h`, stav scény `s`).
