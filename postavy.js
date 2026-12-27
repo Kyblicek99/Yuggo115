@@ -17,13 +17,13 @@ export function vytvorPostavy(THREE,{muz,kluk,holka,mapa,slunce,jenDen,klid=fals
       s.fragmentShader='uniform vec3 uD;\n'+s.fragmentShader.replace(/\(\s*1\.0\s*-\s*getShadowMask\(\)\s*\)/,'getShadowMask()').replace(/\}\s*$/,'  gl_FragDepth=uD.x*gl_FragCoord.x+uD.y*gl_FragCoord.y+uD.z;\n}');};
     return m;}
 
+  function rovina(r,c,u,sm){const n=u.uN.value,p=u.uR.value;PL.set(n.x,n.y,n.z,-(n.dot(p)+u.uZ.value));M4.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse).invert().transpose();PL.applyMatrix4(M4);r.getCurrentViewport(VP); const a=-PL.x/PL.z,b=-PL.y/PL.z,d=-PL.w/PL.z;u.uD.value.set(a/VP.z,b/VP.w,.5*(d-a-b)+.5-(a*VP.x/VP.z+b*VP.y/VP.w));sm.uniformsNeedUpdate=true;}
   function postava(gltf,jm,x,z,ry){const o=gltf.scene,mix=new THREE.AnimationMixer(o),R=gltf.scene.userData.rychlosti||{},A={};
     const u={uSl:{value:slunce},uN:{value:new THREE.Vector3(0,1,0)},uR:{value:new THREE.Vector3()},uZ:{value:.014},uD:{value:new THREE.Vector3()}},sm=stinMat(u),telo=[];
     o.traverse(q=>{if(q.isMesh)telo.push(q);});
     for(const q of telo){q.name='clovek_'+jm;q.frustumCulled=false;q.castShadow=false;q.receiveShadow=true;q.raycast=()=>{};const m=q.material;m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.05;jenDen(m);
       const s=new THREE.SkinnedMesh(q.geometry,sm);s.name='clovek_stin';s.bind(q.skeleton,q.bindMatrix);s.position.copy(q.position);s.quaternion.copy(q.quaternion);s.scale.copy(q.scale);s.frustumCulled=false;s.receiveShadow=true;s.castShadow=false;s.raycast=()=>{};s.renderOrder=2;s.userData.stin=1;
-      s.onBeforeRender=(r,_,c)=>{const n=u.uN.value,p=u.uR.value;PL.set(n.x,n.y,n.z,-(n.dot(p)+u.uZ.value));M4.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse).invert().transpose();PL.applyMatrix4(M4);r.getCurrentViewport(VP);
-        const a=-PL.x/PL.z,b=-PL.y/PL.z,d=-PL.w/PL.z;u.uD.value.set(a/VP.z,b/VP.w,.5*(d-a-b)+.5-(a*VP.x/VP.z+b*VP.y/VP.w));sm.uniformsNeedUpdate=true;};
+      s.onBeforeRender=(r,_,c)=>rovina(r,c,u,sm);
       q.parent.add(s);(o.userData.stiny||(o.userData.stiny=[])).push(s);}
     for(const a of gltf.animations){const c=A[a.name]=mix.clipAction(a);c.play();c.setEffectiveWeight(a.name==='postoj'?1:0);c.time=Math.random()*a.duration;}
     grp.add(o);
@@ -75,7 +75,10 @@ export function vytvorPostavy(THREE,{muz,kluk,holka,mapa,slunce,jenDen,klid=fals
       if(hot===2){HR.co='skok';HR.akce=['radost','skok'];HR.t=nah(4,6);HR.kolo=0;}}}
 
   const P=[],ST=new THREE.Vector3(4.5,1.6,24);
-  return {grp,lidi:L,stred:ST,HR,MU,vyska,
+  // stejný stín na zemi pro další pohyblivé tvory (kočky)
+  function stin(q,o){const u={uSl:{value:slunce},uN:{value:new THREE.Vector3(0,1,0)},uR:{value:new THREE.Vector3()},uZ:{value:.014},uD:{value:new THREE.Vector3()}},sm=stinMat(u),s=new THREE.SkinnedMesh(q.geometry,sm);s.name='clovek_stin';s.bind(q.skeleton,q.bindMatrix);s.frustumCulled=false;s.receiveShadow=true;s.castShadow=false;s.raycast=()=>{};s.renderOrder=2;s.userData.stin=1;s.onBeforeRender=(r,_,c)=>rovina(r,c,u,sm);o.add(s);
+    return {misto(x,y,z){const e=.35;u.uN.value.set(vyska(x-e,z)-vyska(x+e,z),2*e,vyska(x,z-e)-vyska(x,z+e)).normalize();u.uR.value.set(x,y,z);},tick(den,d){s.visible=den>.02&&slunce.y>.06;sm.opacity=.62*den;u.uZ.value=.02+.0012*d;}};}
+  return {grp,lidi:L,stred:ST,HR,MU,vyska,stin,
     // den = síla slunce 0–1, kam = poloha kamery (postavy se jí vyhnou), hyb = smí se hýbat, noc = po setmění jsou děti doma
     tick(dt,den,kam,hyb,noc){for(const p of [K,H])if(p)p.o.visible=!noc;for(const p of L){const s=den>.02&&slunce.y>.06;for(const q of p.o.userData.stiny)q.visible=s;p.sm.opacity=.62*den;p.u.uZ.value=.024+.0012*kam.distanceTo(p.o.position);}
       if(!hyb||klid)return;dt=Math.min(dt,.05);P.length=0;const k=Math.abs(kam.y-1.6-vyska(kam.x,kam.z))<1.2;

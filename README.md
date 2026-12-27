@@ -43,9 +43,11 @@ a otevři http://localhost:8000.
 | `zavlaha.js` | zobrazení návrhu závlahy |
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |
-| `dvere.js` | otevírání dveří a vrat |
+| `dvere.js` | otevírání dveří, vrat, skříní a žehlicího prkna |
+| `voda.js` | tekoucí voda, napouštění a vypouštění umyvadel, dřezu a vany |
 | `travnik.js` | 3D trávník |
 | `postavy.js` | postavy v zahradě: chůze, hra, vyhýbání a stíny |
+| `kocky.js`, `modely/kocka.bin` | dvě britské kočky: srst, pohyb a chování |
 | `vitr.js` | vítr pro květiny, trávu a listí |
 | `efekty.js` | sluneční paprsky, pyl, padající listí a motýli |
 | `noc.js` | večerní světla, rozsvícená okna, oheň, hvězdy, měsíc a světlušky |
@@ -99,7 +101,7 @@ Ikona panelu v nabídce Pohledy ukáže návrh ve třech variantách: počet pan
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.
 Panáčka jde i přetáhnout na konkrétní místo. Při ukončení kamera zase vyjede nahoru. Z ikony se vysunou další: připravené pohledy,
 výška a objektiv zvlášť pro venek a dům, myš jako ve hře a křížek pro konec. Dalším klikem na panáčka nabídku schováš.
-Klávesy: W A S D, Shift běh, mezerník skok, E dveře, B hlášení chyby, Esc konec.
+Klávesy: W A S D, Shift běh, mezerník skok, E dveře, skříně a voda, B hlášení chyby, Esc konec.
 
 ## Hlášení chyb
 Okno s broučkem (i při chůzi) má tři karty: **Kreslení** (12 barev, 3 tloušťky), **Napsat** a **Testování**

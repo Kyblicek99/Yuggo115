@@ -3,7 +3,7 @@
 try{indexedDB.deleteDatabase('jug115_soubory');}catch(e){}   // do verze 1.0.17 byl interiér soukromý soubor uložený v prohlížeči
 const cislo=a=>Array.isArray(a)&&a.every(Number.isFinite);
 
-export function vytvorInterier(THREE,{parse,uni,povrch,dvere,zrcadla,skrz}){
+export function vytvorInterier(THREE,{parse,uni,povrch,dvere,zrcadla,skrz,voda}){
   const I={obj:null,data:null,box:new THREE.Box3()};
   // spočítané světlo domu (zdroje/interier/svetlo.py): x = den, y = lampy v místnostech bez oken, z = ostatní lampy; w = na jaké světlo je zvyklé oko (lx)
   const prazdna=()=>{const t=new THREE.Data3DTexture(new Uint8Array([90,128,128,128]),1,1,1);t.needsUpdate=true;return t;},S={uSv0:{value:prazdna()},uSv1:{value:prazdna()},uSv2:{value:prazdna()},uSvA:{value:new THREE.Vector3()},uSvR:{value:new THREE.Vector3(1,1,1)},uSvK:{value:.2},uSvG:{value:1},uSvP:{value:0},uMiN:{value:-1},uMiA:{value:Array.from({length:12},()=>new THREE.Vector3())},uMiB:{value:Array.from({length:12},()=>new THREE.Vector3())},uSvV:{value:new THREE.Vector4(1,1,0,230)}};I.svetlo=S;const SVIT=[];
@@ -27,7 +27,7 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
   // zevnitř se stěny domu z veřejného modelu nekreslí, nahradí je stejné stěny ze souboru (materiály dup_*); zvenku to v místnosti za otevřenými dveřmi zařídí dvere.js
   // odrazy místnosti: okolí sejmuté z místa kamery (sonda) místo oblohy
   const LESK=[];I.sonda=t=>{for(const m of LESK){if(!m.envMap)m.needsUpdate=true;m.envMap=t;m.envMapIntensity=m.name==='int_sklo'?.5:1;}S.uSvP.value=1;};
-  let SK=[];I.okny=on=>{uni.uSkN.value=on?SK.length:0;};
+  I.osvit=svit;let SK=[];I.okny=on=>{uni.uSkN.value=on?SK.length:0;};
   I.zevnitr=on=>{if(on===I.byl)return;I.byl=on;dvere.jeUvnitr(on);uni.uVnN.value=on&&I.data.vnitrek?1:0;};
   I.uvnitr=p=>!!I.data&&p.x>.05&&p.x<8.6&&p.y>-.6&&p.y<14.4&&p.z>(p.y>11.35?.42:-.42)&&p.z<(p.y>8.3?9.62:8.86);   // jen mezi zdmi, balkon a zahrada u domu jsou venku (#170)
   I.nacti=async buf=>{let g;try{g=await parse(buf);}catch(e){throw new Error('Tohle není 3D model, který umím otevřít.');}
@@ -37,11 +37,11 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
     for(const o of L){o.matrix.copy(o.matrixWorld);o.matrixAutoUpdate=false;const m=o.material;m.side=THREE.DoubleSide;o.geometry.setAttribute('aVnitrni',new THREE.BufferAttribute(new Uint8Array(o.geometry.attributes.position.count).fill(1),1));o.receiveShadow=true;o.castShadow=!/^dup_/.test(m.name)&&/omitka|strop|podlaha|dlazba|sklep|stena|lino$|dub|zelene|kremove|travertin|obklad|kasmir|kuchyn|drevo/.test(m.name);
       svit(m,/zrcadlo/.test(m.name));if(m.map)m.map.anisotropy=4;else if(povrch)povrch(m);
       if(/zrcadlo/.test(m.name)&&zrcadla){zrcadla.sklo(m);zrcadla.pridej(o);zrcadla.hotovo();}
-      if(!LESK.includes(m)&&/med|mosaz|bronz|kov|ocel|zrcadlo|keramika|sklo|cerna|zelene|kremove|travertin|antracit|obklad|terazo|kasmir|kuchyn|bila|okno|drevo|dub|podlaha|lino|dlazba/.test(m.name))LESK.push(m);
+      if(/displej/.test(m.name)){m.emissive.copy(m.color);m.emissiveIntensity=.9;}if(!LESK.includes(m)&&/med|mosaz|bronz|kov|ocel|zrcadlo|keramika|sklo|cerna|zelene|kremove|travertin|antracit|obklad|terazo|kasmir|kuchyn|bila|okno|drevo|dub|podlaha|lino|dlazba/.test(m.name))LESK.push(m);
       if(m.name==='int_sklo'){m.depthWrite=false;m.envMapIntensity=.5;}
       if(/svetlo|stinidlo/.test(m.name)&&!m.userData.sv){m.userData.sv=1;m.emissive.copy(m.color);SVIT.push([m,/_s$/.test(m.name)?'s':'v',/stinidlo/.test(m.name)?.8:1.5]);}
       if(/^d[vp]\d+~/.test(o.name)){DV.push(o);continue;}grp.add(o);}
     grp.name='interier';I.obj=grp;I.data=D;I.box.setFromObject(grp);I.box.expandByScalar(.05);
-    dvere.interier(S);dvere.nacti(D.dvere,DV);grp.add(dvere.grp);
+    dvere.interier(S);dvere.nacti(D.dvere,DV);if(voda){voda(I).nacti(x.voda);grp.add(voda(I).grp);}grp.add(dvere.grp);
     if(cislo(x.dole)&&x.dole.length===2)uni.uVnD.value.fromArray(x.dole);if(D.vnitrek){uni.uVnA.value.fromArray(D.vnitrek);uni.uVnB.value.fromArray(D.vnitrek,3);}if(cislo(x.balkon)&&x.balkon.length===3)uni.uVnC.value.fromArray(x.balkon);SK=(x.skrz||[]).filter(b=>cislo(b)&&b.length===6).slice(0,10);SK.forEach((b,i)=>{uni.uSkA.value[i].fromArray(b);uni.uSkB.value[i].fromArray(b,3);});I.byl=null;I.zevnitr(false);return grp;};
   return I;}

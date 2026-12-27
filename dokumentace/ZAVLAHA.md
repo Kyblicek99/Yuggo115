@@ -11,7 +11,6 @@ Souřadnice jsou v metrech jako v půdorysu: počátek vlevo dole, x doprava k d
 |---|---|---|---|---|---|---|
 | T1 | trávník 1 | 8,9 | 4,0 bar | 3,6 bar | 3,3 bar | 2,8 bar |
 | T2 | trávník 2 | 10,4 | 3,5 bar | 3,1 bar | 2,7 bar | 2,8 bar |
-| T3 | trávník 3 | 7,8 | 4,3 bar | 3,8 bar | 3,4 bar | 2,8 bar |
 | K1 | hadice 1 a 2 | 8,2 | 4,1 bar | 3,7 bar | 3,6 bar | 1,5 bar |
 | K2 | hadice 3 | 5,3 | 4,8 bar | 4,4 bar | 4,3 bar | 1,5 bar |
 | K3 | hadice 4 a 5 | 9,7 | 3,7 bar | 3,3 bar | 3,1 bar | 1,5 bar |
@@ -34,13 +33,6 @@ Tělo Hunter PRS40 (regulace 2,8 bar). Směr je střed výseče: 0° doprava k d
 | B4 | 12,0 | 0,9 | MP1000-90 | 4,5 | 200° | 75° | 2,1 |
 | B5 | 11,0 | 5,4 | MP1000-90 | 4,5 | 195° | 278° | 2,1 |
 | B6 | 7,7 | 4,0 | MP1000-90 | 4,5 | 165° | 352° | 1,8 |
-| C1 | -4,8 | 3,8 | MP1000-90 | 4,5 | 180° | 180° | 1,9 |
-| C2 | -4,8 | 5,3 | MP1000-90 | 4,5 | 135° | 202° | 1,4 |
-| C3 | -4,9 | 8,3 | MP1000-90 | 4,5 | 90° | 225° | 1,0 |
-| C4 | -6,7 | 0,1 | MP1000-90 | 3,0 | 200° | 90° | 0,9 |
-| C5 | -7,4 | 8,3 | MP1000-90 | 3,0 | 180° | 270° | 0,8 |
-| C6 | -8,2 | 0,1 | MP1000-90 | 4,0 | 130° | 55° | 1,1 |
-| C7 | -8,5 | 4,1 | MP1000-90 | 2,5 | 170° | 0° | 0,6 |
 
 ## Kapkové hadice
 
@@ -58,10 +50,10 @@ Hadice 16 mm s vyrovnáním tlaku, kapkovač 1,6 l/h po 33 cm, řady po 50 cm, 2
 
 Čisté délky podle plánu, k nim připočti asi 10 %.
 
-- 19 těl PRS40 a trysky 19× MP1000-90
+- 12 těl PRS40 a trysky 12× MP1000-90
 - 287 m kapkové hadice a 5 koncovek
-- 160 m trubky 25 mm k okruhům, 39 m hlavního výkopu
-- 6 ventilů, z toho 3 s filtrem a regulátorem tlaku
+- 105 m trubky 25 mm k okruhům, 34 m hlavního výkopu
+- 5 ventilů, z toho 3 s filtrem a regulátorem tlaku
 - chránička DN 63 pod chodníkem v místě dřevěného přechodu
 - ochrana pitné vody proti zpětnému průtoku, typ určí instalatér nebo vodárna
 

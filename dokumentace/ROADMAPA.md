@@ -25,7 +25,9 @@ Vnitřek domu i sklep jsou součástí webu. Zbývá:
 | Déšť a mokré povrchy | déšť, kaluže, tmavší dlažba, bouřka | střední |
 | Ptáci a zvuky | ptačí zpěv podle denní doby, vítr v listí, praskání ohně, cvrčci. Vypínatelné | malá |
 | Filmový průlet | připravená trasa kamery ulicí, kolem domu a zahradou, uložení jako video | střední |
-| Život na ulici | projíždějící auto, chodci, kočka na plotě | střední |
+| Chodci na ulici a v parku | lidé chodí po chodnících a veřejných plochách, vyhýbají se sobě i autům. Přání majitele | střední |
+| Chodec se psem | pes na vodítku, zastavuje se a čmuchá. Přání majitele | střední |
+| Projíždějící auta | auta jezdí po vozovce ve správném směru, večer svítí. Přání majitele | střední |
 
 ## Technika
 | Funkce | Co přinese | Náročnost |

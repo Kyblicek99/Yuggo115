@@ -2,6 +2,20 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.29 · 27. 12. 2026
+### Přidáno
+- Skříně PAX v šatně a ložnicích s oblečením uvnitř. Otevřou se kliknutím nebo klávesou E (#197).
+- Kuchyň: trouba a mikrovlnka, baterie nad dřezem, indukční deska v ostrůvku (#195).
+- Voda: kohoutky a sprcha se dají pustit, umyvadlo, dřez a vana napustit a vypustit (#194).
+- Vyjížděcí žehlicí prkno v koupelně (#191).
+- Dvě britské krátkosrsté kočky na trávníku. Sedí, myjí se, leží, protahují se a přecházejí, před člověkem uhnou (#204).
+
+### Změněno
+- Za pergolou je místo trávníku mlat s novou texturou (#203).
+- Závlaha má bez zadního trávníku pět okruhů místo šesti a 12 postřikovačů.
+- Světlo interiéru je přepočítané s novými skříněmi a kuchyní.
+- Roadmapa: chodci na veřejných prostranstvích, chodec se psem a projíždějící auta.
+
 ## 1.0.28 · 27. 12. 2026
 ### Přidáno
 - Při pohledu zvenku je za okny skutečný interiér, ve dne i v noci (#199). Platí do 34 m od domu, na mobilu do 12 m.

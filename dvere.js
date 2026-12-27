@@ -22,13 +22,13 @@ export function vytvorDvere(THREE,{uni,priZmene}){
   I.otvory=otvory;I.jeUvnitr=on=>{if(on!==I.uvnitr){I.uvnitr=on;otvory();}};
   I.vOtvoru=(x,y,z)=>D.some(o=>o.ven&&x>o.ven[0]&&x<o.ven[3]&&y>o.ven[1]+.02&&y<o.ven[4]&&z>o.ven[2]&&z<o.ven[5]);
   I.venOtevreno=()=>D.some(o=>o.ven&&(o.t>0||o.cil>0));
-  I.otevreno=()=>D.some(o=>o.cil>0);
-  I.prepni=o=>{o.cil=o.cil?0:1;};I.vse=on=>D.forEach(o=>o.cil=on?1:0);I.hned=on=>{I.vse(on);D.forEach(o=>{o.t=o.cil;poloha(o);});otvory();};
+  I.otevreno=()=>D.some(o=>o.cil>0&&!o.maly);
+  I.prepni=o=>{o.cil=o.cil?0:1;if(o.par!=null&&D[o.par])D[o.par].cil=o.cil;};I.vse=on=>D.forEach(o=>{if(!o.maly)o.cil=on?1:0;});I.hned=on=>{I.vse(on);D.forEach(o=>{o.t=o.cil;poloha(o);});otvory();};
   I.tick=dt=>{let z=false,ven=false;for(const o of D){if(o.t===o.cil)continue;const s=dt/(o.typ==='vrata'?3.2:.95);o.t=o.cil>o.t?Math.min(o.cil,o.t+s):Math.max(o.cil,o.t-s);poloha(o);z=true;if(o.t===o.cil&&o.ven)ven=true;}if(z){otvory();if(ven)priZmene();}return z;};
   // zavřené křídlo a pevný světlík vedle něj zastaví chůzi
   I.naraz=(x,y,z,dx,dz,len)=>{let best=null;for(const o of D){if(y>o.b[4]||y<o.b[1]-.3)continue;const p=o.osa===0?x:z,q=o.osa===0?z:x,dp=o.osa===0?dx:dz,dq=o.osa===0?dz:dx,w=(o.osa===0?o.b[0]+o.b[3]:o.b[2]+o.b[5])/2;if(Math.abs(dp)<1e-6)continue;const t=(w-p)/dp;if(t<0||t>len)continue;const c=q+dq*t,i=o.osa===0?2:0,vk=c>o.b[i]-.05&&c<o.b[i+3]+.05,vp=o.f.children.length&&c>o.ven[i]&&c<o.ven[i+3];
       if(vk&&o.t<.7||vp&&!vk)if(!best||t<best.distance)best={distance:t,face:{normal:new THREE.Vector3(o.osa===0?-Math.sign(dp):0,0,o.osa===0?0:-Math.sign(dp))}};}return best;};
   // nejbližší dveře, na které se chodec dívá
-  I.pred=(p,s,noha,vidi)=>{let best=null,bs=0;const l=Math.hypot(s.x,s.z)||1;for(const o of D){if(Math.abs(o.b[1]-noha)>.9)continue;const x=Math.max(o.b[0],Math.min(o.b[3],p.x))-p.x,z=Math.max(o.b[2],Math.min(o.b[5],p.z))-p.z,d=Math.hypot(x,z),m=o.typ==='vrata'?3.2:2.1;if(d>m)continue;const cx=o.stred.x-p.x,cz=o.stred.z-p.z,k=(cx*s.x+cz*s.z)/((Math.hypot(cx,cz)||1)*l);const q=d<.35?.6:k;if(q<.45)continue;const sk=q-d*.18;if((!best||sk>bs)&&vidi(p,p.x+x+(cx-x)*.3,Math.min(p.y,o.b[4]-.1),p.z+z+(cz-z)*.3)){best=o;bs=sk;}}return I.ted=best;};
-  I.popis=o=>(o.cil?'Zavřít ':'Otevřít ')+(o.n==='Dveře'?'dveře':o.n.charAt(0).toLowerCase()+o.n.slice(1));
+  I.pred=(p,s,noha,vidi)=>{let best=null,bs=0;const l=Math.hypot(s.x,s.z)||1;for(const o of D){if(o.skryt||Math.abs(o.b[1]-noha)>.9)continue;const x=Math.max(o.b[0],Math.min(o.b[3],p.x))-p.x,z=Math.max(o.b[2],Math.min(o.b[5],p.z))-p.z,d=Math.hypot(x,z),m=o.typ==='vrata'?3.2:2.1;if(d>m)continue;const cx=o.stred.x-p.x,cz=o.stred.z-p.z,k=(cx*s.x+cz*s.z)/((Math.hypot(cx,cz)||1)*l);const q=d<.35?.6:k;if(q<.45)continue;const sk=q-d*.18;if((!best||sk>bs)&&vidi(p,p.x+x+(cx-x)*.3,Math.min(p.y,o.b[4]-.1),p.z+z+(cz-z)*.3)){best=o;bs=sk;}}return I.ted=best;};
+  I.popis=o=>((o.sl||['Otevřít','Zavřít'])[o.cil?1:0]+' ')+(o.n==='Dveře'?'dveře':o.n.charAt(0).toLowerCase()+o.n.slice(1));
   return I;}

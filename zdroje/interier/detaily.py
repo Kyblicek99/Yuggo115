@@ -46,6 +46,7 @@ UVO = []                                                               # (materi
 def deska(m, x0, x1, y0, y1, z0, z1, osa=0, mer=1.2):
     """dřevěná deska s kresbou podél osy (0 = x, 2 = z)"""
     t = trimesh.creation.box(bounds=[[x0, y0, z0], [x1, y1, z1]]).triangles; o = 2 - osa; n = np.abs(nor(t)); q = np.where(n[:, 1:2] > .5, t[:, :, o], t[:, :, 1]) / 1000 / mer; UVO.append((m, t, np.stack([q, t[:, :, osa] / 1000 / mer], -1)))
+def drez(k): c = k.mean(1); return (np.abs(c[:, 0] - 2656) < 232) & (np.abs(c[:, 2] - 959) < 302) & (c[:, 1] > 9330) & (c[:, 1] < 9521) & (k[:, :, 0].max(1) < 2890)
 def deleni(n, full, T):
     n = ''.join(c for c in n if c.isprintable())
     # [(materiál, trojúhelníky)] pro díly složené z více materiálů, None = platí obecná pravidla
@@ -89,11 +90,13 @@ def deleni(n, full, T):
         s = (c[:, 1] < y0 + 1010); w = s & ((c[:, 0] > b[:, 0].min() + 300) | (np.abs(N[:, 0]) < .9) & (c[:, 0] > b[:, 0].min() + 200) & (c[:, 1] < y0 + 460)); return [('int_keramika_b', T[w]), ('int_zelene' if n[1] == 'H' else 'int_travertin', T[s & ~w]), ('int_drevo', T[~s])]
     if n.startswith('SKIO KOUPELNA'): return [('int_drevo', T)]
     if n.startswith('WASHTOWER'): return [('int_cerna' if np.ptp(k.reshape(-1, 3)[:, 1]) < 600 else 'int_antracit', k) for k in komp(T)]
+    if n.startswith('PAX - MODULAR'): import vybaveni; vybaveni.PAXY.append((b.min(0), b.max(0))); return []      # skříně, spotřebiče a prkno dělá vybaveni.py (#191, #195, #197)
+    if n.startswith('TROUBA') or n.startswith('EHLPRKNO'): return []
     if n.startswith('KUCHY-'): return [('int_kuchyn', T)]
     if n == 'KUCHY':
         o = []
         for k in komp(T):
-            t = k.mean(1)[:, 1] - y0; q = k.reshape(-1, 3); d = (t > 874) & (t < 925); o += [('int_drevo' if q[:, 0].min() > 3500 else 'int_travertin', k[d]), ('int_kuchyn', k[~d])]
+            t = k.mean(1)[:, 1] - y0; q = k.reshape(-1, 3); d = (t > 874) & (t < 925); o += [('int_drevo' if q[:, 0].min() > 3500 else 'int_travertin', k[d]), ('int_kuchyn', k[~d & ~drez(k)]), ('int_kov', k[~d & drez(k)])]
         return o
     if n.startswith('CHAIR'): s = c[:, 1] > y0 + 330; return [('int_textil_t', T[s]), ('int_drevo', T[~s])]
     if n.startswith('BAROVA'): return [('int_drevo' if len(k) > 2500 else 'int_textil_t', k) for k in komp(T)]
@@ -222,8 +225,8 @@ def doplnky(casti):
     for i, (px, pz, m, r) in enumerate(((5700, 3480, 'int_oliva', 8), (6150, 3470, 'int_textil_b', -10), (7000, 3480, 'int_oliva', 12), (7330, 3560, 'int_textil_t', -20))):
         h = nahore(S, px, pz + 260) or N3 + 430; polstar(m, px, h + 200, pz + 40, 430, 430, 150, r, 16, .62)
     deka('int_oliva', S, 5080, 5560, 3080, 4300, N3 + 60)
-    vaza(7300 + 150, 9370, 1500, 240, 100, 420, 10); vaza(4450, 9517, 450, 230, 90, 420, 9); soust('int_drevo', 4450, 1900, [(0, 0), (60, 0), (150, 60), (142, 62), (55, 14), (0, 12)], 28, 9517)
-    for i in range(7): a = i * .9; polstar('int_oliva', 4450 + 62 * np.cos(a) * (i > 0), 9517 + 48, 1900 + 62 * np.sin(a) * (i > 0), 62, 62, 62, e=1)
+    vaza(7300 + 150, 9370, 1500, 240, 100, 420, 10); vaza(4450, 9517, 450, 230, 90, 420, 9); soust('int_drevo', 4600, 2300, [(0, 0), (60, 0), (150, 60), (142, 62), (55, 14), (0, 12)], 28, 9517)
+    for i in range(7): a = i * .9; polstar('int_oliva', 4600 + 62 * np.cos(a) * (i > 0), 9517 + 48, 2300 + 62 * np.sin(a) * (i > 0), 62, 62, 62, e=1)
     K = casti['KNIHOVNA']; n = nor(K); c = K.mean(1); k = (n[:, 1] > .9) & (c[:, 0] > 8000) & (plo(K) > 2000); ur = sorted(set((c[k, 1] / 4).round() * 4)); ur = [u for u in ur if u > N3 + 380]; ur = [u for i, u in enumerate(ur) if i == 0 or u - ur[i - 1] > 120]; print('police', ur)
     pol = [3185, 3870, 3950, 4650, 4730, 5430, 5505, 6200]
     for i, u in enumerate(ur):

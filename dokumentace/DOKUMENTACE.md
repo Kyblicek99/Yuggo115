@@ -141,6 +141,9 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Odrazy uvnitř (`vnitrOdrazy` v `index.html`): zrcadla kreslí druhá instance `vytvorOdrazy` s volbou `zrcadlo`, vždy jen nejbližší zrcadlo na stejném patře. Lesklé materiály dostanou jako okolí sondu 128 px sejmutou z místa kamery, nově po metru chůze nebo po změně světla (`INT.sonda`). Na mobilu ani jedno.
 - Hranice „kamera je uvnitř“ (`INT.uvnitr`) sahá od 3. NP až ke sklu (z 9,62), níž k 8,86.
 - Pohled zvenku okny (`INT.okny`, `uSk*`): do 34 m od domu (na mobilu do 12 m) se v kvádrech místností z extras `skrz` nekreslí vnitřek veřejného modelu, ale interiér. Kvádry začínají těsně za sklem, protože hned za ním má model domu černou desku. Dál od domu zůstávají naznačené místnosti z `noc.js`.
+- `vybaveni.py` staví skříně PAX s oblečením, troubu, mikrovlnku, varnou desku, baterii nad dřezem, žehlicí prkno a data pro vodu (`voda` v extras scény).
+- Pole v popisu dveří navíc: `par` (druhé křídlo se otevře zároveň), `skryt` (co je za křídlem, kreslí se jen při otevření), `sl` (slova v nabídce, třeba Vysunout a Zasunout), `maly` (nepočítá se do hromadného otevření).
+- `voda.js`: `V` jsou výtoky, `N` nádoby. Klikání jde dokola: pustit, zavřít, vypustit. Hladina se skládá z obrysů nádoby po výšce, voda bere světlo místnosti přes `INT.osvit`.
 - Parapety dělá `detaily.parapety` podle oken v modelu: uvnitř deska z masivu, venku `int_rimsa`.
 
 ## Kamera při chůzi
@@ -153,6 +156,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 ## Závlaha
 - `zdroje/scripts/zavlaha.py` píše `modely/zavlaha.json`, `dokumentace/ZAVLAHA.md` a `dokumentace/zavlaha-plan.pdf`. Samotné hadice a trubky bez nového hledání trysek: `python3 scripts/zavlaha.py hadice`.
 - Vstupy jsou změřené majitelem: tlak a průtok přívodu, zvolené postřikovače Hunter PRS40 s tryskami MP1000. Jsou na začátku skriptu.
+- Plocha za pergolou je od verze 1.0.29 mlat, ne trávník. V `build_house_v6.py` ji určuje `GCODE` (z > 44), v `modely/oslun_zahrady.json` má kód 3. Závlaha má proto jen dva trávníky. Texturu počítá `zdroje/scripts/textura_mlat.py`. V obrázku `_r` je zelený kanál drsnost a modrý kov, modrý musí být nula.
 - Program hledá místa a výseče trysek tak, aby na každém místě trávníku napršelo podobně milimetrů. Pokles srážky k okraji dostřiku je odhad (`SPAD`), výrobce ho neudává.
 - Hadice jsou souvislé tahy ve smyčkách po 50 cm, výšky berou z `garden_H.npy`.
 - `zavlaha.js` kreslí mapu vody (oranžová pod 55 % průměru), výseče, hadice se šipkami, číslem na začátku a koncovkou. Dávky jsou v `DAVKA`. Je to návrh, ne projekt.
@@ -178,6 +182,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Pohyb (smyčka asi 20 s, 15 snímků za sekundu) převádí `clovek.py` ze záznamů 139_02 a 113_21 databáze CMU, volně použitelné i komerčně. Chodidla stojí pevně, kolena se dopočítají. Požadované uvedení zdroje: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 - `clovek.py` umí tři postavy (`muz`, `kluk` 1,20 m, `holka` 1,08 m). Chůze, běh, poskakování a radost jsou záznamy 07_04, 08_04, 16_35, 49_02 a 79_69. Animace běží na místě a jejich rychlost je v `rychlosti` v extras scény.
 - `postavy.js` postavy řídí. Muž jde po ose cesty z `modely/chuze.json` tam a zpět a občas se zastaví. Děti střídají honičku a poskakování, po třech kolech přeběhnou přes přechod na druhý trávník. Navzájem i kameře se vyhýbají. Po setmění (slunce 4° pod obzorem) děti v zahradě nejsou. Když se změní trávníky nebo cesta, spusť `zdroje/scripts/chuze.py` a uprav `TRAVNIKY` a `MUSTEK`.
+- Kočky: `zdroje/scripts/kocka.py` spočítá tvar z hladce spojených těles, kosti, váhy, délku srsti a dvě zbarvení do `modely/kocka.bin` (0,2 MB). Žádný cizí model ani fotka. `kocky.js` z toho staví srst (12 vrstev do 3 m, dál méně, na mobilu bez vrstev), dopočítává nohy, aby tlapky stály na zemi, a střídá sezení, mytí, ležení, protažení, chůzi a běh. Místa, kam chodí, jsou v `MISTA`. Před člověkem uhnou.
 - Mapa stínů se nepřekresluje každý snímek. Postavy do ní proto nekreslí a mají vlastní stín promítnutý na zem, který tmaví jen osluněná místa.
 - Nad 60 m od zahrady se postavy nehýbou, nad 120 m se nekreslí. Při omezeném pohybu v systému stojí.
 

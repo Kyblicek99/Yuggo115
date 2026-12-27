@@ -124,6 +124,7 @@ GCODE[(_gx > 4.3) & (_gz < 10.15)] = 4                                         #
 GCODE[(_gx > 5.95) & (_gx < 7.9) & (_gz < 15.6)] = 1            # ramp between the brick walls: paving, no beds (#37)
 GCODE[(_gx > 0.6) & (_gx < 3.3) & (_gz < 11.0) & (GCODE == 1)] = 2             # bed in front of the basement window, not paving (#40)
 GCODE[(_gx > 0.2) & (_gx < 3.3) & (_gz < 10.2) & (GCODE == 0)] = 2             # perennial bed along the rear wall, no lawn strip (#86)
+GCODE[(_gz > 44) & (GCODE == 0)] = 3                                         # the last lawn is hoggin now (#203)
 def _majority(T, m, ay):                                  # single faces across the edging take over the surface of their neighbours (#118)
     up = np.where(ay >= 0.5)[0]; E = {}
     for i in up:
@@ -223,7 +224,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
     "brzda": (None, [0.35, 0.34, 0.33], 0.9, 0.45), "trmen": (None, [0.08, 0.08, 0.09], 0.3, 0.5), "sklo_zrcatko": (None, [0.6, 0.62, 0.65], 1.0, 0.02),
     "svetlo_oranz": (None, [0.9, 0.42, 0.05], 0.1, 0.15), "klempir": (None, [0.42, 0.44, 0.46], 0.7, 0.35),
     "spz": ("spz", [1, 1, 1], 0, 0.5),
-    "zelen": (None, [0.2, 0.33, 0.14], 0, 0.9), "mlat": ("mlat", [1, 1, 1], 0, 0.95), "kacirek": ("kacirek", [1, 1, 1], 0, 0.8), "kacirek1": (None, [0.62, 0.59, 0.54], 0, 0.75), "kacirek2": (None, [0.45, 0.43, 0.41], 0, 0.75), "kacirek3": (None, [0.72, 0.68, 0.60], 0, 0.75), "mulc": ("mulc", [1, 1, 1], 0, 0.97), "zidka": ("cihla", [1, 1, 1], 0, 0.92), "trvalky1": (None, [0.17, 0.25, 0.11], 0, 0.95), "trvalky2": (None, [0.28, 0.31, 0.16], 0, 0.95), "trvalky3": (None, [0.33, 0.29, 0.34], 0, 0.95), "trvalky4": (None, [0.50, 0.44, 0.28], 0, 0.95), "dlazba_balkon": ("dlazba_user", [1, 1, 1], 0, 0.88), "clovek": (None, [0.6, 0.6, 0.6], 0, 0.9), "ostatni": (None, [0.86, 0.85, 0.82], 0, 0.9),
+    "zelen": (None, [0.2, 0.33, 0.14], 0, 0.9), "mlat": ("mlat_zahrada", [1, 1, 1], 0, 0.95), "kacirek": ("kacirek", [1, 1, 1], 0, 0.8), "kacirek1": (None, [0.62, 0.59, 0.54], 0, 0.75), "kacirek2": (None, [0.45, 0.43, 0.41], 0, 0.75), "kacirek3": (None, [0.72, 0.68, 0.60], 0, 0.75), "mulc": ("mulc", [1, 1, 1], 0, 0.97), "zidka": ("cihla", [1, 1, 1], 0, 0.92), "trvalky1": (None, [0.17, 0.25, 0.11], 0, 0.95), "trvalky2": (None, [0.28, 0.31, 0.16], 0, 0.95), "trvalky3": (None, [0.33, 0.29, 0.34], 0, 0.95), "trvalky4": (None, [0.50, 0.44, 0.28], 0, 0.95), "dlazba_balkon": ("dlazba_user", [1, 1, 1], 0, 0.88), "clovek": (None, [0.6, 0.6, 0.6], 0, 0.9), "ostatni": (None, [0.86, 0.85, 0.82], 0, 0.9),
 }
 
 import fast_simplification

@@ -144,7 +144,7 @@ for i, g in enumerate(ZAH):
 T = []
 for j in range(int((10.6 - Z0) / S), int((41.4 - Z0) / S)):        # hlavní výkop podél severní hrany chodníku od domu
     i = np.nonzero(C[:, j] == 1)[0]; T.append((X0 + S * i.min() - .15, Z0 + S * j))
-T = np.array(T); T[:, 0] = ndimage.gaussian_filter1d(ndimage.median_filter(T[:, 0], 7), 2); T = shapely.LineString(np.vstack([[SACHTA], T, [T[-1, 0], 45.9]])).simplify(.04)
+T = np.array(T); T[:, 0] = ndimage.gaussian_filter1d(ndimage.median_filter(T[:, 0], 7), 2); T = shapely.LineString(np.vstack([[SACHTA], T])).simplify(.04)
 PRECH = (3.45, 21.75), (5.35, 22.05)                               # chránička pod dřevěným přechodem mezi trávníky
 def po_vykopu(cil, pres=False):                                    # od šachty výkopem k cíli, případně chráničkou na druhou stranu chodníku
     s = T.project(shapely.Point(PRECH[0] if pres else cil)); L_ = [p for p in T.coords if T.project(shapely.Point(p)) < s - .05] + [T.interpolate(s).coords[0]]; return L_ + ([PRECH[1]] if pres else []) + [cil]

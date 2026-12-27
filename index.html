@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.28">
+<meta name="version" content="1.0.29">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -374,10 +374,12 @@ import {mekkeStiny,polostin,prosvit,vytvorPovrch,druhPovrchu,POVRCH,vytvorOblohu
 import {vytvorPaprsky,vytvorCastice} from './efekty.js';
 import {vytvorInterier} from './interier.js';
 import {vytvorDvere} from './dvere.js';
+import {vytvorVodu} from './voda.js';
 import {vytvorNoc,mesicPos} from './noc.js';
 import {vytvorFV} from './fotovoltaika.js';
 import {vytvorPravitko} from './pravitko.js';
 import {vytvorPostavy} from './postavy.js';
+import {vytvorKocky,rozbalKocku} from './kocky.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
@@ -510,7 +512,7 @@ const fovAt=k=>{const e=k*k*(3-2*k),a=mmFov(WK_CFG.mm);return e?Math.min(mmFov(W
 const vDome=p=>!!INT&&INT.uvnitr(p);
 function walkFov(){if(!WALK)return;cam.fov=fovAt(WS.kin);cam.updateProjectionMatrix();}
 function fovTick(dt){const c=vDome(cam.position)?1:0;if(WS.kin===c)return;WS.kin=c>WS.kin?Math.min(1,WS.kin+dt/.7):Math.max(0,WS.kin-dt/.7);walkFov();}
-let INT=null,DVE=null,FV=null;window.__wf=()=>walkFov();let WALK=false;const WS={yaw:0,pitch:0,vel:new THREE.Vector3(),eye:0,ready:false,gy:null,air:false,fy:0,vy:0,kin:0};
+let INT=null,VODA=null,KOCKY=null,DVE=null,FV=null;window.__wf=()=>walkFov();let WALK=false;const WS={yaw:0,pitch:0,vel:new THREE.Vector3(),eye:0,ready:false,gy:null,air:false,fy:0,vy:0,kin:0};
 function walk(on,pos,dir){if(FLY){FLY=null;if(!on&&!WALK){cam.fov=50;cam.updateProjectionMatrix();ctl.enabled=true;}}
   if(on){WALK=true;if(cam.near!==0.12){cam.near=0.12;cam.updateProjectionMatrix();}ctl.enabled=false;if(pos)cam.position.copy(pos);
     if(dir){WS.yaw=Math.atan2(-dir.x,-dir.z);WS.pitch=Math.asin(Math.max(-0.99,Math.min(0.99,dir.y)));}
@@ -1151,7 +1153,7 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
   addShadeCloth();
   if(zd){ZAH=vytvorZahony(THREE,zd,{near:PHONE?2.5:5,stred:PHONE?7:17,mobil:PHONE,vitr:VITR});scene.add(ZAH.grp);zahUI();garPlants();if(!PHONE)await ZAH.predem(nap,k=>barTo(0.55+0.05*k,'Sázím záhony…'));}
   if(tru){TRU=vytvorZahony(THREE,tru,{near:PHONE?6:11,stred:PHONE?14:30,mobil:PHONE,vitr:VITR,jmeno:'truhliky',ven:Math.PI/2});scene.add(TRU.grp);garPlants();if(!PHONE)await TRU.predem(nap);}
-  if(osoba){try{LIDE=vytvorPostavy(THREE,{muz:osoba,kluk,holka,mapa:chuze,slunce:SUNV,jenDen,klid:KLID});scene.add(LIDE.grp);window.__v.LIDE=LIDE;}catch(e){console.warn('postavy',e);}}   // muž, kluk a holčička v zahradě
+  if(osoba){try{LIDE=vytvorPostavy(THREE,{muz:osoba,kluk,holka,mapa:chuze,slunce:SUNV,jenDen,klid:KLID});scene.add(LIDE.grp);window.__v.LIDE=LIDE;getBuf('modely/kocka.bin').then(async b=>{const u=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());KOCKY=vytvorKocky(THREE,{data:rozbalKocku(u),vyska:LIDE.vyska,stin:LIDE.stin,srst:PHONE?0:12,jenDen,klid:KLID});LIDE.grp.add(KOCKY.grp);window.__v.KOCKY=KOCKY;}).catch(e=>console.warn('kočky',e));}catch(e){console.warn('postavy',e);}}   // muž, kluk a holčička v zahradě
   {const L=[];groups.house.obj.traverse(o=>{if(o.isMesh&&!o.userData.lo&&(o.material.name||'')==='trava')L.push(o);});TRAVA=L.length?vytvorTravnik(THREE,L,{mobil:PHONE,vitr:VITR}):null;if(TRAVA)scene.add(TRAVA.grp);
    if(tul){TRAVA2=vytvorTravnik(THREE,[],{mobil:PHONE,vitr:VITR,krok:.05,tri:tul});if(TRAVA2)scene.add(TRAVA2.grp);}}
   NOC.postav({zem:freeGround});
@@ -2130,7 +2132,7 @@ const CAST=vytvorCastice(THREE,{stin:PAPR.uniStin,stromy:listnate,kvety:kvetouci
 NOC=vytvorNoc(THREE,{output:outPass,stin:PAPR.uniStin,mobil:PHONE});NOC.grp.visible=false;scene.add(NOC.grp,NOC.nebo);
 DVE=vytvorDvere(THREE,{uni:SHU,priZmene:()=>{sh.needsUpdate=true;}});window.__v.DVE=DVE;
 const ZRC=HRUBE?null:vytvorOdrazy(THREE,{renderer,scene,cam,zrcadlo:true,skryj:()=>{const L=[];for(const o of [CAST.grp,SLUNCE])if(o&&o.visible){o.visible=false;L.push(o);}return ()=>L.forEach(o=>o.visible=true);}});
-INT=vytvorInterier(THREE,{parse,uni:SHU,dvere:DVE,zrcadla:ZRC,skrz:SKRZ,povrch:m=>povrch(m,druhPovrchu(m.name))});
+INT=vytvorInterier(THREE,{parse,uni:SHU,dvere:DVE,zrcadla:ZRC,skrz:SKRZ,voda:I=>VODA||(VODA=vytvorVodu(THREE,{osvit:I.osvit})),povrch:m=>povrch(m,druhPovrchu(m.name))});
 const FILM=vytvorFilm(THREE,{output:outPass,composer,mobil:PHONE});window.__v.FILM=FILM;
 window.__v.ODR=ODR;
 // auta odrážejí skutečnou ulici, ne jen oblohu
@@ -2142,7 +2144,7 @@ function vnitrOdrazy(){const v=INT.uvnitr(cam.position)&&INT.obj.visible&&!SH.mo
   const s=Math.round(INT.svetlo.uSvV.value.x*20)+Math.round(INT.svetlo.uSvV.value.z*20)*100+Math.round(INT.svetlo.uSvV.value.w/25)*1e4;
   if(!SONDAV.bezi&&performance.now()-VNO.t>400&&(VNO.p.distanceTo(cam.position)>1||VNO.s!==s)){VNO.p.copy(cam.position);VNO.s=s;VNO.t=performance.now();SONDAV.presun(cam.position);}
   SONDAV.tick(INT.sonda);}
-window.__v.VNO=()=>({ZRC,SONDAV});
+window.__v.VNO=()=>({ZRC,SONDAV,VODA});
 function sondaNaAuta(t){const f=o=>{if(!o.isMesh&&!o.isInstancedMesh)return;for(const m of [].concat(o.material))if(m&&m.isMeshStandardMaterial&&/lak|sklo|glass|chrom|metal|alumin|gloss|brake|wheel|disk|kov/i.test(m.name)){if(!m.envMap)m.needsUpdate=true;m.envMap=t;m.envMapIntensity=scene.environmentIntensity*1.5;}};for(const g of [HERO.hi,HERO.lo,PARKL.pg])if(g)g.traverse(f);}
 lb.addEventListener('change',e=>{const k=e.target.id.slice(2);if(k==='mraky')skyEnvSoon();if(k==='film')FILM.on=groups.film.on;if(k==='povrch')POVRCH.value=groups.povrch.on?1:0;});
 const SLUNCE=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,uniforms:{b:{value:new THREE.Color()}},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -2153,11 +2155,12 @@ const dumVzd=()=>{const p=cam.position;return Math.hypot(Math.max(0,-p.x,p.x-8.5
 function intStav(vzdy){if(!INT.data)return;OKNY=groups.interier.on&&!SH.mode&&!INT.uvnitr(cam.position)&&dumVzd()<(PHONE?12:34)*(OKNY?1.12:1);INT.okny(OKNY);const vid=groups.interier.on&&(OKNY||DVE.venOtevreno()||INT.uvnitr(cam.position));if(!vzdy&&vid===INT.obj.visible)return;INT.obj.visible=DVE.grp.visible=vid;DVE.otvory();sh.needsUpdate=true;if(vzdy){WS.ready=false;WS.bvh=null;if(WALK)walkPrep();}MENU.sync();}
 // nabídka u dveří: v chůzi, na dosah a s pohledem na dveře; klepnutí do obrazu nebo na nabídku je otevře
 const dvTip=document.getElementById('dvTip');dvTip.addEventListener('click',()=>dvKlik());
-function dvKlik(){if(!WALK||!DVE||!DVE.ted)return false;DVE.prepni(DVE.ted);intStav();dvTip._o=null;MENU.sync();return true;}
+const DVI=dvTip.firstElementChild.innerHTML;function dvKlik(){if(WALK&&VODA&&VODA.ted){VODA.prepni(VODA.ted);return true;}if(!WALK||!DVE||!DVE.ted)return false;DVE.prepni(DVE.ted);intStav();dvTip._o=null;MENU.sync();return true;}
 const _dv0=new THREE.Vector3(),_dv1=new THREE.Vector3();
 const dvVidi=(p,x,y,z)=>{if(!WS.ready)return true;_wr.origin.copy(p);_wr.direction.set(x,y,z).sub(p);const l=_wr.direction.length();if(l<.3)return true;_wr.direction.divideScalar(l);return !_first(_wr,false,l-.2);};
-function dvTick(dt){DVE.tick(dt);let o=null;if(WALK&&INT.data&&groups.interier.on&&!PRAV.on&&!MV&&bugPanel.hidden)o=DVE.pred(cam.position,_dv1.set(-Math.sin(WS.yaw),0,-Math.cos(WS.yaw)),WS.gy,dvVidi);else DVE.ted=null;
-  const k=o?(o.cil?'1':'0')+DVE.D.indexOf(o):'';if(k===dvTip._o)return;dvTip._o=k;dvTip.hidden=!o;if(o)dvTip.lastElementChild.textContent=(matchMedia('(pointer:coarse)').matches?'Klepnutím ':'Kliknutím ')+DVE.popis(o).replace(/^./,c=>c.toLowerCase());}
+function dvTick(dt){DVE.tick(dt);if(VODA&&INT.obj.visible)VODA.tick(dt);let o=null,vo=null;if(WALK&&INT.data&&groups.interier.on&&!PRAV.on&&!MV&&bugPanel.hidden)o=DVE.pred(cam.position,_dv1.set(-Math.sin(WS.yaw),0,-Math.cos(WS.yaw)),WS.gy,dvVidi);else DVE.ted=null;
+  if(VODA){VODA.ted=null;if(WALK&&INT.data&&groups.interier.on&&INT.uvnitr(cam.position)&&!PRAV.on&&!MV&&bugPanel.hidden)vo=VODA.pred(cam.position,cam.getWorldDirection(_dv1));if(vo){o=null;DVE.ted=null;}}
+  const k=vo?'v'+VODA.klic(vo):o?(o.cil?'1':'0')+DVE.D.indexOf(o):'';if(k===dvTip._o)return;dvTip._o=k;dvTip.hidden=!o&&!vo;dvTip.firstElementChild.innerHTML=vo?'<path d="M12 3.5c3.4 4 5.600 6.900 5.600 10a5.600 5.600 0 0 1-11.200 0c0-3.100 2.200-6 5.600-10z"/>':DVI;if(o||vo)dvTip.lastElementChild.textContent=(matchMedia('(pointer:coarse)').matches?'Klepnutím ':'Kliknutím ')+(vo?VODA.popis(vo):DVE.popis(o)).replace(/^./,c=>c.toLowerCase());}
 async function intNacti(){if(INT.data||INT.bezi)return;INT.bezi=true;INT.chyba=false;try{const o=await INT.nacti(await getBuf('modely/interier.glb'));groups.interier.obj=o;scene.add(o);bvhAdd(o);intStav(true);getBuf('modely/svetlo.bin').then(INT.nactiSvetlo).catch(e=>console.warn('světlo interiéru',e));}catch(e){INT.chyba=true;console.warn('interiér',e);}INT.bezi=false;MENU.sync();}
 (async()=>{while(LODM.start)await nap(400);await nap(1500);intNacti();})();
 // jas interiéru: uvnitř se oko přizpůsobí světlu kolem kamery (tmavá místnost zůstane o něco tmavší než světlá), zvenku je přizpůsobené dennímu světlu
@@ -2168,6 +2171,7 @@ const FX={t:performance.now(),c:new THREE.Color()};window.__v.INT=INT;window.__v
 function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n;const v=groups.vitr.on&&!PT.on?+silaV.value:0,h=CG.h==null?0:CG.h,den=sun.visible&&PT.sunAlt>0?THREE.MathUtils.smoothstep(SUNV.y,.01,.12):0,ted=!SH.mode;
   VITR.tick(dt,v);SLUNCE.visible=!PT.on&&den>0;if(SLUNCE.visible){SLUNCE.position.copy(cam.position).addScaledVector(SUNV,2400);SLUNCE.quaternion.copy(cam.quaternion);SLUNCE.material.uniforms.b.value.copy(sun.color).multiplyScalar(den);}
   if(LIDE&&LIDE.grp.visible)LIDE.tick(dt,SH.mode||PT.on||!groups.shadows.on?0:den,cam.position,!PT.on&&LIDE.stred.distanceToSquared(cam.position)<3600,PT.sunAlt<-.07);
+  if(KOCKY&&LIDE.grp.visible)KOCKY.tick(dt,performance.now()/1000,SH.mode||PT.on||!groups.shadows.on?0:den,cam.position,!PT.on,LIDE.lidi);
   PAPR.stiny();PAPR.tick(groups.paprsky.on&&groups.shadows.on&&ted&&!PT.on&&QL.i<3?.017*(1+.6*(1-THREE.MathUtils.smoothstep(SUNV.y,.15,.6)))*den*(1-THREE.MathUtils.smoothstep(h,30,55)):0);
   CAST.grp.visible=groups.castice.on&&!PT.on&&ted&&h<40;
   {intStav();const v=INT.uvnitr(cam.position)&&INT.obj.visible;NOC.uni.uVni.value=v?1:OKNY&&INT.obj.visible?.7:0;INT.zevnitr(v);}dvTick(dt);INT.nastavSvetlo(den*(.45+.55*THREE.MathUtils.smoothstep(SUNV.y,.05,.5)),groups.svetla.on?1-den:0,...okoTick(dt,den));

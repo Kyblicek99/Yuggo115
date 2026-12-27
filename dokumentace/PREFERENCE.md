@@ -78,6 +78,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Závlaha vychází ze změřeného tlaku a průtoku a z postřikovačů, které majitel vybral. Trávník nesmí mít suchá místa. Kapková hadice je kreslená jako jeden tah, podle kterého ji jde položit.
 - Grafika má být co nejvíc filmová: normálové mapy a mapy drsnosti, zastínění v koutech, měkké stíny, odrazy, prosvítání listů, paprsky a barevné ladění jako ve filmu. Každý efekt jde vypnout ve Vrstvách.
 - Zahrada a dům mají být vidět i večer: světla v oknech, na terase a podél cesty, oheň v ohništi, světlušky.
+- Za pergolou je mlat s podrobnou texturou, ne trávník.
+- Na zahradě jsou dvě britské krátkosrsté kočky, dvoubarevné lilové, a hýbou se jako postavy.
 - V zahradě se postavy pohybují: muž se pomalu prochází, dvě malé děti (kluk a holčička) si hrají na jednom trávníku a pak přeběhnou na druhý.
 - Číslo domu 115 je na cihle vedle vchodu, stejným písmem jako na načítací obrazovce.
 - Stříšky nad vchodem a garáží jsou oplechované shora i z boků až ke zdi. Pás mezi soklovými římsami má materiál říms.
@@ -89,3 +91,6 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Kovy v koupelně jsou broušený bronz s odlesky.
 - Vnitřní parapety z masivu, venkovní z materiálu římsy.
 - Zrcadla mají zrcadlit.
+- Skříně jsou IKEA PAX, jdou otevřít a uvnitř je oblečení.
+- Kuchyň má troubu, baterii nad dřezem a varnou desku v ostrůvku.
+- Voda jde pustit a umyvadlo, dřez i vana napustit. Žehlicí prkno je vyjížděcí.
