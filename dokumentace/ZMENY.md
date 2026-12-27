@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.33 · 27. 12. 2026
+### Změněno
+- Konstrukce: základy bez mikropilot. Na ulici rozšířený dnešní základ, na zahradě pás vložený mezi základy opěrných zídek, které zůstávají. Základy zídek jsou v modelu žlutě.
+
 ## 1.0.32 · 27. 12. 2026
 ### Změněno
 - Konstrukce: uliční sloupy jsou schované v zateplení místo ve zdi, jsou silnější a ploché (20 × 12 cm). Uliční čára leží na zatepleném líci.
