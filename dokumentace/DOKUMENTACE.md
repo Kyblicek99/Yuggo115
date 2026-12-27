@@ -130,9 +130,9 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 ## Interiér
 - `modely/interier.glb` (5,1 MB) a `modely/svetlo.bin` (1,7 MB) se načte po hlavním modelu (`intNacti`). Od verze 1.0.18 je veřejný, dřív to byl soukromý soubor v prohlížeči.
 - Skripty jsou v `zdroje/interier/`: `vyber.py` vybere díly, `stav.py` je zjednoduší a přiřadí materiály, `z.mjs` zmenší. Potřebují původní model domu, který v repozitáři není (velikost a projektová data).
-- `schody.py` počítá domovní schodiště: polotočité, mezi podlažími s podestou v rohu u okna a kosými stupni až od ní. Výšku stupně určuje rozdíl podlaží, šířka je na výstupní čáře stejná a u vnitřní hrany se plynule zužuje. Vedle toho kreslí dubové schodiště do podkroví.
+- `schody.py` počítá domovní schodiště: polotočité, mezi podlažími s podestou v rohu u okna a kosými stupni až od ní. Výšku stupně určuje rozdíl podlaží, šířka je na výstupní čáře stejná a u vnitřní hrany se plynule zužuje. Vedle toho kreslí dubové schodiště do podkroví. Do 3. NP vede 20 stupňů bez podesty u okna (`V3`), kosé stupně jdou celou půlotáčkou a dveře bytu zůstaly na původním místě.
 - `detaily.py` určuje materiál podle místnosti, do které plocha kouká (`steny`), rozdělí složené díly na dub, bronz, keramiku a látku (`deleni`) a doplní vybavení (`doplnky`): svítidla, obrazy, knihy, koberce, dveře a regály ve sklepě.
-- `textury.py` všechny textury počítá (parkety, obklady, travertin, linoleum, dlažba s dekorem dřeva). Žádná není výřez z fotografie ani vizualizace. Obraz všech textur: `python3 textury.py`.
+- `textury.py` všechny textury počítá (parkety, obklady, travertin, leštěný beton, dlažba s dekorem dřeva). Žádná není výřez z fotografie ani vizualizace. Obraz všech textur: `python3 textury.py`.
 - `dvere.py` dělá z každých dveří samostatné křídlo se závěsem (uzly `dv0~materiál`, pevné části `dp0~materiál`) a popis zapíše do extras `dvere`. Dveře v seznamu `OPACNE` mají panty na druhé straně, než jak jsou nakreslené v modelu. Křídla dveří ven jsou prosklená, garážová vrata jsou rozřezaná po 9 cm, aby se při vyjíždění ohnula pod strop.
 - `svetlo.py` počítá světlo uvnitř: v mřížce po 20 cm vyšle paprsky do všech stran a sečte oblohu okny, svítidla a pět odrazů od stěn. Výsledek je `modely/svetlo.bin` (gzip, tři sady: den, lampy v místnostech bez oken, ostatní lampy; v buňce je osvětlenost a směr). Svítivost lamp je odhad podle druhu svítidla, okna se počítají bez záclon a se zavřenými dveřmi ven. Běží asi minutu a potřebuje `embreex`; pustit znovu po každé změně interiéru.
 - Z extras scény se bere `dvere`, `pohledy` a `vnitrek`.
@@ -181,7 +181,9 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 
 ## Nosná konstrukce
 - `konstrukce.js` kreslí nosníky, věnec pod štíty na bočních zdech, sloupy, nosníky balkonů, nové základy, základy opěrných zídek (`ZID`) a uliční čáru. Polohy sloupů jsou v `ULICE` a `ZAHRADA`, barvy a popisy v `DILY`.
-- Úrovně nástavby jsou v `zdroje/scripts/vysky.py`: podlaha 3. NP +6,580, strop +9,180, podlaha 4. NP +9,540, strop +12,140, střecha +12,730. V modelu se přičítá 2,40 m.
+- Jen konstrukce: `konSam()` přepne kameru na vrstvu 6, ve které je jen konstrukce, světla a náznak terénu. Vrstvy nabídky se tím nemění.
+- Nabídka Statika má obsah v `statika.js`. Aplikace je veřejná, patří tam rozměry a popis, ne síly a posudky. Přepínače dílů používají `videt()` a `ukaz()` v `konstrukce.js`, tlačítko Podrobně u dílu bere okno z `KARTA`.
+- Úrovně nástavby jsou v `zdroje/scripts/vysky.py`: podlaha 3. NP +6,580, strop +9,080, podlaha 4. NP +9,440, strop +11,940, střecha +12,530. Světlá výška obou podlaží je 2,50 m. V modelu se přičítá 2,40 m.
 - Skladba 3. NP zdola: dnešní strop bez mazaniny a násypu, mezera 3 cm, nosníky 40 cm, deska na plechu 10 cm, vata, anhydrit a podlaha 10 cm. Skladba 4. NP: omítka 1 cm, železobeton 25 cm, stejná podlaha 10 cm.
 - `vysky.py` posouvá původní geometrii po úsecích. `dum()` používá `build_house_v6.py`, `uvnitr()` a `bod()` interiér, `schody.py` má výšky vlastní. Po změně úrovní se musí znovu spočítat interiér, `svetlo.py`, `truhliky.py`, `fotovoltaika.py` a zkontrolovat výšky v `interier.js` (`uvnitr`), `dvere.js` (`PROSTOR`), `fotovoltaika.js` (`ST`), `konstrukce.js` a hranice domu v `index.html`.
 - V `modely/oslun_zahrady.json` jsou hodiny bez stromů přenásobené poměrem slunce před zvýšením domu a po něm. Trávník ztratil do 0,1 h denně.

@@ -32,9 +32,6 @@ def zavrene(d):
     P = np.concatenate([t.reshape(-1, 3) for t in d['m'].values()]); lim = P
     if d['p'] and d['t0']: a = -d['a']; x, z = P[:, 0] - d['p'][0], P[:, 2] - d['p'][1]; lim = np.stack([d['p'][0] + x * np.cos(a) + z * np.sin(a), P[:, 1], d['p'][1] - x * np.sin(a) + z * np.cos(a)], 1)
     return lim.min(0), lim.max(0)
-def vstup(T):
-    """dveře bytu ve 3. NP i se zárubní: z čela schodiště do boční stěny podesty, protože rameno pokračuje o tři stupně dál"""
-    return np.stack([1165 + T[..., 2] - 3257, T[..., 1], 3790 - T[..., 0] + 641], -1)
 def z_modelu(T, casti):
     """díl DVE_: vybere jedno křídlo pro každý otvor, druhé nakreslené zahodí"""
     y, x, z = stred(T)
@@ -44,7 +41,6 @@ def z_modelu(T, casti):
             for k, t in casti: m[k].append(t)
             m = {k: np.concatenate(v) for k, v in m.items()}
             if i in OPACNE: (m, p, c), t0 = opacne(m, p, c, o, t0), 0
-            if i == 0: m, p, c, o = {k: vstup(t) for k, t in m.items()}, (1165 + p[1] - 3257, 3790 - p[0] + 641), (c[1], -c[0]), (o[1], -o[0])
             pridej('Dveře', p, c, o, t0, m, posun=[0, 0, -.56] if n == 'posuv' else None); return
 def ramove(a, c, s=85, d=95, h=90):
     """prosklené křídlo: rám místo plné desky z modelu"""

@@ -9,7 +9,7 @@ function clanky(THREE,W){const cv=document.createElement('canvas');cv.width=W;cv
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
 
 export function vytvorFV(THREE,data,{mobil=false}={}){
-  const grp=new THREE.Group();grp.name='fotovoltaika';const [A,B]=data.panel,ST=15.13,V={};let akt=null;
+  const grp=new THREE.Group();grp.name='fotovoltaika';const [A,B]=data.panel,ST=14.93,V={};let akt=null;
   const sklo=new THREE.MeshStandardMaterial({map:clanky(THREE,mobil?512:1024),roughness:.2,metalness:.15,envMapIntensity:.8});sklo.name='fv_sklo';
   const ram=new THREE.MeshStandardMaterial({color:0x15171b,roughness:.45,metalness:.6});ram.name='fv_ram';
   const zatez=new THREE.MeshStandardMaterial({color:0x9a9a96,roughness:.95});zatez.name='fv_zatez';

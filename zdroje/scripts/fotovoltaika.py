@@ -4,8 +4,8 @@ Přímé slunce po 30 minutách se stíněním okolními domy, komínem, atikou,
 import json, numpy as np, trimesh
 from multiprocessing import Pool
 LAT = np.radians(49.2); UX, UY, VX, VY = -.0892, -.9960, -.9960, .0892              # natočení domu, stejné jako v index.html
-PA, PB, WP = 1.762, 1.134, 450; ROOF = 15.13; MEZ = .02                              # panel 1762 x 1134 mm, 450 Wp; mezera mezi panely
-STR = (.32, 8.18, 1.65, 9.30); OBST = [(2.63, 5.13, 3.07, 4.37, 15.27), (.32, 2.19, 4.53, 5.02, 15.85)]     # střecha mezi atikami, světlík a komín
+PA, PB, WP = 1.762, 1.134, 450; ROOF = 14.93; MEZ = .02                              # panel 1762 x 1134 mm, 450 Wp; mezera mezi panely
+STR = (.32, 8.18, 1.65, 9.30); OBST = [(2.63, 5.13, 3.07, 4.37, 15.07), (.32, 2.19, 4.53, 5.02, 15.65)]     # střecha mezi atikami, světlík a komín
 KL = json.load(open("slunce_brno.json")); G, D, TA = (np.array(KL[k]) for k in "GDT")
 DNY, DNU = (17, 47, 75, 105, 135, 162, 198, 228, 258, 288, 318, 344), (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
 ZTRATY, TK, SLABE = .14, -.0029, .02                                                 # měnič, kabely, špína a nesoulad 14 % jako ve výchozím PVGIS; teplotní součinitel; slabé světlo

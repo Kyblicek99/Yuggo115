@@ -30,7 +30,7 @@ float z=clamp(.25-dot(n,l.direction)*.75,0.,1.),q=pow(clamp(dot(v,-l.direction),
 // Materiály bez textury dostanou reliéf a proměnlivou drsnost ze tří stran podle polohy ve světě. Dál než 14 m zmizí.
 const DRUHY=[['drevo',/drevo|prkn|prkna|dvere|lavice|pergol|rakos|vrata_spara|int_podlaha|schod/,.9,.55],['kov',/kov|plech|klemp|ram|sloupek$|zabradli|vrata|zlab|med|garaz|poklop|solar_ram|lampa|stroj/,1.4,.22],
   ['beton',/beton|tvarn|podhrab|kamen|kacirek|sokl|schody|komin|terakota|asfalt|spara|chodnik|truhlik|keramika/,.7,.6],['latka',/textil|koberec|zaves|zaclona/,.10,.5],['omitka',/omitka|rims|ostenie|parapet|strop|sklep|stena|_c_|kasmir|box|jine|hala|kulna/,.45,.5],['malba',/^$/,.6,.045,0]];
-export const druhPovrchu=n=>{if(/int_(stena|strop|omitka)/.test(n))return 5;const i=DRUHY.findIndex(d=>d[1].test(n));return i<0||/sklo|voda|svetlo|zelen|tuje|plot[0-9]?$|zivy|listi|pletivo|zrcadlo|obraz/.test(n)?-1:i;};
+export const druhPovrchu=n=>{if(/int_(stena|strop|omitka)/.test(n))return 5;const i=DRUHY.findIndex(d=>d[1].test(n));return i<0||/sklo|int_beton|voda|svetlo|zelen|tuje|plot[0-9]?$|zivy|listi|pletivo|zrcadlo|obraz/.test(n)?-1:i;};
 export function vytvorPovrch(THREE){const N=256,T=[];let sd=5;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
   const sum=(fx,fy)=>{const G=new Float32Array(fx*fy).map(rnd),o=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N*fx,v=y/N*fy,i=u|0,j=v|0;let a=u-i,b=v-j;a=a*a*(3-2*a);b=b*b*(3-2*b);const g=(p,q)=>G[(q%fy)*fx+p%fx];o[y*N+x]=(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b-.5;}return o;};
   const mix=(...L)=>{const o=new Float32Array(N*N);for(const [k,a] of L)for(let i=0;i<o.length;i++)o[i]+=k*a[i];return o;};

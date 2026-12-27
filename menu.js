@@ -77,7 +77,8 @@ export function vytvorMenu({menuEl,panelBtn,cards,SUB,priOtevreni,rusit,dole=[],
   // okno: vždy celé na obrazovce, bez posuvníku
   function misto(){if(!karta)return;cards.style.cssText='';const c=cards.querySelector(`[data-c="${karta}"]`),L=c.querySelector('.pg');
     if(L){strankuj(L,1e6);const max=innerHeight-(RADA.matches?(innerHeight<=460?66:80):28),h=cards.getBoundingClientRect().height,l=L.getBoundingClientRect().height;strankuj(L,Math.max(90,max-(h-l)));}
-    if(RADA.matches)return;const r=cards.getBoundingClientRect(),m=menuEl.getBoundingClientRect(),z=kde&&SUB[kde];sub.classList.remove('skryt');
+    poloha();}
+  function poloha(){if(RADA.matches)return;const r=cards.getBoundingClientRect(),m=menuEl.getBoundingClientRect(),z=kde&&SUB[kde];sub.classList.remove('skryt');
     const s=sub.getBoundingClientRect(),vedle=z&&s.left-r.width>8;sub.classList.toggle('skryt',!!z&&!vedle);cards.style.right=innerWidth-(vedle?s.left-2:m.left-10)+'px';   // vedle seznamu, na úzkém okně místo něj
     cards.style.top=Math.max(14,Math.min(z?s.top:najdi(kde)?.getBoundingClientRect().top??14,innerHeight-14-r.height))+'px';}
   function menuCard(k){karta=k||null;cards.hidden=!k;cards.querySelectorAll('[data-c]').forEach(c=>c.hidden=c.dataset.c!==k);
@@ -97,7 +98,7 @@ export function vytvorMenu({menuEl,panelBtn,cards,SUB,priOtevreni,rusit,dole=[],
   for(const b of [...hl,...dole])b.addEventListener('pointerenter',e=>{if(!mys(e)||karta||e.buttons||(b.dataset.m==='pohled'&&document.body.classList.contains('walking')))return;clearTimeout(zavri);if(!SUB[b.dataset.m]){if(!drzi)podmenu(null);return;}if(kde!==b.dataset.m){const jdi=()=>{drzi=false;podmenu(b.dataset.m);};if(kde)zavri=setTimeout(jdi,110);else jdi();}});
   for(const el of [menuEl,sub,...dole]){el.addEventListener('pointerleave',e=>{if(!mys(e)||karta||drzi)return;clearTimeout(zavri);zavri=setTimeout(()=>{if(!karta&&!drzi)podmenu(null);},320);});}
   sub.addEventListener('pointerenter',()=>clearTimeout(zavri));
-  cards.addEventListener('click',e=>{if(e.target.closest('.mx')){drzi=false;menuCard(null);}const g=e.target.closest('[data-okno]');if(g)menuCard(g.dataset.okno);});
+  cards.addEventListener('click',e=>{if(karta&&e.target.closest('.pgn'))poloha();if(e.target.closest('.mx')){drzi=false;menuCard(null);}const g=e.target.closest('[data-okno]');if(g)menuCard(g.dataset.okno);});
   document.getElementById('view').addEventListener('pointerdown',e=>{if(e.target.tagName==='CANVAS'&&kde&&!karta){drzi=false;podmenu(null);}});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&(karta||kde)&&!rusit()){drzi=false;menuCard(null);podmenu(null);e.stopImmediatePropagation();}},true);
   let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const k=kde,c=karta;if(!k)return;kde=null;podmenu(SUB[k]?k:null);kde=k;if(c)menuCard(c);},120);});

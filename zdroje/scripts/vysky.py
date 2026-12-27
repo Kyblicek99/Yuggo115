@@ -2,18 +2,18 @@
 1. a 2. NP se nemění. Všechno v metrech scény (0 = podlaha sklepa, ±0,000 = 2,40), z je v souřadnicích zdrojového modelu (scéna + 0,30).
 
 Podlaha 3. NP nad dnešním stropem 2. NP: sundaná mazanina a násyp -0,15 | mezera 0,03 | nosníky 0,40 | deska na trapézovém plechu 0,10 | podlaha 0,10  -> +6,580
-Strop nad 3. NP a podlaha 4. NP: omítka 0,01 | železobeton 0,25 | podlaha 0,10  -> 0,36 m. Světlá výška obou podlaží 2,60 m."""
+Strop nad 3. NP a podlaha 4. NP: omítka 0,01 | železobeton 0,25 | podlaha 0,10  -> 0,36 m. Světlá výška obou podlaží 2,50 m."""
 import numpy as np
-N3, S3, N4, S4 = 8.98, 11.58, 11.94, 14.54                             # podlaha a strop 3. NP, podlaha a strop 4. NP
+N3, S3, N4, S4 = 8.98, 11.48, 11.84, 14.34                             # podlaha a strop 3. NP, podlaha a strop 4. NP
 D3, DS3, D4, DS4 = N3 - 8.60, S3 - 11.10, N4 - 11.40, S4 - 13.90       # o kolik se co zvedá proti zdrojovému modelu
 XV = 2.62                                                             # schodišťová věž končí
 F = lambda *b: (np.array([p[0] for p in b]), np.array([p[1] for p in b]))
-SKLO4 = [(12.90, D4), (13.30, DS4)]                                    # okna a dveře 4. NP: o 10 cm vyšší sklo, rámy beze změny
+SKLO4 = [(12.90, D4), (13.30, DS4)]                                    # okna a dveře 4. NP: vyšší o rozdíl světlé výšky, rámy beze změny
 VNE = F((8.483, 0), (9.0, D3), (10.905, D3), (10.945, D4), *SKLO4)      # fasáda: zdivo mezi římsou a okny 3. NP, nadpraží, sklo 4. NP
 VEZ = F((9.42, 0), (10.30, DS4))                                       # věž: zdivo mezi dvěma schodišťovými okny
 UVN = F((8.45, 0), (8.59, D3), (10.82, D3), (11.08, DS3), (11.12, DS3), (11.39, D4), (13.62, D4), (13.88, DS4))
 UVF = F((8.45, 0), (8.59, D3), (10.82, D3), (11.08, DS3), (11.12, DS3), (11.39, D4), *SKLO4)
-SCH = F((8.30, 0), (8.60, D3), (11.40, D4), (13.62, D4), (13.88, DS4))                             # schodiště 3. až 4. NP: stupně o 1 cm vyšší
+SCH = F((8.30, 0), (8.60, D3), (11.40, D4), (13.62, D4), (13.88, DS4))                             # schodiště 3. až 4. NP: všechny stupně stejně vysoké
 SCS = F((8.30, 0), (8.60, D3), (11.40, D4), (11.95, DS4))               # stěny šachty a šikmý strop nad ní
 def f(y, m): return y + np.interp(y, *m)
 def rozrez(T, osa, h=0):
@@ -44,15 +44,16 @@ def uvnitr(T, rez=True):
     if not len(T): return T
     if rez:                                                             # řeže se jen tam, kde se posun na rovině opravdu mění
         g = lambda T, m, r: np.concatenate([T[~m], rozrez_vse(T[m], r)]) if m.any() else T
-        T = g(T, (T[:, :, 2].min(1) < 3.25) & (T[:, :, 1].max(1) > 8.6), ((0, 2.25),)); T = g(T, T[:, :, 0].mean(1) < 2.25, ((2, 0.), (2, 3.25), (2, 1.6))); T = g(T, T[:, :, 1].max(1) > 12.9, ((2, .955), (2, 9.745)))
+        T = g(T, (T[:, :, 2].min(1) < 3.24) & (T[:, :, 1].max(1) > 8.6), ((0, 2.25),)); T = g(T, T[:, :, 0].mean(1) < 2.25, ((2, 0.), (2, 3.24), (2, 1.6))); T = g(T, T[:, :, 1].max(1) > 12.9, ((2, .955), (2, 9.745)))
     c = T.mean(1); x, z = c[:, 0], c[:, 2]; y = T[..., 1]; r = f(y, UVN); s = lambda m, q: np.copyto(r, f(y, q), where=np.broadcast_to(m[:, None], r.shape))
-    s((z > 9.745) | (z < .955), UVF); sch = (x < 2.25) & (z < 3.25); s(sch, SCS); s(sch & (z > 1.6), SCH); s((x < 2.25) & (z < .002), VEZ); T = T.copy(); T[..., 1] = r; return T
+    s((z > 9.745) | (z < .955), UVF); sch = (x < 2.25) & (z < 3.24); s(sch, SCS); s(sch & (z > 1.6), SCH); s((x < 2.25) & (z < .002), VEZ); T = T.copy(); T[..., 1] = r; return T
 def spolecne(T):
     """stěny ve společném schodišti pod rameny bytu (nové výšky, z ve scéně): vrátí díly bytu a díly společné"""
-    m = (T[:, :, 0].min(1) > .1) & (T[:, :, 0].max(1) < 2.25) & (T[:, :, 2].max(1) < 3.05) & (T[:, :, 1].min(1) < 11.8); R = T[m]
-    pr = lambda P: np.where(P[..., 0] < 1.14, 10.45 + .6 * np.maximum(P[..., 2] - .7, 0), 10.45 - .66 * np.maximum(P[..., 2] - .4, 0))
+    y0 = f(9.995, SCH); k1, k2 = (.6 * (N4 - N3) / 2.96, .66 * (N4 - N3) / 2.96)      # spodek podesty bytu a sklon obou ramen
+    m = (T[:, :, 0].min(1) > .1) & (T[:, :, 0].max(1) < 2.25) & (T[:, :, 2].max(1) < 3.05) & (T[:, :, 1].min(1) < N4 - .14); R = T[m]
+    pr = lambda P: np.where(P[..., 0] < 1.14, y0 + k1 * np.maximum(P[..., 2] - .7, 0), y0 - k2 * np.maximum(P[..., 2] - .4, 0))
     for a, h in ((0, 1.14), (2, .4), (2, .7)): R = rozrez(R, a, h)
-    R = rozrez(R, lambda P: P[..., 1] - np.where(P.mean(1)[:, None, 0] < 1.14, 10.45 + .6 * np.where(P.mean(1)[:, None, 2] > .7, P[..., 2] - .7, 0), 10.45 - .66 * np.where(P.mean(1)[:, None, 2] > .4, P[..., 2] - .4, 0)))
+    R = rozrez(R, lambda P: P[..., 1] - np.where(P.mean(1)[:, None, 0] < 1.14, y0 + k1 * np.where(P.mean(1)[:, None, 2] > .7, P[..., 2] - .7, 0), y0 - k2 * np.where(P.mean(1)[:, None, 2] > .4, P[..., 2] - .4, 0)))
     c = R.mean(1); k = c[:, 1] < pr(c); return np.concatenate([T[~m], R[~k]]), R[k]
 def bod(x, y, z):
     """jeden bod interiéru, z ve scéně"""

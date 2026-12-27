@@ -2,7 +2,7 @@
 import io, numpy as np
 from PIL import Image, ImageFilter
 from scipy.ndimage import gaussian_filter, map_coordinates
-MERITKO = dict(lino=1.15, lista=1, rohoz=.12, parkety=1.0, sklep=1.2, obklad_s=1.2, zelene=.52, kremove=.52, travertin=1.6, dub=1.2, koberec=.5, terazo=.8, osb=.8, dub_s=1.2, obrazy=1)
+MERITKO = dict(beton=1.15, lista=1, rohoz=.12, parkety=1.0, sklep=1.2, obklad_s=1.2, zelene=.52, kremove=.52, travertin=1.6, dub=1.2, koberec=.5, terazo=.8, osb=.8, dub_s=1.2, obrazy=1)
 def sum_(n, f, sd, ax=(1, 1)):                                        # dlaždicový šum, f = počet vln na šířku
     r = np.random.default_rng(sd); q = np.fft.fftfreq(n) * n; k = np.hypot(q[:, None] / ax[0], q[None] / ax[1]); a = np.fft.ifft2(np.fft.fft2(r.normal(size=(n, n))) * np.exp(-((k - f) / (f * .45)) ** 2)).real; return a / a.std()
 def frak(n, sd, f0=2, okt=6, p=.55, ax=(1, 1)): return sum(sum_(n, f0 * 2 ** i, sd + i, ax) * p ** i for i in range(okt)) / 1.6
@@ -10,13 +10,13 @@ def warp(a, dx, dy): n = len(a); y, x = np.mgrid[0:n, 0:n].astype(float); return
 def mix(a, b, t): t = np.clip(t, 0, 1)[..., None]; return np.array(a) * (1 - t) + np.array(b) * t
 def obr(a, q=86):
     b = io.BytesIO(); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype('uint8')).save(b, 'JPEG', quality=q, subsampling=1); return Image.open(b)
-def lino(n=1024):                                                     # mramorované marmoleum: šedomodré žilky ve směru, tmavé a světlé fleky
-    w1, w2 = frak(n, 1, 2, 4) * 34, frak(n, 9, 2, 4) * 34; a = warp(frak(n, 21, 3, 6, .62, (1, 3.2)), w1, w2); b = warp(frak(n, 41, 7, 5, .6, (1, 4)), w2, w1); c = frak(n, 61, 1.5, 3)
-    o = mix([.35, .37, .37], [.475, .50, .50], .5 + .25 * a + .1 * c); o = mix(o, [.60, .62, .61], (b - 1.15) * .8); o = mix(o, [.17, .18, .185], (-b - 1.5) * .8); o = mix(o, [.40, .37, .32], (c - 1.2) * .5); return obr(o + frak(n, 81, 40, 3)[..., None] * .008)
-def lista(n=64):                                                      # hrana stupně: čtyři drážky, dole čelo
-    v = np.linspace(0, 1, n, endpoint=False)[::-1]; g = np.ones(n) * .40
-    for c in (.17, .30, .43, .56): g -= .20 * np.exp(-((v - c) / .022) ** 2); g += .07 * np.exp(-((v - c - .045) / .02) ** 2)
-    g[v > .8] = .36; a = np.repeat(g[:, None], n, 1); return obr(np.stack([a * .95, a * 1.0, a * 1.02], -1), 95)
+def beton(n=1024):                                                    # leštěný beton: měkké mraky, jemné kamínky z výbrusu, pár pórů
+    c = warp(frak(n, 21, 1.5, 4, .5), frak(n, 1, 2, 3) * 30, frak(n, 9, 2, 3) * 30); j = frak(n, 61, 10, 4, .6); r = np.random.default_rng(17); k = gaussian_filter(r.normal(size=(n, n)), 1.3, mode='wrap'); k /= k.std(); p = gaussian_filter(r.normal(size=(n, n)), .8, mode='wrap'); p /= p.std()
+    o = mix([.515, .515, .505], [.64, .635, .62], .5 + .26 * c + .07 * j); o = mix(o, [.42, .42, .415], (k - 1.7) * .45); o = mix(o, [.73, .725, .71], (-k - 1.8) * .5); o = mix(o, [.33, .33, .325], (p - 3.5) * 1.2); return obr(o, 90)
+def lista(n=64):                                                      # hrana betonového stupně: čtyři protiskluzové drážky, dole čelo
+    v = np.linspace(0, 1, n, endpoint=False)[::-1]; g = np.ones(n) * .575
+    for c in (.17, .30, .43, .56): g -= .25 * np.exp(-((v - c) / .022) ** 2); g += .05 * np.exp(-((v - c - .045) / .02) ** 2)
+    g[v > .8] = .55; a = np.repeat(g[:, None], n, 1) + gaussian_filter(np.random.default_rng(3).normal(size=(n, n)), 3, mode='wrap') * .12; return obr(np.stack([a, a * .997, a * .98], -1), 95)
 def rohoz(n=128):
     y, x = np.mgrid[0:n, 0:n] / n; d = np.full((n, n), 9.); 
     for cx, cy in [(i / 3 + (j % 2) / 6, j / 4) for i in range(-1, 5) for j in range(-1, 6)]: d = np.minimum(d, np.hypot((x - cx), (y - cy)))
@@ -78,7 +78,7 @@ def obrazy(n=256):                                                    # osm vlas
             for _ in range(240): q, w = r.normal(size=2); el(a, .5 + .13 * q, .40 + .13 * w, .03, .022, c[(0, 2, 1)[r.integers(0, 3)]] * r.uniform(.8, 1.25), r.random() * 3)
             a[(np.abs(x - .5) < .014) & (y > .45) & (y < .82)] = c[2]
     return obr(o, 90)
-VSE = dict(int_terazo=(terazo, 'terazo'), int_osb=(osb, 'osb'), int_dub_s=(dub_s, 'dub_s'), int_obraz=(obrazy, 'obrazy'), int_lino=(lino, 'lino'), int_lino_s=(lino, 'lino'), int_lista=(lista, 'lista'), int_rohoz=(rohoz, 'rohoz'), int_podlaha=(parkety, 'parkety'), int_dub=(dub, 'dub'), int_drevo=(dub, 'dub'), int_dlazba=(sklep, 'sklep'), int_obklad_s=(obklad_s, 'obklad_s'),
+VSE = dict(int_terazo=(terazo, 'terazo'), int_osb=(osb, 'osb'), int_dub_s=(dub_s, 'dub_s'), int_obraz=(obrazy, 'obrazy'), int_beton=(beton, 'beton'), int_beton_s=(beton, 'beton'), int_lista=(lista, 'lista'), int_rohoz=(rohoz, 'rohoz'), int_podlaha=(parkety, 'parkety'), int_dub=(dub, 'dub'), int_drevo=(dub, 'dub'), int_dlazba=(sklep, 'sklep'), int_obklad_s=(obklad_s, 'obklad_s'),
     int_zelene=(lambda: zellige([.36, .375, .30], [.565, .57, .475], [.58, .57, .50], 7), 'zelene'), int_kremove=(lambda: zellige([.70, .645, .55], [.82, .775, .69], [.62, .57, .49], 17), 'kremove'), int_travertin=(travertin, 'travertin'), int_koberec=(koberec, 'koberec'))
 def tex(k, _c={}):
     f, m = VSE[k]

@@ -2,6 +2,22 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.40 · 27. 12. 2026
+### Přidáno
+- Nabídka Statika: konstrukce nástavby se přesunula z Vrstev do vlastní nabídky. Jde zobrazit v domě, samotná bez domu a okolí, nebo po dílech.
+- Statika > Podrobně: skladby podlah s řezem, schéma nosníků, sloupy a základy, zdivo a co je potřeba ověřit na místě.
+- Základ v ulici: je vidět betonový sokl pod každým ocelovým sloupem, rozšířený základ a dnešní základ domu.
+
+### Změněno
+- Světlá výška 3. a 4. NP je zpátky na 2,50 m. Podlaha 4. NP je na +9,440, dům je o 20 cm nižší než ve verzi 1.0.39.
+- Schodiště do 3. NP ústí do bytu na původním místě a dveře jsou zase v čele. Stupňů je 20 a točí se i tam, kde byla podesta u okna. Před oknem přibyly ochranné tyče.
+- Společné schodiště má nášlapy a podesty z leštěného betonu a zábradlí v kovářské černé.
+- Zahrada: místo souvislého betonového pásu má každý sloup vlastní patku. Základy opěrných zídek jsou všechny ve stejné rovině.
+
+### Opraveno
+- Telefon: otevřené okno už nepřekrývá podnabídka.
+- Počítač: okno po přelistování na delší stránku nepřesahuje obrazovku.
+
 ## 1.0.39 · 27. 12. 2026
 ### Změněno
 - Podlahy a stropy 3. a 4. NP mají skutečné skladby: podlaha 3. NP je nad zachovaným stropem na ocelových nosnících, strop pod 4. NP má i s podlahou 36 cm. Podlaha 3. NP je na +6,580, 4. NP na +9,540, světlá výška 2,60 m. Dům je o 64 cm vyšší.
