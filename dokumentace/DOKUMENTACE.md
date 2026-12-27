@@ -179,6 +179,12 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `zdroje/scripts/fotovoltaika.py` rozmístí panely na střechu, spočítá stín a výrobu a napíše `modely/fotovoltaika.json`. Sluneční data jsou v `zdroje/slunce_brno.json` (NASA POWER, dlouhodobý průměr). Spustit po změně střechy nebo okolních výšek.
 - Panely kreslí `fotovoltaika.js`, v modelu domu nejsou.
 
+## Nosná konstrukce
+- `konstrukce.js` kreslí rošt, sloupy, nosníky balkonů, hlavice s mikropilotami a uliční čáru. Polohy sloupů jsou v `ULICE` a `ZAHRADA`, barvy a popisy v `DILY`.
+- Každý díl je dvakrát: normálně a průsvitně s obrácenou hloubkou, proto je vidět i skrz dům a zem. Vzdálenější díly slábnou.
+- Zapíná ji `konUkaz` ve Vrstvách. Při startu je vypnutá a vytvoří se až při prvním zapnutí. V modelu domu není.
+- Uliční čára leží na zdech modelu bez izolace. Statický výpočet v repozitáři není a nepatří sem.
+
 ## Pravítko
 - `pravitko.js` kreslí do SVG nad scénou. Bod se do 11 px přichytí k vrcholu trojúhelníku, na který se kliklo. Výšky jsou v m n. m. (0,00 domu = 242,00).
 

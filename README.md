@@ -41,6 +41,7 @@ a otevři http://localhost:8000.
 | `modely/zavlaha.json` | návrh závlahy |
 | `menu.js` | podmenu ikon, okna a stránkování |
 | `zavlaha.js` | zobrazení návrhu závlahy |
+| `konstrukce.js` | představa nosné konstrukce nástavby |
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |
 | `dvere.js` | otevírání dveří, vrat, skříní a žehlicího prkna |
@@ -94,6 +95,9 @@ Ikona stromu v nabídce zahrady otevře posuvník 0 až 20 let od výsadby. Poro
 
 ## Pravítko
 Má vlastní tlačítko vlevo dole vedle broučka, funguje při chůzi i v pohledech shora. Zapne ho i klávesa M. Dvě kliknutí změří vzdálenost, vodorovnou vzdálenost, převýšení a sklon. Bod se přichytí k blízkému rohu.
+
+## Nosná konstrukce
+Vrstvy > Domy > Konstrukce ukáže předběžnou představu, jak by nástavbu nesl ocelový rošt a sloupy bez zásahu do sklepa. Díly schované v domě a pod zemí prosvítají, kliknutím se ukáže popis. Celou kostru je vidět po vypnutí vrstvy Nástavba. Není to projekt.
 
 ## Fotovoltaika
 Položka Fotovoltaika v nabídce ukáže návrh ve třech variantách: počet panelů, výkon v kWp a výrobu po měsících. Vybraná varianta se nakreslí na střechu. Výroba je odhad asi ±10 %.

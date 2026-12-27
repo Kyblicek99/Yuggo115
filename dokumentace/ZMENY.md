@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.31 · 27. 12. 2026
+### Přidáno
+- Vrstva Konstrukce (Vrstvy > Domy): předběžná představa, jak by nástavbu nesl ocelový rošt a sloupy bez zásahu do sklepa. Ukazuje i základy a uliční čáru, díly prosvítají skrz dům a po kliknutí mají popis.
+
 ## 1.0.30 · 27. 12. 2026
 ### Přidáno
 - Opar v dálce: konec mapy se ztrácí v lehké modré mlze, která houstne až s dálkou. Dům, zahrada a ulice zůstávají čisté. Jde vypnout ve Vrstvách.
