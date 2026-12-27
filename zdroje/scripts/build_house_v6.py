@@ -204,7 +204,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
     "kvet_bila": (None, [0.92, 0.91, 0.88], 0, 0.7), "kvet_zluta": (None, [0.95, 0.76, 0.12], 0, 0.7), "trava_okras": (None, [0.62, 0.58, 0.36], 0, 0.9), "trava_okras2": (None, [0.33, 0.42, 0.20], 0, 0.9),
     "plech": ("plech", [0.78, 0.78, 0.78], 0.3, 0.5), "sedum": ("sedum", [1, 1, 1], 0, 1), "trava": ("trava", [0.68, 0.80, 0.78], 0, 1),
     "corten": (None, [0.40, 0.16, 0.06], 0.35, 0.78), "zemina": ("zemina", [1, 1, 1], 0, 1), "dlazba": ("dlazba_user", [1, 1, 1], 0, 0.88), "vrata": (None, [0.022, 0.023, 0.025], 0.1, 0.55), "vrata_spara": (None, [0.006, 0.006, 0.007], 0, 0.9),
-    "drevo": ("drevo", [1, 1, 1], 0, 0.85), "solar": ("solar", [1, 1, 1], 0.2, 0.25),
+    "drevo": ("drevo", [1, 1, 1], 0, 0.85), "drevo_mustek": ("drevo", [1.35, 1.22, 1.02], 0, 0.8), "mustek_podklad": (None, [0.035, 0.028, 0.022], 0, 1), "solar": ("solar", [1, 1, 1], 0.2, 0.25),
     "cihla_kus0": ("cihla_kus", [0.95, 0.9, 0.88], 0, 0.9), "cihla_kus1": ("cihla_kus", [0.84, 0.76, 0.75], 0, 0.9),
     "cihla_kus2": ("cihla_kus", [1.0, 1.0, 1.0], 0, 0.9), "cihla_kus3": ("cihla_kus", [0.92, 0.84, 0.8], 0, 0.9),
     "okno_ram": (None, [0.025, 0.025, 0.028], 0.2, 0.45), "sklo": (None, [0.045, 0.052, 0.06], 0, 0.03), "zaclona": (None, [0.85, 0.84, 0.81], 0, 0.95), "zaluzie": (None, [0.78, 0.77, 0.74], 0, 0.8), "popelnice": (None, [0.10, 0.13, 0.11], 0, 0.6), "zelen2": (None, [0.15, 0.27, 0.11], 0, 0.95), "zelen3": (None, [0.25, 0.38, 0.17], 0, 0.95),
@@ -240,6 +240,8 @@ def drop_over(V, F, back=0.12):
             k_ &= (cq0[:, th_] > a_[th_] - back) & (cq0[:, th_] < b_[th_] + 0.005)
             over |= k_
     return F[~over]
+# objects moved by the owner in the viewer (#128, #129, #130)
+POSUN = [(lambda n, p: len(p) > 3 and p[3] == "NAUO801", [.202, -.016, -.106]), (lambda n, p: "OHNI" in n, [.369, .039, .804]), (lambda n, p: "LAVICE" in n, [.358, .033, .628])]
 WINS = []; buckets = {}; extra = []; fac = None; windows = []; forecourt = None
 for path, V, F in P:
     if len(F) == 0: continue
@@ -248,6 +250,9 @@ for path, V, F in P:
     g_ = len(path) > 2 and path[2] == "NAUO638"
     nmU = path[-1].upper()
     if g_ and nmU.startswith("STROM"): continue
+    if nmU.startswith("SLOUPEK"): continue                                          # posts under the balcony removed (#131)
+    for q_, d_ in POSUN: 
+        if g_ and q_(nmU, path): V = V + d_
     ext = g_ or (mx - mn).max() > 2.0 or mn[0] < 0.3 or mx[0] > 8.3 or mn[2] < 0.0 or mx[2] > 8.7 or mx[1] > 12.5
     if not ext and not any(k in nmU for k in ('OKNO', 'PALETY')): continue
     if nmU.startswith("FAS"):
@@ -284,9 +289,8 @@ for path, V, F in P:
         if "SUPERB BODY" in nmU: CARS[path[-3]]["body"] = (V, F)
         else: CARS[path[-3]]["wheels"].append((V, F))
         continue
-    if nmU.startswith("SLOUPEK"): V = V.copy(); V[(V[:, 1] > 2.05) & (V[:, 1] < 2.2), 1] = 2.205       # posts up to the balcony slab, the removed second slab filled the gap (#115)
     m = classify(path, V, F)
-    if len(path) > 2 and nmU.startswith("ZAHRADA"): _kt = V[F[(m == "kacirek") & (tri_info(V, F)[1][:, 1] > 0.5)]]
+    if len(path) > 2 and nmU.startswith("ZAHRADA"): ZAHR = (V, F, m); _kt = V[F[(m == "kacirek") & (tri_info(V, F)[1][:, 1] > 0.5)]]
     for name in np.unique(m):
         if name == "_drop": continue
         buckets.setdefault(name, []).append((V, F[m == name]))
@@ -335,6 +339,48 @@ for side in ("ulice",):
     extra.append(("klempir", cyl([8.58, ye - 0.03, ze + off], [8.58, ye - 0.25, zp], 0.05, 10)))
     extra.append(("klempir", cyl([8.58, ye - 0.25, zp], [8.58, ybot + 0.05, zp], 0.05, 10)))
 print("sills", ns, "eaves ok")
+# steel edging between lawn / hoggin and the beds, as high as the one along the path (#133)
+_NAD = .055; _Vz, _Fz, _mz = ZAHR; _Tz, _nz, _cz, _ = tri_info(_Vz, _Fz)
+_Hg = np.load(f"{W}/garden_H.npy"); _Hg = np.where(np.isnan(_Hg), -9, _Hg)
+def _kod(x, z, r):                                          # which surfaces lie within r of the point
+    i0, i1 = int((z - r - GZ[0]) / .08), int((z + r - GZ[0]) / .08) + 2; j0, j1 = int((x - r - GX[0]) / .08), int((x + r - GX[0]) / .08) + 2
+    a = slice(max(i0, 0), i1), slice(max(j0, 0), j1); k = np.hypot(_gx[a] - x, _gz[a] - z) < r; return GCODE[a][k], _Hg[a][k]
+_seg = {}; _nob = 0
+for _t in np.nonzero((np.abs(_nz[:, 1]) < .5) & (_cz[:, 2] > 10.3) & (_cz[:, 2] < 41.4) & (_mz == "zidka"))[0]:
+    q = _Tz[_t]
+    if np.ptp(q[:, 1]) > .3 or (5.85 < _cz[_t, 0] < 8 and _cz[_t, 2] < 15.8): continue
+    k, h = _kod(_cz[_t, 0], _cz[_t, 2], .22)
+    if not ((k == 2).any() and np.isin(k, (0, 3)).any()) or (k == 1).any(): continue
+    d = np.hypot(*(q[:, None, [0, 2]] - q[None][:, :, [0, 2]]).transpose(2, 0, 1)); a, b = np.unravel_index(d.argmax(), d.shape)
+    if d[a, b] < .01: continue
+    A, B = sorted((tuple(np.round(q[a][[0, 2]], 3)), tuple(np.round(q[b][[0, 2]], 3)))); _seg[A, B] = 1
+def _ytop(p):
+    k, h = _kod(p[0], p[1], .3); h = h[np.isin(k, (0, 3)) & (h > 0)]; return float(np.median(h)) + _NAD if len(h) else None
+for A, B in _seg:
+    ya, yb = _ytop(A), _ytop(B)
+    if ya is None or yb is None: continue
+    A, B = np.array(A), np.array(B); t = (B - A) / np.linalg.norm(B - A); A, B = A - t * .004, B + t * .004; w = np.array([-t[1], t[0]]) * .005
+    Q = [[p[0], y, p[1]] for p, yt in ((A - w, ya), (A + w, ya), (B + w, yb), (B - w, yb)) for y in (yt - .17, yt)]
+    extra.append(("corten", trimesh.convex.convex_hull(np.array(Q)))); _nob += 1
+print("edging lawn/bed", _nob, "segments", round(sum(float(np.hypot(*(np.array(a) - b))) for a, b in _seg), 1), "m")
+# timber crossing: larch boards across the path so that one can walk from lawn to lawn (#137)
+from shapely.geometry import Polygon as _Pg, box as _bx
+from shapely.ops import unary_union as _uu
+from shapely import affinity as _af
+MUSTEK = _Pg([(5.70, 21.60), (4.42, 24.05), (3.12, 22.60), (4.05, 20.80)])            # model z = scene z + 0.30; long sides reach over both edges of the path
+_dl = (_mz == "dlazba") & (_nz[:, 1] > .7) & (np.abs(_cz[:, 2] - 22.3) < 4); _pth = _uu([_Pg(t[:, [0, 2]]).buffer(.002) for t in _Tz[_dl]]).buffer(-.002)
+_reg = MUSTEK.intersection(_pth); _pp = _Tz[_dl].reshape(-1, 3); _pp = _pp[np.hypot(_pp[:, 0] - 4.3, _pp[:, 2] - 22.3) < 2.5]
+_co = np.linalg.lstsq(np.column_stack([_pp[:, 0], _pp[:, 2], np.ones(len(_pp))]), _pp[:, 1], rcond=None)[0]
+MUST_UH = float(np.arctan2(22.82 - 21.70, 5.06 - 3.58)); _r0 = _af.rotate(_reg, -np.degrees(MUST_UH), origin=(4.3, 22.3)); _u0, _v0, _u1, _v1 = _r0.bounds; _nb = 0
+def _deska(g, y0, y1, name):
+    for q in getattr(g, "geoms", [g]):
+        if q.area < .002: continue
+        b = trimesh.creation.extrude_polygon(q, 1.); v = b.vertices.copy(); x, z = v[:, 0], v[:, 1]
+        b = trimesh.Trimesh(np.column_stack([x, _co[0] * x + _co[1] * z + _co[2] + np.where(v[:, 2] > .5, y1, y0), z]), b.faces[:, ::-1], process=False); extra.append((name, b))
+_deska(_reg, -.03, .003, "mustek_podklad")
+for _k, _v in enumerate(np.arange(_v0, _v1, .146)):
+    _deska(_af.rotate(_r0.intersection(_bx(_u0 - 1, _v, _u1 + 1, min(_v + .140, _v1))), np.degrees(MUST_UH), origin=(4.3, 22.3)), -.01, .013, "drevo_mustek"); _nb += 1
+print("timber crossing", round(_reg.area, 2), "m2", _nb, "boards")
 # perennial beds (owner: the raised edges of the garden are perennial beds): low clumps on mulch
 _GH = np.load(f"{W}/garden_H.npy"); _rp = np.random.default_rng(2812); _ico = trimesh.creation.icosphere(subdivisions=1)
 _cl = {k: [] for k in ("trvalky1", "trvalky2", "trvalky3", "trvalky4", "trava_okras", "trava_okras2", "kvet_cerv", "kvet_ruz", "kvet_fial", "kvet_bila", "kvet_zluta")}
@@ -584,6 +630,9 @@ for name, parts in buckets.items():
         tile = tiles[texname]
         tu, tv = (tile if isinstance(tile, list) else [tile, tile])
         UV = np.stack([u / tu, v / tv], -1).reshape(-1, 2)
+        if name == "drevo_mustek":                      # one plank of the texture per board, grain along the board
+            c_, s_ = np.cos(MUST_UH), np.sin(MUST_UH); a_ = (Ts[..., 0] - 4.3) * c_ + (Ts[..., 2] - 22.3) * s_; b_ = 22.3 - (Ts[..., 0] - 4.3) * s_ + (Ts[..., 2] - 22.3) * c_
+            k_ = np.floor((b_.mean(1) - _v0) / .146)[:, None]; UV = np.stack([(k_ * 5 % 12 + .5) / 12 + (b_ - _v0 - k_ * .146 - .07) / .14 / 12 * .8, a_ / 1.5 + k_ * .37], -1).reshape(-1, 2)
         mesh = trimesh.Trimesh(Ts.reshape(-1, 3), np.arange(len(Ts) * 3).reshape(-1, 3), process=False)
         rt = rtex(texname)
         mat = PBRMaterial(name=name, baseColorTexture=tex(texname), normalTexture=ntex(texname), baseColorFactor=np.array(col + [1.0], dtype=float),

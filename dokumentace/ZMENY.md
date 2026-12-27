@@ -2,6 +2,22 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.15 · 27. 12. 2026
+### Přidáno
+- Dřevěný přechod přes chodník z jednoho trávníku na druhý.
+- Dvě zapuštěná světla v cihlové zdi u cesty ze sklepa a polokulová světla pod balkonem, nad garáží a nad vchodem.
+- Slunce v zahradě jde přepnout na stav, až bříza a třešeň dorostou.
+
+### Změněno
+- Bříza himálajská a třešeň jsou čerstvě zasazené: malé stromy, které skoro nestíní. Oslunění zahrady je podle toho přepočtené (trávník průměrně 5,9 h místo 4,2 h denně).
+- Tři záhony u jižního plotu mají místo stínomilných rostlin plány do polostínu a slunce (Odpočinek na mezi, Klidný paraván).
+- Kmínky břízy jsou kulaté a mírně zvlněné.
+- Ocelový obrubník mezi trávníkem a záhony je stejně vysoký jako u chodníku.
+- Magnolie, kládová lavička, lavička a ohniště i s plameny jsou na nových místech.
+
+### Opraveno
+- Pod balkonem už nejsou sloupy.
+
 ## 1.0.14 · 27. 12. 2026
 ### Změněno
 - Úvodní obrazovka má novou kresbu domu: pohled z ulice nakreslený perem, šrafurou a akvarelem podle vizualizace. Není to upravený obrázek, každý tah se kreslí v `nastroje/uvodni_kresba.mjs`.

@@ -1238,7 +1238,7 @@ def _hd(x, z, r):
     e, n = world(x, z); i, j = int((-1158535.0 - n) / .25), int((e + 597230.0) / .25); k = int(r / .25); return np.median((_dp - _dt)[i - k:i + k + 1, j - k:j + k + 1])
 dvory.predmety(VECI, _hm, _hd)
 # movable objects for the viewer (#119): name, foot x y z, box min, box max, mesh names, source; the owner's garden pieces come from the STEP (z - 0.30)
-_own = [["Kládová lavička", 1.48, 1.59, 19.495, [1.19, 1.59, 18.51], [1.77, 1.79, 20.48], ["drevo"]], ["Lavička", 5.295, 2.16, 37.99, [4.52, 2.16, 37.62], [6.07, 2.56, 38.36], ["drevo"]], ["Ohniště", 4.995, 2.10, 36.2, [4.60, 2.10, 35.8], [5.39, 2.40, 36.6], ["kov_cerny"]]]
+_own = [["Kládová lavička", 1.68, 1.57, 19.39, [1.39, 1.57, 18.40], [1.97, 1.78, 20.38], ["drevo"]], ["Lavička", 5.65, 2.19, 38.62, [4.88, 2.19, 38.25], [6.43, 2.59, 38.99], ["drevo"]], ["Ohniště", 5.365, 2.14, 37.0, [4.97, 2.14, 36.6], [5.76, 2.44, 37.4], ["kov_cerny"]]]
 json.dump([o + ["tvůj model"] for o in _own] + VECI.obj, open(os.path.join(W, "../modely/objekty.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 import povrchy_ras
 _cars = veci.auta(ndimage.median_filter(_dp - _dt, 3), _dt, povrchy_ras.ras(_pv["plochy"]["vozovka"].buffer(-.2)), povrchy_ras.ras(_pv["plochy"]["asfalt_dvur"].union(_pv["plochy"]["sterk"]).buffer(-.4)), -597230.0, -1158535.0, .25, _scn)

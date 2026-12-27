@@ -40,15 +40,15 @@ for (x, z) in ((13.07, 15.58), (-12.74, 16.89), (21.53, 46.48)):            # co
     t = _near(x, z); t["druh"] = "jehličnan (podle tebe)"; t["r"] = round(min(t["r"], 0.3 * t["h"]), 2); t["sp_fix"] = "jehlican"
 t = _near(7.12, 47.56); t.update(r=6.0, h=11.5, cb=2.6, druh="ořech (tvůj, velká koruna)")
 items.remove(_near(8.83, 44.1))                                               # no tree there
-t = _near(7.58, 19.42); t.update(h=8.0, r=2.6, cb=1.2, druh="bříza himálajská, vícekmenná (plán)", sp_fix="briza")
+t = _near(7.58, 19.42); t.update(h=3.4, r=.85, cb=.55, druh="bříza himálajská, vícekmenná (čerstvě zasazená)", sp_fix="briza", km=.034)      # to be planted: size from the nursery (#139)
 for t in [u for u in items if u["zdroj"] == "tvůj model" and np.hypot(u["x"] - 1.45, u["z"] - 12.52) < 1.6]:
     t.update(h=5.6, r=2.0, cb=2.0, druh="habr, tvarovaný na kmínku (plán, větší koruna podle tebe)", sp_fix="habr")
-t = _near(7.03, 28.8); t.update(h=6.0, r=2.8, cb=1.6, druh="třešeň (plán)", sp_fix="tresen")
+t = _near(7.03, 28.8); t.update(h=3.0, r=.7, cb=1.15, druh="třešeň (čerstvě zasazená)", sp_fix="tresen", km=.034)
 t = _near(1.12, 35.67); t.update(h=5.0, r=2.3, cb=1.4, druh="švestka (plán)", sp_fix="svestka")
 items.append(dict(x=12.5, y=1.42, z=20.89, h=7.0, r=3.2, cb=1.8, druh="třešeň (podle tebe)", zdroj="hlášení", sp_fix="tresen"))
 t = _near(1.51, 12.12, .3); t.update(x=1.61, y=1.39, z=12.22)                            # moved by the owner in the viewer (#125)
 t = _near(.46, 22.72, .3); t.update(x=.18, y=1.70, z=22.07)                             # (#126)
-t = _near(9.35, -4.15); t.update(x=8.8, y=1.9, z=-4.6)                               # #75: tree of 113 stands right by the 115 boundary
+t = _near(9.35, -4.15); t.update(x=8.82, y=1.355, z=-4.8)                               # #75: tree of 113 stands right by the 115 boundary
 items.append(dict(x=15.1, y=1.65, z=26.77, h=4.2, r=1.6, cb=0.3, druh="tis červený (podle tebe)", zdroj="hlášení", sp_fix="jehlican"))   # #84
 for (bx, by, bz) in ((0.72, 1.50, 16.05), (0.72, 1.59, 19.09)):                      # #92, #93: two birches by the north fence
     items.append(dict(x=bx, y=by, z=bz, h=7.0, r=2.0, cb=1.3, druh="bříza (podle tebe, u severního plotu)", zdroj="hlášení", sp_fix="briza"))
@@ -97,7 +97,7 @@ for i, t in enumerate(items):
             for _ in range(2):
                 e = np.array(c[:3]) + rnd.normal(0, 0.45, 3) * c[3]
                 br.append([*b, r0 * 0.3, *e, 0.02])
-    out.append(dict(x=t["x"], y=t["y"], z=t["z"], h=h, r=r, cb=round(cb, 2), sp=sp, druh=t["druh"], zdroj=t["zdroj"], seed=1000 + i,
+    out.append(dict(x=t["x"], y=t["y"], z=t["z"], h=h, r=r, cb=round(cb, 2), sp=sp, druh=t["druh"], zdroj=t["zdroj"], seed=1000 + i, **({"km": t["km"]} if "km" in t else {}),
                     cl=[[round(float(v), 2) for v in c] for c in clumps], br=[[round(float(v), 2) for v in b] for b in br]))
     # SolidWorks massing (metres -> later mm)
     parts = []

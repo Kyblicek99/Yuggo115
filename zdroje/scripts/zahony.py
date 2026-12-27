@@ -23,7 +23,7 @@ top = gx > np.interp(gz, [9, 20, 22, 33, 41.6], [6.8, 6.0, 4.6, 2.6, 2.6])
 ang = np.mod(np.arctan2(gx - 5.4, -(gz - 37.2)) + 1.2, 2 * np.pi)
 ZP, KS, PA, OM, PT, RK, KP, MZ = "Trvalkový živý plot 2", "Kvetoucí stín", "Pohádkový les", "Odpočinek na mezi", "Pastelový záhon – teplé barvy", "Roztančený kuličkový záhon", "Klidný paraván", "Záhon pro malou zahradu I"
 CH = [("severní pás", mask & ~top, gz, [KS, KP, OM, KP, ZP, PT, RK, MZ, ZP, KP, OM]),
-      ("jižní pás", mask & top & (gz < 33.2), gz, [PA, KS, PA, KS]),
+      ("jižní pás", mask & top & (gz < 33.2), gz, [PA, OM, KP, OM]),
       ("u ohniště", mask & top & (gz >= 33.2), ang, [RK, OM, KP, PT, OM])]
 MIN, MAX = {KS: 0, PA: 0, OM: 2.9, KP: 2.0, ZP: 3, PT: 5.2, RK: 6, MZ: 5}, {KS: 4, PA: 3.2, OM: 6, KP: 5.5, ZP: 8, PT: 9, RK: 9, MZ: 9}
 open_ = nd.binary_dilation((C != 2) & (gz < 41.6), iterations=2)                               # paths, lawn, fire pit = side people look from

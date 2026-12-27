@@ -54,6 +54,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Římsy mají na všech plochách stejný materiál. Hrana střechy a komínky jsou plechové.
 - Pod balkonem je oblázkové kamení.
 - Květiny, stromy a objekty typu lavička má jít posunout přímo v prohlížeči.
-- Bříza himálajská je vícekmenná.
+- Bříza himálajská je vícekmenná. Bříza a třešeň se teprve budou sázet: v modelu jsou malé a skoro nestíní, záhony kolem nich počítají se sluncem.
+- Obrubník mezi trávníkem a záhony je stejně vysoký jako u chodníku.
+- Přes chodník vede dřevěný přechod mezi trávníky.
+- Pod balkonem nejsou sloupy. Pod balkonem, nad garáží a nad vchodem jsou polokulová světla, v cihlové zdi u cesty ze sklepa zapuštěná.
 - Zadní hranice pozemku je šikmá.
 - Zahrada a dům mají být vidět i večer: světla v oknech, na terase a podél cesty, oheň v ohništi, světlušky.

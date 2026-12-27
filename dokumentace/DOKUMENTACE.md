@@ -165,5 +165,5 @@ Postup zapracování:
 1. Druh ověřit v odborném zdroji a dohledat navazující údaje: latinský název, obvyklá výška a šířka, tvar koruny, olistění, barva a doba květu. Co majitel zadal, má přednost. Dohledané údaje se v kartě neuvádějí jako změřené.
 2. Strom: upravit `zdroje/scripts/trees_real.py` (druh, výška, šířka, tvar koruny), v `index.html` případně `LATIN`, `SPNAME` a vzhled listí, a sestavit nové `modely/stromy.json`. Zkontrolovat, že ostatním stromům zůstal stejný `seed`.
 3. Záhon, truhlík, živý plot: upravit výsadbu v `build_house_v6.py` nebo `build_v4.py`, znovu sestavit dlaždice a zapsat údaje do `rostliny.json` pod klíčem `k` (`k`, `kind`, `p`, `n`, `lat`, `h`, `w`, `note`).
-4. Když se změní strom, který stíní zahradu, přepočítat `modely/oslun_zahrady.json` a texty v okně Slunce na zahradě.
+4. Když se změní strom, který stíní zahradu, přepočítat `modely/oslun_zahrady.json` a texty v okně Slunce na zahradě. Verze 5 souboru má výchozí stav s čerstvě zasazenou břízou a třešní a na konci šest měsíců s dorostlými stromy (`zdroje/scripts/oslun_vysadba.py`).
 5. Hlášení v `hlaseni.json` označit `stav: opraveno` s odpovědí. Tím doplnění zmizí z prohlížeče majitele a karta ukazuje údaje z modelu.

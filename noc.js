@@ -76,7 +76,7 @@ p=instanceMatrix*p;
 #endif
 gl_Position=projectionMatrix*modelViewMatrix*p;}`,fragmentShader:'uniform vec3 b;uniform float uN;void main(){gl_FragColor=vec4(mix(vec3(.30,.28,.24),b,uN),1.);}',side:THREE.DoubleSide});m.name='svitidlo';return m;};
   const teren=(x,z,y)=>y;
-  function postav({zem}){const M4=new THREE.Matrix4(),corten=new THREE.MeshStandardMaterial({color:0x6b3a22,roughness:.85,metalness:.25}),cerna=new THREE.MeshStandardMaterial({color:0x17171a,roughness:.5,metalness:.5});
+  function postav({zem}){const M4=new THREE.Matrix4(),corten=new THREE.MeshStandardMaterial({color:0x6b3a22,roughness:.85,metalness:.25}),cerna=new THREE.MeshStandardMaterial({color:0x17171a,roughness:.5,metalness:.5}),bila=new THREE.MeshStandardMaterial({color:0xd8d8d4,roughness:.4,metalness:.3});
     // sloupky podél cesty, vždy na straně záhonu
     const S=[[7.86,16.2],[7.32,19],[5.86,21.6],[2.3,23.6],[1.24,27],[1.12,30.4],[1.76,33.8],[1.46,38.2]],post=new THREE.InstancedMesh(new THREE.BoxGeometry(.09,.46,.09),corten,S.length),hlava=new THREE.InstancedMesh(new THREE.BoxGeometry(.11,.03,.11),corten,S.length),sklo=new THREE.InstancedMesh(new THREE.BoxGeometry(.07,.07,.07),svit(T,3.4),S.length);
     S.forEach(([x,z],i)=>{const y=zem(x,z)??(1.45+(z-15)*.034);post.setMatrixAt(i,M4.makeTranslation(x,y+.21,z));sklo.setMatrixAt(i,M4.makeTranslation(x,y+.475,z));hlava.setMatrixAt(i,M4.makeTranslation(x,y+.525,z));lampa(x,y+.47,z,4.2,T,.62,0);});
@@ -84,8 +84,10 @@ gl_Position=projectionMatrix*modelViewMatrix*p;}`,fragmentShader:'uniform vec3 b
     // šňůry žárovek pod pergolou
     const ZV=[],dr=[];for(const [z,y] of [[42.5,4.80],[43.75,4.92],[44.95,4.98]]){const pts=[];for(let i=0;i<=60;i++){const x=.45+7.6*i/60,u=(i/60*3)%1;pts.push(new THREE.Vector3(x,y-.16*4*u*(1-u),z));if(i%4===2)ZV.push([x,y-.16*4*u*(1-u)-.045,z]);}dr.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),90,.004,4));lampa(2.3,y-.2,z,5.2,TB,.62);lampa(6.2,y-.2,z,5.2,TB,.62);}
     for(const g of dr){const o=new THREE.Mesh(g,cerna);o.name='svetla_snura';grp.add(quiet(o));}const zar=new THREE.InstancedMesh(new THREE.SphereGeometry(.027,8,6),svit(TB,4),ZV.length);ZV.forEach((p,i)=>zar.setMatrixAt(i,M4.makeTranslation(...p)));zar.frustumCulled=false;zar.name='svetla_zarovky';grp.add(quiet(zar));
-    // nástěnná světla: pod balkonem do zahrady, nad garáží do ulice
-    for(const [x,y,z,s] of [[5.72,1.98,8.72,1],[6.7,2.22,-.62,-1]]){const o=new THREE.Mesh(new THREE.BoxGeometry(.12,.2,.09),cerna),q=new THREE.Mesh(new THREE.BoxGeometry(.09,.015,.07),svit(TB,4));o.position.set(x,y,z);q.position.set(x,y-.105,z);o.name=q.name='svetla_stena';grp.add(quiet(o),quiet(q));lampa(x,y-.16,z+s*.12,6,TB,1.5,1);}
+    // polokulová světla: pod stříškou nad garáží a nad vchodem, pod balkonem do zahrady (#135)
+    for(const [x,y,z] of [[6.761,2.2,9.947],[6.7,2.224,-.9],[1.45,3.36,-1]]){const o=new THREE.Mesh(new THREE.CylinderGeometry(.118,.118,.022,28),bila),q=new THREE.Mesh(new THREE.SphereGeometry(.105,28,10,0,Math.PI*2,Math.PI/2,Math.PI/2),svit(TB,2.6));o.position.set(x,y-.011,z);q.position.set(x,y-.02,z);o.name=q.name='svetla_strop';grp.add(quiet(o),quiet(q));lampa(x,y-.2,z,6,TB,1.5,1);}
+    // zapuštěná světla v cihlové zdi u cesty ze sklepa (#134)
+    for(const [y,z] of [[.598,10.57],[1.181,13.23]]){const o=new THREE.Mesh(new THREE.BoxGeometry(.02,.09,.24),cerna),q=new THREE.Mesh(new THREE.BoxGeometry(.012,.045,.2),svit(T,3));o.position.set(6.194,y,z);q.position.set(6.2,y-.006,z);o.name=q.name='svetla_zed';grp.add(quiet(o),quiet(q));lampa(6.34,y-.03,z,3.2,T,.75,1);}
     // světlo z oken domu na balkon, do zahrady a do předzahrádky
     lampa(7.05,3.9,9.15,4.5,TB,.55);lampa(2,3.9,9.2,5,TB,.4);lampa(1.2,2.5,-1.1,4.5,TB,.5);
     // pouliční lampy
@@ -93,7 +95,7 @@ gl_Position=projectionMatrix*modelViewMatrix*p;}`,fragmentShader:'uniform vec3 b
     ohen();svetlusky(zem);nebe();}
 
   // ---- oheň v ohništi ----
-  let OHEN=null,JISKRY=null,plam=null;const O=new THREE.Vector3(4.995,2.27,36.2);
+  let OHEN=null,JISKRY=null,plam=null;const O=new THREE.Vector3(5.364,2.31,37.004);
   function ohen(){OHEN=new THREE.Group();OHEN.position.copy(O);OHEN.name='ohen';const lm=new THREE.MeshStandardMaterial({color:0x2a1c12,roughness:1});lm.onBeforeCompile=s=>{Object.assign(s.uniforms,uni);s.vertexShader='varying vec3 vL;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');s.fragmentShader='varying vec3 vL;uniform float uN,uCasN;\n'+s.fragmentShader.replace('#include <opaque_fragment>','{float k=sin(vL.y*31.+sin(vL.x*90.)*2.)*sin(vL.y*13.+vL.z*70.);outgoingLight+=vec3(1.,.20,.03)*smoothstep(.1,.9,k)*(1.1+.5*sin(uCasN*2.3+vL.y*20.))*uN*.55;}\n#include <opaque_fragment>');};
     for(let i=0;i<6;i++){const o=new THREE.Mesh(new THREE.CylinderGeometry(.032+.008*(i%3),.04,.46,9),lm),a=i*1.05+.3;o.position.set(Math.cos(a)*.10,.07+.03*(i%2),Math.sin(a)*.10);o.rotation.set(Math.sin(a)*.9,0,-Math.cos(a)*.9);o.castShadow=true;OHEN.add(quiet(o));}
     const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{...uni,uF:{value:0}},vertexShader:'varying vec2 v;attribute float aF;varying float vF;void main(){v=uv;vF=aF;vec3 c=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;vec3 d=normalize(vec3(cameraPosition.x-c.x,0.,cameraPosition.z-c.z)),r=vec3(d.z,0.,-d.x);vec3 p=c+r*position.x+vec3(0.,position.y,0.)+d*position.z;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',

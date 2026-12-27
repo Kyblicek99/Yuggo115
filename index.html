@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.14">
+<meta name="version" content="1.0.15">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -298,14 +298,12 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 <div class="mute" style="margin-bottom:8px">Kolik hodin přímého slunce denně dostane každé místo zahrady ve vegetační sezóně. Počítá se po 20 minutách v polovině každého měsíce, se sousedními domy, ploty (jižní plot s pletivem a zelenou tkaninou do výšky asi 1,8 m propustí asi 12 % slunce), terénem, stromy (olistěná koruna propustí asi pětinu světla) a domem po nástavbě. Trávník: kde hrozí řídnutí a mech. Trvalkové záhony: slunné, polostinné a stinné.</div>
 <label class="t"><span>Zobrazit na zahradě</span><input type="checkbox" id="garOn"></label>
 <div class="row" style="margin:8px 0"><select id="garSc" aria-label="Stromy" style="flex:1">
-<option value="all">Všechny stromy podle plánu</option><option value="3">Bez plánované třešně a břízy</option><option value="1">Bez ořechu</option><option value="0">Bez všech plánovaných stromů</option><option value="2">Bez plánovaných stromů a ořechu</option><option value="none">Bez stromů (jen domy, ploty, terén)</option></select></div>
+<option value="all">Dnes: bříza a třešeň čerstvě zasazené</option><option value="old">Až bříza a třešeň dorostou</option><option value="1">Dnes, bez ořechu</option><option value="0">Dnes, bez švestky</option><option value="2">Dnes, bez švestky a ořechu</option><option value="none">Bez stromů (jen domy, ploty, terén)</option></select></div>
 <label class="t"><span>Skrýt koruny stromů a trvalky<br><span class="mute">aby byla barva na zemi vidět</span></span><input type="checkbox" id="garHide" checked></label>
 <div class="row" style="margin:8px 0"><select id="garPer" aria-label="Období" style="flex:1">
 <option value="s">Celá sezóna (duben–září)</option><option value="0">duben (stromy bez listí)</option><option value="1">květen</option><option value="2">červen</option><option value="3">červenec</option><option value="4">srpen</option><option value="5">září</option></select></div>
 <button id="garGo" style="width:100%">Pohled na zahradu shora</button>
-<details style="margin-top:8px"><summary>Které stromy stíní nejvíc</summary><div class="mute" style="font-size:13px;margin-top:6px">Kolik hodin slunce denně (sečteno přes plochu, průměr sezóny) by trávník a záhony získaly, kdyby daný strom chyběl:<br>
-<b>třešeň (plán, u jižního plotu uprostřed)</b>: trávník +125, záhony +41<br><b>ořech (konec zahrady)</b>: trávník +105, záhony +57<br><b>bříza himálajská (plán, u jižního plotu u domu)</b>: trávník +63, záhony +26<br><b>švestka (plán, u severního plotu)</b>: trávník +3, záhony +51<br>jehličnan u č. 113: trávník +11, záhony +9<br>strom souseda za koncem zahrady: trávník +28<br>strom z tvého modelu u severního plotu: záhony +18<br>habry na kmínku u domu: záhony +11<br>dvě nové břízy u severního plotu: záhony +8 a +5, trávníku nestíní<br>
-Třešeň a bříza stojí na jižní straně, takže v poledne stíní přímo na trávník. Bez nich by byl trávník v pořádku na 74 m² místo 7 m², průměr 5,9 h místo 4,2 h. Ořech zastiňuje hlavně konec zahrady: bez něj klesne rizikový trávník z 35 na 15 m².<br>Tkanina na jižním plotu: do 50 cm od plotu zbydou asi 1,5 h slunce denně (bez ní by to bylo kolem 5 h), do 1 m kolem 3 h. Proto se tam trávníku nedaří. V plánu je u plotu záhon, ten bude stinný. Stromy z plánu jsou počítané v dospělé velikosti.</div></details>
+<details style="margin-top:8px"><summary>Které stromy stíní nejvíc</summary><div class="mute" style="font-size:13px;margin-top:6px"><b>Bříza himálajská a třešeň</b> se teprve budou sázet, takže zatím skoro nestíní: trávník má průměrně 5,9 h slunce denně a v pořádku je 74 m². Až dorostou (třešeň asi 6 m, bříza 8 m), klesne průměr na 4,2 h a v pořádku zůstane jen 7 m².<br><br>Kolik hodin slunce denně by zahrada získala bez daného stromu (sečteno přes plochu, průměr sezóny):<br><b>ořech (konec zahrady)</b>: trávník +118, záhony +81<br><b>švestka (u severního plotu)</b>: trávník +3, záhony +62<br>jehličnan u č. 113: trávník +11, záhony +9<br>strom souseda za koncem zahrady: trávník +28<br>strom z tvého modelu u severního plotu: záhony +18<br>habry na kmínku u domu: záhony +11<br><br>Tkanina na jižním plotu: do 50 cm od plotu zbude asi 1,5 h slunce denně, do 1 m kolem 3 h. Záhon těsně u plotu je proto stinný i bez stromů.</div></details>
 <div id="garStat" class="mute" style="margin:8px 0"></div>
 <div id="garLeg" class="leg" hidden>
 <div style="font-weight:600">Trávník</div>
@@ -584,7 +582,7 @@ const LEAFIMG=new Image();LEAFIMG.src='modely/listi.webp';const BARKIMG=new Imag
 // druh → pole listí a pruh kůry; neurčené listnáče dostanou jeden z běžných tvarů podle čísla stromu
 function vzhled(t){const d=(t.druh||'').toLowerCase(),L=n=>LISTI.indexOf(n),K=n=>KURA.indexOf(n),v=(l,k,x)=>({l:L(l),k:K(k),...x});
   if(/^lípa/.test(d)||t.sp==='lipa')return v('lipa','ryhy');if(/pilovit/.test(d))return v('sakura','tresen');if(/^třeš/.test(d)||t.sp==='tresen')return v('tresen','tresen');if(/šáchol|magnol/.test(d)||t.sp==='magnolie')return v('magnolie','hladka',{kt:[1.12,1.1,1.06]});
-  if(/^habr|^líska/.test(d)||t.sp==='habr')return v('habr','hladka',{kt:[.92,.92,.9]});if(t.sp==='briza')return /him[aá]l/.test(d)?v('briza','briza_himalajska',{ct:[.94,.96,.9]}):v('briza','briza',{visi:1});if(t.sp==='orech')return v('orech','orech');if(t.sp==='svestka')return v('svestka','ryhy',{kt:[.62,.56,.52]});
+  if(/^habr|^líska/.test(d)||t.sp==='habr')return v('habr','hladka',{kt:[.92,.92,.9]});if(t.sp==='briza')return /him[aá]l/.test(d)?v('briza','briza_himalajska',{ct:[.94,.96,.9],kt:[1.22,1.2,1.15]}):v('briza','briza',{visi:1});if(t.sp==='orech')return v('orech','orech');if(t.sp==='svestka')return v('svestka','ryhy',{kt:[.62,.56,.52]});
   if(/^muchovn/.test(d))return v('muchovnik','hladka');if(/akát/.test(d))return v('akat','orech',{kt:[.86,.76,.64]});if(/^jasan/.test(d))return v('jasan','ryhy',{kt:[1.05,1.06,1.02]});if(/^dub/.test(d))return v('dub','ryhy',{kt:[.92,.92,.92]});if(/^javor/.test(d))return v('javor','ryhy');
   if(t.sp==='jehlican'){if(/^tis/.test(d))return v('tis','vlakna');if(/cypř|túj|zerav/.test(d))return v('zerav','vlakna');return t.h/t.r>5&&t.seed%2?v('zerav','vlakna'):v('smrk','smrk');}
   return [v('javor','ryhy'),v('jasan','ryhy'),v('lipa','ryhy'),v('tresen','ryhy',{kt:[.9,.9,.9]}),v('habr','hladka')][t.seed%5];}
@@ -635,8 +633,9 @@ function buildTrees(list){TREES=list;
     const sp=SP[t.sp]||SP.listnac, O=v3(t.x,t.y,t.z), vz=vzhled(t), buf=B[vz.k], pole=vz.l;VZ.push(vz);
     const hue=(rnd()-.5)*sp.v*2, ct=vz.ct||[1,1,1], base=[ct[0]*(1.04+hue*1.2),ct[1]*(1.04+hue*.4),ct[2]*(1.04-hue)];   // barvu nesou textury, tady jen odstín stromu
     const kt=vz.kt||[1,1,1],kj=.94+rnd()*.12,bk=[kt[0]*kj,kt[1]*kj*(.98+rnd()*.03),kt[2]*kj*(.96+rnd()*.05)];
-    const s=sp.s*Math.min(1.15,.62+t.r*.13);
-    const rT=Math.min(0.45,0.03+0.010*t.h+0.018*t.r);                       // trunk radius at the base
+    const s=sp.s*Math.min(1.15,.62+t.r*.13)*(t.km?.5:1);
+    const rT=t.km||Math.min(0.45,0.03+0.010*t.h+0.018*t.r),HL=PHONE||Math.hypot(t.x-4.3,t.z-18)>45?1:2;   // HL = hladší kmeny u domu
+                          // trunk radius at the base
     if(t.sp==='jehlican'){                                                   // conifer: straight leader + whorls
       const lean=v3((rnd()-.5)*0.15,0,(rnd()-.5)*0.15);
       polyTube([O.clone(),O.clone().add(v3(lean.x*0.5,t.h*0.5,lean.z*0.5)),O.clone().add(v3(lean.x,t.h,lean.z))],[rT,rT*0.55,0.02],8,buf,bk);
@@ -671,7 +670,7 @@ function buildTrees(list){TREES=list;
     const cl=t.cl.slice(0,-1).length?t.cl.slice(0,-1):t.cl, cc=t.cl[t.cl.length-1];
     const ctr=O.clone().add(v3(cc[0],cc[1],cc[2]));
     // leaf clumps inside the crown clusters, biased to the outer shell (leaves grow where the light is)
-    const clumps=[];const rc=Math.max(0.55,Math.min(1.1,0.35+t.r*0.16));
+    const clumps=[];const rc=t.km?.26:Math.max(0.55,Math.min(1.1,0.35+t.r*0.16));
     for(const c of cl){const R=c[3],n=Math.max(3,Math.round(Math.pow(R/rc,2.2)*1.3));
       for(let k=0;k<n;k++){const u=rnd()*2-1,a=rnd()*6.28,q=Math.sqrt(1-u*u),rho=R*(0.35+0.65*Math.pow(rnd(),0.45));
         const p=v3(c[0]+q*Math.cos(a)*rho,c[1]+u*rho*0.9,c[2]+q*Math.sin(a)*rho).add(O);if(p.y<O.y+t.cb+0.2)p.y=O.y+t.cb+0.2+rnd()*0.4;clumps.push(p);}}
@@ -682,11 +681,14 @@ function buildTrees(list){TREES=list;
     if(multi){   // multi-stem (e.g. Himalayan birch): 4-5 stems spreading from the ground, no single trunk
       const ns=4+(rnd()<0.5?1:0),as=rnd()*6.28;stems=[];
       for(let j=0;j<ns;j++){const a=as+j/ns*6.28+(rnd()-.5)*0.5,dx=Math.cos(a),dz=Math.sin(a),sp_=t.r*(0.35+0.2*rnd());
-        const b0=O.clone().add(v3(dx*0.08,-0.2,dz*0.08)),top=O.clone().add(v3(dx*sp_,t.cb+(0.45+0.25*rnd())*(t.h-t.cb),dz*sp_));
+        const zk=t.km?.05:.08,b0=O.clone().add(v3(dx*zk,-0.12,dz*zk)),top=O.clone().add(v3(dx*sp_,t.cb+(t.km?.72+.26*rnd():0.45+0.25*rnd())*(t.h-t.cb),dz*sp_));
         const mid=O.clone().add(v3(dx*sp_*0.3,(top.y-O.y)*0.45,dz*sp_*0.3));const path=bez(b0,mid,top,6);stems.push(path);
-        const r0=rT*(0.55+0.15*rnd());polyTube(path,path.map((_,i)=>r0*(1-0.6*i/6)+0.012),8,buf,bk);}
+        const r0=rT*(0.62+0.2*rnd())+.012,W=v3(-dz,0,dx),fa=rnd()*6.28,am=t.h*(.006+.006*rnd()),ck=14,osa=bez(b0,mid,top,ck);   // kmínek je kulatý, dole rozšířený a mírně zvlněný
+        osa.forEach((q,i)=>{const u=i/ck;q.addScaledVector(W,Math.sin(u*7+fa)*am*u*(1-u)*4).add(v3(dx,0,dz).multiplyScalar(Math.sin(u*11+fa*2)*am*.6*u*(1-u)*4));});
+        polyTube(osa,osa.map((_,i)=>{const u=i/ck;return r0*(1-(t.km?.84:.62)*u)*(1+.38*Math.exp(-u*t.h/.22));}),9*HL,buf,bk);}
+      if(t.km){clumps.length=0;for(const pp of stems)for(let k=0;k<11;k++){const u=.36+.66*k/10,q=pp[6].clone().sub(pp[5]).multiplyScalar(Math.max(0,u-1)*6),w=(1-Math.abs(u-.62)*1.5)*t.r*.62,a=k*2.4+rnd();clumps.push(bez(pp[0],pp[3],pp[6],20)[Math.min(20,Math.round(u*20))].clone().add(q).add(v3(Math.cos(a)*w,.06*rnd(),Math.sin(a)*w)));}}   // mladá bříza: krátké větvičky po celé délce kmínků
       ttop.copy(stems.reduce((a,pp)=>a.add(pp[6]),v3(0,0,0)).divideScalar(stems.length));}
-    else polyTube([O.clone().add(v3(0,-0.2,0)),O.clone().add(v3(0,0.25,0)),tm,ttop],[rT*1.25,rT*1.05,rT*0.85,rT*0.7],10,buf,bk);
+    else polyTube([O.clone().add(v3(0,-0.2,0)),O.clone().add(v3(0,0.25,0)),tm,ttop],[rT*1.25,rT*1.05,rT*0.85,rT*0.7],10+4*(HL-1),buf,bk);
     // scaffolds: sectors by azimuth (+ a leader for the top of the crown)
     const nS=Math.max(3,Math.min(7,Math.round(2.5+t.r*0.9))),a0=rnd()*6.28,sec=Array.from({length:nS+1},()=>[]);
     const topY=ttop.y+0.55*(O.y+t.h-ttop.y);
@@ -699,16 +701,16 @@ function buildTrees(list){TREES=list;
       if(stems){let bd=1e9;for(const pp of stems)for(let i=3;i<pp.length;i++){const d=pp[i].distanceToSquared(E);if(d<bd){bd=d;St=pp[i].clone();}}}
       const dE=E.clone().sub(St),L=dE.length();if(L<0.2)continue;
       const End=St.clone().addScaledVector(dE,0.82),Mid=St.clone().addScaledVector(dE,0.45).add(v3(0,si===nS?0:L*0.12,0));
-      const rS=Math.max(0.03,rT*0.8*Math.sqrt(cs.length/tot)),path=bez(St,Mid,End,6);
-      polyTube(path,path.map((_,i)=>rS*(1-0.7*i/6)+0.01),7,buf,bk);
+      const kv=t.km?.3:1,rS=Math.max(0.03*kv,rT*(t.km?.35:0.8)*Math.sqrt(cs.length/tot)),path=bez(St,Mid,End,6);
+      polyTube(path,path.map((_,i)=>rS*(1-0.7*i/6)+0.01*kv),7,buf,bk);
       for(const p of cs){         // branch from the nearest point of the scaffold to the clump, then a fan of twigs
         let best=path[0],bd=1e9;for(const q of path){const d=q.distanceToSquared(p);if(d<bd){bd=d;best=q;}}
         const d=Math.sqrt(bd);const m=best.clone().lerp(p,0.5).add(v3(0,d*0.12,0));
-        polyTube(bez(best,m,p,3),[Math.max(0.018,rS*0.45),0.025,0.016,0.009],4,buf,bk);
-        for(let k=0;k<3;k++){const q=p.clone().add(v3((rnd()-.5)*1.1,(rnd()-.2)*0.8,(rnd()-.5)*1.1).multiplyScalar(rc));polyTube([p.clone(),q],[0.009,0.004],3,buf,bk);}
+        polyTube(bez(best,m,p,3),[Math.max(0.018*kv,rS*0.45),0.025*kv,0.016*kv,0.009*kv],4,buf,bk);
+        for(let k=0;k<3;k++){const q=p.clone().add(v3((rnd()-.5)*1.1,(rnd()-.2)*0.8,(rnd()-.5)*1.1).multiplyScalar(rc));polyTube([p.clone(),q],[0.009*kv,0.004*kv],3,buf,bk);}
         // leaves: a clump of cards around the tip, darker inside the crown (self shading)
         const out=p.clone().sub(ctr);const od=Math.min(1,out.length()/Math.max(1,t.r));out.normalize();
-        const hf=(p.y-O.y-t.cb)/Math.max(1,t.h-t.cb),nc=PHONE?8+Math.round(rnd()*5):17+Math.round(rnd()*9),dl=vz.visi?1.5:.8;
+        const hf=(p.y-O.y-t.cb)/Math.max(1,t.h-t.cb),nc=t.km?4+Math.round(rnd()*4):PHONE?8+Math.round(rnd()*5):17+Math.round(rnd()*9),dl=vz.visi?1.5:.8;
         for(let k=0;k<nc;k++){const u=rnd()*2-1,a=rnd()*6.28,q=Math.sqrt(1-u*u),rr=rc*Math.pow(rnd(),0.6);
           const lp=p.clone().add(v3(q*Math.cos(a)*rr,u*rr*dl-(vz.visi?rc*.5:0),q*Math.sin(a)*rr));
           const nn=out.clone().multiplyScalar(0.6).add(v3(q*Math.cos(a),u,q*Math.sin(a)).multiplyScalar(0.4));nn.y+=0.2;nn.normalize();
@@ -1140,7 +1142,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
 // Only what is really known is shown: the species from the Brno tree register or from the owner's own notes;
 // trees found only in the surface model and the generic perennial beds say that no species is set yet.
 const LATIN={'lípa zelená':'Tilia × euchlora','třešeň pilovitá kultivar':'Prunus serrulata (kultivar)','šácholan japonský':'Magnolia kobus',
-  'bříza himálajská, vícekmenná (plán)':'Betula utilis','ořech (tvůj, velká koruna)':'Juglans regia','tis červený (podle tebe)':'Taxus baccata',
+  'bříza himálajská, vícekmenná (čerstvě zasazená)':'Betula utilis','ořech (tvůj, velká koruna)':'Juglans regia','tis červený (podle tebe)':'Taxus baccata',
   'švestka (plán)':'Prunus domestica','habr, tvarovaný na kmínku (plán, větší koruna podle tebe)':'Carpinus betulus'};
 const SPNAME={lipa:'Lípa',tresen:'Třešeň',magnolie:'Magnolie',jehlican:'Jehličnatý strom',listnac:'Listnatý strom',habr:'Habr',briza:'Bříza',orech:'Ořešák',svestka:'Švestka'};
 const ZDROJ={'pasport':'pasport zeleně města Brna','pasport, poloha upřesněna podle fotky':'pasport zeleně Brna, poloha podle fotky',
@@ -1531,8 +1533,8 @@ const garOn=document.getElementById('garOn'),garHide=document.getElementById('ga
 async function garLoad(){if(GAR.d)return GAR.d;garStat.textContent='Načítám výsledky…';
   const js=await (await fetch(GARSUN_URL)).json(),bs=atob(js.b),b=new Uint8Array(bs.length);for(let k=0;k<bs.length;k++)b[k]=bs.charCodeAt(k);const dv=new DataView(b.buffer);const nx=dv.getUint16(0,true),nz=dv.getUint16(2,true),N=nx*nz;
   let o=4;const Y=new Float32Array(N);for(let q=0;q<N;q++)Y[q]=dv.getUint16(o+q*2,true)/100-5;o+=N*2;
-  const C=b.slice(o,o+N);o+=N;const M=[];for(let k=0;k<6;k++){M.push(b.slice(o,o+N));o+=N;}const OLD=b.slice(o,o+N);o+=N;const NT=[];for(let k=0;k<6;k++){NT.push(b.slice(o,o+N));o+=N;}const SCG=[];for(let k=0;k<4&&o<b.length;k++){SCG.push(b.slice(o,o+N));o+=N;}
-  GAR.d={nx,nz,N,x0:0.1,z0:8.75,s:0.2,Y,C,M,OLD,NT,SCG};return GAR.d;}
+  const C=b.slice(o,o+N);o+=N;const M=[];for(let k=0;k<6;k++){M.push(b.slice(o,o+N));o+=N;}const OLD=b.slice(o,o+N);o+=N;const NT=[];for(let k=0;k<6;k++){NT.push(b.slice(o,o+N));o+=N;}const SCG=[];for(let k=0;k<4&&o<b.length;k++){SCG.push(b.slice(o,o+N));o+=N;}const AD=[];for(let k=0;k<6;k++){AD.push(b.slice(o,o+N));o+=N;}   // AD = birch and cherry grown up
+  GAR.d={nx,nz,N,x0:0.1,z0:8.75,s:0.2,Y,C,M,OLD,NT,SCG,AD};return GAR.d;}
 function garHours(D,per,M=D.M){const H=new Float32Array(D.N);for(let q=0;q<D.N;q++){if(per==='s'){let s=0;for(let k=0;k<6;k++)s+=M[k][q];H[q]=s/60;}else H[q]=M[+per][q]/10;}return H;}
 function garSmooth(D,H){const S=new Float32Array(D.N);   // 3x3 blur inside the same surface type (lawn / bed)
   for(let i=0;i<D.nx;i++)for(let j=0;j<D.nz;j++){const q=i*D.nz+j,c=D.C[q];let s=0,w=0;
@@ -1564,26 +1566,27 @@ function garBuild(D){
 function garPlants(){const hide=GAR.on&&garHide.checked;if(ZAH)ZAH.grp.visible=!hide&&(!groups.house||groups.house.on!==false);
   if(groups.house.obj)groups.house.obj.traverse(o=>{if(o.isMesh&&/^(trvalk|trava_okras|kvet)/.test((o.material.name||o.name).toLowerCase()))o.visible=!hide;});
   const t=groups.trees.obj;if(t&&t.userData.leaves)t.userData.leaves.visible=!hide&&shLeaf.checked;}
+const garM=D=>garSc.value==='none'?D.NT:garSc.value==='old'?D.AD:D.M;
 async function garUpdate(){
   GAR.on=garOn.checked;garLeg.hidden=!GAR.on;
   if(!GAR.on){if(GAR.mesh)GAR.mesh.visible=false;garStat.textContent='';garPlants();return;}
   const D=await garLoad();if(!GAR.mesh)GAR.mesh=garBuild(D);
-  const sc=garSc.value,trees=sc!=='none';let H=garHours(D,garPer.value,trees?D.M:D.NT);
-  if(trees&&sc!=='all'){if(garPer.value!=='s'){garPer.value='s';H=garHours(D,'s');}const g=D.SCG[+sc];for(let q=0;q<D.N;q++)H[q]+=g[q]/10;}
+  const sc=garSc.value;let H=garHours(D,garPer.value,garM(D));
+  if(+sc>=0){if(garPer.value!=='s'){garPer.value='s';H=garHours(D,'s');}const g=D.SCG[+sc];for(let q=0;q<D.N;q++)H[q]+=g[q]/10;}
   const S=garSmooth(D,H),A=GAR.mesh.geometry.attributes.aH;A.array.set(S);A.needsUpdate=true;GAR.mesh.visible=true;GAR.H=H;
   const a=[0,0,0,0,0,0],cs=D.s*D.s;for(let q=0;q<D.N;q++){const h=S[q];if(D.C[q]===0)a[h>=6?0:h>=4?1:2]+=cs;else if(D.C[q]===2)a[h>=6?3:h>=3?4:5]+=cs;}
   const f=v=>Math.round(v)+' m²';
-  let dOld='';if(sc==='all'){const S2=garSmooth(D,garHours(D,garPer.value,D.NT));let ok=0;for(let q=0;q<D.N;q++)if(D.C[q]===0&&S2[q]>=6)ok+=cs;dOld+=` Bez stromů by byl v pořádku trávník na ${f(ok)}: většinu stínu dělají koruny stromů.`;}
-  if(garPer.value==='s'&&sc==='all'){let sn=0,so=0,n=0;for(let q=0;q<D.N;q++)if(D.C[q]===0||D.C[q]===2){sn+=H[q];so+=D.OLD[q]/10;n++;}
-    const dm=(so-sn)/n*60;dOld+=` Nástavba zahradě slunce prakticky neubere: v průměru ${dm<1?'méně než minutu':dm.toFixed(0)+' min'} denně (zahrada má průměrně ${(sn/n).toFixed(1).replace('.',',')} h). Ráno ji zastiňuje už dnešní dům a sousední domy.`;}
-  garStat.innerHTML=`<b>Trávník</b>: v pořádku ${f(a[0])}, hraniční ${f(a[1])}, <b style="color:#e0001b">riziko ${f(a[2])}</b>.<br><b>Záhony</b>: slunné ${f(a[3])}, polostín ${f(a[4])}, stín ${f(a[5])}.${dOld} Kliknutím na místo zobrazíte hodiny po měsících. Stromy z plánu (habry, bříza, třešeň, švestka) jsou počítané v dospělé velikosti.`;
+  let dOld='';if(sc==='all'){const S2=garSmooth(D,garHours(D,garPer.value,D.AD));let ok=0;for(let q=0;q<D.N;q++)if(D.C[q]===0&&S2[q]>=6)ok+=cs;dOld+=` Až bříza a třešeň dorostou, zbude v pořádku jen ${f(ok)} trávníku.`;}
+  if(garPer.value==='s'&&sc==='all'){let sn=0,so=0,hn=0,n=0;for(let q=0;q<D.N;q++)if(D.C[q]===0||D.C[q]===2){sn+=(D.AD[0][q]+D.AD[1][q]+D.AD[2][q]+D.AD[3][q]+D.AD[4][q]+D.AD[5][q])/60;hn+=H[q];so+=D.OLD[q]/10;n++;}
+    const dm=(so-sn)/n*60;dOld+=` Nástavba zahradě slunce prakticky neubere: v průměru ${dm<1?'méně než minutu':dm.toFixed(0)+' min'} denně (zahrada má průměrně ${(hn/n).toFixed(1).replace('.',',')} h). Ráno ji zastiňuje už dnešní dům a sousední domy.`;}
+  garStat.innerHTML=`<b>Trávník</b>: v pořádku ${f(a[0])}, hraniční ${f(a[1])}, <b style="color:#e0001b">riziko ${f(a[2])}</b>.<br><b>Záhony</b>: slunné ${f(a[3])}, polostín ${f(a[4])}, stín ${f(a[5])}.${dOld} Kliknutím na místo zobrazíte hodiny po měsících.`;
   garPlants();}
 function garProbe(P){if(!GAR.on||!GAR.d)return '';const D=GAR.d;const i=Math.round((P.x-D.x0)/D.s),j=Math.round((P.z-D.z0)/D.s);
   if(i<0||j<0||i>=D.nx||j>=D.nz)return '';const q=i*D.nz+j,c=D.C[q];if(Math.abs(D.Y[q]-P.y)>0.8||(c!==0&&c!==2))return '';
-  const MM=garSc.value==='none'?D.NT:D.M;const mm=['IV','V','VI','VII','VIII','IX'].map((n,k)=>n+' '+(MM[k][q]/10).toFixed(1).replace('.',',')).join(' · ');
+  const MM=garM(D);const mm=['IV','V','VI','VII','VIII','IX'].map((n,k)=>n+' '+(MM[k][q]/10).toFixed(1).replace('.',',')).join(' · ');
   const h=GAR.H[q],cl=c===0?(h>=6?'trávník v pořádku':h>=4?'trávník hraniční':'trávník v riziku'):(h>=6?'slunné':h>=3?'polostín':'stín');
-  return `<div style="margin-top:6px;font-size:13px"><b>Zahrada: ${h.toFixed(1).replace('.',',')} h slunce denně</b> (${cl})<br><span class="mute">${mm} h${garSc.value!=='all'&&garSc.value!=='none'?' (po měsících se všemi stromy)':''}</span></div>`;}
-const garSc=document.getElementById('garSc');garSc.addEventListener('change',()=>{if(GAR.on)garUpdate();});garOn.addEventListener('change',garUpdate);garHide.addEventListener('change',garPlants);garPer.addEventListener('change',()=>{if(garPer.value!=='s'&&garSc.value!=='all'&&garSc.value!=='none')garSc.value='all';if(GAR.on)garUpdate();});
+  return `<div style="margin-top:6px;font-size:13px"><b>Zahrada: ${h.toFixed(1).replace('.',',')} h slunce denně</b> (${cl})<br><span class="mute">${mm} h${+garSc.value>=0?' (po měsících se všemi stromy)':''}</span></div>`;}
+const garSc=document.getElementById('garSc');garSc.addEventListener('change',()=>{if(GAR.on)garUpdate();});garOn.addEventListener('change',garUpdate);garHide.addEventListener('change',garPlants);garPer.addEventListener('change',()=>{if(garPer.value!=='s'&&+garSc.value>=0)garSc.value='all';if(GAR.on)garUpdate();});
 document.getElementById('garGo').addEventListener('click',()=>{walk(false);cam.position.set(-16,33,35);ctl.target.set(4.3,1.2,35);ctl.update();vb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
   if(!garOn.checked){garOn.checked=true;garUpdate();}});
 
