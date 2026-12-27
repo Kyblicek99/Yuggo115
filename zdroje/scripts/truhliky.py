@@ -33,7 +33,7 @@ if __name__ == "__main__":
     T = np.concatenate([tris("viz/house_v6.glb", 30), tris("viz/context_v4.glb", 120)]); S = np.array([[t["x"] + c[0], t["y"] + c[1], t["z"] + c[2], c[3]] for t in json.load(open("../modely/stromy.json")) for c in t["cl"] if t["z"] < 0]); print(len(T), "trojúhelníků")
     with Pool(3) as p:
         out = []
-        for (nm, r), y, xs, patro in zip(p.imap(podlazi, (("2NP", 4.70), ("3NP", 7.72), ("4NP", 10.60))), (4.47, 7.49, 10.37), ((.597, 1.247), (.597, 1.247), (.576, 1.226)), (1, 2, 3)):
+        for (nm, r), y, xs, patro in zip(p.imap(podlazi, (("2NP", 4.70), ("3NP", 7.72), ("4NP", 11.24))), (4.47, 7.49, 11.01), ((.597, 1.247), (.597, 1.247), (.576, 1.226)), (1, 2, 3)):
             h = round(sum(q[1] for q in r) / 6, 1); print(nm, "průměr", h, "h", r, flush=True)
             for k, x in enumerate(xs):              # pět rostlin na 53 cm: vyšší begónie vzadu, převislé vpředu, druhý truhlík zrcadlově
                 R = [["t_" + s, round(x + (d if k == 0 else .53 - d), 3), round(y + .14, 3), z] for s, d, z in (("popenec", .06, -.765), ("begonie", .155, -.715), ("fuchsie", .265, -.755), ("begonie", .375, -.715), ("lobelka", .47, -.765))]

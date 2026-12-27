@@ -29,7 +29,7 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
   const LESK=[];I.sonda=t=>{for(const m of LESK){if(!m.envMap)m.needsUpdate=true;m.envMap=t;m.envMapIntensity=m.name==='int_sklo'?.5:1;}S.uSvP.value=1;};
   I.osvit=svit;let SK=[];I.okny=on=>{uni.uSkN.value=on?SK.length:0;};
   I.zevnitr=on=>{if(on===I.byl)return;I.byl=on;dvere.jeUvnitr(on);uni.uVnN.value=on&&I.data.vnitrek?1:0;};
-  I.uvnitr=p=>!!I.data&&p.x>.05&&p.x<8.6&&p.y>-.6&&p.y<14.4&&p.z>(p.y>11.35?.42:-.42)&&p.z<(p.y>8.3?9.62:8.86);   // jen mezi zdmi, balkon a zahrada u domu jsou venku (#170)
+  I.uvnitr=p=>!!I.data&&p.x>.05&&p.x<8.6&&p.y>-.6&&p.y<15.05&&p.z>(p.y>11.9&&p.x>2.4?.42:-.42)&&p.z<(p.y>8.3?9.62:8.86);   // jen mezi zdmi, balkon a zahrada u domu jsou venku (#170)
   I.nacti=async buf=>{let g;try{g=await parse(buf);}catch(e){throw new Error('Tohle není 3D model, který umím otevřít.');}
     const x=g.scene.userData||{};if(!x.jug115_interier)throw new Error('V souboru není interiér tohoto domu.');
     const D={vnitrek:cislo(x.vnitrek)&&x.vnitrek.length===6?x.vnitrek:null,dvere:x.dvere||[],pohledy:(x.pohledy||[]).filter(p=>cislo(p[1])&&cislo(p[2])).slice(0,12)};

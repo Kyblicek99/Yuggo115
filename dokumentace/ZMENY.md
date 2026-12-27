@@ -2,6 +2,20 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.39 · 27. 12. 2026
+### Změněno
+- Podlahy a stropy 3. a 4. NP mají skutečné skladby: podlaha 3. NP je nad zachovaným stropem na ocelových nosnících, strop pod 4. NP má i s podlahou 36 cm. Podlaha 3. NP je na +6,580, 4. NP na +9,540, světlá výška 2,60 m. Dům je o 64 cm vyšší.
+- Schodiště do 3. NP má 21 stupňů místo 18 a vchod do bytu je z boku podesty.
+- Konstrukce: nosník, který vedl schodištěm, končí před ním u příčné výměny a stěnu u schodů nese dvojice silnějších nosníků. Krajní nosník v ulici jde u schodiště nad oknem.
+- Přepočítané jsou stíny domu na zahradě, světlo uvnitř, truhlíky a fotovoltaika.
+
+### Přidáno
+- Konstrukce: skladby podlah 3. a 4. NP, popis se ukáže po kliknutí.
+
+### Opraveno
+- Interiér: strop a světla nad schody mezi 3. a 4. NP už nečernají, když se díváte od okna schodiště.
+- Společné schodiště má až pod byt jednu barvu.
+
 ## 1.0.38 · 27. 12. 2026
 ### Změněno
 - Konstrukce: nosníky leží nad dnešním stropem 2. NP a nedotýkají se ho, opravený byt tak zůstane. Dva nosníky jsou kvůli tomu o 5 cm vyšší a vnitřní zdi z nástavby nenesou nic.

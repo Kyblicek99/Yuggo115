@@ -38,12 +38,13 @@ def sm(T):
     m[up]='int_podlaha';m[up&(y<2100)]='int_dlazba'
     m[up&(np.abs(y-8600)<40)&(x<2170)&(z>5000)]='int_dlazba';m[up&(np.abs(y-11400)<40)&(x>2400)&(x<4520)&(z>900)&(z<3100)]='int_dlazba'
     m[(x<2240)&(z<3300)&(y>8602)&(y<11402)&(up|(np.abs(n[:,2])>.9)&(np.ptp(T[:,:,1],axis=1)<170)&(z>900))]='int_dub';return m
-import detaily as D_, dvere as DV_
+import detaily as D_, dvere as DV_, vysky
 D_.okna([(norm(str(p[-1])),T) for p,T in P])
 CASTI={}
 nez=collections.Counter()
 for path,T in P:
     n=norm(str(path[-1]));full=norm(' '.join(map(str,path[1:])))
+    if n.startswith('OBLOKY_800x150') and T[:,:,0].max()<1200 and 3100<T[:,:,2].min()<3200 and 8500<T[:,:,1].min()<8700: T=DV_.vstup(T)   # zárubeň vstupu do bytu jde s dveřmi
     if 'SKLEP_SKLEP' in n: T=T[~((T[:,:,2].min(1)>430)&(T[:,:,2].max(1)<515)&(T[:,:,0].min(1)>5400)&(T[:,:,0].max(1)<7950))]
     if re.match(r'(DUP )?D.*3NP$',n): continue   # pomocná deska přes celé patro, zakrývá i schodiště
     ext=np.ptp(T.reshape(-1,3),axis=0)
@@ -88,13 +89,31 @@ def vyrad(f):
 vyrad(lambda T:(T[:,:,0].min(1)>1070)&(T[:,:,0].max(1)<1210)&(T[:,:,2].min(1)>1005)&(T[:,:,2].max(1)<3230)&(T[:,:,1].max(1)<2105))   # stěna mezi rameny sahá v modelu nad stupně
 vyrad(lambda T:(np.abs(T[:,:,0]-337)<4).all(1)&(T[:,:,1].max(1)<2105)&(T[:,:,2].max(1)<4560))
 vyrad(lambda T:(np.abs(T[:,:,1]-2100)<4).all(1)&(T[:,:,0].max(1)<545))
-B['int_omitka']+=[]
+# vstup do 3. NP: rameno pokračuje o tři stupně dál, proto pryč stěna s dveřmi i podlaha pod ní a nová stěna vedle podesty
+_X,_Z=1165.,3420.
+for k in list(B):
+    if not k.startswith(('int_omitka','int_strop','int_podlaha','int_dlazba','int_stena','int_lino','int_dub')): continue
+    L=[]
+    for T in B[k]:
+        T=np.asarray(T,float)
+        if len(T) and (T[:,:,1].max(1)>8250).any():
+            for o,h in ((0,_X),(2,3250.),(2,_Z)): T=vysky.rozrez(T,o,h) if T[:,:,1].max()<11600 else np.concatenate([T[T[:,:,1].max(1)<8250],vysky.rozrez(T[T[:,:,1].max(1)>=8250],o,h)])
+            c=T.mean(1);n_=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);n_/=np.linalg.norm(n_,axis=1)[:,None]+1e-9;v=(c[:,0]>167)&(c[:,0]<_X+2)
+            T=T[~(v&(c[:,2]>3240)&(c[:,2]<3420)&(c[:,1]>8250)&(c[:,1]<11095))&~(v&(np.abs(n_[:,1])>.9)&(c[:,2]>2790)&(c[:,2]<4290)&(c[:,1]<8650)&(c[:,1]>8250))]
+        L.append(T)
+    B[k]=L
+def _st(x0,x1,z0,z1,y0,y1): return trimesh.creation.box(bounds=[[x0,y0,z0],[x1,y1,z1]]).triangles
+B['int_omitka']+=[_st(1165,1315,3250,3375,8600,11100),_st(1165,1315,4205,4295,8600,11100),_st(1165,1315,3375,4205,10620,11100),_st(166,1165,4250,4290,8600,11100),   # boční stěna podesty s dveřmi a zadní stěna
+ _st(160,166.5,3240,3420,8300,11100)]
 UV=collections.defaultdict(list)
-for f in (schody.dum,schody.horni): f()
-for k,L in schody.OUT.items():
-    for T,uv in L:
-        if uv is None: B[k].append(T)
-        else: UV[k].append((T,uv))
+NOVE=collections.defaultdict(list);UVN=collections.defaultdict(list)   # díly už v nových výškách
+for f in (schody.dum,schody.horni):
+    schody.OUT.clear();f()
+    for k,L in schody.OUT.items():
+        for T,uv in L:
+            if f is schody.horni: T=T.copy();T[...,1]=vysky.f(T[...,1]/1000,vysky.SCH)*1000
+            if uv is None: NOVE[k].append(T)
+            else: UVN[k].append((T,uv))
 D_.doplnky(CASTI)
 import vybaveni;vybaveni.vse()
 for k,L in D_.OUT.items(): B[k]+=L
@@ -109,7 +128,7 @@ for t in S_:
     for q in D_.komp(t):
         x,y,z=q.reshape(-1,3).mean(0);B['int_svetlo_s' if D_.vzdy(x,y,z) else 'int_svetlo'].append(q)
 for u,k,t in UZ: B[u]=[t]
-for k in UV: B.setdefault(k,[])
+for k in (*UV,*UVN,*NOVE): B.setdefault(k,[])
 def rampa(T):
     """co z domu vyčnívá do zahrady pod 3. NP (rampa, zídky, římsa), kreslí veřejný model; tady to končí na líci fasády (#177)"""
     m=T[:,:,1].max(1)<8300;o=[]
@@ -120,14 +139,15 @@ def rampa(T):
     if m.any(): g=trimesh.Trimesh(T[m].reshape(-1,3),np.arange(m.sum()*3).reshape(-1,3),process=False);v,f,_=trimesh.intersections.slice_faces_plane(g.vertices,g.faces,[0,0,1.],[0,0,695.]);T=np.concatenate([T[~m],v[f]])
     return T
 for k in [k for k in B if k.startswith('dup_')]: B[k]=[rampa(np.concatenate(B[k]))]
-for k,L in B.items():
-    T=np.concatenate(L+[np.zeros((0,3,3))])/1000.;a=area(T);T=T[a>1e-7];T[:,:,2]-=.30
+for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
+    T=np.concatenate(L+[np.zeros((0,3,3))])/1000.;T=T if '~' in k else np.concatenate([vysky.uvnitr(T),*[t/1000. for t in NOVE.pop(k,[])]]);a=area(T);T=T[a>1e-7];T[:,:,2]-=.30
+    if k in('int_stena_s','dup_int_stena_s'): T,q=vysky.spolecne(T);NOVE['int_omitka'].append((q+[0,0,.3])*1000)   # společné schodiště je celé bílé, malba bytu začíná až nad ním
     for b in ([] if '~' in k else OT): c=T.mean(1);T=T[~((c>np.array(b[:3])).all(1)&(c<np.array(b[3:])).all(1))]
-    if not len(T) and not UV.get(k): continue
+    if not len(T) and not UV.get(k) and not UVN.get(k): continue
     k0=k;k=k.replace('dup_','').split('~')[-1];c,r,me=M[k];kn=k if '~' in k0 else k0;T0=len(T);uv=None
     ROVNE=k in textury.VSE or k in('int_omitka','int_strop','int_sklep_z','int_sokl')
     if k in textury.VSE:
-        E=[(t/1000.-[0,0,.3],u) for t,u in UV.get(k0,[])];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);ax=np.abs(n).argmax(1);me_=textury.MERITKO[textury.VSE[k][1]]
+        E=[(vysky.uvnitr(t/1000.,False)-[0,0,.3],u) for t,u in UV.get(k0,[])]+[(t/1000.-[0,0,.3],u) for t,u in UVN.get(k0,[])];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);ax=np.abs(n).argmax(1);me_=textury.MERITKO[textury.VSE[k][1]]
         uv=np.where((ax==1)[:,None,None],T[:,:,[0,2]],np.where((ax==0)[:,None,None],T[:,:,[2,1]],T[:,:,[0,1]]))/me_
         if E: T=np.concatenate([T]+[t for t,_ in E]);uv=np.concatenate([uv]+[u for _,u in E])
         uv=uv-np.floor(uv.mean(1,keepdims=True)*0);uv[...,1]=1-uv[...,1]
@@ -140,11 +160,15 @@ for k,L in B.items():
     else: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(material=PBRMaterial(name=kn,baseColorFactor=[int(255*v) for v in c]+[45 if k=='int_sklo' else 255],roughnessFactor=r,metallicFactor=me,**(dict(alphaMode='BLEND') if k=='int_sklo' else {}))),process=False)
     cel+=len(m.faces);sc.add_geometry(m,node_name=k0,geom_name=k0)
 print('trojúhelníků',cel,{k:sum(map(len,v)) for k,v in B.items()},'vynecháno',drop)
-extra={'jug115_interier':1,'vnitrek':[.10,-.02,-.535,8.42,14.3,9.70],'dole':[8.3,8.92],'balkon':[11.39,2.3,.395],
+extra={'jug115_interier':1,'vnitrek':[.10,-.02,-.535,8.42,14.94,9.70],'dole':[8.3,8.92],'balkon':[11.93,2.3,.395],
  # kvádry místností: při pohledu zvenku okny se v nich místo vnitřku veřejného modelu kreslí interiér (#199)
- 'skrz':[[.10,-.02,-.545,2.25,12.40,8.56],[.10,12.3,0,2.25,12.7,8.5],[.10,12.6,.4,2.25,13.1,8.5],[.10,13.0,.8,2.25,13.5,8.5],[.10,13.4,1.2,2.25,13.68,8.5],[2.2,-.02,.02,8.42,2.15,8.595],[2.2,2.1,-.078,8.42,8.45,8.515],[2.2,8.4,-.545,8.42,11.3,9.645],[2.2,11.25,.455,8.42,13.68,9.645],[.10,8.4,8.4,2.25,13.68,9.645]],'otevrit':[],'voda':vybaveni.voda(P,norm),'dvere':DVL,
+ 'skrz':[[.10,-.02,-.545,2.25,13.04,8.56],[.10,12.94,0,2.25,13.34,8.5],[.10,13.24,.4,2.25,13.74,8.5],[.10,13.64,.8,2.25,14.14,8.5],[.10,14.04,1.2,2.25,14.32,8.5],[2.2,-.02,.02,8.42,2.15,8.595],[2.2,2.1,-.078,8.42,8.45,8.515],[2.2,8.4,-.545,8.42,11.84,9.645],[2.2,11.79,.455,8.42,14.32,9.645],[.10,8.4,8.4,2.25,14.32,9.645]],'otevrit':[],'voda':vybaveni.voda(P,norm),'dvere':DVL,
  'pohledy':[['Schodiště',[1.45,2.65,-.15],[1.0,1.35,1.9]],['Garáž',[6.7,1.63,.6],[6.5,1.2,7]],['Sklep',[3.1,1.63,7.7],[.8,1.1,5.6]],['1. NP',[4.75,4.03,5.6],[7.7,3.2,7.0]],['2. NP',[4.75,7.13,3.6],[7.8,6.5,7.6]],
   ['Obývací pokoj',[3.4,10.23,4.6],[7.4,9.2,1.0]],['Ložnice',[2.9,10.23,8.7],[5.3,9.2,6.9]],['Pracovna',[5.2,13.03,1.2],[7.9,12.2,3.5]],['Pokoj v podkroví',[3.1,13.03,5.5],[1.0,12.0,7.8]]],
  'svetla':[[6.6,2.0,1.7],[6.6,2.0,5.2],[6.6,2.0,7.6],[1.9,2.0,6.6],[3.0,2.0,3.2],[1.3,2.0,3.2],[6.2,5.1,1.9],[6.4,5.1,5.8],[2.0,5.1,6.8],[3.1,5.1,2.6],[6.2,8.2,1.9],[6.4,8.2,5.8],[2.0,8.2,6.8],[3.1,8.2,2.6],[6.4,10.9,1.2],[5.6,10.9,4.2],[3.3,10.9,3.6],[1.2,10.9,6.6],[4.6,10.9,7.6],[7.4,10.9,7.8],[1.2,13.7,2.0],[3.4,13.7,1.7],[6.6,13.7,1.9],[4.0,13.7,3.7],[2.0,13.7,6.4],[6.9,13.7,6.4]]}
+_b=lambda p:[p[0],round(vysky.bod(*p),3),p[2]]
+extra['pohledy']=[[n,_b(a),_b(b)] for n,a,b in extra['pohledy']];extra['svetla']=[_b(p) for p in extra['svetla']]
+for q in extra['voda']['nadoby']: q['y']=[round(vysky.bod(q['o'][0],y,q['o'][2]),3) for y in q['y']]
+for q in extra['voda']['vytoky']: q['dno']=round(vysky.bod(q['p'][0],q['dno'],q['p'][2]),3);q['p']=_b(q['p'])
 sc.metadata.update(extra);sc.export('i0.glb',extras=None) if 0 else open('i0.glb','wb').write(trimesh.exchange.gltf.export_glb(sc,include_normals=True))
 pickle.dump(dict(dily=PEC,zav=[(t/1000.-[0,0,.3]).astype('f4') for t in ZAV],body=extra['svetla']),open('pec.pkl','wb'));json.dump(extra,open('extra.json','w'),ensure_ascii=False)

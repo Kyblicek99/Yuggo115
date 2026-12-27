@@ -522,7 +522,7 @@ extra.append(("tasky", _roofplane(41.2, 4.73, 46.12, 5.32, -0.05, 8.5)))
 extra.append(("tasky", _roofplane(46.1, 5.32, 47.6, 4.84, -0.05, 8.5)))
 extra.append(("plech", box(-0.05, 8.5, 5.33, 5.40, 46.0, 46.22)))                       # ridge tile row
 # licence plates on cars
-import sys; sys.path.insert(0, f"{W}/scripts"); import car_v4 as car_v3
+import sys; sys.path.insert(0, f"{W}/scripts"); import car_v4 as car_v3, vysky
 CAR_WHEELS = [(4.472, 1.185, -1.411), (2.948, 1.203, -1.398), (2.925, 1.203, -4.25), (4.449, 1.186, -4.262)]   # Superb in front of the house
 DZ_HOUSE = -0.30          # cadastre: street facade at z -0.30 + 0.20 insulation -> -0.50 (STEP had -0.20)
 def house_dz(z):          # full shift at/behind the facade, fading to 0 at the sidewalk edge (forecourt slightly compressed)
@@ -592,10 +592,15 @@ for name, msh in extra:
     key = "spz" if name.startswith("spz") else name
     buckets.setdefault(key, []).append((msh.vertices, msh.faces))
 
+def zvedni(V, F):
+    V = np.asarray(V, float)
+    if not len(F) or V[:, 1].max() < 8.4: return V, F
+    T = vysky.dum(V[F]); v, i = np.unique(np.round(T.reshape(-1, 3), 6), axis=0, return_inverse=True); f = i.reshape(-1, 3); f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]; return v, f
 SIMPL = {"kov_pozink": 0.6, "clovek": 0.7, "mulc": 0.5, "zidka": 0.5}
 sc = trimesh.Scene(); stats = {}
 for name, parts in buckets.items():
     texname, col, met, rou = MAT[name]
+    if name != "spz": parts = [zvedni(V, F) for V, F in parts]      # storey heights from the floor design (vysky.py)
     if texname is None:
         mesh = trimesh.util.concatenate([trimesh.Trimesh(V, F, process=False) for V, F in parts])
         mesh.remove_unreferenced_vertices()

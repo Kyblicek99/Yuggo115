@@ -2,6 +2,7 @@
 
 Stupně se dělí po výstupní čáře uprostřed ramene stejně široce, u vnitřní hrany se zužují plynule (tažené stupně).
 Mezi podlažími je 18 výšek: rovné rameno k oknu (6), v rohu u okna podesta, od ní kosé stupně v druhém rohu, rovné rameno zpět a čtvrtotáčka na podestu s dveřmi bytu (12).
+Do 3. NP je výšek 21: podlaha leží nad nosníky, viz scripts/vysky.py. Rameno proto pokračuje až ke dveřím bytu, které jsou z boku.
 """
 import numpy as np, shapely, trimesh
 from shapely.geometry import Polygon, LineString
@@ -9,6 +10,7 @@ from scipy.ndimage import gaussian_filter1d
 XL, XR, ZU, ZD = 170., 2166., 0., 3061.                              # stěny šachty: sever, jih, ulice, dvůr
 LI, RI = 1165., 1195.                                                 # vnitřní hrany ramen, mezi nimi zrcadlo 30 mm
 ZT, ZP = 1025., 2212.                                                 # začátek točení u ulice a hrana podesty
+N3 = 8980.; Z3, ZK = 3420., 4290.                                      # podlaha 3. NP, poslední stupeň a konec podesty před bytem
 LM, RM = LI - 450, RI + 450                                           # výstupní čára
 PAS = 45.                                                             # bílá stupňovitá hrana
 OUT = {}
@@ -116,14 +118,14 @@ def dum():
     q, y = rameno([('L', ZT, ZP), ('ctvrt',)], 1050, 2400, 8); R.append((q, y)); ob = [OKRAJ[0], *OKRAJ[1:]]
     xs = (LI + RI) / 2
     for a in (2400, 5500):
-        L6 = a + 6 * 3100 / 18; qa, ya = rameno([('P', ZP, ZT)], a, L6, 6); c = [('okno',), ('L', ZT, ZP), ('ctvrt',)] if a == 2400 else [('okno',), ('L', ZT, 2800)]
-        qb, yb = rameno(c, L6, a + 3100, 12, ZD if a == 2400 else 3247.); R.append((np.concatenate([qa, qb]), ya + yb))
+        n, H = (18, 3100.) if a == 2400 else (21, N3 - 5500); L6 = a + 6 * H / n; qa, ya = rameno([('P', ZP, ZT)], a, L6, 6); c = [('okno',), ('L', ZT, ZP), ('ctvrt',)] if a == 2400 else [('okno',), ('L', ZT, Z3)]
+        qb, yb = rameno(c, L6, a + H, n - 6, ZD if a == 2400 else ZK); R.append((np.concatenate([qa, qb]), ya + yb))
         P = shapely.box(xs, ZU, XR, ZT); hor('int_lino', P, L6); hor('int_strop', P, L6 - 302, False); zed('int_omitka', (xs, ZU), (xs, ZT), L6 - 305, L6 - 125, L6 - 305, L6 - 125, (-1, 0))
         hranol('int_sokl', shapely.box(xs, ZU, XR, ZU + 9), L6, L6 + 65, False); hranol('int_sokl', shapely.box(XR - 9, ZU, XR, ZT), L6, L6 + 65, False); hranol('int_omitka', shapely.box(LI - 5, ZT - 45, RI + PAS, ZT + 12), L6 - 302, L6 + 14)
     for i, y in ((0, 2400), (1, 5500)):                               # podesty u bytů
         P = shapely.box(LI, ZP, XR, ZD); hor('int_lino', P, y); hor('int_strop', P, y - 300, False); zed('int_omitka', (LI, ZP), (LI, ZD), y - 300, y - 35, y - 300, y - 35, (-1, 0)); zed('int_omitka', (LI, ZP), (XR, ZP), y - 300, y, y - 300, y, (0, -1))
         hranol('int_sokl', shapely.box(LI, ZD - 9, XR, ZD), y, y + 65, False); hranol('int_omitka', shapely.box(LI - 5, ZP - 40, RI + PAS, ZP + 45), y - 300, y + 14)
-    P = shapely.box(XL, 2800, LI, 3247); hor('int_lino', P, 8600); hor('int_strop', P, 8300, False); zed('int_omitka', (LI, 2800), (LI, 3247), 8300, 8612, 8300, 8612, (1, 0)); hranol('int_sokl', shapely.box(XL, 2800, XL + 9, 3247), 8600, 8665, False)
+    P = shapely.box(XL, Z3, LI, ZK); hor('int_lino', P, N3); hor('int_strop', P, 8300, False); zed('int_omitka', (XL, Z3), (LI, Z3), 8300, N3 - 170, 8300, N3 - 170, (0, -1)); hranol('int_sokl', shapely.box(XL, Z3, XL + 9, ZK), N3, N3 + 65, False)
     # vstupní podesta s rohoží v rámu a rameno do sklepa (5 výšek, v modelu už je)
     hor('int_lino', shapely.box(XL, ZU, 2240, ZT), 1052.5); hor('int_lino', shapely.box(537, -230, 1837, ZU), 1052.5); hranol('int_ocel', shapely.box(700, 60, 1340, 500).difference(shapely.box(708, 68, 1332, 492)), 1050, 1056, False); hor('int_rohoz', shapely.box(708, 68, 1332, 492), 1055)
     f = np.array([0., 1.]); x0, x1 = 1200., 2240.
@@ -135,7 +137,7 @@ def dum():
     q, y = R[0]; xl, xr = LI - 22, RI + 22; nl = [(p[1], v) for p, v in zip(q, y)]; a0, a1 = zabradli(xl, nl, ZT + 15, ZP - 10, 1050, 2400)
     for i in (1, 2):
         q, y = R[i]; nr = [(p[1], v) for p, v in zip(q[:6], y[:6])]; nl = [(p[1], v) for p, v in zip(q[6:], y[6:])]
-        a, b = zabradli(xr, nr, ZP - 14, ZT + 20, y[0] - (y[1] - y[0]), nr[-1][1] - 60); c, d = zabradli(xl, nl, ZT + 20, (ZP if i == 1 else 2800) - 14, y[6] - 172, y[-1]); trubka(OCEL, [xr, b, ZT + 20], [xl, c, ZT + 20], 17)
+        a, b = zabradli(xr, nr, ZP - 14, ZT + 20, y[0] - (y[1] - y[0]), nr[-1][1] - 60); c, d = zabradli(xl, nl, ZT + 20, (ZP if i == 1 else Z3) - 14, y[6] - 172, y[-1]); trubka(OCEL, [xr, b, ZT + 20], [xl, c, ZT + 20], 17)
         # propojení s koncem spodního ramene na podestě
         trubka(OCEL, [xl, (a1 if i == 1 else dd), ZP - 10], [xr, (a1 if i == 1 else dd), ZP - 14], 17); dd = d
     # stěna mezi rameny ve sklepě, nahoře zakončená podle stupňů

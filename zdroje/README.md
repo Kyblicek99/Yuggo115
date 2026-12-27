@@ -47,6 +47,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 |---|---|
 | `build_v4.py` | okolí: budovy, fasády, ulice, ploty, terén. Většina oprav z hlášení je tady |
 | `build_house_v6.py` | dům a zahrada: materiály, trvalky, okna |
+| `vysky.py` | výšky podlah 3. a 4. NP, podle nich se zvedá dům i interiér |
 | `povrchy.py`, `teren.py` | rozdělení okolí na plochy a síť terénu s obrubníky |
 | `okoli_zelen.py` | stromy nad 150 m, keře a kůlny z výškového modelu |
 | `odhad_okoli.py`, `okna_domu.py` | barvy, okna, komíny a zídky okolních domů ze 3D záznamu majitele (FBX není v repozitáři). Napřed `DOMY=/tmp/domy.pkl python3 scripts/build_v4.py . ./model_okoli ./viz`, pak `python3 scripts/odhad_okoli.py zaznam.fbx /tmp/domy.pkl`. Spouští se jen při novém záznamu |

@@ -181,6 +181,10 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 
 ## Nosná konstrukce
 - `konstrukce.js` kreslí nosníky, věnec pod štíty na bočních zdech, sloupy, nosníky balkonů, nové základy, základy opěrných zídek (`ZID`) a uliční čáru. Polohy sloupů jsou v `ULICE` a `ZAHRADA`, barvy a popisy v `DILY`.
+- Úrovně nástavby jsou v `zdroje/scripts/vysky.py`: podlaha 3. NP +6,580, strop +9,180, podlaha 4. NP +9,540, strop +12,140, střecha +12,730. V modelu se přičítá 2,40 m.
+- Skladba 3. NP zdola: dnešní strop bez mazaniny a násypu, mezera 3 cm, nosníky 40 cm, deska na plechu 10 cm, vata, anhydrit a podlaha 10 cm. Skladba 4. NP: omítka 1 cm, železobeton 25 cm, stejná podlaha 10 cm.
+- `vysky.py` posouvá původní geometrii po úsecích. `dum()` používá `build_house_v6.py`, `uvnitr()` a `bod()` interiér, `schody.py` má výšky vlastní. Po změně úrovní se musí znovu spočítat interiér, `svetlo.py`, `truhliky.py`, `fotovoltaika.py` a zkontrolovat výšky v `interier.js` (`uvnitr`), `dvere.js` (`PROSTOR`), `fotovoltaika.js` (`ST`), `konstrukce.js` a hranice domu v `index.html`.
+- V `modely/oslun_zahrady.json` jsou hodiny bez stromů přenásobené poměrem slunce před zvýšením domu a po něm. Trávník ztratil do 0,1 h denně.
 - Každý díl je dvakrát: normálně a průsvitně s obrácenou hloubkou, proto je vidět i skrz dům a zem. Vzdálenější díly slábnou.
 - Zapíná ji `konUkaz` ve Vrstvách. Při startu je vypnutá a vytvoří se až při prvním zapnutí. V modelu domu není.
 - Dům v modelu už má 20 cm zateplení. Uliční sloupy leží mezi zdí a zatepleným lícem (zeď z −0,30 a −0,59, líc −0,50 a −0,78), uliční čára je na zatepleném líci. Statický výpočet v repozitáři není a nepatří sem.

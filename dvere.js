@@ -14,7 +14,7 @@ export function vytvorDvere(THREE,{uni,priZmene}){
     else for(const [G,P] of o.vr){const A=G.attributes.position,a=A.array,z0=o.b[2]+.015;for(let i=0;i<a.length;i+=3){const q=draha(P[i+1]+e*2.03,P[i+2],z0);a[i+1]=q[0];a[i+2]=q[1];}A.needsUpdate=true;G.computeVertexNormals();}}
   const aktivni=o=>o.t>0||I.uvnitr;
   // Při pohledu zvenku otevřenými dveřmi se v místnosti za nimi nekreslí vnitřní stěny z modelu domu, nahradí je stěny interiéru (dup_*).
-  const PROSTOR=[[/Vchod/,[.10,-.02,-.30,2.30,14.2,4.7]],[/Garáž|zahradu/,[3.3,-.02,-.30,8.42,2.15,8.84]]];
+  const PROSTOR=[[/Vchod/,[.10,-.02,-.30,2.30,14.85,4.7]],[/Garáž|zahradu/,[3.3,-.02,-.30,8.42,2.15,8.84]]];
   const mistnost=o=>{const P=PROSTOR.find(p=>p[0].test(o.n));return P?P[1]:[2.3,o.b[1]-.05,o.b[1]>11?.6:.25,8.42,o.b[1]+2.85,8.42];};
   function box(n,b){uni.uOtA.value[n].fromArray(b);uni.uOtB.value[n].fromArray(b,3);}
   let S=null;I.interier=s=>{S=s;};

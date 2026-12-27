@@ -4,7 +4,7 @@ import pickle, json, sys, numpy as np, gzip, time
 from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh
 from scipy.ndimage import distance_transform_edt
 from komp import komp
-K = .2; A0 = np.array([0., -.1, -.5]); N = np.array([44, 73, 53]); NR = 240; ODRAZY = 5
+K = .2; A0 = np.array([0., -.1, -.5]); N = np.array([44, 76, 53]); NR = 240; ODRAZY = 5
 t0 = time.time(); P = pickle.load(open('pec.pkl', 'rb')); T, al, sv = [], [], []
 VYN = ('int_svetlo', 'int_svetlo_s', 'int_sklo', 'int_sklo_r', 'int_stinidlo', 'int_zelen', 'int_kura', 'int_med', 'int_mosaz')
 for k, t, c in P['dily']:
@@ -40,7 +40,7 @@ for p in P['body']:                                                             
     p = np.array(p, float)
     if p[1] < 2.1 or min(np.linalg.norm((l[0] - p) * [1, .6, 1]) for l in L) < 1.6: continue
     lampa(p + [0, .1, 0], 3200, .1, 2)
-for p in ([1.7, 4.6, 2.2], [1.7, 7.7, 2.2], [.7, 10.7, 3.4], [.7, 3.0, .3]): lampa(p, 1600, .1, 2)     # domovní schodiště a zádveří
+for p in ([1.7, 4.6, 2.2], [1.7, 7.7, 2.2], [.7, 11.2, 3.4], [.7, 3.0, .3]): lampa(p, 1600, .1, 2)     # domovní schodiště a zádveří
 print('lamp', len(L), 'stále svítí', sum(l[3] == 1 for l in L))
 # ---- mřížka: buňky ve zdech poznají paprsky, které narazí na rub
 ix = np.stack(np.meshgrid(*[np.arange(n) for n in N], indexing='ij'), -1).reshape(-1, 3); C = A0 + (ix + .5) * K; r = np.random.default_rng(1)

@@ -1,6 +1,7 @@
 """Dveře, které se otevírají: každé křídlo je samostatný díl se závěsem. Rozměry v mm v souřadnicích modelu, výstup v metrech scény.
 Popis: o = směr otevřeného křídla od závěsu, c = směr zavřeného křídla, p = závěs. V otevřené poloze je tloušťka křídla od závěsu ve směru c."""
-import numpy as np, trimesh, collections, json
+import os, sys, numpy as np, trimesh, collections, json
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts')); import vysky
 from komp import komp
 X, mX, Z, mZ = (1, 0), (-1, 0), (0, 1), (0, -1)
 # název, podlaha, střed nakresleného křídla (x, z), závěs, c, o, nakresleno otevřené
@@ -31,6 +32,9 @@ def zavrene(d):
     P = np.concatenate([t.reshape(-1, 3) for t in d['m'].values()]); lim = P
     if d['p'] and d['t0']: a = -d['a']; x, z = P[:, 0] - d['p'][0], P[:, 2] - d['p'][1]; lim = np.stack([d['p'][0] + x * np.cos(a) + z * np.sin(a), P[:, 1], d['p'][1] - x * np.sin(a) + z * np.cos(a)], 1)
     return lim.min(0), lim.max(0)
+def vstup(T):
+    """dveře bytu ve 3. NP i se zárubní: z čela schodiště do boční stěny podesty, protože rameno pokračuje o tři stupně dál"""
+    return np.stack([1165 + T[..., 2] - 3257, T[..., 1], 3790 - T[..., 0] + 641], -1)
 def z_modelu(T, casti):
     """díl DVE_: vybere jedno křídlo pro každý otvor, druhé nakreslené zahodí"""
     y, x, z = stred(T)
@@ -40,6 +44,7 @@ def z_modelu(T, casti):
             for k, t in casti: m[k].append(t)
             m = {k: np.concatenate(v) for k, v in m.items()}
             if i in OPACNE: (m, p, c), t0 = opacne(m, p, c, o, t0), 0
+            if i == 0: m, p, c, o = {k: vstup(t) for k, t in m.items()}, (1165 + p[1] - 3257, 3790 - p[0] + 641), (c[1], -c[0]), (o[1], -o[0])
             pridej('Dveře', p, c, o, t0, m, posun=[0, 0, -.56] if n == 'posuv' else None); return
 def ramove(a, c, s=85, d=95, h=90):
     """prosklené křídlo: rám místo plné desky z modelu"""
@@ -78,7 +83,10 @@ def hotovo():
     for y0, T, s in PEV: d = next(d for d in D if d.get('sy') == y0 and d['ven']); d['pevne'] = {'int_okno': T, 'int_sklo': s}
     U, L, zav = [], [], []
     for i, d in enumerate(D):
+        for q in (d['m'], d['pevne']):
+            for k in q: q[k] = vysky.uvnitr(q[k] / 1000) * 1000
         a, b = zavrene(d); a[2] -= 300; b[2] -= 300
+        if d['ven'] and d['ven'][1] > 11: d['ven'] = [round(vysky.bod(d['ven'][0], v, .4), 3) if j % 3 == 1 else v for j, v in enumerate(d['ven'])]
         for k, t in d['m'].items(): U.append((f'dv{i}~{k}', k, t))
         for k, t in d['pevne'].items(): U.append((f'dp{i}~{k}', k, t))
         L.append(dict(n=d['n'], typ=d.get('typ') or ('posuv' if d['posun'] else 'kridlo'), p=[d['p'][0] / 1000, d['p'][1] / 1000 - .3] if d['p'] else None, a=round(d['a'], 4), t0=d['t0'], posun=d['posun'], b=[round(float(v) / 1000, 3) for v in (*a, *b)], ven=d['ven'], **{k: d[k] for k in ('par', 'skryt', 'sl', 'maly') if k in d}))
