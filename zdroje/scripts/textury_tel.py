@@ -1,12 +1,12 @@
 # Menší textury pro telefon: modely/textury -> modely/textury_tel (stejná jména).
-# Dům a zahrada (klíče h…) nejvýš 1024 px, okolí (klíče c…) nejvýš 512 px, drsnost poloviční. Spustit po každé změně textur v lod.json.
+# Dům a zahrada (klíče h…) nejvýš 1024 px, okolí (klíče c…) nejvýš 512 px, normály a drsnost poloviční. Spustit po každé změně textur v lod.json.
 import json, os
 from PIL import Image
 K = os.path.join(os.path.dirname(__file__), '..', '..', 'modely')
 cil = os.path.join(K, 'textury_tel'); os.makedirs(cil, exist_ok=True); chci = {}
 for k, sl in json.load(open(os.path.join(K, 'lod.json')))['mats'].items():
     for s, f in sl.items():
-        v = (1024 if k[0] == 'h' else 512) // (2 if s == 'roughnessMap' else 1); chci[f] = max(v, chci.get(f, 0))
+        v = (1024 if k[0] == 'h' else 512) // (1 if s == 'map' else 2); chci[f] = max(v, chci.get(f, 0))
 for f in os.listdir(cil):
     if 'textury/' + f not in chci: os.remove(os.path.join(cil, f))
 b = 0

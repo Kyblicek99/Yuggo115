@@ -220,41 +220,10 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Zkoušeno jen v automatickém prohlížeči bez grafické karty; plynulost na konkrétním počítači a mobilu ověřená není.
 
 ## Paměť na telefonu
-- Prohlížeč v telefonu stránku ukončí, když jí dojde paměť (řádově 1 až 1,5 GB). Do verze 1.0.33 si model bral 2,1 GB grafické paměti, teď asi 0,55 GB (emulace telefonu, ne skutečný přístroj). Nový obsah má zůstat pod 0,6 GB.
-- Textury: `python3 zdroje/scripts/textury_tel.py` vytvoří z `modely/textury` menší sadu `modely/textury_tel` (dům a zahrada do 1024 px, okolí do 512 px). **Spustit po každé změně textur nebo `lod.json`**, jinak telefon novou texturu nenajde a nechá hrubou.
+- Prohlížeč v telefonu stránku ukončí a načte znovu, když jí dojde paměť nebo když je jeden snímek příliš náročný. V emulaci telefonu si 1.0.33 brala 2,1 GB grafické paměti, teď asi 0,45 GB. Nový obsah má zůstat pod 0,5 GB, 120 programů grafiky a 2 miliony trojúhelníků na snímek.
+- Textury: `python3 zdroje/scripts/textury_tel.py` vytvoří z `modely/textury` menší sadu `modely/textury_tel` (dům a zahrada: barva do 1024 px, normály a drsnost do 512 px). **Spustit po každé změně textur nebo `lod.json`**, jinak telefon novou texturu nenajde a nechá hrubou. Okolí má na telefonu jen hrubé textury.
 - Stejný soubor použitý ve víc materiálech se do grafické paměti nahraje jednou (`texSdil`, `texPust`), i na počítači.
-- Telefon dál: stíny 2048 px, vyhlazení 2×, nejvýš 1,7 milionu bodů, plné textury okolí do 25 m, detail dlaždic do 30 m (v záběru 45 m), zaparkovaná auta zjednodušená. Interiér se stahuje až při chůzi nebo do 12 m od domu.
-- Po postavení stromů se uvolní pracovní pole (`casti.uvolni`), asi 190 MB. Po něm už nejde volat `casti.list` ani `casti.kmen`.
-- Pojistka `USP`: značka `jug115_bezi` zůstane v paměti prohlížeče, jen když stránka skončila pádem. Další spuštění je pak úspornější (`jug115_uspora` 1, pak 2) a nabídne tlačítko Zkusit plnou kvalitu. Totéž nastane při ztrátě grafického kontextu.
-- U části stromů je zdrojem jen model povrchu, druh pak není určený. Modely trvalek jsou vytvořené podle fotek a údajů o odrůdách, skutečná rostlina se bude lišit.
-
-### Přesun věci
-Posouvání je v `index.html` (`POS`, `posStart` až `posEnd`). Předměty popisuje `modely/objekty.json`: [název, x, y, z, roh min, roh max, sítě, zdroj]. Do hlášení jde pole `posun`:
-
-| Pole | Obsah |
-|---|---|
-| `k` | `t` + `seed` stromu, `k_` + pořadí záhonu od nuly + `_` + pořadí rostliny, `o` + x + `_` + z předmětu |
-| `typ`, `druh` | `strom`, `kvetina` nebo `objekt`; u květiny klíč druhu |
-| `z`, `na` | původní a nové místo [x, y, z] v metrech |
-| `nahrazuje` | id předchozího hlášení o stejné věci, platí nejnovější |
-
-Zapracování: strom v `modely/stromy.json` a v `trees_real.py`, květina v `modely/zahony.json`, předmět z dat města ve `veci.py`, předmět v zahradě v `build_house_v6.py` a v seznamu `_own` v `build_v4.py`. Pak hlášení označit `stav: opraveno`, tím přesun z prohlížeče majitele zmizí a platí model. Po přesunu stromu platí i bod 4 níže.
-
-### Doplnění rostliny
-Hlášení o rostlině má navíc pole `pl`:
-
-| Pole | Obsah |
-|---|---|
-| `k` | klíč: `t` + `seed` stromu ze `stromy.json`, `z` + číslo záhonu + `_` + klíč druhu u trvalek, nebo `p…` pro místo záhonu, truhlíku či plotu |
-| `puvodni` | údaje, které měl model v době odeslání |
-| `uprava` | co majitel doplnil: `n` název, `lat` latinsky, `h` výška, `w` šířka, `note` poznámka |
-| `zapracovano` | dřívější zápis v `rostliny.json`, pokud existuje |
-| `nahrazuje` | id předchozího hlášení o stejné rostlině. Platí nejnovější, starší se uzavře s ním |
-| `zruseno` | majitel doplnění vzal zpět |
-
-Postup zapracování:
-1. Druh ověřit v odborném zdroji a dohledat navazující údaje: latinský název, obvyklá výška a šířka, tvar koruny, olistění, barva a doba květu. Co majitel zadal, má přednost. Dohledané údaje se v kartě neuvádějí jako změřené.
-2. Strom: upravit `zdroje/scripts/trees_real.py` (druh, výška, šířka, tvar koruny), v `index.html` případně `LATIN`, `SPNAME` a vzhled listí, a sestavit nové `modely/stromy.json`. Zkontrolovat, že ostatním stromům zůstal stejný `seed`.
-3. Záhon, truhlík, živý plot: upravit výsadbu v `build_house_v6.py` nebo `build_v4.py`, znovu sestavit dlaždice a zapsat údaje do `rostliny.json` pod klíčem `k` (`k`, `kind`, `p`, `n`, `lat`, `h`, `w`, `note`).
-4. Když se změní strom, který stíní zahradu, přepočítat `modely/oslun_zahrady.json` a texty v okně Slunce na zahradě. Počítá ho `zdroje/scripts/oslun_rust.py`.
-5. Hlášení v `hlaseni.json` označit `stav: opraveno` s odpovědí. Tím doplnění zmizí z prohlížeče majitele a karta ukazuje údaje z modelu.
+- `poCastech` (jen telefon): programy grafiky se překládají po čtyřech, jen pro to, co se kreslí, a do stejného cíle jako skutečný snímek. Scéna se potom rozsvěcí po částech. Dřív se překládalo všechno naráz a většinou dvakrát.
+- Telefon dál: podrobné stromy jen u domu a v zahradě, zjednodušené auto před domem, bez stínů v koutech, oparu, paprsků a poletujících částic (jdou zapnout ve Vrstvách), stíny 2048 px, vyhlazení 2×, nejvýš 1,2 milionu bodů. Interiér se stahuje až při chůzi.
+- Po postavení stromů se uvolní pracovní pole (`casti.uvolni`). Po něm už nejde volat `casti.list` ani `casti.kmen`.
+- Pojistka: `krok('…')` ukládá do paměti prohlížeče právě prováděný krok. Když stránku ukončí prohlížeč, krok tam zůstane, příští spuštění přejde na úspornější stupeň (`USP` 1, pak 2) a po načtení ukáže, kde to skončilo. Stupeň 1 má poloviční textury domu a méně bodů, stupeň 2 kreslí jen dům, zahradu, stromy a terén. Plnou kvalitu vrátí tlačítko.

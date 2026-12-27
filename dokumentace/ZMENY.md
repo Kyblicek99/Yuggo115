@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.35 · 27. 12. 2026
+### Opraveno
+- Telefon: model se po načtení znovu načítal od začátku. Příprava obrazu se teď dělá po malých částech a scéna je na telefonu výrazně lehčí.
+
+### Přidáno
+- Když telefon model přesto neudrží, příští spuštění je úspornější a napíše, ve kterém kroku to skončilo.
+
+### Změněno
+- Telefon: okolí má jednodušší stromy, auta a textury, bez oparu a poletujících částic. Dům a zahrada zůstaly podrobné.
+
 ## 1.0.34 · 27. 12. 2026
 ### Opraveno
 - Telefon: aplikace po načtení padala, protože jí došla paměť. Grafické paměti teď potřebuje zhruba čtvrtinu. Dům a zahrada zůstaly podrobné, ubralo se hlavně z textur okolí.
