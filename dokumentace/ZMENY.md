@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.32 · 27. 12. 2026
+### Změněno
+- Konstrukce: uliční sloupy jsou schované v zateplení místo ve zdi, jsou silnější a ploché (20 × 12 cm). Uliční čára leží na zatepleném líci.
+- Konstrukce: na zahradě stačí jeden betonový pás místo mikropilot, na ulici je mikropilot méně.
+
 ## 1.0.31 · 27. 12. 2026
 ### Přidáno
 - Vrstva Konstrukce (Vrstvy > Domy): předběžná představa, jak by nástavbu nesl ocelový rošt a sloupy bez zásahu do sklepa. Ukazuje i základy a uliční čáru, díly prosvítají skrz dům a po kliknutí mají popis.
