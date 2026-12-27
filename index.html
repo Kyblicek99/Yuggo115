@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.24">
+<meta name="version" content="1.0.25">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -187,7 +187,7 @@ body.drawing #joy,body.drawing #jumpBtn,body.bugon #joy,body.bugon #jumpBtn{disp
 #repDoneList .rs{background:color-mix(in srgb,#ff3b30 13%,transparent);color:#ff3b30}
 /* walking menu: icons fan out of the person button */
 #wkMenu{position:fixed;z-index:6;right:74px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
-#wkMenu .wkr{display:flex;gap:8px}
+body.drawing #wkMenu{display:none}#wkMenu .wkr{display:flex;gap:8px}
 #wkMenu button{position:relative;width:46px;height:46px;min-height:0;border-radius:23px;padding:0;display:grid;place-items:center;color:light-dark(#1c1c1e,#fff);box-shadow:0 4px 16px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);opacity:0;visibility:hidden;transform:translate(60px,20px) scale(.3);transition:transform .32s cubic-bezier(.2,1.25,.35,1),opacity .2s,visibility .32s,background .2s}
 #wkMenu.on button{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 #wkMenu.on button:active{transform:scale(.9)}
@@ -267,15 +267,15 @@ body.drawing #svBtn,body.drawing #bugBtn,body.drawing #panelBtn,body.drawing #me
 <button id="svBtn" class="glass" type="button" aria-label="Pohled chodce: klikni, nebo přetáhni panáčka na místo" title="Pohled chodce – klikni, nebo přetáhni panáčka na místo"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.2" cy="4" r="1.9" fill="currentColor" stroke="none"/><path d="M12.6 8.2 11 14.6"/><path d="M11 14.6l2.8 2.8.6 4.4"/><path d="M11 14.6 9.4 18l-2.6 3.4"/><path d="M12.6 8.2 9.2 10l-1.2 3.2"/><path d="M12.6 8.2l1.6 3 3 1.2"/></svg></button>
 <div id="wkMenu" role="toolbar" aria-label="Chůze"><div class="wkr" id="wkViews"></div><div class="wkr">
 <button type="button" class="glass" id="wkRul" aria-pressed="false" data-t="Pravítko" aria-label="Pravítko"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 16 16 3.500l4.500 4.500L8 20.500z"/><path d="m7 12.500 2 2M10 9.500l2.500 2.500M13 6.500l2 2"/></svg></button>
-<button type="button" class="glass" id="wkGear" data-t="Výška a objektiv" aria-label="Výška a objektiv"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.500h9M18.500 7.500H20M4 16.500h1.500M11 16.500h9"/><circle cx="15.700" cy="7.500" r="2.600"/><circle cx="8.300" cy="16.500" r="2.600"/></svg></button>
+<button type="button" class="glass" id="wkGear" data-t="Výška a výhled" aria-label="Výška a výhled"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.500h9M18.500 7.500H20M4 16.500h1.500M11 16.500h9"/><circle cx="15.700" cy="7.500" r="2.600"/><circle cx="8.300" cy="16.500" r="2.600"/></svg></button>
 <button type="button" class="glass" id="walkLock" data-t="Myš jako ve hře" aria-label="Myš jako ve hře"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.500" y="3" width="11" height="18" rx="5.500"/><path d="M12 6.800v3.400"/></svg></button>
 <button type="button" class="glass" id="walkExit" data-t="Ukončit chůzi" aria-label="Ukončit chůzi"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
 <button id="dvTip" class="glass" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20.500V5a1.500 1.500 0 0 1 1.500-1.500h9A1.500 1.500 0 0 1 18 5v15.500"/><path d="M3.500 20.500h17"/><circle cx="14.600" cy="12.400" r=".9" fill="currentColor"/></svg><span></span></button>
 <div id="wkSet" class="glass" hidden>
 <label class="t"><span>Tvoje výška</span><span><input type="number" id="wkH" min="100" max="220" step="1" value="175"> cm</span></label>
-<label class="t"><span>Objektiv venku</span><select id="wkLens"><option value="24" selected>24 mm – široký</option><option value="28">28 mm – mobil</option><option value="35">35 mm</option><option value="50">50 mm – oko</option></select></label>
-<label class="t"><span>Objektiv v domě</span><select id="wkLensIn"><option value="16">16 mm – nejširší</option><option value="19" selected>19 mm – prostorný</option><option value="21">21 mm</option><option value="24">24 mm – jako venku</option></select></label>
-<div class="mute keys">W A S D chůze · Shift běh · mezerník skok · klik nebo E dveře · + a − rychlost · kolečko objektiv · M pravítko · B hlášení chyby · Esc konec</div>
+<label class="t"><span>Výhled venku</span><select id="wkLens"><option value="16">Nejširší, 97°</option><option value="20" selected>Široký, 84°</option><option value="24">Střední, 74°</option><option value="35">Užší, 54°</option><option value="50">Úzký, 40°</option></select></label>
+<label class="t"><span>Výhled v domě</span><select id="wkLensIn"><option value="15">Nejširší, 100°</option><option value="18" selected>Široký, 90°</option><option value="21">Střední, 81°</option><option value="24">Užší, 74°</option></select></label>
+<div class="mute keys">W A S D chůze · Shift běh · mezerník skok · klik nebo E dveře · + a − rychlost · kolečko výhled · M pravítko · B hlášení chyby · Esc konec</div>
 </div>
 <button id="panelBtn" class="glass" type="button" aria-label="Nabídka" title="Nabídka" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.500h14M5 12h14M5 16.500h14"/></svg></button>
 <div id="menu" role="toolbar" aria-label="Nabídka"><button type="button" class="glass" data-m="pohled" data-t="Pohledy" aria-label="Pohledy" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5h3l1.600-2.500h6.800L17 8.500h3a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 20 19.500H4A1.500 1.500 0 0 1 2.500 18v-8A1.500 1.500 0 0 1 4 8.500z"/><circle cx="12" cy="13.600" r="3.300"/></svg></button><button type="button" class="glass" data-m="slunce" data-t="Slunce a stíny" aria-label="Slunce a stíny" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M18.500 5.500l-1.400 1.400M6.900 17.100l-1.400 1.400"/></svg></button><button type="button" class="glass" data-m="studie" data-t="Stín před a po nástavbě" aria-label="Stín před a po nástavbě" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19.500h18"/><path d="M5 19.500V11l4-3 4 3v8.500"/><path d="M5 11V6.500l4-3 4 3V11" stroke-dasharray="1.600 2.200"/><path d="M13 19.500 20.500 14"/></svg></button><button type="button" class="glass" data-m="zahrada" data-t="Slunce na zahradě" aria-label="Slunce na zahradě" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-9"/><path d="M12 14c0-4 2.600-6.500 7.500-6.500 0 4.500-2.600 6.900-7.500 6.500z"/><path d="M12 12C12 8.300 9.600 5.800 4.800 5.800c0 4.200 2.500 6.500 7.200 6.200z"/></svg></button><button type="button" class="glass" data-m="uvnitr" data-t="Uvnitř domu" aria-label="Uvnitř domu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V4.500h10V20M4 20h16"/><circle cx="14" cy="12.500" r=".7" fill="currentColor"/></svg></button><button type="button" class="glass" data-m="vrstvy" data-t="Vrstvy" aria-label="Vrstvy" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.500 8.500 4.500L12 12.500 3.500 8z"/><path d="m3.500 12 8.500 4.500 8.500-4.500"/><path d="m3.500 16 8.500 4.500 8.500-4.500"/></svg></button><button type="button" class="glass" data-m="info" data-t="O modelu" aria-label="O modelu" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.800"/><path d="M12 11v5.200"/><circle cx="12" cy="7.900" r=".6" fill="currentColor"/></svg></button></div>
@@ -371,6 +371,7 @@ import {vytvorNoc,mesicPos} from './noc.js';
 import {vytvorFV} from './fotovoltaika.js';
 import {vytvorPravitko} from './pravitko.js';
 import {vytvorPostavy} from './postavy.js';
+import {vytvorKameru} from './kamera.js';
 import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
@@ -487,11 +488,14 @@ const WKI={"Chodec naproti": ["Naproti přes ulici", "<svg viewBox=\"0 0 24 24\"
 const wkMenu=document.getElementById('wkMenu'),wkSet=document.getElementById('wkSet');
 document.getElementById('wkViews').innerHTML=views.map((v,i)=>v[3]?`<button type="button" class="glass" data-i="${i}" data-t="${WKI[v[0]][0]}" aria-label="${WKI[v[0]][0]}">${WKI[v[0]][1]}</button>`:'').join('');
 [...wkMenu.querySelectorAll('button')].reverse().forEach((b,i)=>b.style.transitionDelay=i*22+'ms');
-const wkOpen=on=>{wkMenu.classList.toggle('on',on);if(!on)wkSet.hidden=true;else{bugShow(false);if(!cards.hidden)menuCard(null);}};
+const wkUzky=matchMedia('(max-width:760px)');   // na širokém okně zůstává nabídka při chůzi vysunutá pořád (#184), na telefonu ji panáček schová
+const wkOpen=on=>{if(!on&&WALK&&!wkUzky.matches){wkMenu.classList.add('on');wkSet.hidden=true;return;}wkMenu.classList.toggle('on',on);if(!on)wkSet.hidden=true;else{bugShow(false);if(!cards.hidden)menuCard(null);}};
 wkMenu.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i);});
 document.getElementById('wkGear').addEventListener('click',()=>{wkSet.hidden=!wkSet.hidden;});
 // ---- walking (first person): own yaw/pitch, smooth acceleration, BVH collisions; OrbitControls are off meanwhile ----
-const WK_CFG={h:175,mm:24,mmIn:19};try{Object.assign(WK_CFG,JSON.parse(localStorage.getItem('jug115_chodec')||'{}'));}catch(e){}
+// mm = šířka výhledu jako u objektivu; střed obrazu je díky projekci v kamera.js větší, než by u toho objektivu byl. v:2 = nastavení pro tuto projekci, starší objektivy se nepřevezmou
+const WK_CFG={h:175,mm:20,mmIn:18,v:2};try{const u=JSON.parse(localStorage.getItem('jug115_chodec')||'{}');Object.assign(WK_CFG,u.v===2?u:{h:+u.h||175});}catch(e){}
+const KROK=1.5,BEH=4.2;   // m/s, skutečná chůze a běh; rychlejší pohyb zmenšuje prostor
 const EYE=()=>Math.max(0.9,WK_CFG.h/100-0.12);
 // venku 24 mm, uvnitř domu vlastní kratší ohnisko; při průchodu dveřmi se plynule přelije (WS.kin 0..1)
 const mmFov=mm=>THREE.MathUtils.radToDeg(2*Math.atan(18/mm/Math.max(.3,cam.aspect)));
@@ -499,7 +503,7 @@ const fovAt=k=>{const e=k*k*(3-2*k),a=mmFov(WK_CFG.mm);return e?Math.min(mmFov(W
 const vDome=p=>!!INT&&INT.uvnitr(p);
 function walkFov(){if(!WALK)return;cam.fov=fovAt(WS.kin);cam.updateProjectionMatrix();}
 function fovTick(dt){const c=vDome(cam.position)?1:0;if(WS.kin===c)return;WS.kin=c>WS.kin?Math.min(1,WS.kin+dt/.7):Math.max(0,WS.kin-dt/.7);walkFov();}
-let INT=null,DVE=null,FV=null;window.__wf=()=>walkFov();let WALK=false;const WS={yaw:0,pitch:0,vel:new THREE.Vector3(),eye:0,ready:false,gy:null,air:false,fy:0,vy:0,kin:0};
+let KAM=null,INT=null,DVE=null,FV=null;window.__wf=()=>walkFov();let WALK=false;const WS={yaw:0,pitch:0,vel:new THREE.Vector3(),eye:0,ready:false,gy:null,air:false,fy:0,vy:0,kin:0};
 function walk(on,pos,dir){if(FLY){FLY=null;if(!on&&!WALK){cam.fov=50;cam.updateProjectionMatrix();ctl.enabled=true;}}
   if(on){WALK=true;if(cam.near!==0.12){cam.near=0.12;cam.updateProjectionMatrix();}ctl.enabled=false;if(pos)cam.position.copy(pos);
     if(dir){WS.yaw=Math.atan2(-dir.x,-dir.z);WS.pitch=Math.asin(Math.max(-0.99,Math.min(0.99,dir.y)));}
@@ -513,6 +517,8 @@ function walk(on,pos,dir){if(FLY){FLY=null;if(!on&&!WALK){cam.fov=50;cam.updateP
   wkMenu.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed','false'));}
 // ---- camera flight between the overview and walking (#106): down onto the ground, up from it ----
 let FLY=null;const ease=t=>t<=0?0:t>=1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let kamT=0;const kamDt=()=>{const n=performance.now(),d=Math.min(.1,(n-kamT)/1000);kamT=n;return d;};
+const zObrazu=()=>ray.setFromCamera(KAM?KAM.zpet(pt):pt,cam);   // bod obrazovky pt -> paprsek, s převodem projekce při chůzi
 const walkFovOf=p=>fovAt(vDome(p)?1:0);
 const lookQ=(p,t)=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(p,t,new THREE.Vector3(0,1,0)));
 function fly(P,look,fov,end){const p0=cam.position.clone(),q0=cam.quaternion.clone(),h=Math.hypot(P.x-p0.x,P.z-p0.z),dy=P.y-p0.y;
@@ -1173,7 +1179,7 @@ renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]
 renderer.domElement.addEventListener('pointerup',e=>{
   if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
   const r=renderer.domElement.getBoundingClientRect(); pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
-  ray.setFromCamera(pt,cam);if(MV){posClick(ray.ray);return;}
+  zObrazu();if(MV){posClick(ray.ray);return;}
   if(!PRAV.on&&e.button===0&&dvKlik())return;
   if(PRAV.on){const l=document.pointerLockElement===renderer.domElement;PRAV.klik(l?r.left+r.width/2:e.clientX,l?r.top+r.height/2:e.clientY);return;}
   const objs=Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible);
@@ -1373,7 +1379,7 @@ window.__plantMark=t=>{plantMark(t);if(!t&&ZAH)ZAH.zvyrazni(null);if(!t&&TRU)TRU
 // ================= shadow study: current house (Brno LOD2) vs. house with the extension =================
 const shBtns=['shNow','shDay','shOff'].map(id=>document.getElementById(id));
 const shStat=document.getElementById('shStat'), shLeg=document.getElementById('shLeg');
-const SHU={uSt:{value:null},uStOn:{value:0},uStDay:{value:0},uStBox:{value:new THREE.Vector4(-75,-55,0.25,0)},uStN:{value:new THREE.Vector2(481,481)},uOtN:{value:0},uVnN:{value:0},uVnA:{value:new THREE.Vector3()},uVnB:{value:new THREE.Vector3()},uOtA:{value:Array.from({length:12},()=>new THREE.Vector3())},uOtB:{value:Array.from({length:12},()=>new THREE.Vector3())}};
+const SHU={uSt:{value:null},uStOn:{value:0},uStDay:{value:0},uStBox:{value:new THREE.Vector4(-75,-55,0.25,0)},uStN:{value:new THREE.Vector2(481,481)},uOtN:{value:0},uVnN:{value:0},uVnA:{value:new THREE.Vector3()},uVnB:{value:new THREE.Vector3()},uVnD:{value:new THREE.Vector2(-99,0)},uOtA:{value:Array.from({length:12},()=>new THREE.Vector3())},uOtB:{value:Array.from({length:12},()=>new THREE.Vector3())}};
 // ---- detailed car models (owner's files): Superb 2024 in front of the house, Octavia / Octavia Combi / Superb on the opposite kerb ----
 const PARK=[[0,-67.84,3.288,-14.62,1,5],[3,-61.9,3.039,-14.7,1,2],[0,-55.52,2.705,-14.76,1,5],[1,-49.85,2.522,-14.93,1,6],[0,-38.71,2.22,-14.69,1,5],[3,-33.29,2.01,-14.44,1,2],[3,-27.06,1.768,-14.26,1,3],[0,-21.68,1.558,-14.44,1,5],[0,-16.16,1.357,-14.62,1,0],[2,-10.71,1.157,-14.88,1,2],[1,-5.34,0.956,-14.95,1,5],[0,-0.15,0.794,-15.02,1,3],[0,5.78,0.723,-14.96,1,4],[0,11.78,0.705,-14.88,-1,7],[3,17.17,0.652,-14.95,-1,2],[0,22.83,0.514,-15.12,1,0],[1,28.77,0.271,-15.39,1,0],[2,34.48,0.271,-15.53,1,5],[0,39.92,0.338,-15.62,-1,2],[1,45.99,0.327,-15.76,1,4],[1,51.71,0.252,-15.97,-1,7],[3,56.95,0.198,-15.94,1,4],[0,68.17,0.078,-16.21,1,7],[0,74.29,0.012,-16.32,1,5],[1,80.34,-0.06,-16.44,1,1],[3,85.93,-0.133,-16.64,1,0],[3,91.24,-0.197,-16.71,1,2]];
 const PCOLS=[[0.02,0.02,0.025],[0.80,0.80,0.80],[0.48,0.49,0.51],[0.04,0.07,0.16],[0.45,0.05,0.04],[0.22,0.23,0.24],[0.70,0.71,0.72],[0.10,0.11,0.12]];
@@ -1436,9 +1442,9 @@ function patchStudy(m){
   m.onBeforeCompile=(sh,r)=>{prev.call(m,sh,r);Object.assign(sh.uniforms,SHU);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vStW;').replace('#include <project_vertex>','#include <project_vertex>\nvStW=(modelMatrix*vec4(transformed,1.0)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vStW;uniform int uOtN,uVnN;uniform vec3 uOtA[12],uOtB[12],uVnA,uVnB;uniform sampler2D uSt;uniform float uStOn,uStDay;uniform vec4 uStBox;uniform vec2 uStN;
+varying vec3 vStW;uniform int uOtN,uVnN;uniform vec3 uOtA[12],uOtB[12],uVnA,uVnB;uniform vec2 uVnD;uniform sampler2D uSt;uniform float uStOn,uStDay;uniform vec4 uStBox;uniform vec2 uStN;
 float stEdge(float v,float t){float w=max(fwidth(v),1e-4);return clamp((v-t)/w+0.5,0.,1.);}
-float stLine(float v,float t){float w=max(fwidth(v),1e-4);return 1.-clamp(abs(v-t)/w-1.1,0.,1.);}`).replace('#include <clipping_planes_fragment>','for(int i=0;i<12;i++)if(i<uOtN&&all(greaterThan(vStW,uOtA[i]))&&all(lessThan(vStW,uOtB[i])))discard;\n'+(/^(sklo|zaclona|zaluzie)/.test(m.name)?'':'if(uVnN>0&&all(greaterThan(vStW,uVnA))&&all(lessThan(vStW,uVnB)))discard;\n')+'#include <clipping_planes_fragment>').replace('#include <opaque_fragment>',`
+float stLine(float v,float t){float w=max(fwidth(v),1e-4);return 1.-clamp(abs(v-t)/w-1.1,0.,1.);}`).replace('#include <clipping_planes_fragment>','for(int i=0;i<12;i++)if(i<uOtN&&all(greaterThan(vStW,uOtA[i]))&&all(lessThan(vStW,uOtB[i])))discard;\n'+(/^(sklo|zaclona|zaluzie)/.test(m.name)?'':'if(uVnN>0&&all(greaterThan(vStW,uVnA))&&all(lessThan(vStW,uVnB))&&(vStW.y>uVnD.x||vStW.z<uVnD.y))discard;\n')+'#include <clipping_planes_fragment>').replace('#include <opaque_fragment>',`
 if(uStOn>0.5){
   vec3 fn=normalize(cross(dFdx(vStW),dFdy(vStW)));
   vec2 su=(vec2((vStW.x-uStBox.x)/uStBox.z,(vStW.z-uStBox.y)/uStBox.z)+0.5)/uStN;
@@ -1727,7 +1733,7 @@ cards.addEventListener('okno',e=>{if(e.detail==='zavTxt')zavText();if(e.detail==
 // ---- pravítko (#161) ----
 const PRAV=vytvorPravitko(THREE,{cam,platno:renderer.domElement,Y0,zmena:()=>{MENU.sync&&MENU.sync();document.getElementById('wkRul').setAttribute('aria-pressed',String(PRAV.on));},
   panel:h=>{const p=document.getElementById('probe');clearTimeout(p._t);if(ZAH)ZAH.zvyrazni(null);plantMark(null);p.hidden=!h;p.innerHTML=h?`<div class="prv">${h}</div>`:'';},
-  trefa:(x,y)=>{const q=renderer.domElement.getBoundingClientRect();pt.set((x-q.left)/q.width*2-1,-(y-q.top)/q.height*2+1);ray.setFromCamera(pt,cam);return ray.intersectObjects(Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible),true)[0];}});
+  trefa:(x,y)=>{const q=renderer.domElement.getBoundingClientRect();pt.set((x-q.left)/q.width*2-1,-(y-q.top)/q.height*2+1);zObrazu();return ray.intersectObjects(Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible),true)[0];}});
 document.getElementById('probe').addEventListener('click',e=>{const a=e.target.closest('[data-pr]');if(a)a.dataset.pr==='konec'?PRAV.zapni(false):PRAV.smaz();else if(e.target.closest('[data-fvk]')){e.stopPropagation();menuOpen(true);menuCard('fvC');}});
 document.getElementById('wkRul').addEventListener('click',()=>{PRAV.zapni(!PRAV.on);if(PRAV.on)wkOpen(false);});
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'')||RD||MV)return;if(e.key==='Escape'&&PRAV.on&&!document.pointerLockElement){PRAV.zpet();e.stopImmediatePropagation();}else if(e.code==='KeyM'&&!e.ctrlKey&&!e.metaKey)PRAV.zapni(!PRAV.on);},true);
@@ -1792,7 +1798,7 @@ document.getElementById('bugDraw').addEventListener('click',()=>{bugShow(false);
 const bugTxt=document.getElementById('bugTxt');bugTxt.addEventListener('keydown',e=>{if(e.key==='Escape')bugShow(false);if(repEnter(e))document.getElementById('bugWrite').click();});
 bugTxt.addEventListener('input',()=>{const b=document.getElementById('bugSent');b._on=false;b.hidden=true;});
 document.getElementById('bugWrite').addEventListener('click',()=>{const t=bugTxt.value.trim();if(!t){bugTxt.focus();return;}
-  pt.set(0,0);ray.setFromCamera(pt,cam);const objs=Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible);const hit=ray.intersectObjects(objs,true)[0];
+  pt.set(0,0);zObrazu();const objs=Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible);const hit=ray.intersectObjects(objs,true)[0];
   const P=hit?hit.point:ray.ray.at(20,new THREE.Vector3());
   repAdd(t,{p:P.toArray(),o:hit?(hit.object.name||'–'):'–',m:hit&&hit.object.material?(hit.object.material.name||'–'):'–',img:repShot(),h:repHit(hit)});
   bugTxt.value='';repSent();});
@@ -1854,9 +1860,9 @@ document.getElementById('repDrawCancel').addEventListener('click',rdEnd);
 document.getElementById('repDrawOk').addEventListener('click',()=>{if(!RD)return;
   const pts=RD.strokes.flat(),W=repDraw.clientWidth,H=repDraw.clientHeight;let cx=W/2,cy=H/2;
   if(pts.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [x,y] of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}cx=(x0+x1)/2;cy=(y0+y1)/2;}
-  pt.set(cx/W*2-1,-cy/H*2+1);ray.setFromCamera(pt,cam);
+  pt.set(cx/W*2-1,-cy/H*2+1);zObrazu();
   const objs=Object.values(groups).map(g=>g.obj).filter(o=>o&&o.visible);let hit=ray.intersectObjects(objs,true)[0];
-  if(!hit&&pts.length){for(const [x,y] of pts){pt.set(x/W*2-1,-y/H*2+1);ray.setFromCamera(pt,cam);hit=ray.intersectObjects(objs,true)[0];if(hit)break;}}
+  if(!hit&&pts.length){for(const [x,y] of pts){pt.set(x/W*2-1,-y/H*2+1);zObrazu();hit=ray.intersectObjects(objs,true)[0];if(hit)break;}}
   const P=hit?hit.point:ray.ray.at(20,new THREE.Vector3());
   // picture for the report: view + drawing, at most 960 px wide
   const sc=Math.min(1,960/repDraw.width),o=document.createElement('canvas');o.width=Math.round(repDraw.width*sc);o.height=Math.round(repDraw.height*sc);o.getContext('2d').drawImage(repDraw,0,0,o.width,o.height);
@@ -1914,7 +1920,7 @@ function blocked(x,y,z,dx,dz,len){if(!WS.ready)return null;_wr.direction.set(dx,
 function standAt(x,z,dir,yHint){const y=yHint??groundAt(x,z);if(y==null)return false;walkTo(new THREE.Vector3(x,y+EYE(),z),dir.clone().normalize());
   vb.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));return true;}
 renderer.domElement.addEventListener('dblclick',e=>{if(!WALK||DVE&&DVE.ted)return;                   // overview views: no walking
-  const r=renderer.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
+  const r=renderer.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);zObrazu();
   const hit=ray.intersectObjects(walkObjs(),true).find(h=>!GSKIP.test(h.object.name+(h.object.material.name||'')));if(!hit)return;
   const n=hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld):new THREE.Vector3(0,1,0);
   const p=hit.point.clone();if(n.y<0.6)p.addScaledVector(new THREE.Vector3(n.x,0,n.z).normalize(),1.2);
@@ -1936,7 +1942,7 @@ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeEl
   if(e.code==='KeyE'&&WALK&&!e.repeat&&dvKlik()){e.preventDefault();return;}
   if(e.code==='Space'&&WALK){wJump();e.preventDefault();return;}
   if(WALK&&(e.key==='+'||e.code==='NumpadAdd'||e.key==='-'||e.code==='NumpadSubtract')){WK.mul=Math.min(3,Math.max(0.5,(WK.mul||1)*(e.key==='+'||e.code==='NumpadAdd'?1.25:0.8)));
-    const pr=document.getElementById('probe');if(pr){pr.hidden=false;clearTimeout(pr._t);pr._t=setTimeout(()=>pr.hidden=true,2500);}if(pr)pr.innerHTML=`Rychlost chůze ${(2.6*WK.mul*3.6).toFixed(0)} km/h, běh ${(6.5*WK.mul*3.6).toFixed(0)} km/h`;e.preventDefault();}
+    const pr=document.getElementById('probe');if(pr){pr.hidden=false;clearTimeout(pr._t);pr._t=setTimeout(()=>pr.hidden=true,2500);}if(pr)pr.innerHTML=`Rychlost chůze ${(KROK*WK.mul*3.6).toFixed(1).replace('.',',')} km/h, běh ${(BEH*WK.mul*3.6).toFixed(0)} km/h`;e.preventDefault();}
   if(e.key==='Escape'&&WALK&&!document.pointerLockElement){exitToOverview();return;}
   if(KEYMAP[e.code]){WK.keys.add(KEYMAP[e.code]);e.preventDefault();}});
 addEventListener('keyup',e=>{if(KEYMAP[e.code])WK.keys.delete(KEYMAP[e.code]);if(e.key==='Shift')WK.run=false;});
@@ -1954,7 +1960,7 @@ document.getElementById('walkExit')?.addEventListener('click',()=>exitToOverview
 // ---- "street view" person icon (outside the side panel): click = walk straight below the camera, drag onto the model = walk there ----
 const svBtn=document.getElementById('svBtn');
 function walkFromScreen(cx,cy){if(FLY)return false;
-  const r=renderer.domElement.getBoundingClientRect();pt.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
+  const r=renderer.domElement.getBoundingClientRect();pt.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);zObrazu();
   const hit=ray.intersectObjects(walkObjs(),true).find(h=>!GSKIP.test(h.object.name+(h.object.material.name||'')));if(!hit)return false;
   const n=hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld):new THREE.Vector3(0,1,0);
   const p=hit.point.clone();if(n.y<0.6)p.addScaledVector(new THREE.Vector3(n.x,0,n.z).normalize(),1.2);
@@ -1980,7 +1986,7 @@ svBtn.addEventListener('pointermove',e=>{if(!svDrag)return;const dx=e.clientX-sv
   if(svDrag.moved){svBtn.style.transform=`translate(${dx}px,${dy}px) scale(1.15)`;svBtn.classList.add('drag');}});
 const svEnd=e=>{if(!svDrag)return;const d=svDrag;svDrag=null;svBtn.style.transform='';svBtn.classList.remove('drag');if(FLY)return;
   if(e.type==='pointercancel')return;
-  if(WALK&&!d.moved){wkOpen(!wkMenu.classList.contains('on'));return;}
+  if(WALK&&!d.moved){wkOpen(!wkUzky.matches||!wkMenu.classList.contains('on'));return;}
   if(d.moved){svBtn.style.visibility='hidden';const el=document.elementFromPoint(e.clientX,e.clientY);svBtn.style.visibility='';if(el!==renderer.domElement)return;walkFromScreen(e.clientX,e.clientY);}
   else walkDown();};
 svBtn.addEventListener('pointerup',svEnd);svBtn.addEventListener('pointercancel',svEnd);
@@ -2004,7 +2010,7 @@ function walkStep(){const now=performance.now(),dt=Math.min(0.1,(now-WK.last)/10
   let mf=(WK.keys.has('f')?1:0)-(WK.keys.has('b')?1:0),mr=(WK.keys.has('r')?1:0)-(WK.keys.has('l')?1:0);
   if(WK.joy){mf+=WK.joy[1];mr+=WK.joy[0];}
   want.set(0,0,0).addScaledVector(fwd,mf).addScaledVector(rgt,mr);if(want.lengthSq()>1)want.normalize();
-  want.multiplyScalar((WK.run?6.5:2.6)*(WK.mul||1));
+  want.multiplyScalar((WK.run?BEH:KROK)*(WK.mul||1));
   WS.vel.lerp(want,1-Math.exp(-(want.lengthSq()>0?9:12)*dt));            // smooth start and stop
   const p=cam.position,feet=WS.air?WS.fy:WS.gy;
   if(WS.vel.lengthSq()>1e-6){let sx=WS.vel.x*dt,sz=WS.vel.z*dt;
@@ -2118,7 +2124,8 @@ const CAST=vytvorCastice(THREE,{stin:PAPR.uniStin,stromy:listnate,kvety:kvetouci
 NOC=vytvorNoc(THREE,{output:outPass,stin:PAPR.uniStin,mobil:PHONE});NOC.grp.visible=false;scene.add(NOC.grp,NOC.nebo);
 DVE=vytvorDvere(THREE,{uni:SHU,priZmene:()=>{sh.needsUpdate=true;}});window.__v.DVE=DVE;
 INT=vytvorInterier(THREE,{parse,uni:SHU,dvere:DVE,povrch:m=>povrch(m,druhPovrchu(m.name))});
-const FILM=vytvorFilm(THREE,{output:outPass,composer,mobil:PHONE});window.__v.FILM=FILM;window.__v.ODR=ODR;
+const FILM=vytvorFilm(THREE,{output:outPass,composer,mobil:PHONE});window.__v.FILM=FILM;KAM=vytvorKameru(THREE,{output:outPass,composer,cam});window.__v.KAM=KAM;   // až po všech úpravách výstupního shaderu
+window.__v.ODR=ODR;
 // auta odrážejí skutečnou ulici, ne jen oblohu
 if(!PHONE){SONDA=vytvorSondu(THREE,{renderer,scene,misto:new THREE.Vector3(3.7,1.9,-7.6),skryj:()=>{const z=vZrcadle(),L=[HERO.hi,HERO.lo].filter(o=>o&&o.visible);L.forEach(o=>o.visible=false);return ()=>{z();L.forEach(o=>o.visible=true);};}});setTimeout(()=>SONDA.znovu(),2500);window.__v.SONDA=SONDA;}
 function sondaNaAuta(t){const f=o=>{if(!o.isMesh&&!o.isInstancedMesh)return;for(const m of [].concat(o.material))if(m&&m.isMeshStandardMaterial&&/lak|sklo|glass|chrom|metal|alumin|gloss|brake|wheel|disk|kov/i.test(m.name)){if(!m.envMap)m.needsUpdate=true;m.envMap=t;m.envMapIntensity=scene.environmentIntensity*1.5;}};for(const g of [HERO.hi,HERO.lo,PARKL.pg])if(g)g.traverse(f);}
@@ -2150,7 +2157,7 @@ function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n
   {const st=PT.sunAlt*180/Math.PI,n=groups.svetla.on&&!PT.on&&ted?1-THREE.MathUtils.smoothstep(st,-5,1.5):0;NOC.grp.visible=groups.svetla.on&&!PT.on&&cam.position.lengthSq()<48400;NOC.nebo.visible=!PT.on&&st<2;
     NOC.tick(KLID?0:dt,{n,cam,hlb:n>.004?PAPR.hloubka():null,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),hod:+hIn.value,mes:new Date(dIn.value).getMonth()+1,stup:st,mv:MESV,sv:PT.sunDir,amb:AMB,mb:st<0&&groups.shadows.on?FX.c.copy(sun.color).multiplyScalar(sun.intensity/Math.PI):FX.c.setRGB(0,0,0),zap:groups.castice.on&&ted});}
   if(CAST.grp.visible)CAST.tick(dt,{cam,slunce:SUNV,barvaS:FX.c.copy(sun.color).multiplyScalar(sun.intensity),vitr:v,smer:VITR.uni.uVsmer.value,mes:ZAH&&ZAH.mesic||new Date(dIn.value).getMonth()+1,den,vyska:h,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))});}
-renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(TRU&&TRU.grp.visible)TRU.tick(cam.position);farTick();if(LIDE)LIDE.grp.visible=groups.house.on!==false&&LIDE.stred.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(TRAVA2&&(TRAVA2.grp.visible=groups.near.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA2.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick();if(ODR&&!ODR.hotova){ODR.hotovo();ODR.hotova=true;}if(ODR)ODR.tick(groups.odrazy.on&&!SH.mode&&QL.i<2&&!FLY&&!INT.uvnitr(cam.position));if(SONDA&&!FLY)SONDA.tick(sondaNaAuta);FILM.tick(KLID?0:performance.now()%997/7,1-THREE.MathUtils.smoothstep(PT.sunAlt*57.3,-6,3));composer.render(); qlTick();}PRAV.tik();});
+renderer.setAnimationLoop(()=>{if(RD||LODM.start)return;if(FLY){flyStep();WK.last=performance.now();}else walkStep();KAM.tick(kamDt(),(WALK||FLY&&FLY.down)&&!PT.on);lodTick();if(ZAH&&ZAH.grp.visible)ZAH.tick(cam.position);if(TRU&&TRU.grp.visible)TRU.tick(cam.position);farTick();if(LIDE)LIDE.grp.visible=groups.house.on!==false&&LIDE.stred.distanceToSquared(cam.position)<14400;if(TRAVA&&(TRAVA.grp.visible=groups.house.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA.tick(cam);}if(TRAVA2&&(TRAVA2.grp.visible=groups.near.on!==false&&!PT.on)){cam.updateMatrixWorld();TRAVA2.tick(cam);}if(!WALK&&!FLY){ctl.update();camGuard();} fxTick(); if(PT.on&&PT.pt)ptFrame(); else {btSync(); fitShadow(); shadowTick(); aoTick();if(ODR&&!ODR.hotova){ODR.hotovo();ODR.hotova=true;}if(ODR)ODR.tick(groups.odrazy.on&&!SH.mode&&QL.i<2&&!FLY&&!INT.uvnitr(cam.position));if(SONDA&&!FLY)SONDA.tick(sondaNaAuta);FILM.tick(KLID?0:performance.now()%997/7,1-THREE.MathUtils.smoothstep(PT.sunAlt*57.3,-6,3));composer.render(); qlTick();}PRAV.tik();});
 resize();
 }
 </script>

@@ -38,5 +38,5 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
       if(/^d[vp]\d+~/.test(o.name)){DV.push(o);continue;}grp.add(o);}
     grp.name='interier';I.obj=grp;I.data=D;I.box.setFromObject(grp);I.box.expandByScalar(.05);
     dvere.interier(S);dvere.nacti(D.dvere,DV);grp.add(dvere.grp);
-    if(D.vnitrek){uni.uVnA.value.fromArray(D.vnitrek);uni.uVnB.value.fromArray(D.vnitrek,3);}I.byl=null;I.zevnitr(false);return grp;};
+    if(cislo(x.dole)&&x.dole.length===2)uni.uVnD.value.fromArray(x.dole);if(D.vnitrek){uni.uVnA.value.fromArray(D.vnitrek);uni.uVnB.value.fromArray(D.vnitrek,3);}I.byl=null;I.zevnitr(false);return grp;};
   return I;}

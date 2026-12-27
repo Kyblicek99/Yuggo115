@@ -32,7 +32,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Úvodní obrázek musí působit jako kresba, ne jako filtr přes render.
 
 ## Chůze
-- Výchozí výška postavy 175 cm, objektiv venku 24 mm. V domě má vlastní kratší objektiv (19 mm), aby pokoje nepůsobily malé; přepne se sám.
+- Výchozí výška postavy 175 cm. Interiér ani okolí nesmí při chůzi působit malé: široký výhled ano, ale ne zmenšený střed obrazu (`kamera.js`). Výchozí výhled je 84° venku a 90° v domě, přepne se sám.
+- Chodí se skutečnou rychlostí 1,5 m/s, rychleji s klávesou Shift.
+- Nabídka chůze je na počítači vysunutá pořád.
 - Všechny dveře, vchod i garážová vrata se otevírají levým tlačítkem. Nabídka se ukáže, když chodec přijde blíž.
 - Při chůzi jde skákat.
 - Klik na panáčka postaví chodce kolmo pod kameru, ne tam, kam se kamera dívá.

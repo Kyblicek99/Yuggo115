@@ -8,14 +8,24 @@ MODEL = [('Dveře', 8600, (641, 3321), (1041, 3336), mX, Z, 0), ('Dveře', 8600,
          ('Dveře', 8600, (2531, 7534), (2516, 7184), X, Z, 1), ('Dveře', 11400, (6460, 4256), (6110, 4271), mZ, X, 1), ('Dveře', 11400, (5086, 5184), (5071, 4834), X, Z, 1),
          ('Dveře', 11400, (2736, 5234), (2721, 4834), X, Z, 1), ('Dveře', 11400, (3616, 3123), (3316, 3108), X, mZ, 0), ('posuv', 8600, (6623, 9349), None, None, None, 0)]
 # prosklené dveře ven: podlaha, střed, závěs, c, o, otvor v domě (scéna, m)
-VEN = [('Vchodové dveře', 1050, (987, -264), (537, -229), X, Z, [.54, 1.06, -.75, 1.838, 3.152, -.2]), ('Dveře na zahradu', 0, (7163, 9189), (7613, 9154), mX, mZ, [6.20, .01, 8.60, 7.63, 1.95, 9.22]),
+VEN = [('Vchodové dveře', 1050, (987, -264), (537, -229), X, Z, [.54, 1.06, -.75, 1.838, 3.152, -.2]), ('Dveře na zahradu', 0, (7163, 9189), (7613, 9224), mX, Z, [6.20, .01, 8.60, 7.63, 1.95, 9.22]),
        ('Balkonové dveře', 2400, (7080, 8839), (7510, 8804), mX, mZ, [6.652, 2.402, 8.40, 7.508, 4.752, 8.66]), ('Balkonové dveře', 5500, (7080, 8839), (7510, 8804), mX, mZ, [6.652, 5.502, 8.40, 7.508, 7.852, 8.66]),
        ('Balkonové dveře', 11400, (6425, 732), (6025, 767), X, Z, [6.027, 11.402, .33, 6.823, 13.598, .56])]
+# dveře s opačnou stranou pantů, než má nakreslené křídlo: index v MODEL (hlášení #178, #179, #182, #183)
+OPACNE = {0, 2, 6, 7}
 PEVNE = {(1050, 1637): 0, (0, 6463): 1}                               # pevné světlíky vedle křídla
 D = []; POUZITO = set()
 def stred(T): b = T.reshape(-1, 3); a, c = b.min(0), b.max(0); return a[1], (a[0] + c[0]) / 2, (a[2] + c[2]) / 2
 def uhel(c, o): return float(np.arctan2(c[1] * o[0] - c[0] * o[1], c[0] * o[0] + c[1] * o[1]))
 def pridej(n, p, c, o, t0, casti, ven=None, posun=None): D.append(dict(n=n, p=p, a=uhel(c, o) if c else 0, t0=t0, m=casti, ven=ven, posun=posun, pevne={})); return D[-1]
+def opacne(m, p, c, o, t0):
+    """zavře křídlo a zrcadlově ho otočí podle středu, aby panty byly na druhé straně a klika na opačném konci"""
+    a = -uhel(c, o) if t0 else 0; ca, sa = np.cos(a), np.sin(a); R = {}
+    for k, t in m.items():
+        x, z = t[..., 0] - p[0], t[..., 2] - p[1]; R[k] = np.stack([p[0] + x * ca + z * sa, t[..., 1], p[1] - x * sa + z * ca], -1)
+    i = 0 if c[0] else 2; q = R['int_drevo'][..., i]; stred2 = q.min() + q.max(); T = {}
+    for k, t in R.items(): t = t.copy(); t[..., i] = stred2 - t[..., i]; T[k] = t[:, ::-1]
+    j = 0 if c[0] else 1; p = list(p); p[j] = float(stred2 - p[j]); return T, tuple(p), (-c[0], -c[1])
 def zavrene(d):
     """box zavřeného křídla v mm"""
     P = np.concatenate([t.reshape(-1, 3) for t in d['m'].values()]); lim = P
@@ -28,7 +38,9 @@ def z_modelu(T, casti):
         if i not in POUZITO and abs(y - y0) < 30 and abs(x - s[0]) < 30 and abs(z - s[1]) < 30:
             POUZITO.add(i); m = collections.defaultdict(list)
             for k, t in casti: m[k].append(t)
-            pridej('Dveře', p, c, o, t0, {k: np.concatenate(v) for k, v in m.items()}, posun=[0, 0, -.56] if n == 'posuv' else None); return
+            m = {k: np.concatenate(v) for k, v in m.items()}
+            if i in OPACNE: (m, p, c), t0 = opacne(m, p, c, o, t0), 0
+            pridej('Dveře', p, c, o, t0, m, posun=[0, 0, -.56] if n == 'posuv' else None); return
 def ramove(a, c, s=85, d=95, h=90):
     """prosklené křídlo: rám místo plné desky z modelu"""
     B_ = [((a[0], a[1]), (a[0] + s, c[1])), ((c[0] - s, a[1]), (c[0], c[1])), ((a[0] + s, a[1]), (c[0] - s, a[1] + d)), ((a[0] + s, c[1] - h), (c[0] - s, c[1]))]

@@ -2,6 +2,19 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.25 · 27. 12. 2026
+### Změněno
+- Dům a okolí při chůzi nepůsobí tak malé. Nová projekce nechá široký výhled a střed obrazu je o 17 až 21 % větší, okraje se neroztahují.
+- Chůze má skutečnou rychlost 1,5 m/s, dřív to bylo 2,6 m/s. S klávesou Shift běh 4,2 m/s, klávesy + a − rychlost mění dál.
+- Výhled venku a v domě se volí podle úhlu. Dříve uložený objektiv se nepřevezme.
+- Nabídka chůze zůstává na počítači vysunutá pořád (#184).
+- Muchovník stojí podle přesunu z prohlížeče (#180, #181). Mapa slunce se nepřepočítávala.
+
+### Opraveno
+- Dveře na zahradu se otevírají ven (#176).
+- Čtyři dveře v bytech mají panty na druhé straně (#178, #179, #182, #183).
+- Při pohledu ze sklepa nechybí dlažba a zídka rampy (#177).
+
 ## 1.0.24 · 27. 12. 2026
 ### Opraveno
 - Fasáda svítila bíle, když byly otevřené některé dveře ven. Kreslily se přes ni stěny interiéru (#175).

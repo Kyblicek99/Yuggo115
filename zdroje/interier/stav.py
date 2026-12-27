@@ -107,6 +107,12 @@ for t in S_:
         x,y,z=q.reshape(-1,3).mean(0);B['int_svetlo_s' if D_.vzdy(x,y,z) else 'int_svetlo'].append(q)
 for u,k,t in UZ: B[u]=[t]
 for k in UV: B.setdefault(k,[])
+def rampa(T):
+    """co z domu vyčnívá do zahrady pod 3. NP (rampa, zídky, římsa), kreslí veřejný model; tady to končí na líci fasády (#177)"""
+    m=T[:,:,1].max(1)<8300
+    if not (m&(T[:,:,2].max(1)>9222)).any(): return T
+    g=trimesh.Trimesh(T[m].reshape(-1,3),np.arange(m.sum()*3).reshape(-1,3),process=False);v,f,_=trimesh.intersections.slice_faces_plane(g.vertices,g.faces,[0,0,-1.],[0,0,9222.]);return np.concatenate([T[~m],v[f]])
+for k in [k for k in B if k.startswith('dup_')]: B[k]=[rampa(np.concatenate(B[k]))]
 for k,L in B.items():
     T=np.concatenate(L+[np.zeros((0,3,3))])/1000.;a=area(T);T=T[a>1e-7];T[:,:,2]-=.30
     for b in ([] if '~' in k else OT): c=T.mean(1);T=T[~((c>np.array(b[:3])).all(1)&(c<np.array(b[3:])).all(1))]
@@ -127,7 +133,7 @@ for k,L in B.items():
     else: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(material=PBRMaterial(name=kn,baseColorFactor=[int(255*v) for v in c]+[45 if k=='int_sklo' else 255],roughnessFactor=r,metallicFactor=me,**(dict(alphaMode='BLEND') if k=='int_sklo' else {}))),process=False)
     cel+=len(m.faces);sc.add_geometry(m,node_name=k0,geom_name=k0)
 print('trojúhelníků',cel,{k:sum(map(len,v)) for k,v in B.items()},'vynecháno',drop)
-extra={'jug115_interier':1,'vnitrek':[.10,-.02,-.535,8.42,14.3,9.75],'otevrit':[],'dvere':DVL,
+extra={'jug115_interier':1,'vnitrek':[.10,-.02,-.535,8.42,14.3,9.75],'dole':[8.3,8.92],'otevrit':[],'dvere':DVL,
  'pohledy':[['Schodiště',[1.45,2.65,-.15],[1.0,1.35,1.9]],['Garáž',[6.7,1.63,.6],[6.5,1.2,7]],['Sklep',[3.1,1.63,7.7],[.8,1.1,5.6]],['1. NP',[4.75,4.03,5.6],[7.7,3.2,7.0]],['2. NP',[4.75,7.13,3.6],[7.8,6.5,7.6]],
   ['Obývací pokoj',[3.4,10.23,4.6],[7.4,9.2,1.0]],['Ložnice',[2.9,10.23,8.7],[5.3,9.2,6.9]],['Pracovna',[5.2,13.03,1.2],[7.9,12.2,3.5]],['Pokoj v podkroví',[3.1,13.03,5.5],[1.0,12.0,7.8]]],
  'svetla':[[6.6,2.0,1.7],[6.6,2.0,5.2],[6.6,2.0,7.6],[1.9,2.0,6.6],[3.0,2.0,3.2],[1.3,2.0,3.2],[6.2,5.1,1.9],[6.4,5.1,5.8],[2.0,5.1,6.8],[3.1,5.1,2.6],[6.2,8.2,1.9],[6.4,8.2,5.8],[2.0,8.2,6.8],[3.1,8.2,2.6],[6.4,10.9,1.2],[5.6,10.9,4.2],[3.3,10.9,3.6],[1.2,10.9,6.6],[4.6,10.9,7.6],[7.4,10.9,7.8],[1.2,13.7,2.0],[3.4,13.7,1.7],[6.6,13.7,1.9],[4.0,13.7,3.7],[2.0,13.7,6.4],[6.9,13.7,6.4]]}

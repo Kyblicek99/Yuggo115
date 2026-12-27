@@ -128,15 +128,22 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `schody.py` počítá domovní schodiště: polotočité, mezi podlažími s podestou v rohu u okna a kosými stupni až od ní. Výšku stupně určuje rozdíl podlaží, šířka je na výstupní čáře stejná a u vnitřní hrany se plynule zužuje. Vedle toho kreslí dubové schodiště do podkroví.
 - `detaily.py` určuje materiál podle místnosti, do které plocha kouká (`steny`), rozdělí složené díly na dub, bronz, keramiku a látku (`deleni`) a doplní vybavení (`doplnky`): svítidla, obrazy, knihy, koberce, dveře a regály ve sklepě.
 - `textury.py` všechny textury počítá (parkety, obklady, travertin, linoleum, dlažba s dekorem dřeva). Žádná není výřez z fotografie ani vizualizace. Obraz všech textur: `python3 textury.py`.
-- `dvere.py` dělá z každých dveří samostatné křídlo se závěsem (uzly `dv0~materiál`, pevné části `dp0~materiál`) a popis zapíše do extras `dvere`. Křídla dveří ven jsou prosklená, garážová vrata jsou rozřezaná po 9 cm, aby se při vyjíždění ohnula pod strop.
+- `dvere.py` dělá z každých dveří samostatné křídlo se závěsem (uzly `dv0~materiál`, pevné části `dp0~materiál`) a popis zapíše do extras `dvere`. Dveře v seznamu `OPACNE` mají panty na druhé straně, než jak jsou nakreslené v modelu. Křídla dveří ven jsou prosklená, garážová vrata jsou rozřezaná po 9 cm, aby se při vyjíždění ohnula pod strop.
 - `svetlo.py` počítá světlo uvnitř: v mřížce po 20 cm vyšle paprsky do všech stran a sečte oblohu okny, svítidla a pět odrazů od stěn. Výsledek je `modely/svetlo.bin` (gzip, tři sady: den, lampy v místnostech bez oken, ostatní lampy; v buňce je osvětlenost a směr). Svítivost lamp je odhad podle druhu svítidla, okna se počítají bez záclon a se zavřenými dveřmi ven. Běží asi minutu a potřebuje `embreex`; pustit znovu po každé změně interiéru.
 - Z extras scény se bere `dvere`, `pohledy` a `vnitrek`.
 - Jestli je kamera uvnitř, určuje `INT.uvnitr` podle obvodových zdí. Balkony, stříšky a zahrada u domu jsou venku.
 - `dvere.js` dveře otevírá: `pred` najde dveře na dosah, na které se chodec dívá, `prepni` je otevře nebo zavře, `naraz` zastaví chůzi o zavřené křídlo. Nabídku a kliknutí má na starosti `dvTick` a `dvKlik` v `index.html`. Kliknutí u dveří má přednost před popisem místa.
 - V otvoru otevřených dveří ven se dům nekreslí (`uOtA`, `uOtB`, až 12 kvádrů) a do překážek se nepočítá. Při pohledu zvenku totéž platí pro vnitřní stěny místnosti za dveřmi (`PROSTOR`). Ze stejných kvádrů se zvenku kreslí i interiér, všude jinde se zahodí, aby jeho stěny neležely přes fasádu (`uMiA`, `uMiB`).
 - `intStav`: když jsou dveře ven zavřené a kamera je venku, vnitřek se nekreslí a nic nestojí.
-- Když je kamera uvnitř, venkovní model domu se v kvádru `vnitrek` nekreslí a nahradí ho stejné stěny z interiéru (materiály `dup_*`).
+- Když je kamera uvnitř, venkovní model domu se v kvádru `vnitrek` nekreslí a nahradí ho stejné stěny z interiéru (materiály `dup_*`). Pod 3. NP končí dům dřív, mez je v `dole` [výška, z]; za ní se kreslí zahrada.
 - Světlo místnosti vzniká v `interier.js` ze `svetlo.bin`. Jas převádí na obraz křivka zisk·E/(E+oko). Oko se přizpůsobí světlu kolem kamery (`okoTick`, `INT.kolem`): 50 + 1,35 × osvětlenost, tmavší místnost tak zůstane o něco tmavší. Větší násobek znamená tmavší interiér. Při pohledu zvenku je oko přizpůsobené dennímu světlu.
+
+## Kamera při chůzi
+- Obyčejná perspektiva se širokým výhledem zmenší střed a roztáhne okraje. `kamera.js` proto obraz při chůzi převede na Panini (válcovou) projekci: vodorovný výhled zůstane, svislice jsou svislé a střed je při 90° o 21 % větší, při 84° o 17 %.
+- Scéna se kreslí běžnou kamerou, převod je ve výstupním shaderu a nestojí další průchod. `vytvorKameru` se musí volat až po `vytvorPaprsky`, `vytvorNoc` a `vytvorFilm`, protože přepisuje jejich čtení obrazu (`vUv` na `pU`).
+- Bod na obrazovce se na paprsek převádí přes `zObrazu()`, nikdy přímo `ray.setFromCamera`.
+- `WK_CFG.mm` a `mmIn` určují šířku výhledu jako u objektivu (36 mm široký snímek). Uložené nastavení má `v:2`, starší objektivy se nepřevezmou.
+- Oči jsou 12 cm pod výškou postavy. Rychlost je `KROK` 1,5 m/s a `BEH` 4,2 m/s.
 
 ## Závlaha
 - `zdroje/scripts/zavlaha.py` píše `modely/zavlaha.json`, `dokumentace/ZAVLAHA.md` a `dokumentace/zavlaha-plan.pdf`. Samotné hadice a trubky bez nového hledání trysek: `python3 scripts/zavlaha.py hadice`.

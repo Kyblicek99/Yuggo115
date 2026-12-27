@@ -52,7 +52,7 @@ t = _near(9.35, -4.15); t.update(x=8.82, y=1.355, z=-4.8)                       
 items.append(dict(x=15.1, y=1.65, z=26.77, h=4.2, r=1.6, cb=0.3, druh="tis červený (podle tebe)", zdroj="hlášení", sp_fix="jehlican"))   # #84
 for (bx, by, bz) in ((0.72, 1.50, 16.05), (0.72, 1.59, 19.09)):                      # #92, #93: two birches by the north fence
     items.append(dict(x=bx, y=by, z=bz, h=7.0, r=2.0, cb=1.3, druh="bříza (podle tebe, u severního plotu)", zdroj="hlášení", sp_fix="briza"))
-items.append(dict(x=4.75, y=1.31, z=10.81, h=2.2, r=.6, cb=.35, druh="muchovník Lamarckův, vícekmenný (k výsadbě)", zdroj="hlášení", sp_fix="listnac", km=.02))      # #157
+items.append(dict(x=4.937, y=1.319, z=11.068, h=2.2, r=.6, cb=.35, druh="muchovník Lamarckův, vícekmenný (k výsadbě)", zdroj="hlášení", sp_fix="listnac", km=.02))      # #157, místo #181
 # trees the owner is going to buy: size when planted and the likely growth over the years (#153, #155-#157). Estimates for a town garden, no measurements;
 # the viewer scales the nearest of the three shapes (planted, 8 and 20 years) to the height and spread of the chosen year.
 ROKY = (0, 5, 10, 20)
@@ -61,7 +61,7 @@ RUST = [((7.58, 19.42), "bříza himálajská, vícekmenná", .034, (3.4, 5.0, 6
         ((.72, 19.09), "bříza bělokorá", .023, (4.8, 6.7, 8.7, 12.0), (.7, 1.35, 1.95, 2.8), (1.8, 2.0, 2.2, 2.5)),
         ((7.03, 28.8), "třešeň", .034, (3.0, 4.2, 5.4, 6.8), (.7, 1.5, 2.2, 3.1), (1.15, 1.3, 1.5, 1.7)),
         ((1.12, 35.25), "švestka", .028, (2.6, 3.6, 4.5, 5.4), (.6, 1.3, 1.9, 2.5), (1.0, 1.1, 1.3, 1.5)),
-        ((4.75, 10.81), "muchovník Lamarckův, vícekmenný", .02, (2.2, 3.1, 4.0, 5.0), (.6, .95, 1.2, 1.4), (.35, .5, .7, 1.0))]     # kept narrow by pruning: 1.9 m to the wall, 0.8 m to the balcony
+        ((4.937, 11.068), "muchovník Lamarckův, vícekmenný", .02, (2.2, 3.1, 4.0, 5.0), (.6, .95, 1.2, 1.4), (.35, .5, .7, 1.0))]     # kept narrow by pruning: 1.9 m to the wall, 0.8 m to the balcony
 for (x, z), druh, km, H, R, CB in RUST:
     t = _near(x, z); k = next(i for i, u in enumerate(items) if u is t); at = lambda A, y: round(float(np.interp(y, ROKY, A)), 2)
     t.update(h=H[0], r=R[0], cb=CB[0], km=km, druh=druh + " (k výsadbě)", rust=dict(r=ROKY, h=H, w=R, cb=CB, d=druh))
