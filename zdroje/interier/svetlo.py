@@ -1,0 +1,104 @@
+"""Světlo uvnitř domu. V mřížce po 20 cm spočítá osvětlenost ze všech směrů: denní světlo okny a světlo lamp, obojí i s odrazy od stěn (sledování paprsků).
+Výsledek modely/svetlo.bin: tři sady (den, lampy v místnostech bez oken, ostatní lampy), v každé buňce střední osvětlenost v luxech a směr, odkud přichází (kulové harmonické 1. řádu)."""
+import pickle, json, sys, numpy as np, gzip, time
+from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh
+from scipy.ndimage import distance_transform_edt
+from komp import komp
+K = .2; A0 = np.array([0., -.1, -.5]); N = np.array([44, 73, 53]); NR = 240; ODRAZY = 5
+t0 = time.time(); P = pickle.load(open('pec.pkl', 'rb')); T, al, sv = [], [], []
+VYN = ('int_svetlo', 'int_svetlo_s', 'int_sklo', 'int_sklo_r', 'int_stinidlo', 'int_zelen', 'int_kura', 'int_med', 'int_mosaz')
+for k, t, c in P['dily']:
+    if k in ('int_svetlo', 'int_svetlo_s', 'int_stinidlo'): sv.append((k, t))
+    if k in VYN or k.startswith('dup_int_okno') and False: continue
+    a = np.clip(np.asarray(c, float), .02, .85); a = np.clip(a, .25, .8) if k.endswith(('zrcadlo', 'mosaz', 'med', 'kov')) else a; T.append(t); al.append(np.repeat(a[None], len(t), 0))
+for t in P['zav']: T.append(t); al.append(np.full((len(t), 3), .05))
+T = np.concatenate(T).astype('f4'); al = np.concatenate(al).astype('f4'); Nn = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); Nn /= np.linalg.norm(Nn, axis=1)[:, None] + 1e-12
+sc = rs.EmbreeScene(); TriangleMesh(sc, T); print('trojúhelníků', len(T))
+def luc(o, d):
+    r = sc.run(o.astype('f4'), d.astype('f4'), query='INTERSECT', output=1); return r['primID'], r['tfar']
+def videt(a, b):
+    d = b - a; l = np.linalg.norm(d, axis=1); d = d / l[:, None]; p, t = luc(a, d); return (p < 0) | (t > l - .06)
+# ---- lampy: svítidla z modelu, kde žádné není, stropní světlo
+L = []
+def lampa(p, lm, R, sada): L.append((np.array(p, float), lm, R, sada))
+SC = []
+for k, t in sv:
+    for q in komp(t, 3):
+        b = q.reshape(-1, 3); a, c = b.min(0), b.max(0)
+        for i, (k2, a2, c2) in enumerate(SC):
+            if k2 == k and np.all(a - .12 < c2) and np.all(c + .12 > a2): SC[i] = (k, np.minimum(a, a2), np.maximum(c, c2)); break
+        else: SC.append((k, a, c))
+for k, a, c in SC:
+    e = c - a; m = (a + c) / 2; sada = 1 if k == 'int_svetlo_s' else 2
+    if e.max() > .5 and e[1] < .06 and max(e[0], e[2]) > 4 * sorted(e)[1] and sorted(e)[1] < .05:   # LED pásky
+        n = max(1, int(e.max() / .4)); ax = int(e.argmax()); s = -1 if m[0] > 7.9 else 1
+        for i in range(n): p = m.copy(); p[ax] = a[ax] + e[ax] * (i + .5) / n; p[0] += .10 * s if ax != 0 else 0; p[1] -= .03; lampa(p, 130 * e.max() / n * 1.6, .05, sada)
+    elif e[1] < .08 and e.max() > .4: lampa(m - [0, .10, 0], 2600 * e.max() / 1.2, .2, sada)            # LED panely
+    elif e[1] < .06: lampa(m - [0, .06, 0], 250, .05, sada)
+    else: lampa(m, 1800 if k == 'int_stinidlo' else 900 if e[1] < .3 else 2600, .06, sada)
+for p in P['body']:                                                                                # místnosti, které svítidla v modelu nemají
+    p = np.array(p, float)
+    if p[1] < 2.1 or min(np.linalg.norm((l[0] - p) * [1, .6, 1]) for l in L) < 1.6: continue
+    lampa(p + [0, .1, 0], 3200, .1, 2)
+for p in ([1.7, 4.6, 2.2], [1.7, 7.7, 2.2], [.7, 10.7, 3.4], [.7, 3.0, .3]): lampa(p, 1600, .1, 2)     # domovní schodiště a zádveří
+print('lamp', len(L), 'stále svítí', sum(l[3] == 1 for l in L))
+# ---- mřížka: buňky ve zdech poznají paprsky, které narazí na rub
+ix = np.stack(np.meshgrid(*[np.arange(n) for n in N], indexing='ij'), -1).reshape(-1, 3); C = A0 + (ix + .5) * K; r = np.random.default_rng(1)
+i = np.arange(NR) + .5; ph = np.arccos(1 - 2 * i / NR); th = np.pi * (1 + 5 ** .5) * i; S = np.stack([np.sin(ph) * np.cos(th), np.cos(ph), np.sin(ph) * np.sin(th)], 1)
+def nahodne(n):
+    q = r.normal(size=(n, 4)); q /= np.linalg.norm(q, axis=1)[:, None]; w, x, y, z = q.T; return np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)], 1).reshape(-1, 3, 3)
+nv = len(C); HIT = np.full((nv, NR), -1, 'i4'); CIL = np.zeros((nv, NR), 'i4'); DD = np.zeros((nv, NR, 3), 'f4'); rub = np.zeros(nv)
+idx = lambda p: np.ravel_multi_index(np.clip(((p - A0) / K).astype(int), 0, N - 1).T, N)
+for a in range(0, nv, 20000):
+    s = slice(a, min(nv, a + 20000)); m = s.stop - a; d = np.einsum('nij,kj->nki', nahodne(m), S).astype('f4'); o = np.repeat(C[s], NR, 0); p, t = luc(o, d.reshape(-1, 3)); h = p >= 0; dd = d.reshape(-1, 3)
+    bk = np.zeros(len(p), bool); bk[h] = (Nn[p[h]] * dd[h]).sum(1) > 0; blizko = h & (t < .35); rub[s] = (bk & blizko).reshape(m, NR).mean(1); q = o + dd * np.where(h, t, 0)[:, None]; n = np.where(h[:, None], np.where(bk[:, None], -1, 1) * Nn[np.maximum(p, 0)], 0); HIT[s] = p.reshape(m, NR); CIL[s] = idx(q + n * .14).reshape(m, NR); DD[s] = d
+    if a == 0: PLN = []
+    PLN.append(n.astype('f4').reshape(m, NR, 3))
+NH = np.concatenate(PLN); del PLN; ok = rub < .22; print('paprsky', round(time.time() - t0), 's, volných buněk', ok.mean().round(2))
+# ---- buňky ve zdech převezmou hodnotu nejbližší volné buňky
+near = distance_transform_edt(~ok.reshape(N), return_distances=False, return_indices=True).reshape(3, -1); NEAR = np.ravel_multi_index(near, N); CIL = NEAR[CIL]
+y = DD[..., 1]; nebe = np.where(y > .30, 1., np.where(y > 0, .30, .10)).astype('f4'); venku = HIT < 0; ALB = al[np.maximum(HIT, 0)]; W = 4 * np.pi / NR
+def oz(E, n, c):                                                        # osvětlenost plochy s normálou n z koeficientů v buňce c
+    e = E[c]; return np.maximum(e[..., 0, :] + (e[..., 1:, :] * n[..., None]).sum(-2), 0)
+VID = []                                                                  # sousední volné buňky, mezi kterými nestojí stěna
+for ax in range(3):
+    v = np.zeros(tuple(N), bool); g = np.arange(nv).reshape(N); a = np.delete(g, -1, ax).ravel(); b = np.delete(g, 0, ax).ravel(); k = ok[a] & ok[b]; a, b = a[k], b[k]; k = videt(C[a], C[b] + np.eye(3)[ax] * .06); VID.append((a[k], b[k]))
+def vyhlad(E, kol=2):
+    """zjemní zrno z náhodných paprsků, ale nikdy přes stěnu"""
+    for _ in range(kol):
+        s = E * 2; w = np.full(nv, 2., 'f4')
+        for a, b in VID: np.add.at(s, a, E[b]); np.add.at(s, b, E[a]); np.add.at(w, a, 1); np.add.at(w, b, 1)
+        E = s / w[:, None, None]
+    return E
+def dopln(E):
+    """buňky ve zdech: průměr volných sousedů, dál od nich nejbližší volná buňka"""
+    from scipy.ndimage import uniform_filter
+    G = np.where(ok[:, None, None], E, 0).reshape(*N, 4, 3); w = uniform_filter(ok.reshape(N).astype('f4'), 3, mode='constant'); s = uniform_filter(G, (3, 3, 3, 1, 1), mode='constant').reshape(nv, 4, 3); w = w.ravel()
+    F = np.where(w[:, None, None] > .03, s / np.maximum(w, 1e-3)[:, None, None], E[NEAR]); return np.where(ok[:, None, None], E, F).astype('f4')
+def spocti(sada):
+    Z = np.zeros((nv, 4, 3), 'f4')                                       # E(n) = Z0 + Zxyz . n
+    if sada == 0:
+        Ln = (venku * nebe)[..., None] * np.array([.93, .98, 1.06], 'f4') * (10000 * 1.25 / np.pi * .72); Z[:, 0] = Ln.sum(1) * W / 4; Z[:, 1:] = np.einsum('nkc,nkd->ndc', Ln, DD) * W / 2
+    else:
+        b = np.array([1.12, 1., .80]) if sada == 2 else np.array([1.04, 1., .92])
+        for p, lm, R, sd in L:
+            if sd != sada: continue
+            v = p - C; d2 = (v ** 2).sum(1); k = np.where(d2 < 100)[0]; k = k[videt(C[k], np.repeat(p[None], len(k), 0))]; E = lm / (4 * np.pi) / np.maximum(d2[k], max(R, .12) ** 2); u = v[k] / np.sqrt(d2[k])[:, None]
+            Z[k, 0] += (E / 4)[:, None] * b; Z[k, 1:] += (E / 2)[:, None, None] * u[:, :, None] * b
+    E = Z.copy()
+    for o in range(ODRAZY):
+        E = E[NEAR]; Lr = np.empty((nv, NR, 3), 'f4')
+        for a in range(0, nv, 40000): s = slice(a, a + 40000); Lr[s] = np.where(venku[s][..., None], 0, ALB[s] * oz(E, NH[s], CIL[s]) / np.pi)
+        E = Z + np.concatenate([Lr.sum(1)[:, None] * W / 4, np.einsum('nkc,nkd->ndc', Lr, DD) * W / 2], 1)
+    return dopln(vyhlad(E))
+from multiprocessing import get_context
+with get_context('fork').Pool(3) as pool: sady = pool.map(spocti, range(3))
+np.savez('svetlo.npz', *sady, ok=ok)
+MIST = {'garáž': (6.6, 1.2, 4), 'sklep pokoj': (2, 1.2, 6.5), 'sklep chodba': (2.8, 1.2, 3), 'WC sklep': (2.8, 1.2, 1), 'schody vstup': (1.2, 2.3, .4), 'podesta 1NP': (1.7, 3.5, 2.3), 'obyvák střed': (5.5, 9.8, 4), 'jídelna u okna': (6.5, 9.8, .8), 'koupelna': (1.2, 9.8, 7.5), 'WC': (1.5, 9.8, 5.2), 'chodba 4NP': (3, 12.6, 3.6), 'pokoj': (2, 12.6, 7), 'schodiště 4NP': (1, 12.6, 1), '1NP': (6, 3.6, 4), 'ložnice': (5, 9.8, 8)}
+for k, p in MIST.items(): c = NEAR[idx(np.array([p]))[0]]; print(f'{k:16}', *[f'{s[c, 0, 1]:7.0f}' for s in sady], 'lx')
+# ---- zápis: RGBA8 na sadu; R = odmocninově stlačená osvětlenost, GBA = směr; barva odrazů zvlášť v půlené mřížce není potřeba
+JAS = np.array([.2126, .7152, .0722]); MAX = 20000.; H = dict(n=[int(v) for v in N], k=K, a=[float(v) for v in A0], max=MAX, sad=3); D = []
+for E in sady:
+    e = (E * JAS).sum(-1); q = np.clip(e[:, 0] / MAX, 0, 1) ** (1 / 4); v = np.clip(e[:, 1:] / np.maximum(e[:, :1], 1e-3) / 2 * .5 + .5, 0, 1); D.append(np.concatenate([q[:, None], v], 1).reshape(*N, 4).transpose(2, 1, 0, 3))
+    c = E[:, 0] / np.maximum(e[:, :1], 1e-3); D.append(np.concatenate([np.clip(c / 2, 0, 1), np.ones((nv, 1))], 1).reshape(*N, 4).transpose(2, 1, 0, 3)) if 0 else None
+raw = b''.join((d * 255 + .5).astype('u1').tobytes() for d in D); h = json.dumps(H).encode(); h += b' ' * ((4 - len(h) % 4) % 4); out = gzip.compress(np.uint32(len(h)).tobytes() + h + raw, 9, mtime=0); open('svetlo.bin', 'wb').write(out); print('svetlo.bin', len(out), 'celkem', round(time.time() - t0), 's')

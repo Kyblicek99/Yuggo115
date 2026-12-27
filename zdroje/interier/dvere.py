@@ -1,0 +1,74 @@
+"""Dveře, které se otevírají: každé křídlo je samostatný díl se závěsem. Rozměry v mm v souřadnicích modelu, výstup v metrech scény.
+Popis: o = směr otevřeného křídla od závěsu, c = směr zavřeného křídla, p = závěs. V otevřené poloze je tloušťka křídla od závěsu ve směru c."""
+import numpy as np, trimesh, collections, json
+from komp import komp
+X, mX, Z, mZ = (1, 0), (-1, 0), (0, 1), (0, -1)
+# název, podlaha, střed nakresleného křídla (x, z), závěs, c, o, nakresleno otevřené
+MODEL = [('Dveře', 8600, (641, 3321), (1041, 3336), mX, Z, 0), ('Dveře', 8600, (1827, 5830), (2177, 5845), mZ, mX, 1), ('Dveře', 8600, (2192, 6545), (2177, 6895), mZ, mX, 0),
+         ('Dveře', 8600, (2531, 7534), (2516, 7184), X, Z, 1), ('Dveře', 11400, (6460, 4256), (6110, 4271), mZ, X, 1), ('Dveře', 11400, (5086, 5184), (5071, 4834), X, Z, 1),
+         ('Dveře', 11400, (2736, 5234), (2721, 4834), X, Z, 1), ('Dveře', 11400, (3616, 3123), (3316, 3108), X, mZ, 0), ('posuv', 8600, (6623, 9349), None, None, None, 0)]
+# prosklené dveře ven: podlaha, střed, závěs, c, o, otvor v domě (scéna, m)
+VEN = [('Vchodové dveře', 1050, (987, -264), (537, -229), X, Z, [.54, 1.06, -.75, 1.838, 3.152, -.2]), ('Dveře na zahradu', 0, (7163, 9189), (7613, 9154), mX, mZ, [6.20, .01, 8.60, 7.63, 1.95, 9.22]),
+       ('Balkonové dveře', 2400, (7080, 8839), (7510, 8804), mX, mZ, [6.652, 2.402, 8.40, 7.508, 4.752, 8.66]), ('Balkonové dveře', 5500, (7080, 8839), (7510, 8804), mX, mZ, [6.652, 5.502, 8.40, 7.508, 7.852, 8.66]),
+       ('Balkonové dveře', 11400, (6425, 732), (6025, 767), X, Z, [6.027, 11.402, .33, 6.823, 13.598, .56])]
+PEVNE = {(1050, 1637): 0, (0, 6463): 1}                               # pevné světlíky vedle křídla
+D = []; POUZITO = set()
+def stred(T): b = T.reshape(-1, 3); a, c = b.min(0), b.max(0); return a[1], (a[0] + c[0]) / 2, (a[2] + c[2]) / 2
+def uhel(c, o): return float(np.arctan2(c[1] * o[0] - c[0] * o[1], c[0] * o[0] + c[1] * o[1]))
+def pridej(n, p, c, o, t0, casti, ven=None, posun=None): D.append(dict(n=n, p=p, a=uhel(c, o) if c else 0, t0=t0, m=casti, ven=ven, posun=posun, pevne={})); return D[-1]
+def zavrene(d):
+    """box zavřeného křídla v mm"""
+    P = np.concatenate([t.reshape(-1, 3) for t in d['m'].values()]); lim = P
+    if d['p'] and d['t0']: a = -d['a']; x, z = P[:, 0] - d['p'][0], P[:, 2] - d['p'][1]; lim = np.stack([d['p'][0] + x * np.cos(a) + z * np.sin(a), P[:, 1], d['p'][1] - x * np.sin(a) + z * np.cos(a)], 1)
+    return lim.min(0), lim.max(0)
+def z_modelu(T, casti):
+    """díl DVE_: vybere jedno křídlo pro každý otvor, druhé nakreslené zahodí"""
+    y, x, z = stred(T)
+    for i, (n, y0, s, p, c, o, t0) in enumerate(MODEL):
+        if i not in POUZITO and abs(y - y0) < 30 and abs(x - s[0]) < 30 and abs(z - s[1]) < 30:
+            POUZITO.add(i); m = collections.defaultdict(list)
+            for k, t in casti: m[k].append(t)
+            pridej('Dveře', p, c, o, t0, {k: np.concatenate(v) for k, v in m.items()}, posun=[0, 0, -.56] if n == 'posuv' else None); return
+def ramove(a, c, s=85, d=95, h=90):
+    """prosklené křídlo: rám místo plné desky z modelu"""
+    B_ = [((a[0], a[1]), (a[0] + s, c[1])), ((c[0] - s, a[1]), (c[0], c[1])), ((a[0] + s, a[1]), (c[0] - s, a[1] + d)), ((a[0] + s, c[1] - h), (c[0] - s, c[1]))]
+    return np.concatenate([trimesh.creation.box(bounds=[[p[0], p[1], a[2]], [q[0], q[1], c[2]]]).triangles for p, q in B_])
+def ven(T):
+    """okno nebo dveře z modelu: když je to křídlo dveří ven, převezme ho a vrátí True"""
+    y, x, z = stred(T); b = T.reshape(-1, 3); a, c_ = b.min(0), b.max(0)
+    if any(abs(y - q[1]) < 40 and abs(z - q[2][1]) < 60 and a[0] > q[6][0] * 1000 - 40 and c_[0] < q[6][3] * 1000 + 40 for q in VEN): T = ramove(a, c_)
+    sk = lambda: trimesh.creation.box(bounds=[[a[0] + 85, a[1] + 95, (a[2] + c_[2]) / 2 - 3], [c_[0] - 85, c_[1] - 90, (a[2] + c_[2]) / 2 + 3]]).triangles
+    for (n, y0, s, p, c, o, box) in VEN:
+        if abs(y - y0) < 40 and abs(x - s[0]) < 40 and abs(z - s[1]) < 60:
+            d = pridej(n, p, c, o, 0, {'int_okno': T, 'int_sklo': sk()}, box); u = p[0] + c[0] * (c_[0] - a[0] - 48); L = []
+            for zz, sm in ((a[2], -1), (c_[2], 1)): L += [trimesh.creation.cylinder(radius=9, segment=[[u, y + 1030, zz], [u, y + 1030, zz + sm * 48]], sections=9).triangles, trimesh.creation.cylinder(radius=9, segment=[[u, y + 1030, zz + sm * 48], [u - c[0] * 125, y + 1030, zz + sm * 48]], sections=9).triangles]
+            d['m']['int_kov'] = np.concatenate(L); d['sy'] = y0; return True
+    for (y0, xs), i in PEVNE.items():
+        if abs(y - y0) < 40 and abs(x - xs) < 40 and abs(z - VEN[i][2][1]) < 60: PEV.append((y0, T, sk())); return True
+    return False
+PEV = []
+def vrata():
+    """sekční garážová vrata: rozřezaná po 9 cm, aby se při vyjíždění ohnula pod strop"""
+    x0, x1, z0, z1, H = 5405., 7975., -142., -112., 1890.; n = 21; Y = np.linspace(0, H, n + 1); T = []
+    for a, b in zip(Y[:-1], Y[1:]):
+        for z, s in ((z0, 1), (z1, -1)):
+            q = [[x0, a, z], [x0, b, z], [x1, b, z], [x1, a, z]]; q = q if s > 0 else q[::-1]; T += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
+    S = []
+    for y in (472, 945, 1417):
+        for z, s in ((z0 - 1.5, 1), (z1 + 1.5, -1)): q = [[x0, y - 5, z], [x0, y + 5, z], [x1, y + 5, z], [x1, y - 5, z]]; q = q if s > 0 else q[::-1]; S += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
+    K = trimesh.creation.box(bounds=[[6600, 330, z0 - 30], [6780, 345, z0]]).triangles
+    d = pridej('Garážová vrata', None, None, None, 0, {'int_vrata': np.array(T), 'int_cerna': np.array(S), 'int_kov': K}, [5.39, .005, -.50, 7.99, 1.895, .02]); d['typ'] = 'vrata'
+    bx = lambda p, q: trimesh.creation.box(bounds=[p, q]).triangles   # vodicí lišty a krycí profil pod překladem
+    d['pevne'] = {'int_vrata': np.concatenate([bx([5335, 0, -108], [5492, 1945, -2]), bx([7878, 0, -108], [8065, 1945, -2]), bx([5335, 1916, -108], [8065, 1948, -2])])}
+def hotovo():
+    """[(název uzlu, materiál, trojúhelníky mm)], popis pro prohlížeč a zavřená křídla pro výpočet světla"""
+    vrata()
+    for y0, T, s in PEV: d = next(d for d in D if d.get('sy') == y0 and d['ven']); d['pevne'] = {'int_okno': T, 'int_sklo': s}
+    U, L, zav = [], [], []
+    for i, d in enumerate(D):
+        a, b = zavrene(d); a[2] -= 300; b[2] -= 300
+        for k, t in d['m'].items(): U.append((f'dv{i}~{k}', k, t))
+        for k, t in d['pevne'].items(): U.append((f'dp{i}~{k}', k, t))
+        L.append(dict(n=d['n'], typ=d.get('typ') or ('posuv' if d['posun'] else 'kridlo'), p=[d['p'][0] / 1000, d['p'][1] / 1000 - .3] if d['p'] else None, a=round(d['a'], 4), t0=d['t0'], posun=d['posun'], b=[round(float(v) / 1000, 3) for v in (*a, *b)], ven=d['ven']))
+        if d['ven']: zav += [t for k, t in [*d['m'].items(), *d['pevne'].items()] if k != 'int_sklo']
+    print('dveře', len(D), 'z modelu', len(POUZITO), 'ven', sum(1 for d in D if d['ven'])); return U, L, zav

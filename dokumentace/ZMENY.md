@@ -2,6 +2,21 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.23 · 27. 12. 2026
+### Přidáno
+- Otevírání dveří: vchod, garážová vrata, dveře do zahrady, balkony i všechny dveře v bytech a ve sklepě. Při chůzi se u dveří ukáže nabídka a levé tlačítko (nebo E) je otevře či zavře. Zavřené dveře zastaví chůzi, vrata vyjedou pod strop.
+- Vlastní objektiv v domě: 19 mm, venku zůstává 24 mm. Přepne se sám při vstupu a jde změnit v nastavení chodce.
+- Prosklené křídlo a světlík u vchodu, dveří do zahrady a balkonů i při pohledu zevnitř.
+
+### Změněno
+- Světlo v interiéru je spočítané z oken a svítidel včetně odrazů od stěn, místo stejného jasu ve všech pokojích. Ve sklepě a v místnostech bez oken se svítí pořád, jinde se lampy rozsvítí večer.
+- Dveře ven a vrata jsou při chůzi nejdřív zavřené.
+- V nabídce se otevírají nebo zavírají všechny dveře najednou.
+
+### Opraveno
+- Domovní schodiště má v rohu u okna rovnou podestu a kosé stupně začínají až od ní (#174).
+- Na místě otevřených vrat zůstával slabý obrys zavřených.
+
 ## 1.0.22 · 27. 12. 2026
 ### Přidáno
 - Domovní schodiště podle skutečnosti: polotočité s kosými stupni, šedomodré linoleum, drážkované hrany, bílá stupňovitá bočnice a ocelové zábradlí. Dá se po něm vyjít od vchodu až do 3. NP. V nabídce interiéru je nový pohled Schodiště.

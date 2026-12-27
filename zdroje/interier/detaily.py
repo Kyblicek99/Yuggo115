@@ -1,5 +1,5 @@
 """Materiály interiéru podle místností a doplněné vybavení. Rozměry v mm, souřadnice modelu (scéna = model, z o 300 mm menší)."""
-import re, numpy as np, trimesh, collections
+import re, numpy as np, trimesh, collections, dvere as DV_
 from komp import komp
 N3, N4 = 8600., 11400.
 def nor(T): n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); return n / (np.linalg.norm(n, axis=1)[:, None] + 1e-9)
@@ -85,6 +85,9 @@ def deleni(n, full, T):
         if n.startswith('FRENCH'): return [('int_osb', T)]
     return None
 # ---------------------------------------------------------------- doplněné kusy
+def vzdy(x, y, z):
+    """místnosti bez oken: tam se svítí i ve dne"""
+    return y < 2150 or (y > 11400 and x < 6000 and 3200 < z < 4620) or (8600 < y < 11100 and x < 2320 and 5000 < z < 5960)
 OUT = collections.defaultdict(list); RNG = np.random.default_rng(11); BARVY = {}
 def add(m, T): OUT[m].append(np.asarray(T, float))
 def box(m, x0, x1, y0, y1, z0, z1): add(m, trimesh.creation.box(bounds=[[x0, y0, z0], [x1, y1, z1]]).triangles)
@@ -165,9 +168,10 @@ def dvere(osa, w0, w1, u0, u1, y0, v, mat, ramm, strana, smer, kov='int_kov', uh
     """zárubeň v otvoru a otevřené křídlo; osa kolmá na zeď, w0–w1 tloušťka zdi, u0–u1 otvor, strana = hrana se závěsy (0/1), smer = kam se otevírá"""
     kv = lambda m, a0, a1, b0, b1, c0, c1: box(m, *((a0, a1) if osa == 0 else (c0, c1)), b0, b1, *((c0, c1) if osa == 0 else (a0, a1)))
     for a, b in ((u0 - 45, u0 + 28), (u1 - 28, u1 + 45)): kv(ramm, w0 - 8, w1 + 8, y0, y0 + v + 45, a, b)
-    kv(ramm, w0 - 8, w1 + 8, y0 + v - 28, y0 + v + 45, u0 - 45, u1 + 45); s = u1 - u0 - 62; h = w1 + 8 if smer > 0 else w0 - 8; u = u1 - 30 if strana else u0 + 30; e = 1 if strana else -1; A = sorted((h, h + smer * s)); C = sorted((u, u + e * 42)); kv(mat, *A, y0 + 6, y0 + v - 30, *C)
-    k = h + smer * (s - 60)
+    kv(ramm, w0 - 8, w1 + 8, y0 + v - 28, y0 + v + 45, u0 - 45, u1 + 45); s = u1 - u0 - 62; h = w1 + 8 if smer > 0 else w0 - 8; u = u1 - 30 if strana else u0 + 30; e = 1 if strana else -1; A = sorted((h, h + smer * s)); C = sorted((u, u - e * 42)); kv(mat, *A, y0 + 6, y0 + v - 30, *C)
+    k = h + smer * (s - 60); zp = len(OUT[kov])
     for d in (C[0] - 50, C[1] + 50): q = lambda a, uu: np.array([a, y0 + 1030, uu] if osa == 0 else [uu, y0 + 1030, a]); m_ = sum(C) / 2; tyc(kov, q(k, m_), q(k, d), 9); tyc(kov, q(k, d), q(k - smer * 125, d), 9)
+    kl = np.concatenate(OUT[kov][zp:]); del OUT[kov][zp:]; kr = OUT[mat].pop(); v2 = lambda a, b: (a, b) if osa == 0 else (b, a); DV_.pridej('Dveře', v2(h, u), v2(0, -1 if strana else 1), v2(smer, 0), 1, {mat: kr, kov: kl})
 def pohovka(m, x0, x1, z0, z1, y):
     """pohovka zády k x0"""
     d = 190; polstar(m, x0 + d / 2, y + 430, (z0 + z1) / 2, d, 760, z1 - z0, e=.3); box('int_drevo', x0 + 60, x1 - 60, y, y + 90, z0 + 60, z1 - 60); polstar(m, (x0 + x1) / 2, y + 200, (z0 + z1) / 2, x1 - x0, 250, z1 - z0, e=.25)

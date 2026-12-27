@@ -34,6 +34,7 @@ a otevři http://localhost:8000.
 | `modely/zahony.json` | rozmístění rostlin v trvalkových záhonech |
 | `modely/truhliky.json` | rostliny v okenních truhlících a slunce na nich |
 | `modely/interier.glb` | interiér a sklep |
+| `modely/svetlo.bin` | spočítané světlo uvnitř domu |
 | `modely/listi.webp`, `modely/kura.webp` | listí a kůra stromů podle druhů |
 | `modely/clovek.glb`, `kluk.glb`, `holka.glb` | muž 175 cm, chlapec a holčička s animacemi (z dat MakeHuman, licence CC0; pohyb mocap.cs.cmu.edu) |
 | `modely/chuze.json`, `modely/trava_ulice.bin` | kudy postavy chodí; plochy 3D trávy v ulici |
@@ -41,7 +42,8 @@ a otevři http://localhost:8000.
 | `menu.js` | podmenu ikon, okna a stránkování |
 | `zavlaha.js` | zobrazení návrhu závlahy |
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
-| `interier.js` | interiér: otevřené dveře, světlo uvnitř, pohledy |
+| `interier.js` | interiér: světlo uvnitř, pohledy |
+| `dvere.js` | otevírání dveří a vrat |
 | `travnik.js` | 3D trávník |
 | `postavy.js` | postavy v zahradě: chůze, hra, vyhýbání a stíny |
 | `vitr.js` | vítr pro květiny, trávu a listí |
@@ -78,7 +80,8 @@ Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím 
 
 ## Uvnitř domu
 Interiér a sklep se načtou samy chvíli po hlavním modelu. Ikona dveří v nabídce přenese do jednotlivých místností a na schodiště, po schodech se dá projít celým domem.
-Při chůzi jsou vrata a dveře otevřené: jde projít z ulice garáží na zahradu nebo po schodech celým domem. V nabídce je jde otevřít i při pohledu zvenku.
+Dveře, vchod i garážová vrata se při chůzi otevírají: přijdi blíž a klikni levým tlačítkem (na telefonu klepni, na klávesnici E). Všechny najednou jde otevřít nebo zavřít v nabídce, i při pohledu zvenku.
+Světlo v místnostech je spočítané z oken a svítidel. Ve sklepě a v místnostech bez oken se svítí pořád, jinde večer.
 
 ## Trávník a závlaha
 Kliknutím na trávník se ukáže jeho plocha, druh směsi, kolik má slunce a návrh závlahy. Celý návrh zapne ikona kapky v nabídce zahrady: postřikovače s výsečemi, kapkové hadice jako souvislé tahy se směrem, potrubí a množství vody barvou. Čísla a délky jsou v [ZAVLAHA.md](dokumentace/ZAVLAHA.md), plán k vytištění v [PDF](dokumentace/zavlaha-plan.pdf).
@@ -95,8 +98,8 @@ Ikona panelu v nabídce Pohledy ukáže návrh ve třech variantách: počet pan
 ## Chůze
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.
 Panáčka jde i přetáhnout na konkrétní místo. Při ukončení kamera zase vyjede nahoru. Z ikony se vysunou další: připravené pohledy,
-výška a objektiv, myš jako ve hře a křížek pro konec. Dalším klikem na panáčka nabídku schováš.
-Klávesy: W A S D, Shift běh, mezerník skok, B hlášení chyby, Esc konec.
+výška a objektiv zvlášť pro venek a dům, myš jako ve hře a křížek pro konec. Dalším klikem na panáčka nabídku schováš.
+Klávesy: W A S D, Shift běh, mezerník skok, E dveře, B hlášení chyby, Esc konec.
 
 ## Hlášení chyb
 Okno s broučkem (i při chůzi) má tři karty: **Kreslení** (12 barev, 3 tloušťky), **Napsat** a **Testování**

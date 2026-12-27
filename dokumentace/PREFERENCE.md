@@ -32,7 +32,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Úvodní obrázek musí působit jako kresba, ne jako filtr přes render.
 
 ## Chůze
-- Výchozí výška postavy 175 cm, objektiv 24 mm.
+- Výchozí výška postavy 175 cm, objektiv venku 24 mm. V domě má vlastní kratší objektiv (19 mm), aby pokoje nepůsobily malé; přepne se sám.
+- Všechny dveře, vchod i garážová vrata se otevírají levým tlačítkem. Nabídka se ukáže, když chodec přijde blíž.
 - Při chůzi jde skákat.
 - Klik na panáčka postaví chodce kolmo pod kameru, ne tam, kam se kamera dívá.
 - Přechod do chůze a zpět je plynulý pohyb kamery dolů a nahoru.
@@ -68,7 +69,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Truhlíky na věži: rostliny podle spočítaného slunce, modelované podrobně jako trvalky.
 - Růst stromů jde přehrát po letech. Stromy k výsadbě: tři břízy, třešeň, švestka a muchovník Lamarckův. Dvě břízy u severního plotu se koupí vyšší, s tenkým kmenem a malou korunou.
 - Fotografie a vizualizace interiéru se nikam veřejně nedávají, do modelu jdou jen vlastní textury a tvary podle nich.
-- Interiér 3. a 4. NP má odpovídat vizualizacím majitele, domovní schodiště a sklep fotkám skutečného stavu. Schodiště je polotočité.
+- Interiér 3. a 4. NP má odpovídat vizualizacím majitele, domovní schodiště a sklep fotkám skutečného stavu. Schodiště je polotočité, u okna má podestu a kosé stupně začínají až od ní.
+- Interiér nesmí být přesvětlený. Světlo má vycházet z oken a svítidel, ne být všude stejné.
 - Závlaha vychází ze změřeného tlaku a průtoku a z postřikovačů, které majitel vybral. Trávník nesmí mít suchá místa. Kapková hadice je kreslená jako jeden tah, podle kterého ji jde položit.
 - Grafika má být co nejvíc filmová: normálové mapy a mapy drsnosti, zastínění v koutech, měkké stíny, odrazy, prosvítání listů, paprsky a barevné ladění jako ve filmu. Každý efekt jde vypnout ve Vrstvách.
 - Zahrada a dům mají být vidět i večer: světla v oknech, na terase a podél cesty, oheň v ohništi, světlušky.

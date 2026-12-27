@@ -55,7 +55,7 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | `jug115_klic` | klíč pro odesílání hlášení na GitHub |
 | `jug115_rostliny` | doplnění rostlin, která čekají na zapracování |
 | `jug115_posuny` | přesuny květin, stromů a předmětů, které čekají na zapracování |
-| `jug115_chodec` | výška a objektiv chodce |
+| `jug115_chodec` | výška chodce, objektiv venku (`mm`) a v domě (`mmIn`) |
 | `jug115_tuzka` | poslední barva a tloušťka tužky |
 
 Hlášení a doplnění rostlin se odesílají do Issues, ostatní zůstává jen v daném prohlížeči.
@@ -123,17 +123,20 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Při pomalém vykreslování se nejdřív vypnou odrazy (`QL.i`).
 
 ## Interiér
-- `modely/interier.glb` (5,1 MB) se načte po hlavním modelu (`intNacti`). Od verze 1.0.18 je veřejný, dřív to byl soukromý soubor v prohlížeči.
+- `modely/interier.glb` (5,1 MB) a `modely/svetlo.bin` (1,7 MB) se načte po hlavním modelu (`intNacti`). Od verze 1.0.18 je veřejný, dřív to byl soukromý soubor v prohlížeči.
 - Skripty jsou v `zdroje/interier/`: `vyber.py` vybere díly, `stav.py` je zjednoduší a přiřadí materiály, `z.mjs` zmenší. Potřebují původní model domu, který v repozitáři není (velikost a projektová data).
-- `schody.py` počítá domovní schodiště: polotočité, s kosými stupni u podest a u okna. Výšku stupně určuje rozdíl podlaží, šířka je na výstupní čáře stejná a u vnitřní hrany se plynule zužuje. Vedle toho kreslí dubové schodiště do podkroví.
+- `schody.py` počítá domovní schodiště: polotočité, mezi podlažími s podestou v rohu u okna a kosými stupni až od ní. Výšku stupně určuje rozdíl podlaží, šířka je na výstupní čáře stejná a u vnitřní hrany se plynule zužuje. Vedle toho kreslí dubové schodiště do podkroví.
 - `detaily.py` určuje materiál podle místnosti, do které plocha kouká (`steny`), rozdělí složené díly na dub, bronz, keramiku a látku (`deleni`) a doplní vybavení (`doplnky`): svítidla, obrazy, knihy, koberce, dveře a regály ve sklepě.
 - `textury.py` všechny textury počítá (parkety, obklady, travertin, linoleum, dlažba s dekorem dřeva). Žádná není výřez z fotografie ani vizualizace. Obraz všech textur: `python3 textury.py`.
-- Z extras scény se bere `otevrit` (kvádry vrat a dveří), `pohledy`, `svetla` a `vnitrek`.
+- `dvere.py` dělá z každých dveří samostatné křídlo se závěsem (uzly `dv0~materiál`, pevné části `dp0~materiál`) a popis zapíše do extras `dvere`. Křídla dveří ven jsou prosklená, garážová vrata jsou rozřezaná po 9 cm, aby se při vyjíždění ohnula pod strop.
+- `svetlo.py` počítá světlo uvnitř: v mřížce po 20 cm vyšle paprsky do všech stran a sečte oblohu okny, svítidla a pět odrazů od stěn. Výsledek je `modely/svetlo.bin` (gzip, tři sady: den, lampy v místnostech bez oken, ostatní lampy; v buňce je osvětlenost a směr). Svítivost lamp je odhad podle druhu svítidla, okna se počítají bez záclon a se zavřenými dveřmi ven. Běží asi minutu a potřebuje `embreex`; pustit znovu po každé změně interiéru.
+- Z extras scény se bere `dvere`, `pohledy` a `vnitrek`.
 - Jestli je kamera uvnitř, určuje `INT.uvnitr` podle obvodových zdí. Balkony, stříšky a zahrada u domu jsou venku.
-- Kvádry `otevrit` se v materiálech domu nekreslí a nepočítají se do překážek při chůzi (`uOtA`, `uOtB`).
-- `intStav` rozhoduje, jestli jsou dveře otevřené (při chůzi, nebo podle nabídky). Když jsou zavřené a kamera je venku, vnitřek se nekreslí a nic nestojí.
+- `dvere.js` dveře otevírá: `pred` najde dveře na dosah, na které se chodec dívá, `prepni` je otevře nebo zavře, `naraz` zastaví chůzi o zavřené křídlo. Nabídku a kliknutí má na starosti `dvTick` a `dvKlik` v `index.html`. Kliknutí u dveří má přednost před popisem místa.
+- V otvoru otevřených dveří ven se dům nekreslí (`uOtA`, `uOtB`, až 12 kvádrů) a do překážek se nepočítá. Při pohledu zvenku totéž platí pro vnitřní stěny místnosti za dveřmi (`PROSTOR`).
+- `intStav`: když jsou dveře ven zavřené a kamera je venku, vnitřek se nekreslí a nic nestojí.
 - Když je kamera uvnitř, venkovní model domu se v kvádru `vnitrek` nekreslí a nahradí ho stejné stěny z interiéru (materiály `dup_*`).
-- Uvnitř nesvítí obloha, ale rovnoměrné světlo pokoje (`INT.pokoj`), v noci lampy ze `svetla`.
+- Světlo místnosti vzniká v `interier.js` ze `svetlo.bin`. Jas převádí na obraz křivka 1,35·E/(E+190), kde 190 lx je přizpůsobení oka (`OKO`). Menší číslo znamená světlejší interiér.
 
 ## Závlaha
 - `zdroje/scripts/zavlaha.py` píše `modely/zavlaha.json`, `dokumentace/ZAVLAHA.md` a `dokumentace/zavlaha-plan.pdf`. Samotné hadice a trubky bez nového hledání trysek: `python3 scripts/zavlaha.py hadice`.
@@ -173,7 +176,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Všechno řídí `fxTick()` v `index.html`. Přepínače jsou ve Vrstvách (`vitr`, `paprsky`, `castice`), u nich `fx:1` znamená, že se kvůli nim nepřekládají materiály.
 
 ### Večer a noc
-- `noc.js`, `vytvorNoc`: lampy nejsou světla three.js. V posledním průchodu se z hloubky spočítá místo a sklon povrchu, z jeho barvy v nočním šeru (`AMB`, měsíc) jeho odstín a přičte se světlo nejbližších lamp: 26 na počítači, 12 na telefonu. Ve dne se nic nepočítá a materiály se nepřekládají.
+- `noc.js`, `vytvorNoc`: venkovní lampy nejsou světla three.js. V posledním průchodu se z hloubky spočítá místo a sklon povrchu, z jeho barvy v nočním šeru (`AMB`, měsíc) jeho odstín a přičte se světlo nejbližších lamp: 26 na počítači, 12 na telefonu. Ve dne se nic nepočítá a materiály se nepřekládají.
 - Čas: posuvník do 23:45. Ikony Ráno, Západ, Večer a Noc hledají čas podle výšky slunce, takže platí pro každé datum. `skyTexture` tmavne plynule od 6° nad obzorem do 14° pod ním, po setmění svítí měsíc ve správné poloze a fázi (`mesicPos`, přesnost asi 1°).
 - Okna: `priprav` dá každé tabuli střed a náhodné číslo (atribut `aO`), podle kterého svítí nebo je tma a jaká je místnost. Místnost za sklem je vymyšlená a počítá se v shaderu, skutečný interiér v repozitáři není. Podíl rozsvícených oken klesá s hodinou (`uPodil`).
 - Okna okolních domů (`detail_okna_sklo`): jeden obdélník na okno, barva vrcholu nese polohu v okně, náhodné číslo a barvu rámu. `priprav` ji převede na `aO`, rám i rozsvícenou místnost kreslí shader. Do dálky jde stejná síť `budovy_lo_okna`.

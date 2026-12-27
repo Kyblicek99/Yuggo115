@@ -26,7 +26,7 @@ M={'int_omitka':([.90,.885,.855],.95,0),'int_strop':([.93,.93,.92],.95,0),'int_s
  'int_obklad_s':(None,.35,0),'int_zelene':(None,.12,0),'int_kremove':(None,.14,0),'int_travertin':(None,.5,0),'int_sokl':([.84,.83,.80],.5,0),'int_ocel':([.125,.098,.082],.42,.75),'int_bronz':([.12,.10,.085],.4,.7),'int_mosaz':([0.612,0.388,0.133],.28,1),
  'int_svetlo':([.98,.93,.84],.4,0),'int_zrcadlo':([.82,.85,.87],.04,1),'int_zelen':([0.148,0.190,0.082],.8,0),'int_keramika':([.62,.58,.53],.7,0),
  'int_zaves':([0.699,0.629,0.516],.95,0),'int_koberec':(None,1,0),'int_textil_s':([0.793,0.745,0.646],.95,0),'int_textil_b':([.80,.78,.74],.95,0),'int_textil_t':([0.516,0.442,0.337],.9,0),
- 'int_okno':([.05,.05,.055],.45,0),'int_cerna':([.035,.035,.04],.5,.1),'int_bila':([.88,.88,.87],.35,0),'int_kov':([.55,.56,.58],.35,.8),'int_drevo':(None,.5,0),'int_kasmir':([0.736,0.681,0.579],.45,0),
+ 'int_okno':([.024,.024,.027],.45,.2),'int_vrata':([.024,.024,.024],.55,.1),'int_svetlo_s':([.98,.93,.84],.4,0),'int_cerna':([.035,.035,.04],.5,.1),'int_bila':([.88,.88,.87],.35,0),'int_kov':([.55,.56,.58],.35,.8),'int_drevo':(None,.5,0),'int_kasmir':([0.736,0.681,0.579],.45,0),
  'int_box':([.55,.60,.64],.6,0),'int_obraz':(None,.8,0),'int_terazo':(None,.3,0),'int_osb':(None,.8,0),'int_dub_s':(None,.5,0),'int_stena_b':([0.612,0.555,0.456],.8,0),'int_stena_s':([0.508,0.500,0.442],.8,0),'int_med':([0.485,0.247,0.112],.3,1),'int_keramika_b':([.92,.91,.89],.12,0),'int_kuchyn':([0.664,0.604,0.508],.4,0),'int_antracit':([.11,.115,.12],.35,.4),
  'int_sklo':([.80,.88,.87],.05,0),'int_sklo_r':([.93,.89,.80],.2,0),'int_stinidlo':([.93,.83,.68],.9,0),'int_oliva':([.155,.150,.080],.95,0),'int_ruzova':([0.612,0.388,0.337],.95,0),'int_hneda':([0.218,0.061,0.015],.4,0),'int_zluta':([0.718,0.428,0.013],.5,0),'int_papir':([.93,.92,.89],.9,0),'int_kura':([.30,.24,.17],.9,0),
  'int_kniha0':([0.774,0.718,0.595],.8,0),'int_kniha1':([0.148,0.156,0.087],.8,0),'int_kniha2':([0.428,0.258,0.133],.8,0),'int_kniha3':([0.061,0.056,0.052],.8,0),'int_kniha4':([0.579,0.500,0.375],.8,0),'int_kniha5':([0.237,0.112,0.066],.8,0),'int_stroj':([.16,.30,.36],.5,.4),'int_jine':([.66,.64,.61],.7,0)}
@@ -38,17 +38,18 @@ def sm(T):
     m[up]='int_podlaha';m[up&(y<2100)]='int_dlazba'
     m[up&(np.abs(y-8600)<40)&(x<2170)&(z>5000)]='int_dlazba';m[up&(np.abs(y-11400)<40)&(x>2400)&(x<4520)&(z>900)&(z<3100)]='int_dlazba'
     m[(x<2240)&(z<3300)&(y>8602)&(y<11402)&(up|(np.abs(n[:,2])>.9)&(np.ptp(T[:,:,1],axis=1)<170)&(z>900))]='int_dub';return m
-import detaily as D_
+import detaily as D_, dvere as DV_
 CASTI={}
 nez=collections.Counter()
 for path,T in P:
     n=norm(str(path[-1]));full=norm(' '.join(map(str,path[1:])))
     if 'SKLEP_SKLEP' in n: T=T[~((T[:,:,2].min(1)>430)&(T[:,:,2].max(1)<515)&(T[:,:,0].min(1)>5400)&(T[:,:,0].max(1)<7950))]
     if re.match(r'(DUP )?D.*3NP$',n): continue   # pomocná deska přes celé patro, zakrývá i schodiště
-    if n.startswith('DV') and abs(T[:,:,1].min()-8600)<20 and T[:,:,0].min()<300 and T[:,:,0].max()<1100: print('otevřené dveře',n);continue
     ext=np.ptp(T.reshape(-1,3),axis=0)
     if ext.max()<60 or 'PROSTOR DVE' in n: drop+=len(T);continue
     if re.match('OKEN|PARAPET_',n) and 'PARAPET' not in n: continue
+    if ''.join(c for c in n if c.isprintable()).startswith('DVE_'): DV_.z_modelu(T,D_.deleni(n,full,T));continue
+    if n.startswith('OKNO') and DV_.ven(T): continue
     if n.startswith('OKNO'):
         g=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False);g.merge_vertices(digits_vertex=1);keep=np.ones(len(g.faces),bool)
         for f in g.facets:
@@ -98,29 +99,37 @@ for k,L in D_.OUT.items(): B[k]+=L
 for t,u in D_.OBR: UV['int_obraz'].append((t,u))
 B['int_dlazba'].append(D_.sokl_sklep(np.concatenate(B['int_sklep_z'])))
 OT=[[.54,1.08,-.75,1.84,3.12,-.2],[5.40,.03,-.70,7.98,1.90,.12],[6.20,.03,8.60,7.63,1.95,9.22]]
-sc=trimesh.Scene();cel=0
+UZ,DVL,ZAV=DV_.hotovo()
+sc=trimesh.Scene();cel=0;PEC=[]
+S_=B.pop('int_svetlo')   # svítidla v místnostech bez oken a ve sklepě svítí pořád
+for t in S_:
+    for q in D_.komp(t):
+        x,y,z=q.reshape(-1,3).mean(0);B['int_svetlo_s' if D_.vzdy(x,y,z) else 'int_svetlo'].append(q)
+for u,k,t in UZ: B[u]=[t]
 for k in UV: B.setdefault(k,[])
 for k,L in B.items():
     T=np.concatenate(L+[np.zeros((0,3,3))])/1000.;a=area(T);T=T[a>1e-7];T[:,:,2]-=.30
-    for b in OT: c=T.mean(1);T=T[~((c>np.array(b[:3])).all(1)&(c<np.array(b[3:])).all(1))]
-    k0=k;k=k.replace('dup_','');c,r,me=M[k];T0=len(T);uv=None
+    for b in ([] if '~' in k else OT): c=T.mean(1);T=T[~((c>np.array(b[:3])).all(1)&(c<np.array(b[3:])).all(1))]
+    if not len(T) and not UV.get(k): continue
+    k0=k;k=k.replace('dup_','').split('~')[-1];c,r,me=M[k];kn=k if '~' in k0 else k0;T0=len(T);uv=None
     ROVNE=k in textury.VSE or k in('int_omitka','int_strop','int_sklep_z','int_sokl')
     if k in textury.VSE:
         E=[(t/1000.-[0,0,.3],u) for t,u in UV.get(k0,[])];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);ax=np.abs(n).argmax(1);me_=textury.MERITKO[textury.VSE[k][1]]
         uv=np.where((ax==1)[:,None,None],T[:,:,[0,2]],np.where((ax==0)[:,None,None],T[:,:,[2,1]],T[:,:,[0,1]]))/me_
         if E: T=np.concatenate([T]+[t for t,_ in E]);uv=np.concatenate([uv]+[u for _,u in E])
         uv=uv-np.floor(uv.mean(1,keepdims=True)*0);uv[...,1]=1-uv[...,1]
+    if '~' not in k0: PEC.append((k0,T.astype('f4'),textury.prumer(k) if k in textury.VSE else np.array(c)))
     if ROVNE: m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False)
     else:
         m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False);m.merge_vertices(digits_vertex=5);m.update_faces(m.nondegenerate_faces());m=trimesh.graph.smooth_shade(m,angle=np.radians(32))
     n=np.asarray(m.vertex_normals)
-    if uv is not None: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(uv=uv.reshape(-1,2),material=PBRMaterial(name=k0,baseColorTexture=textury.tex(k),roughnessFactor=r,metallicFactor=0)),process=False)
-    else: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(material=PBRMaterial(name=k0,baseColorFactor=[int(255*v) for v in c]+[45 if k=='int_sklo' else 255],roughnessFactor=r,metallicFactor=me,**(dict(alphaMode='BLEND') if k=='int_sklo' else {}))),process=False)
+    if uv is not None: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(uv=uv.reshape(-1,2),material=PBRMaterial(name=kn,baseColorTexture=textury.tex(k),roughnessFactor=r,metallicFactor=0)),process=False)
+    else: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(material=PBRMaterial(name=kn,baseColorFactor=[int(255*v) for v in c]+[45 if k=='int_sklo' else 255],roughnessFactor=r,metallicFactor=me,**(dict(alphaMode='BLEND') if k=='int_sklo' else {}))),process=False)
     cel+=len(m.faces);sc.add_geometry(m,node_name=k0,geom_name=k0)
 print('trojúhelníků',cel,{k:sum(map(len,v)) for k,v in B.items()},'vynecháno',drop)
-extra={'jug115_interier':1,'vnitrek':[.10,-.02,-.535,8.42,14.3,9.75],'otevrit':OT,
+extra={'jug115_interier':1,'vnitrek':[.10,-.02,-.535,8.42,14.3,9.75],'otevrit':[],'dvere':DVL,
  'pohledy':[['Schodiště',[1.45,2.65,-.15],[1.0,1.35,1.9]],['Garáž',[6.7,1.63,.6],[6.5,1.2,7]],['Sklep',[3.1,1.63,7.7],[.8,1.1,5.6]],['1. NP',[4.75,4.03,5.6],[7.7,3.2,7.0]],['2. NP',[4.75,7.13,3.6],[7.8,6.5,7.6]],
   ['Obývací pokoj',[3.4,10.23,4.6],[7.4,9.2,1.0]],['Ložnice',[2.9,10.23,8.7],[5.3,9.2,6.9]],['Pracovna',[5.2,13.03,1.2],[7.9,12.2,3.5]],['Pokoj v podkroví',[3.1,13.03,5.5],[1.0,12.0,7.8]]],
  'svetla':[[6.6,2.0,1.7],[6.6,2.0,5.2],[6.6,2.0,7.6],[1.9,2.0,6.6],[3.0,2.0,3.2],[1.3,2.0,3.2],[6.2,5.1,1.9],[6.4,5.1,5.8],[2.0,5.1,6.8],[3.1,5.1,2.6],[6.2,8.2,1.9],[6.4,8.2,5.8],[2.0,8.2,6.8],[3.1,8.2,2.6],[6.4,10.9,1.2],[5.6,10.9,4.2],[3.3,10.9,3.6],[1.2,10.9,6.6],[4.6,10.9,7.6],[7.4,10.9,7.8],[1.2,13.7,2.0],[3.4,13.7,1.7],[6.6,13.7,1.9],[4.0,13.7,3.7],[2.0,13.7,6.4],[6.9,13.7,6.4]]}
 sc.metadata.update(extra);sc.export('i0.glb',extras=None) if 0 else open('i0.glb','wb').write(trimesh.exchange.gltf.export_glb(sc,include_normals=True))
-json.dump(extra,open('extra.json','w'),ensure_ascii=False)
+pickle.dump(dict(dily=PEC,zav=[(t/1000.-[0,0,.3]).astype('f4') for t in ZAV],body=extra['svetla']),open('pec.pkl','wb'));json.dump(extra,open('extra.json','w'),ensure_ascii=False)

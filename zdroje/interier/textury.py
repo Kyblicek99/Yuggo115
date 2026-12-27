@@ -84,6 +84,7 @@ def tex(k, _c={}):
     f, m = VSE[k]
     if m not in _c: _c[m] = f()
     return _c[m]
+def prumer(k): a = np.asarray(tex(k).convert('RGB')).reshape(-1, 3) / 255.; return (a ** 2.2).mean(0)
 if __name__ == '__main__':
     W = Image.new('RGB', (5 * 400, 3 * 400)); done = []
     for k, (f, m) in VSE.items():

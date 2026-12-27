@@ -7,8 +7,7 @@ Vnitřek domu i sklep jsou součástí webu. Zbývá:
 
 | Co | Poznámka | Náročnost |
 |---|---|---|
-| Skutečné materiály a barvy | teď jsou odhadnuté podle názvů dílů, pomůžou fotky nebo vizualizace | střední |
-| Otevírání jednotlivých dveří | teď jdou otevřít jen dveře ven a vrata, najednou | malá |
+| Vypínače | rozsvítit a zhasnout lampy v jednotlivých místnostech | střední |
 | Řez po patrech | pohled shora do jednoho patra jako v půdorysu | střední |
 
 ## Další v pořadí
