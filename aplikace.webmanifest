@@ -1,0 +1,29 @@
+{
+ "name": "Jugoslávská 115",
+ "short_name": "Jugoslávská 115",
+ "description": "3D model domu s nástavbou, zahradou a okolím",
+ "lang": "cs",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f3ede2",
+ "theme_color": "#f3ede2",
+ "icons": [
+  {
+   "src": "ikony/192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "ikony/512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "ikony/512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

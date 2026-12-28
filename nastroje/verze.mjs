@@ -12,7 +12,7 @@ window.ot=(O=>u=>{const f=typeof u==='string'&&u.startsWith('modely/')&&O[u.slic
 {const f=window.fetch.bind(window);window.fetch=(u,o)=>f(window.ot(u),o);}
 `);
 const im=/(<script type="importmap">)(.*?)(<\/script>)/s,M=JSON.parse(im.exec(s)[2]);for(const k of Object.keys(M.imports))if(k.startsWith('./'))delete M.imports[k];
-for(const p of fs.readdirSync('.').filter(p=>p.endsWith('.js')&&p!=='otisky.js').sort())M.imports['./'+p]='./'+p+'?v='+otisk(p);
+for(const p of fs.readdirSync('.').filter(p=>p.endsWith('.js')&&p!=='otisky.js'&&p!=='sw.js').sort())M.imports['./'+p]='./'+p+'?v='+otisk(p);
 s=s.replace(im,(_,a,b,c)=>a+JSON.stringify(M)+c).replace(/otisky\.js\?v=[^"]*/,'otisky.js?v='+otisk('otisky.js'));fs.writeFileSync('index.html',s);
 const f='dokumentace/ZMENY.md',z=fs.readFileSync(f,'utf8'),i=z.indexOf('\n## ');const d=new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',day:'numeric',month:'numeric',year:'numeric'}).format(new Date());
 fs.writeFileSync(f,z.slice(0,i)+`\n## ${v} · ${d}\n- \n`+z.slice(i));console.log(v);

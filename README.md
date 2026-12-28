@@ -43,6 +43,8 @@ a otevři http://localhost:8000.
 | `zavlaha.js` | zobrazení návrhu závlahy |
 | `konstrukce.js` | představa nosné konstrukce nástavby |
 | `statika.js` | okna nabídky Statika: skladby podlah, nosníky, sloupy a základy, zdivo, co ověřit |
+| `pohled.js` | srovnání dnešního domu s nástavbou, přehrání dne, průlet i do videa, odkaz na přesný pohled |
+| `sw.js`, `aplikace.webmanifest`, `ikony/` | instalace na plochu, rychlejší druhé otevření a provoz bez připojení |
 | `topeni.js`, `modely/topeni.json` | návrh vytápění celého domu a okna nabídky Topení, popis v [TOPENI.md](dokumentace/TOPENI.md) |
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |

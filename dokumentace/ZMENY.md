@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.50 · 28. 12. 2026
+### Přidáno
+- Pohledy → Dnes a nástavba: čárou přes obrazovku jde přejíždět mezi dnešním domem se sedlovou střechou a nástavbou, i se správnými stíny.
+- Denní doba → Přehrát celý den: slunce projde od svítání do tmy za půl minuty, pak se vrátí nastavený čas.
+- Pohledy → Průlet kolem domu, i s uložením do videa. Dotyk nebo klávesa ho ukončí.
+- Pohledy → Odkaz na tento pohled: zkopíruje adresu, která otevře stejné místo, datum a čas.
+- Aplikaci jde nainstalovat na plochu telefonu nebo počítače. Druhé otevření je rychlejší a co už bylo načtené, funguje i bez připojení.
+
 ## 1.0.49 · 28. 12. 2026
 ### Přidáno
 - Kotelna ve sklepě (#239): závěsný kotel, zásobník teplé vody v rohu, rozdělovač s čerpadly a expanzní nádoby jsou v interiéru.

@@ -15,8 +15,6 @@ Vnitřek domu i sklep jsou součástí webu. Zbývá:
 |---|---|---|
 | Jaro podrobněji | rozkvetlé stromy a svěží zeleň mladého listí. Podzim a zima jsou hotové | střední |
 | Barvy a materiály fasády | přepínání omítky, cihly a plechu přímo v prohlížeči, porovnání dvou verzí vedle sebe | střední |
-| Před a po nástavbě | posuvník přes obrazovku mezi dnešním domem a nástavbou ze stejného místa | malá |
-| Přehrání dne | slunce projde od východu do západu za pár vteřin, i jako video | malá |
 | Nádrž na dešťovku | návrh velikosti a místa nádrže podle ploché střechy (asi 80 m²), srážek v Brně a potřeby závlahy, přepad, filtr a napojení na okruhy. Hrubý odhad výnosu 28 až 32 m³ za rok z běžné ploché střechy, 15 až 18 m³ ze zelené. Přání majitele | střední |
 | Závlaha: ceny | počty a metry jsou hotové v [ZAVLAHA.md](ZAVLAHA.md), zbývá odhad ceny | malá |
 
@@ -25,13 +23,10 @@ Vnitřek domu i sklep jsou součástí webu. Zbývá:
 |---|---|---|
 | Déšť a mokré povrchy | déšť, kaluže, tmavší dlažba, bouřka | střední |
 | Ptáci a zvuky | ptačí zpěv podle denní doby, vítr v listí, praskání ohně, cvrčci. Vypínatelné | malá |
-| Filmový průlet | připravená trasa kamery ulicí, kolem domu a zahradou, uložení jako video | střední |
 
 ## Technika
 | Funkce | Co přinese | Náročnost |
 |---|---|---|
 | Ověření na skutečném telefonu a slabším počítači | kontroly zatím běží jen na počítači bez grafické karty, plynulost potvrdí jen skutečné zařízení | malá, potřebuje tvoji zkoušku |
-| Instalace na plochu a provoz bez připojení | ikona jako u aplikace, rychlejší druhé otevření | malá |
-| Odkaz na přesný pohled | adresa, která otevře stejné místo, datum a čas | malá |
 | Přesnější sousedé | zaměření nebo ostřejší snímky fasád místo odhadu | velká, potřebuje podklady |
 | VR | procházka s brýlemi v měřítku 1 : 1 | velká |

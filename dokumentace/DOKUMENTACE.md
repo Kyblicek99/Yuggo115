@@ -198,6 +198,14 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `zdroje/scripts/fotovoltaika.py` rozmístí panely na střechu, spočítá stín a výrobu a napíše `modely/fotovoltaika.json`. Sluneční data jsou v `zdroje/slunce_brno.json` (NASA POWER, dlouhodobý průměr). Spustit po změně střechy nebo okolních výšek.
 - Panely kreslí `fotovoltaika.js`, v modelu domu nejsou.
 
+## Práce s pohledem
+- Dnes a nástavba: `vytvorSrovnani()` v `pohled.js` kreslí snímek dvakrát a každou polovinu ořízne. Co patří nástavbě, vyřadí shader podle polohy (`PRED`, `uPred`), platí to i pro stíny domu (`STIN_PRED`). Střecha s vikýřem je zjednodušená podle modelu města. Obě poloviny mají vlastní mapu stínů, protože se liší. Po změně úrovní nebo sloupů uprav i `PRED`.
+- Přehrání dne posouvá posuvník hodin a na konci vrátí původní čas. Průlet jede po bodech `TRASA`, video se nahrává přímo v prohlížeči.
+- Odkaz: `#pohled=x,y,z,cíl x,y,z,chůze,objektiv,datum,hodina`. Po otevření se z adresy odstraní.
+
+## Instalace a provoz bez připojení
+- `sw.js` drží v paměti soubory s otiskem v adrese. Stránka a hlášení se berou vždy ze sítě, takže nová verze se projeví hned. Bez připojení funguje to, co už se jednou načetlo. Při místním zkoušení se zapne jen s `?sw=1`.
+
 ## Vytápění
 - Návrh počítá `zdroje/scripts/topeni.py` do `modely/topeni.json`, zásady a čísla jsou v [TOPENI.md](TOPENI.md). `topeni.js` kreslí díly dvakrát (normálně a slabě přes zdi) a skládá okna nabídky Topení. Data se stáhnou až při prvním zapnutí nebo otevření okna.
 - Jen topení: `topSam()` přepne kameru na vrstvu 6 stejně jako Jen konstrukce, navíc ukáže půdorysy místností. Oba pohledy se navzájem vypínají.
