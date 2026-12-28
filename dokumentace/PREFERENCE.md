@@ -137,3 +137,4 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Pracovní stoly ve 4. NP mají dřevěnou desku a bílé nohy.
 - Gauč v pracovně ve 4. NP jde rozložit na spaní.
 - Scéna se nesmí trhat: nové modely mají mít jednodušší úrovně a co není vidět, se nekreslí.
+- Dveře ze sklepa na zahradu mají 120 cm. Nádrž na dešťovku může na zahradu dostat i jeřáb při stavbě nástavby.

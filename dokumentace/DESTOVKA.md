@@ -17,7 +17,7 @@ Návrh, ne projekt. Počítá ho `zdroje/scripts/destovka.py`, v aplikaci je v n
 | Přepad | do kanalizační šachty za zdí rampy (poloha je odhad), se zpětnou klapkou |
 | Napojení | trubka 32 mm k šachtě s ventily závlahy, bez jakéhokoli spojení s pitnou vodou |
 
-Boxy proto, že dveře ze sklepa na zahradu mají 90 cm. Nádrž v jednom kuse by musela přes dům jeřábem.
+Dveře ze sklepa na zahradu jsou dvoukřídlé, 120 × 185 cm (pasport). Projde jimi kontejner na 1 000 l i plochá nádrž 3 000 l postavená na bok (245 × 160 × 107 cm). Větší nádrž v jednom kuse může přenést jeřáb při stavbě nástavby. Boxy tedy nutné nejsou, v modelu zatím zůstávají.
 
 ## Velikost
 Srážky 513 mm za rok (Brno 1991–2020), rozdělení do dnů je simulované. Střecha 75 m², odtok 0,53 se zelenou střechou a 0,8 s běžnou (předpoklad). Závlaha potřebuje asi 24 m³ za rok, v létě 3,5 m³ týdně.
@@ -33,7 +33,22 @@ Srážky 513 mm za rok (Brno 1991–2020), rozdělení do dnů je simulované. S
 | 8 m³ | 61 % | 71 % |
 | 10 m³ | 66 % | 77 % |
 
-Navržená nádrž ušetří 13 až 15 m³ pitné vody ročně, při 110 Kč za m³ asi 1 400 až 1 700 Kč. Penězi se nevrátí. Nejlepší poměr má menší nádrž kolem 3 m³.
+Navržená nádrž ušetří 13 až 15 m³ pitné vody ročně, při 110 Kč za m³ asi 1 400 až 1 700 Kč. Penězi se nevrátí.
+
+## Co se zaplatí
+Voda 110 Kč/m³, stejná cena po celou dobu, bez úroků a bez práce. Čerpadlo stojí 3 549 Kč a na m³ spotřebuje elektřinu asi za 7 Kč. Položky s hvězdičkou jsou odhad.
+
+| Nádrž | Pořízení | Úspora ročně, zelená / běžná střecha | Návratnost |
+| --- | --- | --- | --- |
+| nadzemní 1 m³, voda teče sama | 5 200 Kč * | 680 / 780 Kč | 8 / 7 let |
+| nadzemní 2 m³, voda teče sama | 9 200 Kč * | 950 / 1 110 Kč | 10 / 8 let |
+| nadzemní 3 m³, voda teče sama | 13 100 Kč * | 1 120 / 1 320 Kč | 12 / 10 let |
+| nadzemní 2 m³ s čerpadlem | 12 700 Kč * | 890 / 1 040 Kč | 14 / 12 let |
+| podzemní 3 m³ v jednom kuse | 52 000 Kč * | 1 050 / 1 240 Kč | 49 / 42 let |
+| podzemní 5 m³ v jednom kuse | 55 000 Kč * | 1 270 / 1 500 Kč | 43 / 37 let |
+| podzemní 5,8 m³ z boxů | 90 000–130 000 Kč | 1 350 / 1 580 Kč | přes 57 let |
+
+Ze střechy se dá zachytit asi 18 m³ (zelená) nebo 27 m³ (běžná) ročně a závlaha potřebuje 24 m³. Ani neomezená nádrž proto neušetří víc než asi 1 900 / 2 600 Kč ročně.
 
 ## Ceny materiálu
 Bez hvězdičky podle českých e-shopů v prosinci 2026, s hvězdičkou odhad. Bez práce a výkopu.

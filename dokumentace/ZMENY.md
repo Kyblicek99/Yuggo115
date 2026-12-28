@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.55 · 28. 12. 2026
+### Přidáno
+- Dešťovka a ceny podrobně: která nádrž se zaplatí a za jak dlouho, se zelenou i běžnou střechou.
+### Opraveno
+- Dveře ze sklepa na zahradu jsou dvoukřídlé, 120 × 185 cm. Texty k nádrži počítaly jen s křídlem 90 cm.
+
 ## 1.0.54 · 28. 12. 2026
 ### Přidáno
 - Odpovědi k hlášením #240 až #247 na kartě Testování.
