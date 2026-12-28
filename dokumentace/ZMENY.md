@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.54 · 28. 12. 2026
+### Přidáno
+- Odpovědi k hlášením #240 až #247 na kartě Testování.
+
 ## 1.0.53 · 28. 12. 2026
 ### Přidáno
 - Denní doba → Déšť a Bouřka: kapky, mokrá dlažba, kaluže a blesky. Po dešti povrchy pomalu oschnou.
@@ -19,7 +23,7 @@ Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json
 ### Opraveno
 - Skvrny na stěnách a stropě v šeru: světlo v pokojích je počítané jemněji a ukládá se přesněji (#242).
 - Střešní okno ve 4. NP zevnitř ukazovalo černou desku místo oblohy a na ostění byly světlé trojúhelníky (#243).
-- Bílé tečky na mřížce žlabu před vjezdem a na hranách v bytě.
+- Bílé tečky na mřížce žlabu před vjezdem a většina teček na hranách v bytě.
 - Kapková hadice v záhonu obchází poklopy šachet.
 
 ## 1.0.52 · 28. 12. 2026
