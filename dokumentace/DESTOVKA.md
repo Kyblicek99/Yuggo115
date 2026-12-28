@@ -11,9 +11,9 @@ Návrh, ne projekt. Počítá ho `zdroje/scripts/destovka.py`, v aplikaci je v n
 | --- | --- |
 | Svod | ø 10 cm u č. 117 po fasádě převislé části, pod ní těsně před kulatým sloupem do země. Do sloupu se nevrtá. |
 | Potrubí v zemi | ø 11 cm asi 60 cm hluboko, spád 1 %, obchází kmeny habrů aspoň o 1 m |
-| Filtr | šachta s košem v trávníku |
-| Nádrž | 24 boxů 120 × 60 × 42 cm ve fólii, půdorys 2,4 × 3,6 m, 70 cm pod trávníkem, využitelných 5,8 m³ |
-| Čerpadlo | ponorné, asi 12 l/min při 4 barech, dopouštění pitné vody volným výtokem nad hladinu |
+| Filtr | šachta s košem a revizním poklopem ø 45 cm v záhonu mezi habry a trávníkem |
+| Nádrž | 24 boxů 120 × 60 × 42 cm ve fólii, půdorys 2,4 × 3,6 m (x 2,6–5,0, z 12,9–16,5), 70 cm pod trávníkem, využitelných 5,8 m³ |
+| Čerpadlo | v druhé šachtě s poklopem v témže záhonu, s nádrží spojené trubkou u dna; ponorné, asi 12 l/min při 4 barech, dopouštění pitné vody volným výtokem nad hladinu |
 | Přepad | do kanalizační šachty za zdí rampy (poloha je odhad), se zpětnou klapkou |
 | Napojení | trubka 32 mm k šachtě s ventily závlahy, bez jakéhokoli spojení s pitnou vodou |
 

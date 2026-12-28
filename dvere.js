@@ -1,7 +1,7 @@
 // Dveře a vrata: otevřou se kliknutím, když je chodec blízko a dívá se na ně. Popis dveří je v extras modelu interiéru (zdroje/interier/dvere.py).
 // Dveře ven kreslí i model domu. Dokud jsou zavřené a kamera je venku, platí ten; jinak se v jeho otvoru nic nekreslí a ukáže se křídlo odsud.
 export function vytvorDvere(THREE,{uni,priZmene}){
-  const D=[],grp=new THREE.Group(),I={D,grp,uvnitr:false,ted:null};grp.name='dvere';const v=new THREE.Vector3();
+  const D=[],grp=new THREE.Group(),I={D,grp,uvnitr:false,vnitrni:true,ted:null};grp.name='dvere';const v=new THREE.Vector3();
   I.nacti=(popis,dily)=>{popis.forEach((d,i)=>{const g=new THREE.Group(),f=new THREE.Group();const o={...d,g,f,t:0,cil:0,ven:d.ven||null,vr:[]};const px=d.p?d.p[0]:0,pz=d.p?d.p[1]:0;g.position.set(px,0,pz);
       for(const m of dily){const pevny=m.name.startsWith('dp'+i+'~');if(!pevny&&!m.name.startsWith('dv'+i+'~'))continue;m.updateMatrixWorld(true);const G=m.geometry.clone();
         for(const k of ['position','normal']){const a=G.attributes[k];if(!a)continue;const f32=new Float32Array(a.count*3);for(let j=0;j<a.count;j++){v.fromBufferAttribute(a,j);if(k==='position')v.applyMatrix4(m.matrixWorld);else v.transformDirection(m.matrixWorld);f32.set([v.x-(k==='position'&&!pevny?px:0),v.y,v.z-(k==='position'&&!pevny?pz:0)],j*3);}G.setAttribute(k,new THREE.BufferAttribute(f32,3));}
@@ -19,15 +19,16 @@ export function vytvorDvere(THREE,{uni,priZmene}){
   const mistnost=o=>{const P=PROSTOR.find(p=>p[0].test(o.n));return P?P[1]:[2.3,o.b[1]-.05,o.b[1]>11?.6:.25,8.42,Math.min(o.b[1]+2.85,14.25),8.42];};
   function box(n,b){uni.uOtA.value[n].fromArray(b);uni.uOtB.value[n].fromArray(b,3);}
   let S=null;I.interier=s=>{S=s;};
-  function otvory(){let n=0;const M=new Set();for(const o of D){const on=!o.ven||aktivni(o);o.g.visible=o.f.visible=on;if(o.ven&&on){box(n++,o.ven);if(!I.uvnitr)M.add(mistnost(o));}}for(const b of M)if(n<uni.uOtA.value.length)box(n++,b);uni.uOtN.value=grp.visible?n:0;if(S){S.uMiN.value=I.uvnitr?-1:n;for(let i=0;i<n;i++){S.uMiA.value[i].copy(uni.uOtA.value[i]);S.uMiB.value[i].copy(uni.uOtB.value[i]);}}}
+  function otvory(){let n=0;const M=new Set();for(const o of D){const on=o.ven?aktivni(o):I.vnitrni;o.g.visible=o.f.visible=on;if(o.ven&&on){box(n++,o.ven);if(!I.uvnitr)M.add(mistnost(o));}}for(const b of M)if(n<uni.uOtA.value.length)box(n++,b);uni.uOtN.value=grp.visible?n:0;if(S){S.uMiN.value=I.uvnitr?-1:n;for(let i=0;i<n;i++){S.uMiA.value[i].copy(uni.uOtA.value[i]);S.uMiB.value[i].copy(uni.uOtB.value[i]);}}}
   I.otvory=otvory;I.jeUvnitr=on=>{if(on!==I.uvnitr){I.uvnitr=on;otvory();}};
   I.vOtvoru=(x,y,z)=>D.some(o=>o.ven&&x>o.ven[0]&&x<o.ven[3]&&y>o.ven[1]+.02&&y<o.ven[4]&&z>o.ven[2]&&z<o.ven[5]);
   I.venOtevreno=()=>D.some(o=>o.ven&&(o.t>0||o.cil>0));
   I.otevreno=()=>D.some(o=>o.cil>0&&!o.maly);
-  I.prepni=o=>{o.cil=o.cil?0:1;if(o.par!=null&&D[o.par])D[o.par].cil=o.cil;};I.vse=on=>D.forEach(o=>{if(!o.maly)o.cil=on?1:0;});I.hned=on=>{I.vse(on);D.forEach(o=>{o.t=o.cil;poloha(o);});otvory();};
+  I.prepni=o=>{o.cil=o.cil?0:1;for(const i of [].concat(o.par??[]))if(D[i])D[i].cil=o.cil;};I.vse=on=>D.forEach(o=>{if(!o.maly)o.cil=on?1:0;});I.hned=on=>{I.vse(on);D.forEach(o=>{o.t=o.cil;poloha(o);});otvory();};
   I.tick=dt=>{let z=false,ven=false;for(const o of D){if(o.t===o.cil)continue;const s=dt/(o.typ==='vrata'?3.2:.95);o.t=o.cil>o.t?Math.min(o.cil,o.t+s):Math.max(o.cil,o.t-s);poloha(o);z=true;if(o.t===o.cil&&o.ven)ven=true;}if(z){otvory();if(ven)priZmene();}return z;};
   // zavřené křídlo a pevný světlík vedle něj zastaví chůzi
-  I.naraz=(x,y,z,dx,dz,len)=>{let best=null;for(const o of D){if(y>o.b[4]||y<o.b[1]-.3)continue;const p=o.osa===0?x:z,q=o.osa===0?z:x,dp=o.osa===0?dx:dz,dq=o.osa===0?dz:dx,w=(o.osa===0?o.b[0]+o.b[3]:o.b[2]+o.b[5])/2;if(Math.abs(dp)<1e-6)continue;const t=(w-p)/dp;if(t<0||t>len)continue;const c=q+dq*t,i=o.osa===0?2:0,vk=c>o.b[i]-.05&&c<o.b[i+3]+.05,vp=o.f.children.length&&c>o.ven[i]&&c<o.ven[i+3];
+  I.naraz=(x,y,z,dx,dz,len)=>{const luzko=o=>{const X=o.b[3]+o.posun[0],zkus=(t,n)=>{if(t>=0&&t<=len&&(!best||t<best.distance))best={distance:t,face:{normal:new THREE.Vector3(n[0],0,n[1])}};};   // rozložený gauč: dovnitř lůžka se nedá vejít, ven ano
+      if(dx<-1e-6){const t=(X-x)/dx,c=z+dz*t;if(c>o.b[2]&&c<o.b[5])zkus(t,[1,0]);}for(const [w,s] of [[o.b[2],1],[o.b[5],-1]])if(dz*s>1e-6){const t=(w-z)/dz,c=x+dx*t;if(c>o.b[0]&&c<X)zkus(t,[0,-s]);}};let best=null;for(const o of D){if(o.gauc){if(o.sl&&o.t>.5&&y>o.b[1]-.3&&y<o.b[1]+.8)luzko(o);continue;}if(y>o.b[4]||y<o.b[1]-.3)continue;const p=o.osa===0?x:z,q=o.osa===0?z:x,dp=o.osa===0?dx:dz,dq=o.osa===0?dz:dx,w=(o.osa===0?o.b[0]+o.b[3]:o.b[2]+o.b[5])/2;if(Math.abs(dp)<1e-6)continue;const t=(w-p)/dp;if(t<0||t>len)continue;const c=q+dq*t,i=o.osa===0?2:0,vk=c>o.b[i]-.05&&c<o.b[i+3]+.05,vp=o.f.children.length&&c>o.ven[i]&&c<o.ven[i+3];
       if(vk&&o.t<.7||vp&&!vk)if(!best||t<best.distance)best={distance:t,face:{normal:new THREE.Vector3(o.osa===0?-Math.sign(dp):0,0,o.osa===0?0:-Math.sign(dp))}};}return best;};
   // nejbližší dveře, na které se chodec dívá
   I.pred=(p,s,noha,vidi)=>{let best=null,bs=0;const l=Math.hypot(s.x,s.z)||1;for(const o of D){if(o.skryt||Math.abs(o.b[1]-noha)>.9)continue;const x=Math.max(o.b[0],Math.min(o.b[3],p.x))-p.x,z=Math.max(o.b[2],Math.min(o.b[5],p.z))-p.z,d=Math.hypot(x,z),m=o.typ==='vrata'?3.2:2.1;if(d>m)continue;const cx=o.stred.x-p.x,cz=o.stred.z-p.z,k=(cx*s.x+cz*s.z)/((Math.hypot(cx,cz)||1)*l);const q=d<.35?.6:k;if(q<.45)continue;const sk=q-d*.18;if((!best||sk>bs)&&vidi(p,p.x+x+(cx-x)*.3,Math.min(p.y,o.b[4]-.1),p.z+z+(cz-z)*.3)){best=o;bs=sk;}}return I.ted=best;};
@@ -36,5 +37,8 @@ export function vytvorDvere(THREE,{uni,priZmene}){
   I.podKurzorem=(ray,vidi)=>{let best=null,bd=3.6;for(const o of D){if(o.skryt)continue;let d=null;const b=o.b;_b.min.set(b[0]-.04,b[1],b[2]-.04);_b.max.set(b[3]+.04,b[4],b[5]+.04);
       if(o.t<.5&&ray.intersectBox(_b,_h))d=_h.distanceTo(ray.origin);else if(o.t>=.5){_rc.ray.copy(ray);_rc.far=bd;for(const m of o.g.children){const h=[];THREE.Mesh.prototype.raycast.call(m,_rc,h);for(const q of h)if(d==null||q.distance<d){d=q.distance;_h.copy(q.point);}}}
       if(d!=null&&d<bd&&vidi(ray.origin,_h.x,_h.y,_h.z)){bd=d;best=o;}}return best;};
+  // čelo gauče pod sedákem, u rozloženého konec lůžka: tam se kliknutím rozkládá a skládá (#246)
+  I.gauc=(p,s,noha,vidi)=>{const o=D.find(o=>o.gauc&&o.sl);if(!o||Math.abs(o.b[1]-noha)>.9)return null;const b=o.b,k=o.cil?o.posun[0]:0,h=o.cil?.20:0;_rc.ray.origin.copy(p);_rc.ray.direction.copy(s);_b.min.set(b[3]+k-(o.cil?.45:.06),b[1]-.05,b[2]);_b.max.set(b[3]+k+.06,b[4]+h,b[5]);
+    if(!_rc.ray.intersectBox(_b,_h)||_h.distanceTo(p)>3.2||!vidi(p,_h.x+.08,_h.y+.03,_h.z))return null;return I.ted=o;};I.gaucOn=()=>D.some(o=>o.gauc&&o.cil>0);I.gaucPrepni=()=>{const o=D.find(o=>o.gauc&&o.sl);if(o)I.prepni(o);};
   I.popis=o=>((o.sl||['Otevřít','Zavřít'])[o.cil?1:0]+' ')+(o.n==='Dveře'?'dveře':o.n.charAt(0).toLowerCase()+o.n.slice(1));
   return I;}

@@ -18,7 +18,7 @@ export function stinZem(THREE,slunce){
   function stin(q,o,geo){const u={uSl:{value:slunce},uN:{value:new THREE.Vector3(0,1,0)},uR:{value:new THREE.Vector3()},uZ:{value:.014},uD:{value:new THREE.Vector3()}},sm=stinMat(u),s=q.isSkinnedMesh?new THREE.SkinnedMesh(q.geometry,sm):new THREE.Mesh(geo||q.geometry,sm);s.name='clovek_stin';if(q.isSkinnedMesh)s.bind(q.skeleton,q.bindMatrix);s.frustumCulled=false;s.receiveShadow=true;s.castShadow=false;s.raycast=()=>{};s.renderOrder=2;s.userData.stin=1;s.onBeforeRender=(r,_,c)=>rovina(r,c,u,sm);o.add(s);
     return {o:s,u,misto(x,y,z,n){if(n)u.uN.value.copy(n);u.uR.value.set(x,y,z);},tick(den,d,sila=.62){s.visible=den>.02&&slunce.y>.06;sm.opacity=sila*den;u.uZ.value=.02+.0012*d;}};}
   return {stinMat,rovina,stin};}
-export function vytvorPostavy(THREE,{muz,kluk,holka,mapa,slunce,jenDen,klid=false}){
+export function vytvorPostavy(THREE,{muz,kluk,holka,mapa,slunce,jenDen,klid=false,lod=null}){
   const grp=new THREE.Group();grp.name='postavy';
   const TRAVNIKY=[{x:3.7,z:16.2,a:1.45,b:3.1},{x:5.2,z:27.4,a:1.45,b:3.6}],MUSTEK=[4.45,21.75];
   const vyska=(x,z)=>{const M=mapa,u=Math.min(M.nx-1.001,Math.max(0,(x-M.x0)/M.krok)),v=Math.min(M.nz-1.001,Math.max(0,(z-M.z0)/M.krok)),i=u|0,j=v|0,f=u-i,g=v-j,q=(a,b)=>M.y[b*M.nx+a];
@@ -28,7 +28,7 @@ export function vytvorPostavy(THREE,{muz,kluk,holka,mapa,slunce,jenDen,klid=fals
   function postava(gltf,jm,x,z,ry){const o=gltf.scene,mix=new THREE.AnimationMixer(o),R=gltf.scene.userData.rychlosti||{},A={};
     const u={uSl:{value:slunce},uN:{value:new THREE.Vector3(0,1,0)},uR:{value:new THREE.Vector3()},uZ:{value:.014},uD:{value:new THREE.Vector3()}},sm=stinMat(u),telo=[];
     o.traverse(q=>{if(q.isMesh)telo.push(q);});
-    for(const q of telo){q.name='clovek_'+jm;q.frustumCulled=false;q.castShadow=false;q.receiveShadow=true;q.raycast=()=>{};const m=q.material;m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.05;jenDen(m);
+    for(const q of telo){q.name='clovek_'+jm;(o.userData.telo||(o.userData.telo=[])).push(q);q.frustumCulled=false;q.castShadow=false;q.receiveShadow=true;q.raycast=()=>{};const m=q.material;m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.05;jenDen(m);
       const s=new THREE.SkinnedMesh(q.geometry,sm);s.name='clovek_stin';s.bind(q.skeleton,q.bindMatrix);s.position.copy(q.position);s.quaternion.copy(q.quaternion);s.scale.copy(q.scale);s.frustumCulled=false;s.receiveShadow=true;s.castShadow=false;s.raycast=()=>{};s.renderOrder=2;s.userData.stin=1;
       s.onBeforeRender=(r,_,c)=>rovina(r,c,u,sm);
       q.parent.add(s);(o.userData.stiny||(o.userData.stiny=[])).push(s);}
@@ -84,11 +84,12 @@ export function vytvorPostavy(THREE,{muz,kluk,holka,mapa,slunce,jenDen,klid=fals
   const P=[],ST=new THREE.Vector3(4.5,1.6,24);
   // stejný stín na zemi pro další pohyblivé tvory (kočky)
   function stin(q,o){const u={uSl:{value:slunce},uN:{value:new THREE.Vector3(0,1,0)},uR:{value:new THREE.Vector3()},uZ:{value:.014},uD:{value:new THREE.Vector3()}},sm=stinMat(u),s=new THREE.SkinnedMesh(q.geometry,sm);s.name='clovek_stin';s.bind(q.skeleton,q.bindMatrix);s.frustumCulled=false;s.receiveShadow=true;s.castShadow=false;s.raycast=()=>{};s.renderOrder=2;s.userData.stin=1;s.onBeforeRender=(r,_,c)=>rovina(r,c,u,sm);o.add(s);
-    return {misto(x,y,z){const e=.35;u.uN.value.set(vyska(x-e,z)-vyska(x+e,z),2*e,vyska(x,z-e)-vyska(x,z+e)).normalize();u.uR.value.set(x,y,z);},tick(den,d){s.visible=den>.02&&slunce.y>.06;sm.opacity=.62*den;u.uZ.value=.02+.0012*d;}};}
+    return {o:s,misto(x,y,z){const e=.35;u.uN.value.set(vyska(x-e,z)-vyska(x+e,z),2*e,vyska(x,z-e)-vyska(x,z+e)).normalize();u.uR.value.set(x,y,z);},tick(den,d){s.visible=den>.02&&slunce.y>.06;sm.opacity=.62*den;u.uZ.value=.02+.0012*d;}};}
   return {grp,lidi:L,stred:ST,HR,MU,vyska,stin,
     // den = síla slunce 0–1, kam = poloha kamery (postavy se jí vyhnou), hyb = smí se hýbat, noc = po setmění jsou děti doma
     tick(dt,den,kam,hyb,noc,zima){for(const p of L)p.o.visible=!zima&&(p===muzP||!noc);   // v létě oblečení lidé nejsou v zimě na sněhu
-      for(const p of L){const s=den>.02&&slunce.y>.06;for(const q of p.o.userData.stiny)q.visible=s;p.sm.opacity=.62*den;p.u.uZ.value=.024+.0012*kam.distanceTo(p.o.position);}
+      for(const p of L){const s=den>.02&&slunce.y>.06;const d=kam.distanceTo(p.o.position),n=lod?lod.podleDalky(d):0;if(lod&&p.lod!==n){p.lod=n;for(const q of p.o.userData.telo)lod.nastav(q,n);for(const q of p.o.userData.stiny)lod.nastav(q,Math.max(1,n));}
+        for(const q of p.o.userData.stiny)q.visible=s;p.sm.opacity=.62*den;p.u.uZ.value=.024+.0012*d;}
       if(!hyb||klid)return;dt=Math.min(dt,.05);P.length=0;const k=Math.abs(kam.y-1.6-vyska(kam.x,kam.z))<1.2;
       const poz=p=>{P.length=0;for(const q of L)if(q!==p&&(p===muzP||q===muzP))P.push([q.x,q.z,p===muzP?.6:.95]);if(k)P.push([kam.x,kam.z,.9]);return P;};
       if(muzP)muzTick(dt,poz(muzP));if(K&&H)detiTick(dt,poz(K));}};

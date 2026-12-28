@@ -2,17 +2,6 @@
 
 Návrhy, ne sliby. Pořadí je doporučené: nahoře to, co pomůže rozhodnout něco na domě nebo zahradě. Hotové se přesune do [seznamu změn](ZMENY.md).
 
-## Další v pořadí
-| Funkce | Co přinese | Náročnost |
-|---|---|---|
-| Jaro podrobněji | rozkvetlé stromy a svěží zeleň mladého listí. Podzim a zima jsou hotové | střední |
-
-## Atmosféra
-| Funkce | Co přinese | Náročnost |
-|---|---|---|
-| Déšť a mokré povrchy | déšť, kaluže, tmavší dlažba, bouřka | střední |
-| Ptáci a zvuky | ptačí zpěv podle denní doby, vítr v listí, praskání ohně, cvrčci. Vypínatelné | malá |
-
 ## Technika
 | Funkce | Co přinese | Náročnost |
 |---|---|---|

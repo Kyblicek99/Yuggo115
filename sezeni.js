@@ -8,7 +8,7 @@ export function vytvorSezeni(THREE){
   I.M=VENKU.map(q=>misto(q,false));
   I.nastav=L=>{I.M=I.M.filter(m=>!m.vDome).concat((L||[]).filter(q=>Array.isArray(q)&&(q.length===4||q.length===5)).map(q=>misto(q,true)));};
   // místo, na které se člověk dívá: na dosah, ve stejném patře a není za zdí
-  I.pred=(p,s,noha,dum,vidi)=>{let best=null,bs=.90;for(const m of I.M){if(m.vDome&&!dum||Math.abs(m.p.y-noha-.5)>.7)continue;let k=-1,bl=9;
+  I.pred=(p,s,noha,dum,vidi)=>{let best=null,bs=.90;for(const m of I.M){if(m.vDome&&!dum||m.n==='rozložený gauč'&&!(I.gauc&&I.gauc())||Math.abs(m.p.y-noha-.5)>.7)continue;let k=-1,bl=9;
     for(const t of m.druh==='leh'?[.1,.6,1.1,1.6]:[0]){w.copy(m.p).addScaledVector(m.dir,t).sub(p);const l=w.length(),c=w.dot(s)/(l||1);bl=Math.min(bl,l);if(c>k)k=c;}if(bl>DOSAH)continue;
     if(k>bs&&vidi(p,m.p.x,m.p.y+.3,m.p.z)){bs=k;best=m;}}return I.ted=best;};
   I.oko=(m,vyska)=>m.leh?w.copy(m.leh.oko):w.set(m.p.x,m.p.y+(m.druh==='leh'?LEH:SED*vyska/175),m.p.z);

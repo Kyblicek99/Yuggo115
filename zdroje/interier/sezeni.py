@@ -23,6 +23,7 @@ def seznam(P, norm):
     dej('postel', 'leh', 7294, 2640, 1500, 0, 1)
     for x in (4560, 5530): dej('postel', 'leh', x, y3 + 560, 7050, 0, 1)
     dej('postel', 'leh', 560, y4 + 540, 7990, 1, 0); dej('postel', 'leh', 7930, y4 + 540, 7920, -1, 0)
+    dej('rozložený gauč', 'leh', 5580, y4 + 475, 2070, 1, 0)
     dej('lavici', 'sed', 6889, y3 + 450, 8254, 1, 0)
     V = []
     for n, druh, p, s in R:
@@ -36,6 +37,7 @@ def doloz(V, dily):
     T = np.concatenate([t for k, t, _ in dily if not re.search('svetlo|zelen|sklo', k)]).astype(float); m = trimesh.Trimesh(T.reshape(-1, 3), np.arange(len(T) * 3).reshape(-1, 3), process=False)
     def vys(P, y): P = np.asarray(P, float); o = np.c_[P[:, 0], np.full(len(P), y), P[:, 1]]; loc, ri, _ = m.ray.intersects_location(o, np.tile([0., -1, 0], (len(o), 1)), multiple_hits=False); h = np.full(len(P), y - 3.); h[ri] = loc[:, 1]; return h
     for q in V:
+        if q[0] == 'rozložený gauč': x, y, z = q[2]; q.append([[x + .02, round(y + .20, 3), z], [round(x + .655, 3), round(y + .105, 3), z], .15, round(y + .07, 3)]); continue      # lůžko tu při výpočtu ještě není vysunuté
         x, y, z = q[2]; d = np.array(q[3]); b = np.array([-d[1], d[0]])
         if q[1] == 'sed':
             h = np.median(vys([[x + i, z + j] for i in (-.06, 0, .06) for j in (-.06, 0, .06)], y + .30))

@@ -91,6 +91,14 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 - Stíny se samy nepřekreslují (`sh.autoUpdate = false`). O překreslení si říká `shadowTick`, případně `sh.needsUpdate = true`.
 - Při měření a pořizování obrázků vypnout automatické rozlišení: `__v.QL.lock = true`.
 
+### Výkon (`vykon.js`)
+- Podklad pro stíny v koutech kreslí `podkladAO`: vlastní kamera s dohledem 95 m, bez malých, průhledných a vzdálených věcí. Co do něj nepatří, dostane `userData.bezAO`.
+- Postavy, kočky, pes, zábradlí a velké vybavení mají jednodušší úrovně (`vytvorLod`). Jsou to jen kratší seznamy trojúhelníků nad stejnými vrcholy v `modely/postavy_lod.bin` a `modely/dum_lod.bin`, k síti se přiřadí podle otisku. **Po každé změně domu, interiéru nebo postav spusť `zdroje/scripts/lod_postavy.mjs`,** jinak se síť kreslí pořád celá.
+- Římsy, stěny a podlahy úrovně nemají, zjednodušení na nich bylo vidět.
+- Zvenku se nekreslí vypínače a od 9 m ani vnitřní dveře, vybavení má jednodušší tvar (`intStav`).
+- Matice se počítají jednou za snímek (`jednouZaSnimek`), skryté části vůbec (`spiSkryte`).
+- `opravSloucene` obchází chybu three.js r170, kvůli které se u dávek stále znovu skládal klíč programu.
+
 ## Okolí
 - `modely/zelen_dal.json`: `stromy` [x, y, z, výška, poloměr, typ, druh] a `kere` [x, y, z, výška, poloměr]. Kreslí je `addFar` v `index.html` z tvarů blízkých stromů.
 - `modely/auta_dal.json`: auta mimo Jugoslávskou [model, x, y, z, 1, barva, natočení]. Na telefonu se kreslí jen do 45 m.
@@ -170,6 +178,12 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Záhony mimo květen až září sledují měsíc data (`sezonaZah`), ruční volba měsíce v záhonech má přednost.
 - Při omezeném pohybu v systému se nic nehýbe, sníh a listí na zemi zůstanou. V zimě lidé v zahradě nejsou.
 
+## Počasí a zvuky
+- `pocasi.js` kreslí kapky, dopady a blesky na grafické kartě, mokré povrchy a kaluže dělá `sezona.js` přes uniformu `uDst`. Kam neprší, určuje stejná výšková mapa jako u sněhu.
+- Volba je v Denní době (`pocNastav`). Při dešti nejsou lidé v zahradě. Při omezeném pohybu v systému jsou povrchy jen mokré.
+- `zvuky.js` skládá zvuky přímo v prohlížeči, žádné nahrávky. Ptáci se řídí denní dobou a ročním obdobím, cvrčci letním večerem.
+- Květy stromů na jaře vyrábí `zdroje/scripts/kvety_stromu.py` do `modely/kvety.webp`.
+
 ## Kamera při chůzi
 - Obraz je obyčejná rovná perspektiva. Verze 1.0.25 ho převáděla na válcovou (Panini) projekci, z pohybu v ní bylo majiteli špatně, od 1.0.26 je pryč.
 - Výchozí objektiv je 24 mm venku a 21 mm v domě (`WK_CFG.mm`, `mmIn`, snímek široký 36 mm). Uložené nastavení má `v:3`, starší objektivy se nepřevezmou.
@@ -217,8 +231,9 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Skutečný kotel, zásobník, rozdělovač a nádoby jsou v interiéru, staví je `zdroje/interier/kotelna.py`. Polohy musí souhlasit s `topeni.py`.
 
 ## Nádrž na dešťovku
-- Počítá ji `zdroje/scripts/destovka.py` do `modely/destovka.json` (denní bilance 40 simulovaných let a trasy), zásady a ceny jsou v [DESTOVKA.md](DESTOVKA.md). `destovka.js` kreslí díly dvakrát (normálně a slabě přes zem) a skládá okno. Ceny jsou napsané přímo v `destovka.js`.
+- Počítá ji `zdroje/scripts/destovka.py` do `modely/destovka.json` (denní bilance 40 simulovaných let a trasy), zásady a ceny jsou v [DESTOVKA.md](DESTOVKA.md). `destovka.js` kreslí díly dvakrát (normálně a slabě přes zem) a skládá okno. Revizní poklopy (`vytvorPoklopy`) jsou v zahradě vidět pořád. Ceny jsou napsané přímo v `destovka.js`.
 - Když se pohne zahradní sloup, uprav v `destovka.py` i `SVOD`.
+- Šachty filtru (`FIL`) a čerpadla (`SAC`) jsou v záhonu 3. Když se posunou, změň stejná místa v `zahony_prekazky.py`, spusť ho a pak znovu `destovka.py`, aby poklopy ležely na zemi.
 
 ## Nosná konstrukce
 - `konstrukce.js` kreslí nosníky, věnec pod štíty na bočních zdech, sloupy, nosníky balkonů, nové základy, základy opěrných zídek (`ZID`) a uliční čáru. Polohy sloupů jsou v `ULICE` a `ZAHRADA`, barvy a popisy v `DILY`.

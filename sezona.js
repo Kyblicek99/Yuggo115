@@ -3,12 +3,13 @@
 // Kam z nebe dopadne, určuje výšková mapa shora (mapa): pod balkony, v garáži ani pod pergolou nic neleží.
 export function obdobi(datum){const [,m,d]=datum.split('-').map(Number),k=m*100+d,x=new Date(Date.UTC(2001,m-1,d)),den=(x-Date.UTC(2001,0,1))/864e5,ram=(a,b)=>{const t=Math.max(0,Math.min(1,(den-a)/(b-a)));return t*t*(3-2*t);};
   const zima=k>=1201||k<=229,podzim=k>=915&&k<=1130;
-  return {n:zima?'zima':podzim?'podzim':k<=531?'jaro':'léto',snih:zima?1:0,barva:podzim?ram(260,296):zima?1:0,zem:podzim?ram(276,304):0,opad:zima||k<420?1:podzim?.03+.92*Math.pow(ram(278,330),1.4):0};}
+  const kv=(a,b,c,d)=>Math.min(ram(a,b),1-ram(c,d)),kvet=[kv(97,104,116,123),kv(97,105,115,122),kv(102,110,124,132),kv(84,92,110,118)];   // třešeň a švestka, muchovník, sakura, šácholan
+  return {kvet,okv:Math.max(kv(106,112,120,128),kv(114,120,130,138)),mlade:Math.min(ram(92,100),1-ram(135,170)),n:zima?'zima':podzim?'podzim':k<=531?'jaro':'léto',snih:zima?1:0,barva:podzim?ram(260,296):zima?1:0,zem:podzim?ram(276,304):0,opad:zima||den<96?1:den<130?1-ram(96,129):podzim?.03+.92*Math.pow(ram(278,330),1.4):0};}
 // barvy listí na podzim podle polí v modely/listi.webp (lineárně, dvojice odstínů); smrk, tis a zerav zůstávají zelené
 const PAL=[[.56,.40,.03,.44,.32,.06],[.56,.13,.03,.62,.28,.03],[.42,.29,.08,.30,.19,.07],[.56,.36,.04,.40,.20,.05],[.68,.46,.03,.56,.41,.06],[.42,.32,.06,.27,.17,.05],[.36,.07,.05,.46,.20,.03],[.56,.09,.03,.62,.22,.02],
   [.62,.15,.03,.68,.36,.02],[.55,.44,.06,.36,.34,.08],[.62,.46,.05,.42,.38,.08],[.38,.17,.05,.46,.26,.06],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[.60,.19,.03,.64,.35,.03]];
 const f3=v=>v.map(x=>x.toFixed(3)).join();
-const HL=`uniform vec4 uSz;uniform vec4 uSzO;uniform vec2 uSzY;uniform sampler2D tSzV,tSzK;
+const HL=`uniform vec4 uDst;uniform vec4 uSz;uniform vec4 uSzO;uniform vec2 uSzY;uniform sampler2D tSzV,tSzK;
 float szH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float szN2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(szH(i),szH(i+vec2(1.,0.)),f.x),mix(szH(i+vec2(0.,1.)),szH(i+vec2(1.,1.)),f.x),f.y);}
 vec2 szUv(vec2 p){return (p-uSzO.xy)*uSzO.z;}
@@ -21,7 +22,7 @@ const LIST=`vec3 szPal(float r){return r<.30?vec3(.56,.38,.04):r<.50?vec3(.44,.2
 export function vytvorSezonu(THREE,{renderer,scene,mobil=false,klid=false,vitr}){
   const VEL=170,PX=mobil?1024:2048,Y1=60,Y0=-14,CX=4,CZ=8;
   const jedna=(v)=>{const t=new THREE.DataTexture(new Uint8Array([v,v,v,255]),1,1);t.needsUpdate=true;return t;};
-  const uni={uSz:{value:new THREE.Vector4(0,0,0,0)},uSzO:{value:new THREE.Vector4(CX-VEL/2,CZ-VEL/2,1/VEL,1/PX)},uSzY:{value:new THREE.Vector2(Y1,Y1-Y0)},tSzT:{value:jedna(0)},uSzTO:{value:new THREE.Vector2()},uSzTS:{value:new THREE.Vector2()},tSzU:{value:jedna(0)},uSzUO:{value:new THREE.Vector2()},uSzUS:{value:new THREE.Vector2()},tSzV:{value:jedna(255)},tSzK:{value:jedna(40)}};   // uSz: sníh, listí na zemi, barva listí, opadané koruny
+  const uni={uDst:{value:new THREE.Vector4()},uJar:{value:new THREE.Vector4()},uMla:{value:0},uPet:{value:0},tSzKv:{value:jedna(0)},uSz:{value:new THREE.Vector4(0,0,0,0)},uSzO:{value:new THREE.Vector4(CX-VEL/2,CZ-VEL/2,1/VEL,1/PX)},uSzY:{value:new THREE.Vector2(Y1,Y1-Y0)},tSzT:{value:jedna(0)},uSzTO:{value:new THREE.Vector2()},uSzTS:{value:new THREE.Vector2()},tSzU:{value:jedna(0)},uSzUO:{value:new THREE.Vector2()},uSzUS:{value:new THREE.Vector2()},tSzV:{value:jedna(255)},tSzK:{value:jedna(40)}};   // uSz: sníh, listí na zemi, barva listí, opadané koruny
   const S={uni,on:true,o:null,cil:null,grp:new THREE.Group(),pripraveno:false};S.grp.name='sezona';S.grp.visible=false;scene.add(S.grp);
 
   // ---- výšková mapa: hloubka pohledu kolmo dolů, bez zeleně, lidí a vnitřku domu ----
@@ -41,7 +42,7 @@ export function vytvorSezonu(THREE,{renderer,scene,mobil=false,klid=false,vitr})
   // ---- sníh a spadané listí v povrchu materiálu ----
   const hotove=new WeakSet(),VYN=/sklo|glass|lens|zaclona|zaluzie|interier|svetl|light|lampa|pletivo|obloha|clovek|kocka|motyl|castice|statika|konstrukce|^kon_|voda_/i;
   S.oprav=m=>{if(m.name==='zahon_rostliny'&&!hotove.has(m)){S.trvalky(m);return true;}if(hotove.has(m)||!m.isMeshStandardMaterial||m.transparent||VYN.test(m.name||''))return false;hotove.add(m);
-    const n=(m.name||'').toLowerCase(),druh=/vozovka|asfalt/.test(n)?1:/chodnik|zula|^dlazba|mustek/.test(n)?2:/kura|stromy_drevo/.test(n)?3:m.userData.listi?(m.userData.listi[0]===3?4:5):0;
+    const n=(m.name||'').toLowerCase(),mekke=/trav|teren|zahon|mulc|hlin|hneda|kura|stromy|kere|listi/.test(n),druh=/vozovka|asfalt/.test(n)?1:/chodnik|zula|^dlazba|mustek/.test(n)?2:/kura|stromy_drevo/.test(n)?3:m.userData.listi?(m.userData.listi[0]===3?4:5):0;
     const pred=m.onBeforeCompile,klic=m.customProgramCacheKey;
     m.onBeforeCompile=(s,r)=>{if(pred)pred.call(m,s,r);if(s.fragmentShader.includes('vSzW'))return;Object.assign(s.uniforms,uni);
       s.vertexShader='varying vec3 vSzW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_BATCHING\nq=batchingMatrix*q;\n#endif\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvSzW=(modelMatrix*q).xyz;}');
@@ -70,20 +71,40 @@ vec2 e=vec2(.05,0.);float b=szN2(p*3.1)+.35*szN2(p*8.7),bx=szN2((p+e.xy)*3.1)+.3
 vec3 wn=normalize(szG-vec3(bx-b,0.,bz-b)*.55*(1.-smoothstep(8.,40.,szD)));${druh===3?'':'normal=normalize(mix(normal,normalize((viewMatrix*vec4(wn,0.)).xyz),k*.9));'}}
 #endif
 }
+if(uDst.x>.001){vec3 mG=normalize(cross(dFdx(vSzW),dFdy(vSzW)));if(dot(mG,vSzW-cameraPosition)>0.)mG=-mG;float mU=mG.y,mK=szKryt(vSzW,1.6)*smoothstep(-.15,.45,mU+.12)*uDst.x*(1.-szS);
+if(mK>.002){vec2 p=vSzW.xz;float n1=szN2(p*.37+5.3),n2=szN2(p*1.45+1.7),mD=length(vSzW-cameraPosition),kv=min(1.,mK*(.75+.5*n2));
+#ifndef USE_CLEARCOAT
+diffuseColor.rgb*=mix(vec3(1.),vec3(.58,.59,.61),kv*(1.-metalnessFactor*.8));roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.34+.20*n2),kv*.9);
+#endif
+${mekke?'':`float lo=smoothstep(.55,.66,n1*.72+n2*.28)*smoothstep(.985,.998,mU)*uDst.w*smoothstep(.25,.9,mK);vec3 mN=mG;
+if(mU>.9&&uDst.y>.01&&mD<26.){vec2 w=vec2(0.);for(int i=0;i<2;i++){float fi=float(i);vec2 q=p*(3.1+fi*1.7)+fi*7.7,c=floor(q),f=fract(q)-.5;float r=szH(c+fi*31.),t=fract(uDst.z*(.85+.5*r)+r*9.);vec2 o=(vec2(szH(c+3.),szH(c+9.))-.5)*.4;f-=o;float l=length(f)+1e-4,g=(l-t*.42);w+=f/l*sin(g*46.)*exp(-g*g*190.)*(1.-t)*step(r,.35+.6*uDst.y);}
+mN=normalize(mG+vec3(w.x,0.,w.y)*(.10+.30*lo)*(1.-smoothstep(9.,26.,mD)));}
+diffuseColor.rgb*=1.-.55*lo;roughnessFactor=mix(roughnessFactor,.035,lo);metalnessFactor*=1.-lo;normal=normalize(mix(normal,normalize((viewMatrix*vec4(mN,0.)).xyz),max(lo,.35*kv*step(.9,mU))));`}}}
 #include <emissivemap_fragment>`).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-szS;\n#endif');};
     m.customProgramCacheKey=()=>(klic?klic.call(m):'')+'|sz'+druh;m.needsUpdate=true;return true;};
 
   // ---- koruny: podzimní barvy podle druhu, opadávání po větévkách, sníh na jehličí ----
-  const OPAD=`uniform vec4 uSz;varying float vSzS;varying vec3 vSzP;float szKarta(){return fract(sin(float(gl_VertexID/4)*12.9898+4.1)*43758.5453);}
-`,opad=(uv)=>`{vec2 c=floor(${uv}*4.);float ix=c.x+(3.-c.y)*4.;vSzS=ix>11.5&&ix<14.5?1.:0.;float r=szKarta(),o=uSz.w;
-if(vSzS<.5&&r<o)gl_Position=vec4(2.,2.,2.,1.);}`;
-  S.listi=(m,dm)=>{for(const M of [m,dm]){const pred=M.onBeforeCompile,stin=M===dm;M.onBeforeCompile=(s,r)=>{if(pred)pred.call(M,s,r);s.uniforms.uSz=uni.uSz;
+  const OPAD=`uniform vec4 uSz,uJar;varying float vSzS;varying float vSzK;varying vec3 vSzP;float szKarta(){return fract(sin(float(gl_VertexID/4)*12.9898+4.1)*43758.5453);}
+`,opad=(uv)=>`{vec2 c=floor(${uv}*4.);float ix=c.x+(3.-c.y)*4.;vSzS=ix>11.5&&ix<14.5?1.:0.;float r=szKarta(),o=uSz.w;float kt=ix==15.||ix==6.?1.:ix==7.?2.:ix==1.?3.:ix==2.?4.:0.,km=kt==1.?uJar.x:kt==2.?uJar.y:kt==3.?uJar.z:kt==4.?uJar.w:0.;vSzK=fract(r*7.77)<km*.93?kt:0.;
+if(vSzS<.5&&vSzK<.5&&r<o)gl_Position=vec4(2.,2.,2.,1.);}`;
+  S.listi=(m,dm)=>{for(const M of [m,dm]){const pred=M.onBeforeCompile,stin=M===dm;M.onBeforeCompile=(s,r)=>{if(pred)pred.call(M,s,r);s.uniforms.uSz=uni.uSz;s.uniforms.uJar=uni.uJar;s.uniforms.uDst=uni.uDst;s.uniforms.uMla=uni.uMla;s.uniforms.tSzKv=uni.tSzKv;
       const VP='#ifdef USE_INSTANCING\nvSzP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvSzP=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif\n';
       s.vertexShader=OPAD+s.vertexShader.replace(/\}\s*$/,VP+opad('uv')+'}');
       if(stin)return;
-      s.fragmentShader=`uniform vec4 uSz;varying float vSzS;varying vec3 vSzP;const vec3 SZA[16]=vec3[16](${PAL.map(p=>`vec3(${f3(p.slice(0,3))})`).join()});const vec3 SZB[16]=vec3[16](${PAL.map(p=>`vec3(${f3(p.slice(3))})`).join()});
+      s.fragmentShader=`uniform vec4 uSz,uDst;uniform float uMla;uniform sampler2D tSzKv;varying float vSzS;varying float vSzK;varying vec3 vSzP;const vec3 SZA[16]=vec3[16](${PAL.map(p=>`vec3(${f3(p.slice(0,3))})`).join()});const vec3 SZB[16]=vec3[16](${PAL.map(p=>`vec3(${f3(p.slice(3))})`).join()});
 float szH(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float szN3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(szH(i),szH(i+vec3(1,0,0)),f.x),mix(szH(i+vec3(0,1,0)),szH(i+vec3(1,1,0)),f.x),f.y),mix(mix(szH(i+vec3(0,0,1)),szH(i+vec3(1,0,1)),f.x),mix(szH(i+vec3(0,1,1)),szH(i+vec3(1,1,1)),f.x),f.y),f.z);}
-`+s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+`+s.fragmentShader.replace('#include <color_fragment>',`float szL=dot(diffuseColor.rgb,vec3(.25,.65,.10));
+#include <color_fragment>
+if(vSzK>.5){float k=floor(vSzK-.5);vec2 f=fract(vMapUv*4.);f=clamp(f,.004,.996);vec4 q=textureGrad(tSzKv,vec2(mod(k,2.)+f.x,1.-floor(k*.5)+f.y)*.5,dFdx(vMapUv)*2.,dFdy(vMapUv)*2.);
+#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+float sv=clamp(dot(vColor.rgb,vec3(.25,.65,.10))*1.05,.45,1.05);
+#else
+float sv=1.;
+#endif
+diffuseColor=vec4(q.rgb*sv,q.a);}
+else if(uMla>.001&&vSzS<.5){float l=dot(diffuseColor.rgb,vec3(.25,.65,.10));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,1.20,.30)*l*1.32,uMla*.66);}
+`).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+if(uDst.x>.001){diffuseColor.rgb*=1.-.20*uDst.x;roughnessFactor=mix(roughnessFactor,.42,uDst.x*.8);}
 if(uSz.z>.001&&vSzS<.5){vec2 c=floor(vMapUv*4.);int ix=int(clamp(c.x+(3.-c.y)*4.,0.,15.));float L=dot(diffuseColor.rgb,vec3(.25,.65,.10)),a=szN3(vSzP*.23),b=szN3(vSzP*1.7+9.);
 vec3 t=mix(SZA[ix],SZB[ix],smoothstep(.30,.70,b*.7+a*.3))*clamp(L*7.,.10,1.35);diffuseColor.rgb=mix(diffuseColor.rgb,t,smoothstep(0.,.45,uSz.z*1.45-a*.75-b*.20));if(uSz.x>.5)diffuseColor.rgb=vec3(.16,.11,.075)*(.5+b);}
 `).replace('#include <emissivemap_fragment>',`if(uSz.x>.001){vec3 w=normalize((vec4(normal,0.)*viewMatrix).xyz);float k=smoothstep(.10,.80,w.y+(szN3(vSzP*2.6)-.5)*1.1)*uSz.x*(vSzS>.5?.72:.6);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.88,.94),k);roughnessFactor=mix(roughnessFactor,.9,k);}
@@ -114,15 +135,15 @@ vec2 q=szUv(p.xz);if(szIn(q)>.5&&p.y<szTop(q)-.02)vA=0.;if(vA<.01)gl_Position=ve
     const plocha=()=>{const g=new THREE.InstancedBufferGeometry(),p=[],u=[],I=[];for(let j=0;j<=3;j++)for(let i=0;i<=2;i++){p.push(i/2-.5,0,j/3-.5);u.push(i/2,j/3);}for(let j=0;j<3;j++)for(let i=0;i<2;i++){const a=j*3+i;I.push(a,a+3,a+1,a+1,a+3,a+4);}
       g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(p.map((_,i)=>i%3===1?1:0),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(I);g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e4);return g;};
     const TVAR='varying vec2 vLu;varying vec3 vLb;\n',tvar=`{vec2 q=vLu*2.-1.;float t=q.y,s=sin(vLu.y*34.)*.045;float w=.72*sqrt(max(0.,1.-t*t))*(1.-.30*t)+s*(1.-abs(t));if(abs(q.x)>w&&!(abs(q.x)<.05&&t>.8))discard;diffuseColor.rgb=vLb*(1.-.28*(1.-smoothstep(.02,.09,abs(q.x))))*(.86+.28*smoothstep(0.,1.,abs(sin(t*9.+abs(q.x)*5.))));}`;
-    const mat=(jm,vert)=>{const m=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.7,metalness:0,alphaTest:.5});m.name=jm;hotove.add(m);m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni,pu);s.vertexShader=HL+LIST+TVAR+'attribute vec4 aL;uniform sampler2D tSzT,tSzU;uniform vec2 uSzTO,uSzTS,uSzUO,uSzUS;uniform float uT,uK;uniform vec3 uV;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',vert).replace('#include <begin_vertex>','vec3 transformed=lp;');
+    const mat=(jm,vert)=>{const m=new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.7,metalness:0,alphaTest:.5});m.name=jm;hotove.add(m);m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni,pu);s.vertexShader=HL+LIST+TVAR+'attribute vec4 aL;uniform sampler2D tSzT,tSzU;uniform vec2 uSzTO,uSzTS,uSzUO,uSzUS;uniform float uT,uK,uPet;uniform vec3 uV;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',vert).replace('#include <begin_vertex>','vec3 transformed=lp;');
         s.fragmentShader=TVAR+s.fragmentShader.replace('#include <map_fragment>',tvar).replace('#include <alphatest_fragment>','').replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*.10*vec3(1.,.9,.5);\n#include <opaque_fragment>');};m.customProgramCacheKey=()=>jm;return m;};
     const instance=(N)=>{const a=new Float32Array(N*4);for(let i=0;i<N*4;i++)a[i]=rnd();return new THREE.InstancedBufferAttribute(a,4);};
-    const TV='float r1=fract(aL.w*13.7),r2=fract(aL.w*91.3),r3=fract(aL.w*37.1);vLu=uv;vLb=szPal(r1)*(.75+.5*r2);float vel=.055+.045*r3;vec3 a=vec3(position.x*vel*.8,0.,position.z*vel);a.y=vel*(abs(position.x)*(.5*r1)+position.z*position.z*(.9*r2-.2));vec3 nn=normalize(vec3(-sign(position.x)*.5*r1,1.,-position.z*1.2*r2));\n';
+    const TV='float r1=fract(aL.w*13.7),r2=fract(aL.w*91.3),r3=fract(aL.w*37.1);vLu=uv;vLb=mix(szPal(r1)*(.75+.5*r2),mix(vec3(.90,.86,.86),vec3(.88,.58,.68),step(.55,r2)),uPet);float vel=(.055+.045*r3)*(1.-.62*uPet);vec3 a=vec3(position.x*vel*.8,0.,position.z*vel);a.y=vel*(abs(position.x)*(.5*r1)+position.z*position.z*(.9*r2-.2));vec3 nn=normalize(vec3(-sign(position.x)*.5*r1,1.,-position.z*1.2*r2));\n';
     {const N=mobil?150:900,g=plocha();g.setAttribute('aL',instance(N));g.instanceCount=N;
       leti=pridej(new THREE.Mesh(g,mat('sezona_leti',TV+`vec3 K=vec3(26.,8.,26.);float ry=uT*(1.3+2.2*r1)+r2*6.28,rx=sin(uT*(1.6+r3)+r1*9.)*1.25+uT*step(.6,r3)*2.6;
 vec3 w=aL.xyz*K+uV*vec3(.6+.9*r1,.55+.8*r2,.6+.9*r1)+vec3(sin(uT*(1.1+r2)+r1*20.),.35*sin(uT*(1.7+r1)+r2*17.),cos(uT*(.9+r3)+r2*20.))*(.35+.5*r3);vec3 p=cameraPosition+mod(w-cameraPosition,K)-K*.5;
 mat3 R=mat3(cos(ry),0.,-sin(ry),0.,1.,0.,sin(ry),0.,cos(ry))*mat3(1.,0.,0.,0.,cos(rx),sin(rx),0.,-sin(rx),cos(rx));vec2 q=szUv(p.xz);float kde=clamp(.30+szKor(q)*1.3,0.,1.),d=distance(p,cameraPosition);
-float z=uK*step(aL.w,kde)*smoothstep(.4,1.1,d)*(1.-smoothstep(10.,13.,max(abs(p.x-cameraPosition.x),abs(p.z-cameraPosition.z))));if(szIn(q)>.5&&p.y<szTop(q)+.03)z=0.;vec3 lp=p+R*a*z;vec3 objectNormal=R*nn;\n`)));leti.name='sezona_leti';leti.receiveShadow=true;}
+float z=uK*step(aL.w,kde*(1.-.55*uPet))*smoothstep(.4,1.1,d)*(1.-smoothstep(10.,13.,max(abs(p.x-cameraPosition.x),abs(p.z-cameraPosition.z))));if(szIn(q)>.5&&p.y<szTop(q)+.03)z=0.;vec3 lp=p+R*a*z;vec3 objectNormal=R*nn;\n`)));leti.name='sezona_leti';leti.receiveShadow=true;}
     {const N=mobil?2600:21000,B=mobil?11:26,g=plocha();g.setAttribute('aL',instance(N));g.instanceCount=N;
       lezi=pridej(new THREE.Mesh(g,mat('sezona_lezi',TV+`vec2 K=vec2(${B.toFixed(1)}),c=cameraPosition.xz,p=c+mod(aL.xy*K-c,K)-K*.5,q=szUv(p);float d=distance(p,c),y=szTop(q),yx=szTop(q+vec2(uSzO.w,0.)),yz=szTop(q+vec2(0.,uSzO.w));vec2 sk=vec2(yx-y,yz-y)*uSzO.z/uSzO.w*${(1).toFixed(1)};
 float sh=szN2(p*.55)*.65+szN2(p*1.9)*.35,hu=uSz.y*szKor(q)*(.35+1.5*smoothstep(.28,.75,sh));float z=step(aL.z,hu*1.15)*(1.-smoothstep(K.x*.36,K.x*.5,d))*step(abs(sk.x)+abs(sk.y),.9)*szIn(q);
@@ -130,12 +151,12 @@ float ry=r2*6.283;mat3 R=mat3(cos(ry),0.,-sin(ry),0.,1.,0.,sin(ry),0.,cos(ry));v
   }
   // ---- řízení ----
   let odkdy=0,fronta=[],mapaT=0,sig='',projdi=0;
-  S.nastav=(datum)=>{const o=obdobi(datum);odkdy=performance.now();S.o=o;S.zmena=true;return o;};
-  S.aktivni=()=>!!S.o&&S.on&&(S.o.snih>0||S.o.barva>0||S.o.zem>0);
+  S.nastav=(datum)=>{const o=obdobi(datum);if(S.prsi)o.snih=0;if(o.kvet.some(v=>v>0)&&!S.kv){S.kv=1;new THREE.TextureLoader().load((window.ot||(x=>x))('modely/kvety.webp'),t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;uni.tSzKv.value=t;S.kv=2;S.zmenaKv&&S.zmenaKv();});}odkdy=performance.now();S.o=o;S.zmena=true;return o;};
+  S.aktivni=()=>!!S.o&&S.on&&(S.o.snih>0||S.o.barva>0||S.o.zem>0||S.o.okv>0||S.prsi||uni.uDst.value.x>.001);
   const VYNECH=o=>o.name==='interier'||o.name==='sezona';
   // skryj = co do výškové mapy nepatří; stromy = seznam listnáčů; leaf = zobrazené listí
   S.tick=(dt,{cam,sig:sg,travnik,skryj,stromy,dite,pozdrz,jas,vitr:v,smer,px,castice})=>{const a=S.aktivni(),u=uni.uSz.value,o=S.o||{snih:0,zem:0,barva:0,opad:0};
-    u.w=S.listy===false?1:o.opad;if(!a&&!S.pripraveno){u.z=o.barva&&S.on?o.barva:0;return;}
+    u.w=S.listy===false?1:o.opad;{const k=S.on&&S.kv===2&&o.kvet&&S.listy!==false?1:0,q=o.kvet||[0,0,0,0];uni.uJar.value.set(q[0]*k,q[1]*k,q[2]*k,q[3]*k);uni.uMla.value=S.on?o.mlade||0:0;uni.uPet.value=o.okv>0?1:0;}if(!a&&!S.pripraveno){u.z=o.barva&&S.on?o.barva:0;return;}
     if(a&&!pozdrz){if(!S.pripraveno){S.pripraveno=true;vyrob();travnik.forEach((t,i)=>{if(!t)return;const k='TU'[i];uni['tSz'+k].value=t.uMask.value;uni['uSz'+k+'O'].value=t.uO.value;uni['uSz'+k+'S'].value=t.uS.value;});S.koruny(stromy());S._st=stromy();}
       if(S._st!==stromy()){S._st=stromy();S.koruny(S._st);}
       // nové materiály (dlaždice se načítají za chůze) se upravují po několika, aby obraz neztuhl
@@ -145,5 +166,5 @@ float ry=r2*6.283;mat3 R=mat3(cos(ry),0.,-sin(ry),0.,1.,0.,sin(ry),0.,cos(ry));v
     const c={x:a&&(!fronta.length||u.x>0||performance.now()-odkdy>6000)?o.snih:0,y:a?o.zem:0,z:a?o.barva:0},r=klid||S.hned?1:Math.min(1,dt*1.1);if(!a||!pozdrz){u.x+=(c.x-u.x)*r;u.y+=(c.y-u.y)*r;u.z+=(c.z-u.z)*r;for(const k of 'xyz')if(Math.abs(u[k]-c[k])<.002)u[k]=c[k];}
     if(!vlocky)return;S.grp.visible=a&&castice!==null;if(!S.grp.visible)return;
     pu.uT.value=(pu.uT.value+(klid?0:dt))%3600;const V=pu.uV.value;if(!klid){V.x+=smer.x*(.12+v*(o.snih?.9:1.9))*dt;V.z+=smer.y*(.12+v*(o.snih?.9:1.9))*dt;V.y-=(o.snih?.95:.62)*dt;}
-    pu.uPx.value=px;pu.uK.value=1;pu.uJas.value.copy(jas);vlocky.visible=o.snih>0&&castice;leti.visible=o.zem>0&&castice&&!klid;lezi.visible=u.y>.01;};
+    pu.uPx.value=px;pu.uK.value=1;pu.uJas.value.copy(jas);vlocky.visible=o.snih>0&&castice;leti.visible=(o.zem>0||o.okv>.15)&&castice&&!klid&&!S.prsi;lezi.visible=u.y>.01;};
   return S;}

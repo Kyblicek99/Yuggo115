@@ -2,6 +2,26 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.53 · 28. 12. 2026
+### Přidáno
+- Denní doba → Déšť a Bouřka: kapky, mokrá dlažba, kaluže a blesky. Po dešti povrchy pomalu oschnou.
+- Denní doba → Zvuky okolí: vítr, déšť, hrom, ptáci podle denní doby a ročního období, cvrčci a oheň. Bez nahrávek, jde vypnout.
+- Jaro: kvetoucí stromy a světlejší mladé listí.
+- Revizní poklopy šachet nádrže na dešťovku jsou vidět v záhonu.
+- Gauč v pracovně ve 4. NP se dá kliknutím rozložit na spaní a lehnout si na něj (#246).
+### Změněno
+- Plynulost: v ulici se kreslí asi o 45 % méně trojúhelníků (6,2 místo 11,4 milionu), v zahradě o 40 % méně. Chodci, lidé v zahradě, kočky, pes, zábradlí a vybavení mají jednodušší podobu do dálky. Zvenku se nekreslí vypínače a z větší dálky ani vnitřní dveře.
+- Šachty s filtrem a čerpadlem se přesunuly z trávníku do záhonu, nádrž se kvůli nim posunula o metr k domu.
+- Stoupačky topení vedou šachtou v rohu u č. 117, prodlouženou ze 3. do 4. NP (#247).
+- Šatna ve 3. NP: skříně PAX bez dveří a čalouněná lavička (#240).
+- Bronzové kování na všech dveřích kromě vchodových (#241).
+- Stoly ve 4. NP mají dřevěnou desku a bílé nohy (#244, #245).
+### Opraveno
+- Skvrny na stěnách a stropě v šeru: světlo v pokojích je počítané jemněji a ukládá se přesněji (#242).
+- Střešní okno ve 4. NP zevnitř ukazovalo černou desku místo oblohy a na ostění byly světlé trojúhelníky (#243).
+- Bílé tečky na mřížce žlabu před vjezdem a na hranách v bytě.
+- Kapková hadice v záhonu obchází poklopy šachet.
+
 ## 1.0.52 · 28. 12. 2026
 ### Přidáno
 - Vypínače u dveří ve všech místnostech: kliknutím v chůzi nebo klávesou L se rozsvítí a zhasne jen ta místnost. V nabídce chůze jde rozsvítit nebo zhasnout všude.

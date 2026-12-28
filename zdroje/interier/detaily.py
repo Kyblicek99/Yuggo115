@@ -69,7 +69,7 @@ def deleni(n, full, T):
     if n.startswith('OBLOKY'): return [('int_drevo', T)]
     if n.startswith('DVE_'):
         o = []
-        for k in komp(T): o.append((('int_mosaz' if y0 > 11000 else 'int_bronz') if np.ptp(k.reshape(-1, 3), axis=0).max() < 220 else 'int_drevo', k))
+        for k in komp(T): o.append(('int_bronz' if np.ptp(k.reshape(-1, 3), axis=0).max() < 220 else 'int_drevo', k))
         return o
     if re.search('LITA STROPN|STROPNPROFIL', n): return [('int_bila', T)]
     if re.search(r'PANELY|SCHODIT|^D\^4NP', n): return [('int_stena_s', T)]
@@ -113,7 +113,8 @@ def deleni(n, full, T):
     if n.startswith('Dvoul'): return [('int_textil_b' if 1000 > np.ptp(k.reshape(-1, 3)[:, 1]) and k.reshape(-1, 3)[:, 1].min() > y0 + 300 else 'int_drevo', k) for k in komp(T)]
     if n.startswith('POSTEL IKEA') and hor: return [('int_textil_b' if len(k) > 200 else 'int_drevo', k) for k in komp(T)]
     if n.startswith('LAMPA ROLLER') and hor: s = c[:, 1] > y0 + 1080; return [('int_stinidlo', T[s]), ('int_drevo', T[~s])]
-    if n.startswith('PRACOVNST') and y0 > 11000 and b[:, 0].mean() > 6500 and b[:, 2].mean() < 4700: return [('int_bila', T)]
+    if n.startswith('PRACOVNST') and y0 > 11000 and b[:, 0].mean() > 6500 and b[:, 2].mean() < 6000: s = T[:, :, 1].min(1) > y0 + 736; return [('int_stul', T[s]), ('int_bila', T[~s])]      # dřevěná deska, bílé nohy (#244, #245)
+    if n.startswith('LAVI') and hor: lavice(b.min(0), b.max(0)); return []            # čalouněná lavička v šatně (#240)
     if y1 < 2350:
         if re.match(r'SVLO', n): s = N[:, 1] < -.9; return [('int_svetlo', T[s]), ('int_cerna', T[~s])]
         if n.startswith('UPE'): return [('int_sklep_z', T)]
@@ -206,7 +207,7 @@ def deka(m, S, x0, x1, z0, z1, dole, tr=10):
     from scipy.ndimage import maximum_filter, gaussian_filter
     H = np.maximum(H, gaussian_filter(maximum_filter(H, 3), .5)) + tr; H += np.array([[6 * np.sin(x * .045 + z * .01) for z in Z] for x in X]); P = np.stack(np.meshgrid(X, Z, indexing='ij') + [H], -1)[..., [0, 2, 1]] if False else np.stack([np.repeat(X[:, None], len(Z), 1), H, np.repeat(Z[None], len(X), 0)], -1)
     A, B, C, D = P[:-1, :-1], P[1:, :-1], P[1:, 1:], P[:-1, 1:]; add(m, np.concatenate([np.stack([A, C, B], 2).reshape(-1, 3, 3), np.stack([A, D, C], 2).reshape(-1, 3, 3)]))
-def dvere(osa, w0, w1, u0, u1, y0, v, mat, ramm, strana, smer, kov='int_kov', uhel=88):
+def dvere(osa, w0, w1, u0, u1, y0, v, mat, ramm, strana, smer, kov='int_bronz', uhel=88):
     """zárubeň v otvoru a otevřené křídlo; osa kolmá na zeď, w0–w1 tloušťka zdi, u0–u1 otvor, strana = hrana se závěsy (0/1), smer = kam se otevírá"""
     kv = lambda m, a0, a1, b0, b1, c0, c1: box(m, *((a0, a1) if osa == 0 else (c0, c1)), b0, b1, *((c0, c1) if osa == 0 else (a0, a1)))
     for a, b in ((u0 - 45, u0 + 28), (u1 - 28, u1 + 45)): kv(ramm, w0 - 8, w1 + 8, y0, y0 + v + 45, a, b)
@@ -214,6 +215,13 @@ def dvere(osa, w0, w1, u0, u1, y0, v, mat, ramm, strana, smer, kov='int_kov', uh
     k = h + smer * (s - 60); zp = len(OUT[kov])
     for d in (C[0] - 50, C[1] + 50): q = lambda a, uu: np.array([a, y0 + 1030, uu] if osa == 0 else [uu, y0 + 1030, a]); m_ = sum(C) / 2; tyc(kov, q(k, m_), q(k, d), 9); tyc(kov, q(k, d), q(k - smer * 125, d), 9)
     kl = np.concatenate(OUT[kov][zp:]); del OUT[kov][zp:]; kr = OUT[mat].pop(); v2 = lambda a, b: (a, b) if osa == 0 else (b, a); DV_.pridej('Dveře', v2(h, u), v2(0, -1 if strana else 1), v2(smer, 0), 1, {mat: kr, kov: kl})
+def lavice(a, c):
+    """čalouněná lavička: dřevěné nohy, rám potažený látkou a sedák se dvěma švy"""
+    x0, y0, z0 = a; x1, y1, z1 = c; m = 'int_textil_s'; L = z1 - z0
+    for x in (x0 + 45, x1 - 45):
+        for z in (z0 + 60, z1 - 60): soust('int_drevo', x, z, [(0, 0), (13, 0), (19, 270), (0, 270)], 14, y0)
+    polstar(m, (x0 + x1) / 2, y0 + 300, (z0 + z1) / 2, x1 - x0 - 6, 90, L - 6, e=.16)
+    for i in range(3): polstar(m, (x0 + x1) / 2, y0 + 392, z0 + L * (i + .5) / 3, x1 - x0 + 6, 126, L / 3 + 4, e=.26)
 def pohovka(m, x0, x1, z0, z1, y):
     """pohovka zády k x0"""
     d = 190; polstar(m, x0 + d / 2, y + 430, (z0 + z1) / 2, d, 760, z1 - z0, e=.3); box('int_drevo', x0 + 60, x1 - 60, y, y + 90, z0 + 60, z1 - 60); polstar(m, (x0 + x1) / 2, y + 200, (z0 + z1) / 2, x1 - x0, 250, z1 - z0, e=.25)

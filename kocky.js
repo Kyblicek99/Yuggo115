@@ -2,7 +2,7 @@
 export function rozbalKocku(u){const n=new DataView(u.buffer,u.byteOffset).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n)));let o=4+n;const v=h.v;
   const vez=(T,k)=>{const a=new T(u.slice(o,o+k*T.BYTES_PER_ELEMENT).buffer);o+=k*T.BYTES_PER_ELEMENT;o+=(4-o%4)%4;return a;};
   return {...h,p:vez(Int16Array,v*3),nor:vez(Int16Array,v*3),c:[vez(Uint8Array,v*3),vez(Uint8Array,v*3)],si:vez(Uint8Array,v*4),sw:vez(Uint8Array,v*4),len:vez(Uint8Array,v),ix:vez(Uint16Array,h.f*3)};}
-export function vytvorKocky(THREE,{data,vyska,stin,slunce,srst=12,klid=false,jenDen,pes=false}){   // pes = stejná kostra a pohyb, jen tmavé oči bez vousků a žádné kočky na zahradě
+export function vytvorKocky(THREE,{data,vyska,stin,slunce,srst=12,klid=false,jenDen,pes=false,lod=null}){   // pes = stejná kostra a pohyb, jen tmavé oči bez vousků a žádné kočky na zahradě
   const grp=new THREE.Group(),L=[];grp.name='kocky';const V3=THREE.Vector3,Q=THREE.Quaternion,mez=(v,a,b)=>Math.min(b,Math.max(a,v)),nah=(a,b)=>a+Math.random()*(b-a),hl=t=>t*t*(3-2*t),uhel=a=>Math.atan2(Math.sin(a),Math.cos(a));
   const jm=data.kosti.map(k=>k[0]),I=Object.fromEntries(jm.map((k,i)=>[k,i])),J=data.kosti.map(k=>new V3(...k[2])),K=Object.fromEntries(Object.entries(data.konce).map(([k,a])=>[k,new V3(...a)])),nv=data.v;
   const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),len=new Float32Array(nv);for(let i=0;i<nv*3;i++){pos[i]=data.p[i]/20000;nor[i]=data.nor[i]/32000;}for(let i=0;i<nv;i++)len[i]=data.len[i]/20000;
@@ -67,9 +67,10 @@ vKl=position;vKn=normal;vec3 cs=normalize(vec3(0.,-.55,-1.)-normal*dot(normal,ve
     c.v+=mez(vc-c.v,-3*dt,1.6*dt);c.x+=Math.sin(c.h)*c.v*dt;c.z+=Math.cos(c.h)*c.v*dt;c.faze=(c.faze+c.v*dt/(c.mer*(.27+.30*mez((c.v-.8)/1.2,0,1))))%1;
     const cil=c.co==='jdi'?'stoj':c.co;let s=0;for(const n in c.w){c.w[n]+=((n===cil?1:0)-c.w[n])*(1-Math.exp(-dt*(n==='myti'||cil==='myti'?3:2.6)));s+=c.w[n];}for(const n in c.w)c.w[n]/=s;
     if((c.tk=(c.tk||0)-dt)<0){c.tk=nah(1.5,5);c.kouka=Math.random()<.35&&d?mez(uhel(Math.atan2(d.x-c.x,d.z-c.z)-c.h),-1.1,1.1):nah(-.8,.8);}c.kk+=((c.co==='jdi'?0:c.kouka)-c.kk)*(1-Math.exp(-dt*3));}
-  if(pes)return {grp,L,novy:kocka,poza,data};
+  const LD=(c,d)=>{const n=!lod||!lod.je()?0:d<2.6?0:d<13?1:2;if(!lod||c.lod===n)return;c.lod=n;for(const m of c.M)lod.nastav(m,n);const st=c.st||c.stin;if(st&&st.o)lod.nastav(st.o,Math.max(1,n));};
+  if(pes)return {grp,L,novy:kocka,poza,data,uroven:LD};
   kocka(0,4.4,27.95,1.9,1);kocka(1,5.25,28.35,-2.2,.94);L.forEach((c,i)=>{c.stranaO=i?-1:1;c.co=i?'lez':'sed';c.w=i?{stoj:0,sed:0,lez:1,myti:0,protah:0}:c.w;umisti(c);poza(c,0);});
   const LI=[];return {grp,L,poza,
-    tick(dt,T,den,kam,hyb,lide){const kl=!hyb||klid;dt=Math.min(dt,.05);L.forEach((c,i)=>{const d=kam.distanceTo(c.o.position);c.o.visible=d<60;if(!c.o.visible)return;const n=d<3?srst:d<7?Math.ceil(srst*.6):d<14?3:1;c.M.forEach((m,k)=>m.visible=k===0||(n>=srst||k%Math.max(1,Math.round(srst/n))===0));c.o.traverse(q=>{if(q.isLineSegments)q.visible=d<5;});
+    tick(dt,T,den,kam,hyb,lide){const kl=!hyb||klid;dt=Math.min(dt,.05);L.forEach((c,i)=>{const d=kam.distanceTo(c.o.position);c.o.visible=d<60;if(!c.o.visible)return;LD(c,d);const n=d<3?srst:d<7?Math.ceil(srst*.6):d<14?3:1;c.M.forEach((m,k)=>m.visible=k===0||(n>=srst||k%Math.max(1,Math.round(srst/n))===0));c.o.traverse(q=>{if(q.isLineSegments)q.visible=d<5;});
       if(!kl){LI.length=0;for(const q of lide)LI.push([q.x,q.z,.75]);if(Math.abs(kam.y-1.6-c.o.position.y)<1)LI.push([kam.x,kam.z,.6]);krok(c,L[1-i],dt,LI,T);poza(c,T);umisti(c);}if(c.st)c.st.tick(den,d);});}};
 }

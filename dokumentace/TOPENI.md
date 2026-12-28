@@ -14,9 +14,10 @@ Předběžný návrh, ne projekt. Počítá ho `zdroje/scripts/topeni.py`, v apl
 | Okruh 1 | radiátory sklep a 1. NP |
 | Okruh 2 | radiátory 2. NP |
 | Okruh 3 | podlahové topení 3. a 4. NP, směšování na 38/31 °C |
-| Stoupačky | průduchy ve střední zdi: odkouření, 2. NP, podlahy, teplá voda, jeden volný |
+| Stoupačky | šachta v rohu u č. 117, dnes do 3. NP, prodloužená do 4. NP, asi 50 × 20 cm: 1. NP, 2. NP, podlahy, teplá voda s cirkulací |
+| Odkouření | jeden průduch ve střední zdi, ostatní zůstanou volné |
 
-Střední zeď s průduchy pokračuje stejným místem i ve 3. a 4. NP, takže se nemusí bourat opravený strop 2. NP.
+Šachta stoupaček dnes vede od kotelny až do 3. NP, takže se nemusí bourat opravený strop 2. NP. Pro 4. NP se prodlouží o jedno patro.
 
 ## Výkon při −12 °C
 | | dnes | po zateplení a nástavbě |
@@ -37,4 +38,4 @@ S nástavbou, ale bez zateplení starých pater vychází 10,7 kW. Velikost kotl
 - Koupelny ve 3. a 4. NP potřebují navíc žebřík na ručníky.
 
 ## Co ověřit
-Průduchy (kominík s kamerou), plynovou přípojku, dnešní radiátory a rozvody, skutečné zdi a okna, odtok kondenzátu, požární utěsnění prostupů. Konečný návrh musí udělat projektant vytápění.
+Průduch pro odkouření (kominík s kamerou), volné místo v šachtě stoupaček, plynovou přípojku, dnešní radiátory a rozvody, skutečné zdi a okna, odtok kondenzátu, požární utěsnění prostupů. Konečný návrh musí udělat projektant vytápění.

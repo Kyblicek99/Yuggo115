@@ -35,7 +35,7 @@ a otevři http://localhost:8000.
 | `modely/truhliky.json` | rostliny v okenních truhlících a slunce na nich |
 | `modely/interier.glb` | interiér a sklep |
 | `modely/svetlo.bin`, `modely/stiny.bin` | spočítané světlo uvnitř domu a jemné stíny ve 3. a 4. NP |
-| `modely/listi.webp`, `modely/kura.webp` | listí a kůra stromů podle druhů |
+| `modely/listi.webp`, `modely/kura.webp`, `modely/kvety.webp` | listí, kůra a jarní květy stromů podle druhů |
 | `modely/clovek.glb`, `kluk.glb`, `holka.glb` | muž 175 cm, chlapec a holčička s animacemi (z dat MakeHuman, licence CC0; pohyb mocap.cs.cmu.edu) |
 | `modely/chuze.json`, `modely/trava_ulice.bin` | kudy postavy chodí; plochy 3D trávy v ulici |
 | `modely/zavlaha.json` | návrh závlahy |
@@ -51,6 +51,9 @@ a otevři http://localhost:8000.
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |
 | `dvere.js` | otevírání dveří, vrat, skříní a žehlicího prkna |
+| `pocasi.js` | déšť a bouřka: kapky, dopady, blesky |
+| `zvuky.js` | zvuky okolí skládané v prohlížeči: vítr, déšť, hrom, ptáci, cvrčci, oheň |
+| `vykon.js`, `modely/postavy_lod.bin`, `modely/dum_lod.bin` | úspory při kreslení a jednodušší úrovně postav, koček, zábradlí a vybavení |
 | `sezona.js` | roční období: sníh, podzimní barvy, spadané a poletující listí |
 | `sezeni.js` | sezení a ležení na nábytku a lavičkách při chůzi |
 | `telo.js` | vlastní tělo při chůzi, sezení a ležení |
@@ -95,12 +98,15 @@ Když na položku najedeš myší (na telefonu klepneš), vysunou se z ní dalš
 Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
 
 ## Roční období
-Vybírá se v Denní době tlačítky Jaro, Léto, Podzim a Zima nebo vlastním datem. Od prosince do února leží všude sníh a sněží, stromy jsou holé, jen jehličnany zůstávají zelené. Od poloviny září listí postupně žloutne a červená, v říjnu a listopadu padá, leží na zemi a poletuje ve vzduchu. Na jaře kvetou cibuloviny. Sníh a listí jde vypnout ve Vrstvách.
+Vybírá se v Denní době tlačítky Jaro, Léto, Podzim a Zima nebo vlastním datem. Od prosince do února leží všude sníh a sněží, stromy jsou holé, jen jehličnany zůstávají zelené. Od poloviny září listí postupně žloutne a červená, v říjnu a listopadu padá, leží na zemi a poletuje ve vzduchu. Na jaře kvetou cibuloviny i stromy a mladé listí je světlejší. Sníh a listí jde vypnout ve Vrstvách.
+
+Déšť a bouřka se zapínají také v Denní době. Dlažba a cesty ztmavnou, dělají se kaluže a po dešti pomalu oschnou. Tamtéž jde pustit zvuky okolí.
 
 ## Uvnitř domu
 Interiér a sklep se načtou samy chvíli po hlavním modelu. Položka Interiér v nabídce chůze přenese do jednotlivých místností a na schodiště, po schodech se dá projít celým domem.
 Dveře, vchod i garážová vrata se při chůzi otevírají: přijdi blíž a klikni levým tlačítkem (na telefonu klepni, na klávesnici E). Všechny najednou jde otevřít nebo zavřít v nabídce, i při pohledu zvenku.
 Na gauč, křesla, židle a lavičky v domě i na zahradě se dá sednout a na postele lehnout: podívej se na ně zblízka a klikni. Krokem, mezerníkem nebo dalším kliknutím zase vstaneš.
+Gauč v pracovně ve 4. NP se dá rozložit na spaní: při chůzi klikni dole na jeho čelo, nebo použij tlačítko v nabídce interiéru. Na rozložený se dá lehnout.
 Světlo v místnostech je spočítané z oken a svítidel. Ve sklepě a v místnostech bez oken se svítí pořád, jinde večer.
 
 ## Trávník a závlaha

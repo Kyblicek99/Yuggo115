@@ -1,4 +1,4 @@
-// Návrh vytápění celého domu (#239): kotelna ve sklepě, stoupačky v průduších, radiátory v 1. a 2. NP, podlahové topení ve 3. a 4. NP.
+// Návrh vytápění celého domu (#239): kotelna ve sklepě, stoupačky v šachtě v rohu u č. 117, radiátory v 1. a 2. NP, podlahové topení ve 3. a 4. NP.
 // Data počítá zdroje/scripts/topeni.py do modely/topeni.json. Je to předběžný návrh, ne projekt.
 const CV='#d9482b',MO='#2f6fc4';
 export const DILY={
@@ -8,11 +8,12 @@ export const DILY={
   cerpadlo:{s:'kotelna',b:'#c0392b',t:'Oběhové čerpadlo',d:'Každý ze tří okruhů má vlastní, řízené podle potřeby.'},
   expanze:{s:'kotelna',b:'#b04a3a',t:'Expanzní nádoba',d:'Jedna pro topnou vodu, druhá pro teplou vodu. Vyrovnávají tlak, když se voda ohřeje.'},
   kour:{s:'kotelna',b:'#6b7078',t:'Odkouření',d:'Plastová vložka 80 mm v jednom z pěti průduchů ve střední zdi až nad střechu. Průduch musí předem prohlédnout kominík.'},
-  priv:{s:'rozvody',b:CV,t:'Přívod k radiátorům',d:'Dnes nejvýš 70 °C, po zateplení stačí asi 55 °C. Do 2. NP vede volným průduchem, strop se nebourá.'},
+  priv:{s:'rozvody',b:CV,t:'Přívod k radiátorům',d:'Dnes nejvýš 70 °C, po zateplení stačí asi 55 °C. Do 1. a 2. NP vede dnešní šachtou stoupaček v rohu u č. 117, strop se nebourá.'},
   zpet:{s:'rozvody',b:MO,t:'Zpátečka od radiátorů',d:'Ochlazená voda zpět do kotle. Čím je chladnější, tím úsporněji kotel běží.'},
-  ppriv:{s:'rozvody',b:'#f08a3c',t:'Přívod k podlahovému topení',d:'Asi 38 °C, smíchané už v kotelně. Vede druhým volným průduchem do 3. a 4. NP.'},
+  ppriv:{s:'rozvody',b:'#f08a3c',t:'Přívod k podlahovému topení',d:'Asi 38 °C, smíchané už v kotelně. Vede stejnou šachtou do 3. NP a dál do 4. NP.'},
   pzpet:{s:'rozvody',b:'#5fa8dc',t:'Zpátečka od podlahového topení',d:'Asi 31 °C zpět do kotelny.'},
-  tv:{s:'rozvody',b:'#e0559a',t:'Teplá voda',d:'Ze zásobníku samostatným průduchem do všech koupelen a kuchyní.'},
+  sachta:{s:'rozvody',b:'#cfd3d8',t:'Šachta stoupaček',d:'V rohu u č. 117. Dnes vede od kotelny do 3. NP, do 4. NP se prodlouží. Zabere asi 50 × 20 cm.'},
+  tv:{s:'rozvody',b:'#e0559a',t:'Teplá voda',d:'Ze zásobníku stejnou šachtou do všech koupelen a kuchyní.'},
   cirk:{s:'rozvody',b:'#b583d6',t:'Cirkulace teplé vody',d:'Tenké potrubí, díky kterému teče teplá voda i ve 4. NP hned. Spíná se podle času.'},
   sv:{s:'rozvody',b:'#35b6c9',t:'Studená voda',d:'Přívod do zásobníku přes pojistný ventil.'},
   radiator:{s:'radiatory',b:'#f4f1ea',t:'Radiátor',d:''},
@@ -34,7 +35,7 @@ export function vytvorTopeni(THREE,D){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(C.length)g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);return g;};
   const kv=(x0,y0,z0,x1,y1,z1)=>new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0).translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
   for(const t of D.trubky)pridej(t.d,trubka(t.l,Math.max(.015,t.r*1.6)),0,null,trubka(t.l,Math.max(.03,t.r*2),4));
-  for(const z of D.zarizeni)pridej(z.d,z.kv?kv(...z.kv):new THREE.CylinderGeometry(z.va[3],z.va[3],z.va[4],32).translate(z.va[0],z.va[1]+z.va[4]/2,z.va[2]));
+  for(const z of D.zarizeni)if(z.d==='sachta'){const g=kv(...z.kv),o=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({name:'topeni_sachta',color:0xffffff,transparent:true,opacity:.75,depthTest:false,toneMapped:false}));o.renderOrder=21;o.raycast=()=>{};o.name='topeni_sachta';o.userData={s:'rozvody',d:'sachta'};grp.add(o);}else pridej(z.d,z.kv?kv(...z.kv):new THREE.CylinderGeometry(z.va[3],z.va[3],z.va[4],32).translate(z.va[0],z.va[1]+z.va[4]/2,z.va[2]));
   for(const o of D.radiatory){const [x,y,z]=o.p,t=o.typ==='22'?.05:.033,X=o.osa==='x';
     if(o.typ==='žebřík'){for(let i=0;i<14;i++)pridej('radiator',trubka([[x,y+.06+i*.105,z-o.d/2],[x,y+.06+i*.105,z+o.d/2]],.012),0,o);for(const s of [-1,1])pridej('radiator',trubka([[x,y,z+s*o.d/2],[x,y+o.h,z+s*o.d/2]],.018),0,o);}
     else pridej('radiator',X?kv(x-o.d/2,y,z-t,x+o.d/2,y+o.h,z+t):kv(x-t,y,z-o.d/2,x+t,y+o.h,z+o.d/2),0,o);}
@@ -76,7 +77,8 @@ export const okna=D=>{const C=D.cisla,R=D.mistnosti,kW=w=>cz(w/1000,1)+' kW',O=C
     p('Místa podle hlášení: zásobník v rohu, kotel na zdi vedle něj, rozdělovač mezi kotlem a dveřmi.'),
     tab([['Kotel','kondenzační, asi 24 kW'],['Zásobník teplé vody','300 l'],['Topné okruhy','3'],['Voda v soustavě',`asi ${cz(C.objem/10)*10} l`],['Expanzní nádoby','topení a teplá voda']]),
     p('<b>Proč 24 kW:</b> na samotné topení stačí po zateplení méně než třetina. O velikosti rozhoduje ohřev teplé vody pro čtyři byty.'),
-    p('<b>Pět průduchů ve střední zdi</b> pokračuje stejným místem až na střechu. Jeden poslouží na odkouření, druhý pro 2. NP, třetí pro podlahy ve 3. a 4. NP, čtvrtý pro teplou vodu, pátý zůstane volný. Opravený strop 2. NP se nemusí bourat.'),
+    p('<b>Šachta stoupaček</b> je v rohu u č. 117. Dnes vede do 3. NP, pro 4. NP se prodlouží o jedno patro. Vejdou se do ní trubky k radiátorům, k podlahám i teplá voda, zabere asi 50 × 20 cm. Opravený strop 2. NP se nemusí bourat.'),
+    p('<b>Průduchy ve střední zdi:</b> jeden poslouží na odkouření, ostatní zůstanou volné.'),
     p('<b>Kotel si bere vzduch zvenku.</b> Kotelna má jen asi 2,5 m² a nemá okno, obyčejný kotel by tu být nesměl.'),
     p('<b>Světlá výška</b> je tu asi 2,1 m. Zásobník má i s nohami 1,7 m, projde i dveřmi.')]],
   toVyk:['Kolik tepla dům potřebuje',[
@@ -88,7 +90,7 @@ export const okna=D=>{const C=D.cisla,R=D.mistnosti,kW=w=>cz(w/1000,1)+' kW',O=C
     p('Velikosti jsou zvolené tak, aby stačily dnes při 70 °C a po zateplení při 55 °C. Výška je všude 60 cm. První číslo je typ, druhé délka.'),
     '<h3>Sklep</h3>',rad('S'),'<h3>1. NP</h3>',rad('A'),'<h3>2. NP</h3>',rad('B'),
     p('<b>Dnešní radiátory můžou zůstat,</b> pokud mají aspoň stejný výkon.'),
-    p('Trubky jsou nakreslené v liště u podlahy podél venkovních zdí. Ve 2. NP se dají využít i dnešní rozvody, jen se místo zrušeného kotle napojí na průduch.')]],
+    p('Trubky jsou nakreslené v liště u podlahy podél venkovních zdí. Ve 2. NP se dají využít i dnešní rozvody, jen se místo zrušeného kotle napojí na stoupačky v šachtě.')]],
   toPod:['Podlahové topení ve 3. a 4. NP',[
     tab([['Teplota vody','38 °C tam, 31 °C zpět'],['Trubka','16 × 2 mm'],['Rozteč','15 cm, koupelny 10 cm'],['Trubek celkem',`asi ${cz(C.trubek)} m`],['Podlaha','anhydrit 50 mm na vatě 35 mm']]),
     '<h3>Délky smyček, 3. NP</h3>',pod('C'),'<h3>Délky smyček, 4. NP</h3>',pod('D'),
@@ -97,7 +99,8 @@ export const okna=D=>{const C=D.cisla,R=D.mistnosti,kW=w=>cz(w/1000,1)+' kW',O=C
     p('Kromě koupelny ve 4. NP má podlaha rezervu, takže voda bude po většinu zimy chladnější než 38 °C.'),
     p('<b>Podlahová krytina</b> musí být vhodná na podlahové topení. Dřevo jen vícevrstvé a celoplošně lepené.')]],
   toOver:['Postup a co ověřit',[
-    p('<b>1. Kominík</b> prohlédne kamerou všech pět průduchů: jestli jsou průchozí, jak jsou široké a jestli některý dnes neslouží jinému kotli.'),
+    p('<b>1. Kominík</b> prohlédne kamerou průduch pro odkouření: jestli je průchozí, jak je široký a jestli dnes neslouží jinému kotli.'),
+    p('<b>Šachta stoupaček:</b> změřit, kolik je v ní volného místa vedle dnešních trubek, a doplnit izolaci a požární utěsnění v každém stropě.'),
     p('<b>2. Plyn:</b> ověřit, jestli stačí dnešní přípojka a plynoměr, a domluvit sloučení odběrů.'),
     p('<b>3. Projektant vytápění</b> přepočítá ztráty podle skutečných zdí a oken a navrhne kotel, čerpadla a pojistné prvky.'),
     p('<b>4. Kotelna:</b> odtok pro kondenzát, elektřina, studená voda a odvod od pojistných ventilů.'),

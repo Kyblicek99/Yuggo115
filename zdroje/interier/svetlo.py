@@ -63,7 +63,7 @@ def oz(E, n, c):                                                        # osvět
 VID = []                                                                  # sousední volné buňky, mezi kterými nestojí stěna
 for ax in range(3):
     v = np.zeros(tuple(N), bool); g = np.arange(nv).reshape(N); a = np.delete(g, -1, ax).ravel(); b = np.delete(g, 0, ax).ravel(); k = ok[a] & ok[b]; a, b = a[k], b[k]; k = videt(C[a], C[b] + np.eye(3)[ax] * .06); VID.append((a[k], b[k]))
-def vyhlad(E, kol=2):
+def vyhlad(E, kol=4):
     """zjemní zrno z náhodných paprsků, ale nikdy přes stěnu"""
     for _ in range(kol):
         s = E * 2; w = np.full(nv, 2., 'f4')
@@ -105,7 +105,7 @@ for E in sady:
     c = E[:, 0] / np.maximum(e[:, :1], 1e-3); D.append(np.concatenate([np.clip(c / 2, 0, 1), np.ones((nv, 1))], 1).reshape(*N, 4).transpose(2, 1, 0, 3)) if 0 else None
 raw = b''.join((d * 255 + .5).astype('u1').tobytes() for d in D); h = json.dumps(H).encode(); h += b' ' * ((4 - len(h) % 4) % 4); out = gzip.compress(np.uint32(len(h)).tobytes() + h + raw, 9, mtime=0); open('svetlo.bin', 'wb').write(out); print('svetlo.bin', len(out), 'celkem', round(time.time() - t0), 's')
 # ==== jemné stíny bytu ve 3. a 4. NP (modely/stiny.bin): mřížka po 10 cm a podlahy po 2,5 cm. Směr světla zůstává z hrubé mřížky, tady je jen jeho množství.
-t1 = time.time(); K2 = .1; A2 = np.array([0., 8.35, -.5]); N2 = np.array([86, 65, 103]); NF = 128; KP = .025; NP = np.array([344, 412]); PODL = (8.98, 11.84); NPR = 224
+t1 = time.time(); K2 = .1; A2 = np.array([0., 8.35, -.5]); N2 = np.array([86, 65, 103]); NF = 384; KP = .025; NP = np.array([344, 412]); PODL = (8.98, 11.84); NPR = 224
 E3 = [E * 1. for E in sady]; W2 = 4 * np.pi / NF; i = np.arange(NF) + .5; ph = np.arccos(1 - 2 * i / NF); th = np.pi * (1 + 5 ** .5) * i; S2 = np.stack([np.sin(ph) * np.cos(th), np.cos(ph), np.sin(ph) * np.sin(th)], 1)
 def zare(o, d):
     """jas (jen světlost) ze směru d pro tři sady, vzdálenost a zda paprsek narazil na rub"""
@@ -140,15 +140,18 @@ with get_context('fork').Pool(4) as pool: V_ = pool.map(dil, UK, chunksize=1)
 def sber(co): q = [v for u, v in zip(UK, V_) if u[0] == co]; return np.concatenate([a for a, _ in q]), np.concatenate([b for _, b in q])
 G, ru = sber(-1); vol = ru < .22; g = np.arange(len(CF)).reshape(N2); VID2 = []
 for ax in range(3): a = np.delete(g, -1, ax).ravel(); b = np.delete(g, 0, ax).ravel(); k = vol[a] & vol[b]; a, b = a[k], b[k]; k = videt(CF[a], CF[b] + np.eye(3)[ax] * .04); VID2.append((a[k], b[k]))
-for _ in range(2):
+for _ in range(4):
     s = G * 2; w = np.full(len(G), 2.)
     for a, b in VID2: np.add.at(s, a, G[b]); np.add.at(s, b, G[a]); np.add.at(w, a, 1); np.add.at(w, b, 1)
     G = s / w[:, None]
 nb = np.ravel_multi_index(distance_transform_edt(~vol.reshape(N2), return_distances=False, return_indices=True).reshape(3, -1), N2); G = np.where(vol[:, None], G, G[nb])
-def kod(E): return (np.clip(E / MAX, 0, 1) ** .25 * 255 + .5).astype('u1')
+def kod(E): return (np.clip(E / MAX, 0, 1) ** .25 * 4095 + .5).astype('i4')      # 12 bitů: v osmi byly v šeru na stěnách vidět skoky po 7 % (#242)
 from scipy.ndimage import gaussian_filter, uniform_filter
 PL = []
 for co in (0, 1):
     E, ru = sber(co); v = (ru < .12).reshape(NP); E = E.reshape(*NP, 3); hl = lambda a: gaussian_filter(uniform_filter(a, 5), .7); w = hl(v.astype(float)); F = np.stack([hl(E[..., s] * v) / np.maximum(w, 1e-4) for s in range(3)], -1); ii = distance_transform_edt(w < .3, return_distances=False, return_indices=True); PL.append(kod(F[ii[0], ii[1]]).transpose(1, 0, 2))
-raw = kod(G).reshape(*N2, 3).transpose(2, 1, 0, 3).tobytes() + b''.join(p.tobytes() for p in PL); h = json.dumps(dict(n=[int(v) for v in N2], k=K2, a=[float(v) for v in A2], pn=[int(v) for v in NP], pk=KP, pa=[0., -.5], py=list(PODL))).encode(); h += b' ' * ((4 - len(h) % 4) % 4)
+def rozdily(a):
+    """rozdíl proti předchozí hodnotě v řádku, dolní a horní bajty zvlášť, ať se dobře balí"""
+    a = np.moveaxis(a, -1, 0); d = np.diff(a, axis=-1, prepend=0).astype('i2').view('u2'); return (d & 255).astype('u1').tobytes() + (d >> 8).astype('u1').tobytes()
+raw = rozdily(kod(G).reshape(*N2, 3).transpose(2, 1, 0, 3)) + b''.join(rozdily(p) for p in PL); h = json.dumps(dict(v=2, n=[int(v) for v in N2], k=K2, a=[float(v) for v in A2], pn=[int(v) for v in NP], pk=KP, pa=[0., -.5], py=list(PODL))).encode(); h += b' ' * ((4 - len(h) % 4) % 4)
 out = gzip.compress(np.uint32(len(h)).tobytes() + h + raw, 9, mtime=0); open('stiny.bin', 'wb').write(out); np.savez('stiny.npz', *PL); print('stiny.bin', len(out), 'jemné stíny', round(time.time() - t1), 's')

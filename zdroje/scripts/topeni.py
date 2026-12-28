@@ -87,7 +87,9 @@ ob = sum(s["L"] for s in SM) * math.pi * .06 ** 2 * 10 / 10 + 14 * 6 + 60; C["ob
 # ---- trasy ----
 PR = lambda x, y, z: [round(x, 3), round(y, 3), round(z, 3)]; T = []
 def tr(d, *P, r=.014): T.append(dict(d=d, r=r, l=[PR(*p) for p in P]))
-ZP = 4.49; F = dict(kour=1.33, p34=1.03, z34=.93, p2=.73, z2=.66, tv=.43)      # průduchy ve střední zdi, osa z
+ZP = 4.49      # průduchy ve střední zdi: jen odkouření, ostatní volné
+# stoupačky v šachtě v rohu u č. 117 (#247): dnes vede od kotelny do 3. NP, pokračuje do 4. NP
+ZS = 4.20; F = dict(kour=1.33, p34=.38, z34=.42, p2=.46, z2=.50, p1=.54, z1=.58, tv=.625, cirk=.665); SACHTA = [.17, 4.10, .69, 4.29]
 KX = 1.33; ST = 2.0      # kotel a výška rozvodů pod stropem kotelny
 T.append(dict(d="kour", r=.04, l=[PR(KX, 1.75, 4.05), PR(KX, 1.95, 4.05), PR(KX, 1.95, ZP), PR(KX, 15.6, ZP)]))
 SB = [(2.02, y) for y in (0,)]
@@ -98,23 +100,27 @@ tr("priv", (1.45, 1.0, 4.1), (1.45, .85, 4.1), (1.72, .85, 4.1), (1.72, RY, 4.1)
 tr("priv", (1.55, 1.0, 4.12), (1.55, .92, 4.12), (1.02, .92, 4.0), (1.02, 1.05, 3.9)); tr("zpet", (1.12, 1.0, 4.12), (1.12, .6, 4.1), (1.02, .6, 3.9))
 # stoupačky: sklep + 1. NP pod stropem, 2. NP a nástavba průduchy
 def vedeni(p, z, x, y1, r=.011):
-    tr(p, (x[0], RY + .1, 4.1), (x[0], ST, 4.1), (x[1], ST, 4.1), (x[1], ST, ZP), (x[1], y1, ZP), r=r); tr(z, (x[0] + .06, RY - .15, 4.1), (x[0] + .06, ST - .07, 4.1), (x[2], ST - .07, 4.1), (x[2], ST - .07, ZP), (x[2], y1 - .08, ZP), r=r)
-vedeni("priv", "zpet", (RX[1], F["p2"], F["z2"]), Y["B"] + .06); vedeni("ppriv", "pzpet", (RX[2], F["p34"], F["z34"]), Y["D"] + .5, .014)
-tr("tv", (.62, 1.72, 3.9), (.62, ST + .06, 3.9), (F["tv"], ST + .06, 3.9), (F["tv"], ST + .06, ZP), (F["tv"], Y["D"] + .4, ZP), r=.011); tr("cirk", (.8, 1.2, 3.85), (.95, 1.2, 3.85), (.95, ST, 3.85), (F["tv"] + .08, ST, 3.85), (F["tv"] + .08, ST, ZP), (F["tv"] + .08, Y["D"] + .4, ZP), r=.007); tr("sv", (.62, .2, 3.6), (.62, .2, 3.35), (1.9, .2, 3.35), (1.9, .2, 3.0), r=.011)
-# ležaté rozvody radiátorů: po obvodu podlaží v podlahové liště, v 1. NP a ve sklepě pod stropem sklepa
-def patro(y, start, k):
-    e = .035
+    q = 3.97      # pod stropem před kouřovodem
+    tr(p, (x[0], RY + .1, 4.1), (x[0], ST, 4.1), (x[0], ST, q), (x[1], ST, q), (x[1], ST, ZS), (x[1], y1, ZS), r=r); tr(z, (x[0] + .06, RY - .15, 4.1), (x[0] + .06, ST - .07, 4.1), (x[0] + .06, ST - .07, q), (x[2], ST - .07, q), (x[2], ST - .07, ZS), (x[2], y1 - .08, ZS), r=r)
+vedeni("priv", "zpet", (RX[0], F["p1"], F["z1"]), Y["A"] + .1); vedeni("priv", "zpet", (RX[1], F["p2"], F["z2"]), Y["B"] + .1); vedeni("ppriv", "pzpet", (RX[2], F["p34"], F["z34"]), Y["D"] + .1, .014)
+for p in "CD":      # ze šachty v podlaze k rozdělovačům
+    for d, x, o in (("ppriv", F["p34"], 0.), ("pzpet", F["z34"], .06)): tr(d, (x, Y[p] - .05, ZS), (x, Y[p] - .05, 4.12 - o), (1.36 + o, Y[p] - .05, 4.12 - o), (1.36 + o, Y[p] - .05, 4.25), (1.36 + o, Y[p] + .34, 4.25), r=.014)
+ZT = ZS
+tr("tv", (.62, 1.72, 3.9), (.62, ST + .06, 3.9), (F["tv"], ST + .06, 3.9), (F["tv"], ST + .06, ZT), (F["tv"], Y["D"] + .4, ZT), r=.011); tr("cirk", (.8, 1.2, 3.85), (.95, 1.2, 3.85), (.95, ST, 3.85), (F["cirk"], ST, 3.85), (F["cirk"], ST, ZT), (F["cirk"], Y["D"] + .4, ZT), r=.007); tr("sv", (.62, .2, 3.6), (.62, .2, 3.35), (1.9, .2, 3.35), (1.9, .2, 3.0), r=.011)
+# ležaté rozvody radiátorů: po obvodu podlaží v podlahové liště, ve sklepě pod stropem
+def patro(y, start):
     for d, o in (("priv", 0.), ("zpet", .05)):
-        yy = y + .05 + o
-        tr(d, (start, yy, ZP), (start, yy, 4.76), (.22 + o, yy, 4.76), (.22 + o, yy, 8.22 - o), (4.12, yy, 8.22 - o), (4.40, yy, 8.22 - o), (8.25 - o, yy, 8.22 - o), (8.25 - o, yy, 4.2), r=.009); tr(d, (start, yy, ZP), (start, yy, 4.2), (2.40 + o, yy, 4.2), (2.40 + o, yy, .32 + o), (4.18, yy, .32 + o), (4.40, yy, .32 + o), (6.6, yy, .32 + o), r=.009)
-    tr("priv", (start, y + .05, 4.2), (.22, y + .05, 4.2), (.22, y + .05, 3.75), r=.009); tr("zpet", (start, y + .1, 4.2), (.27, y + .1, 4.2), (.27, y + .1, 3.45), r=.009)
-patro(Y["B"], F["p2"], "B"); patro(Y["A"], 1.63, "A"); tr("priv", (RX[0], RY + .1, 4.1), (RX[0], ST + .04, 4.1), (1.63, ST + .04, 4.1), (1.63, ST + .04, ZP), (1.63, Y["A"] + .05, ZP), r=.011); tr("zpet", (RX[0] + .06, RY - .15, 4.1), (RX[0] + .06, ST - .03, 4.1), (1.7, ST - .03, 4.1), (1.7, ST - .03, ZP), (1.7, Y["A"] + .1, ZP), r=.011)
-for d, o in (("priv", 0.), ("zpet", .06)): tr(d, (1.63 + o, ST + .04 - o, ZP), (1.63 + o, ST + .04 - o, 4.8), (.4 + o, ST + .04 - o, 4.8), (.4 + o, .08 + o, 4.8), (.4 + o, .08 + o, 8.2), (1.5, .08 + o, 8.2), r=.009)
+        yy = y + .05 + o; x = start + (0 if d == "priv" else .04)
+        tr(d, (x, yy, ZS), (x, yy, 4.76), (.22 + o, yy, 4.76), (.22 + o, yy, 8.22 - o), (4.12, yy, 8.22 - o), (4.40, yy, 8.22 - o), (8.25 - o, yy, 8.22 - o), (8.25 - o, yy, 4.2), r=.009); tr(d, (x, yy, ZS), (2.40 + o, yy, ZS), (2.40 + o, yy, .32 + o), (4.18, yy, .32 + o), (4.40, yy, .32 + o), (6.6, yy, .32 + o), r=.009)
+        tr(d, (x, yy, ZS), (.22 + o, yy, ZS), (.22 + o, yy, 3.75 - 6 * o), r=.009)
+patro(Y["B"], F["p2"]); patro(Y["A"], F["p1"])
+for d, x, o in (("priv", F["p1"], 0.), ("zpet", F["z1"], .06)): yy = ST - o * 7 / 6; tr(d, (x, yy, ZS), (x, yy, 4.8), (.4 + o, yy, 4.8), (.4 + o, .08 + o, 4.8), (.4 + o, .08 + o, 8.2), (1.5, .08 + o, 8.2), r=.009)
 # přípojky ke smyčkám podlahy
 for s in SM:
     y = Y[s["k"][0]] - .045; c = s["c"] + [s["l"][0]]
 # zařízení: kvádry [x0,y0,z0,x1,y1,z1], válce [x,y0,z,r,h]
 Z = [dict(d="kotel", kv=[KX - .22, 1.0, 3.93, KX + .22, 1.75, 4.25]), dict(d="zasobnik", va=[.68, .08, 3.88, .31, 1.62]), dict(d="rozdelovac", kv=[1.66, RY - .3, 4.0, 2.14, RY - .22, 4.08]), dict(d="rozdelovac", kv=[1.66, RY, 4.0, 2.14, RY + .08, 4.08]), dict(d="expanze", va=[1.98, .1, 3.98, .17, .42]), dict(d="expanze", va=[1.62, .1, 4.03, .13, .36])]
+Z.append(dict(d="sachta", kv=[SACHTA[0], ST + .1, SACHTA[1], SACHTA[2], Y["D"] + .75, SACHTA[3]]))
 for p in "CD": Z.append(dict(d="rozpodl", kv=[1.28, Y[p] + .3, 4.27, 2.03, Y[p] + .95, 4.38]))
 for x in RX: Z.append(dict(d="cerpadlo", va=[x, RY + .2, 4.1, .05, .13]))
 O = dict(mistnosti=R, radiatory=OT, smycky=SM, trubky=T, zarizeni=Z, cisla=C, Y=Y); json.dump(O, open("../modely/topeni.json", "w"), ensure_ascii=False, separators=(",", ":"))

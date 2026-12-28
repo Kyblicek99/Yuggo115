@@ -130,3 +130,10 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Když se v obývacím pokoji sedne nebo lehne na pohovku, zapne se televize.
 - V záhonu u ohniště je kámen, ze kterého vytéká voda.
 - Celý dům bude mít jednu kotelnu ve sklepě. Kotel ve 2.NP se zruší, v bytech zůstanou radiátory a ve 3. a 4.NP bude podlahové topení.
+- Stoupačky topení vedou šachtou v rohu u č. 117, která dnes končí ve 3. NP. Pro 4. NP se prodlouží.
+- Šachty nádrže na dešťovku nejsou v trávníku, jen v záhonech, a v modelu mají revizní poklop.
+- Skříně PAX v šatně ve 3. NP nemají dveře, lavička v šatně je čalouněná.
+- Kování všech dveří je bronzové, jen vchodové dveře ho mají tmavé.
+- Pracovní stoly ve 4. NP mají dřevěnou desku a bílé nohy.
+- Gauč v pracovně ve 4. NP jde rozložit na spaní.
+- Scéna se nesmí trhat: nové modely mají mít jednodušší úrovně a co není vidět, se nekreslí.

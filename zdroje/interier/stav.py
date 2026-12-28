@@ -24,7 +24,7 @@ R=[ # (vzor, materiál)
 R=[(re.compile(a,re.I),b) for a,b in R]
 M={'int_omitka':([.90,.885,.855],.95,0),'int_strop':([.93,.93,.92],.95,0),'int_sklep_z':([.90,.895,.88],.95,0),
  'int_podlaha':(None,.42,0),'int_dlazba':(None,.5,0),'int_beton':(None,.24,0),'int_beton_s':(None,.32,0),'int_teraco_t':(None,.22,0),'int_stul':(None,.42,0),'int_rohoz':(None,.9,0),'int_dub':(None,.45,0),
- 'int_obklad_s':(None,.35,0),'int_zelene':(None,.10,0),'int_kremove':(None,.10,0),'int_travertin':(None,.5,0),'int_stuk':(None,.75,0),'int_sokl':([.84,.83,.80],.5,0),'int_ocel':([.021,.022,.024],.58,.5),'int_bronz':([.12,.10,.085],.4,.7),'int_mosaz':([0.612,0.388,0.133],.28,1),
+ 'int_obklad_s':(None,.35,0),'int_zelene':(None,.10,0),'int_kremove':(None,.10,0),'int_travertin':(None,.5,0),'int_stuk':(None,.75,0),'int_sokl':([.84,.83,.80],.5,0),'int_ocel':([.021,.022,.024],.58,.5),'int_bronz':([.33,.185,.085],.34,1),'int_mosaz':([0.612,0.388,0.133],.28,1),
  'int_svetlo':([.98,.93,.84],.4,0),'int_zrcadlo':([.82,.85,.87],.04,1),'int_zelen':([0.148,0.190,0.082],.8,0),'int_keramika':([.66,.585,.485],.7,0),
  'int_zaves':([0.699,0.629,0.516],.95,0),'int_koberec':(None,1,0),'int_textil_s':([0.793,0.745,0.646],.95,0),'int_textil_b':([.80,.75,.67],.95,0),'int_textil_t':([0.516,0.442,0.337],.9,0),
  'int_okno':([.024,.024,.027],.45,.2),'int_vrata':([.024,.024,.024],.55,.1),'int_svetlo_s':([.98,.93,.84],.4,0),'int_cerna':([.035,.035,.04],.5,.1),'int_bila':([.88,.88,.87],.35,0),'int_kov':([.55,.56,.58],.35,.8),'int_drevo':(None,.5,0),'int_kasmir':([0.736,0.681,0.579],.45,0),
@@ -106,7 +106,7 @@ for f in (schody.dum,schody.horni):
             else: UVN[k].append((T,uv))
 D_.doplnky(CASTI)
 import vybaveni;vybaveni.vse();import kotelna;kotelna.vse()
-import dekorace;dekorace.vse(B,UV)
+import dekorace;dekorace.vse(B,UV);import gauc;gauc.vse()
 NIKA=lambda T:(T[:,:,0].min(1)>5338)&(T[:,:,0].max(1)<8066)&(T[:,:,1].max(1)<1870)&(T[:,:,2].max(1)<452)   # výklenek před garážovými vraty kreslí model domu (#222)
 vyrad(NIKA)
 PRAH=lambda T:(np.abs(T[:,:,1]-11400)<4).all(1)&(T[:,:,0].min(1)>2300)   # podlaha 4. NP končí u oken na balkon, dál je dlažba (#216, #218)
@@ -151,6 +151,12 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
     if k in('int_stena_s','dup_int_stena_s'): T,q=vysky.spolecne(T);NOVE['int_omitka'].append((q+[0,0,.3])*1000)   # společné schodiště je celé bílé, malba bytu začíná až nad ním
     for b in ([] if '~' in k else OT): c=T.mean(1);T=T[~((c>np.array(b[:3])).all(1)&(c<np.array(b[3:])).all(1))]
     T=sirka.uvnitr(T)   # šířka podle pasportu
+    if k.startswith('dup_') and len(T):   # ostění střešního okna: jedna čistá šachta místo stěn rozdělených na dva materiály (#243)
+        T=T[~((T[:,:,1].min(1)>14.335)&(T[:,:,0].min(1)>2.86)&(T[:,:,0].max(1)<4.9)&(T[:,:,2].min(1)>3.3)&(T[:,:,2].max(1)<4.14))]
+        if k=='dup_int_omitka':
+            q=[(2.877,3.322),(4.877,3.322),(4.877,4.122),(2.877,4.122)];t=[]
+            for (a,b),(c_,d_) in zip(q,q[1:]+q[:1]): A,B_,C_,D__=[a,14.338,b],[c_,14.338,d_],[c_,15.012,d_],[a,15.012,b];t+=[[A,C_,B_],[A,D__,C_]]
+            t=np.array(t);s_=np.array([3.88,14.67,3.72]);n_=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);z_=((s_-t.mean(1))*n_).sum(1)<0;t[z_]=t[z_][:,::-1];T=np.concatenate([T,t])
     if not len(T) and not UV.get(k) and not UVN.get(k): continue
     k0=k;k=k.replace('dup_','').split('~')[-1];c,r,me=M[k];kn=k if '~' in k0 else k0;T0=len(T);uv=None
     ROVNE=k in textury.VSE or k in('int_omitka','int_strop','int_sklep_z','int_sokl')
@@ -170,7 +176,7 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
 print('trojúhelníků',cel,{k:sum(map(len,v)) for k,v in B.items()},'vynecháno',drop)
 extra={'jug115_interier':1,'vnitrek':[.10,-.02,-.535,8.42,14.74,9.70],'dole':[8.3,8.92],'balkon':[11.78,2.3,.405],'nika':[5.34,8.06,1.86,.152],
  # kvádry místností: při pohledu zvenku okny se v nich místo vnitřku veřejného modelu kreslí interiér (#199)
- 'skrz':[[.10,-.02,-.545,2.25,12.84,8.56],[.10,12.74,0,2.25,13.14,8.5],[.10,13.04,.4,2.25,13.54,8.5],[.10,13.44,.8,2.25,13.94,8.5],[.10,13.84,1.2,2.25,14.12,8.5],[2.2,-.02,.20,8.42,2.15,8.595],[2.2,2.1,-.078,8.42,8.45,8.515],[2.2,8.4,-.545,8.42,11.74,9.645],[2.2,11.69,.455,8.42,14.12,9.645],[.10,8.4,8.4,2.25,14.12,9.645]],'otevrit':[],'voda':vybaveni.voda(P,norm),'dvere':DVL,
+ 'skrz':[[.10,-.02,-.545,2.25,12.84,8.56],[.10,12.74,0,2.25,13.14,8.5],[.10,13.04,.4,2.25,13.54,8.5],[.10,13.44,.8,2.25,13.94,8.5],[.10,13.84,1.2,2.25,14.12,8.5],[2.2,-.02,.20,8.42,2.15,8.595],[2.2,2.1,-.078,8.42,8.45,8.515],[2.2,8.4,-.545,8.42,11.74,9.645],[2.2,11.69,.455,8.42,14.12,9.645],[2.86,14.11,3.30,4.90,15.001,4.14],[.10,8.4,8.4,2.25,14.12,9.645]],'otevrit':[],'voda':vybaveni.voda(P,norm),'dvere':DVL,
  'pohledy':[['Schodiště',[1.45,2.65,-.15],[1.0,1.35,1.9]],['Garáž',[6.7,1.63,.6],[6.5,1.2,7]],['Sklep',[3.1,1.63,7.7],[.8,1.1,5.6]],['1. NP',[4.75,4.03,5.6],[7.7,3.2,7.0]],['2. NP',[4.75,7.13,3.6],[7.8,6.5,7.6]],
   ['Obývací pokoj',[3.4,10.23,4.6],[7.4,9.2,1.0]],['Ložnice',[2.9,10.23,8.7],[5.3,9.2,6.9]],['Pracovna',[5.2,13.03,1.2],[7.9,12.2,3.5]],['Pokoj v podkroví',[3.1,13.03,5.5],[1.0,12.0,7.8]]],
  'svetla':[[6.6,2.0,1.7],[6.6,2.0,5.2],[6.6,2.0,7.6],[1.9,2.0,6.6],[3.0,2.0,3.2],[1.3,2.0,3.2],[6.2,5.1,1.9],[6.4,5.1,5.8],[2.0,5.1,6.8],[3.1,5.1,2.6],[6.2,8.2,1.9],[6.4,8.2,5.8],[2.0,8.2,6.8],[3.1,8.2,2.6],[6.4,10.9,1.2],[5.6,10.9,4.2],[3.3,10.9,3.6],[1.2,10.9,6.6],[4.6,10.9,7.6],[7.4,10.9,7.8],[1.2,13.7,2.0],[3.4,13.7,1.7],[6.6,13.7,1.9],[4.0,13.7,3.7],[2.0,13.7,6.4],[6.9,13.7,6.4]]}

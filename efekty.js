@@ -109,6 +109,6 @@ else{vec3 p=o+r*L;float s=max(L-60.,0.),a=max(o.y,0.),b=max(p.y,0.),h=abs(a-b)<.
 f=1.-exp(-s*s*3.6e-5*(1.-.65*smoothstep(45.,150.,o.y))*h*(1.+.45*(chomac(p)*.5+chomac(o+r*L*.72)*.5)));
 float R=length(p.xz-vec2(4.,4.));f=max(f,smoothstep(175.,285.,R+10.*chomac(p)));}
 vec3 b=obzor(r,r.y>0.?max(r.y,.012):.012+.30*smoothstep(0.,.55,-r.y));b*=mix(vec3(1.),vec3(.90,1.,1.13),smoothstep(.25,.6,b.b));   // modrý nádech ve dne, šedá by působila jako smog
-return mix(c,b,f*uMl);}
+return mix(c,b,min(1.,f*uMl));}
 void main(){`).replace('gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;','if(uMl>.001)gl_FragColor.rgb=mlha(gl_FragColor.rgb);gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;');om.needsUpdate=true;
   return {uni:U,tick(dt,{sila,obloha,hlb,smer,vitr}){U.uMl.value=obloha&&hlb?sila:0;if(!U.uMl.value)return;om.uniforms.tHl.value=hlb;U.tObz.value=obloha;U.uMPI.value.copy(cam.projectionMatrixInverse);U.uMW.value.copy(cam.matrixWorld);U.uMT.value.x+=smer.x*(.4+vitr)*dt;U.uMT.value.y+=smer.y*(.4+vitr)*dt;}};}

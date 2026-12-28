@@ -41,6 +41,7 @@ def z_modelu(T, casti):
             POUZITO.add(i); m = collections.defaultdict(list)
             for k, t in casti: m[k].append(t)
             m = {k: np.concatenate(v) for k, v in m.items()}
+            if i == 0: m = {('int_cerna' if k == 'int_bronz' else k): v for k, v in m.items()}      # vchod do bytu má tmavé kování, ostatní dveře bronzové (#241)
             if i in OPACNE: (m, p, c), t0 = opacne(m, p, c, o, t0), 0
             pridej('Dveře', p, c, o, t0, m, posun=[0, 0, -.56] if n == 'posuv' else None); return
 def ramove(a, c, s=85, d=95, h=90):
@@ -56,7 +57,7 @@ def ven(T):
         if abs(y - y0) < 40 and abs(x - s[0]) < 40 and abs(z - s[1]) < 60:
             d = pridej(n, p, c, o, 0, {'int_okno': T, 'int_sklo': sk()}, box); u = p[0] + c[0] * (c_[0] - a[0] - 48); L = []
             for zz, sm in ((a[2], -1), (c_[2], 1)): L += [trimesh.creation.cylinder(radius=9, segment=[[u, y + 1030, zz], [u, y + 1030, zz + sm * 48]], sections=9).triangles, trimesh.creation.cylinder(radius=9, segment=[[u, y + 1030, zz + sm * 48], [u - c[0] * 125, y + 1030, zz + sm * 48]], sections=9).triangles]
-            d['m']['int_kov'] = np.concatenate(L); d['sy'] = y0; return True
+            d['m']['int_kov' if n.startswith('Vchod') else 'int_bronz'] = np.concatenate(L); d['sy'] = y0; return True
     for (y0, xs), i in PEVNE.items():
         if abs(y - y0) < 40 and abs(x - xs) < 40 and abs(z - VEN[i][2][1]) < 60: PEV.append((y0, T, sk())); return True
     return False
@@ -90,6 +91,6 @@ def hotovo():
         if d['ven'] and d['ven'][1] > 11: d['ven'] = [round(vysky.bod(d['ven'][0], v, .4), 3) if j % 3 == 1 else v for j, v in enumerate(d['ven'])]
         for k, t in d['m'].items(): U.append((f'dv{i}~{k}', k, t))
         for k, t in d['pevne'].items(): U.append((f'dp{i}~{k}', k, t))
-        L.append(dict(n=d['n'], typ=d.get('typ') or ('posuv' if d['posun'] else 'kridlo'), p=[d['p'][0] / 1000, d['p'][1] / 1000 - .3] if d['p'] else None, a=round(d['a'], 4), t0=d['t0'], posun=d['posun'], b=[round(float(v) / 1000, 3) for v in (*a, *b)], ven=d['ven'], **{k: d[k] for k in ('par', 'skryt', 'sl', 'maly') if k in d}))
+        L.append(dict(n=d['n'], typ=d.get('typ') or ('posuv' if d['posun'] else 'kridlo'), p=[d['p'][0] / 1000, d['p'][1] / 1000 - .3] if d['p'] else None, a=round(d['a'], 4), t0=d['t0'], posun=d['posun'], b=[round(float(v) / 1000, 3) for v in (*a, *b)], ven=d['ven'], **{k: d[k] for k in ('par', 'skryt', 'sl', 'maly', 'gauc') if k in d}))
         if d['ven']: zav += [t for k, t in [*d['m'].items(), *d['pevne'].items()] if k != 'int_sklo']
     print('dveře', len(D), 'z modelu', len(POUZITO), 'ven', sum(1 for d in D if d['ven'])); return U, L, zav

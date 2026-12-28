@@ -72,7 +72,7 @@ def pax(osa, zada, smer, u0, u1, y0, y1, druh, sl=1):
         for i in range(3): y = y0 + dno + 6 + i * 200; M.box(m, 520, 538, y, y + 190, a + 4, b - 4); M.box(m, 30, 520, y + 10, y + 22, a + 10, b - 10); M.box('int_med', 538, 552, y + 150, y + 158, (a + b) / 2 - 60, (a + b) / 2 + 60)
         V = [690, 1050, 1410, 1770, 2130]
         for v, w in zip(V[:-1], V[1:]): P(v); police(M, a, b, y0 + v, w - v - t, druh='pradlo' if v != 1410 else None)
-    kridla(M, g, u0, u1, y0 + 62, y1 - 3, sl, 2 if u1 - u0 > 700 else 1)
+    if y0 > 10000: kridla(M, g, u0, u1, y0 + 62, y1 - 3, sl, 2 if u1 - u0 > 700 else 1)      # v šatně 3. NP jsou skříně bez dvířek (#240)
 def roh(x0, x1, z0, z1, y0, y1):
     """rohová skříň: záda na x1 a z0, otevřená do vnitřního rohu"""
     m = 'int_kasmir'; g = 562.; bx = lambda a, b, c, d, e, f: D.box(m, a, b, c, d, e, f); bx(x0, x0 + 18, y0, y1, z0, z0 + g); bx(x1 - g, x1, y0, y1, z1 - 18, z1); bx(x0, x1, y0, y1, z0, z0 + 8); bx(x1 - 8, x1, y0, y1, z0, z1)
@@ -80,7 +80,7 @@ def roh(x0, x1, z0, z1, y0, y1):
     A, B = Mist(2, z0, 1), Mist(0, x1, -1)
     for y, h in ((78, 380), (478, 380), (878, 380), (1278, 420), (1718, 400)): police(A, x0 + 18, x1 - 560, y0 + y, h, 500); police(B, z0 + 560, z1 - 18, y0 + y, h, 500)
     police(A, x0 + 18, x1 - 560, y0 + 2148, 330, druh='krabice'); police(B, z0 + 560, z1 - 18, y0 + 2148, 330, druh='krabice'); D.box('int_kasmir', x1 - g - 18, x1 - g, y0, y1, z0 + g, z0 + g + 18)
-    kridla(A, g, x0, x1 - g - 18, y0 + 62, y1 - 3, 1, 1); kridla(B, g, z0 + g + 18, z1, y0 + 62, y1 - 3, -1, 1)
+    if y0 > 10000: kridla(A, g, x0, x1 - g - 18, y0 + 62, y1 - 3, 1, 1); kridla(B, g, z0 + g + 18, z1, y0 + 62, y1 - 3, -1, 1)
 def skrine():
     poradi = ['dvoji', 'dlouhe', 'police', 'dvoji', 'police', 'dlouhe']; i = 0
     for a, b in sorted(PAXY, key=lambda q: (q[0][1], q[0][0], q[0][2])):

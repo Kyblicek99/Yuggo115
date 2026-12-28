@@ -4,7 +4,7 @@
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {stinZem} from './postavy.js';
 import {vytvorKocky} from './kocky.js';
-export function vytvorProvoz(THREE,{data,lide,pes,modely,barvy,slunce,jenDen,klid=false,mobil=false}){
+export function vytvorProvoz(THREE,{lod=null,data,lide,pes,modely,barvy,slunce,jenDen,klid=false,mobil=false}){
   const grp=new THREE.Group();grp.name='provoz';const V3=THREE.Vector3,mez=(v,a,b)=>Math.min(b,Math.max(a,v)),nah=(a,b)=>a+Math.random()*(b-a),uhel=a=>Math.atan2(Math.sin(a),Math.cos(a));
   const {stin}=stinZem(THREE,slunce),F=new THREE.Frustum(),PM=new THREE.Matrix4(),KA=new V3(),v0=new V3(),v1=new V3();
   const vidi=(x,y,z,r)=>F.intersectsSphere({center:v0.set(x,y+1,z),radius:r});
@@ -19,7 +19,7 @@ export function vytvorProvoz(THREE,{data,lide,pes,modely,barvy,slunce,jenDen,kli
     o.traverse(q=>{if(!q.isMesh)return;q.name='clovek_ulice';q.frustumCulled=false;q.castShadow=false;q.receiveShadow=true;q.raycast=()=>{};const m=q.material=q.material.clone();m.emissive.set(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.05;jenDen(m);
       m.onBeforeCompile=s=>{s.uniforms.uLat=tv;s.fragmentShader='uniform vec3 uLat;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(1.),uLat,step(.5,vMapUv.x)*step(vMapUv.y,.5));');};m.customProgramCacheKey=()=>'chodec';ST.push(q);});
     const stiny=ST.map(q=>stin(q,q.parent));for(const a of g.animations){const c=A[a.name]=mix.clipAction(a);c.play();c.setEffectiveWeight(0);c.time=Math.random()*a.duration;}
-    const ch=(g.scene.userData.rychlosti||{}).chuze||1;grp.add(o);const p={o,mix,A,ch,stiny,jm,vm:rych||ch*nah(1.0,1.18),v:0,x:0,y:0,z:0,h:0,e:0,sm:1,s:0,dalsi:null,off:0,offC:nah(.3,.9),stoj:0,w:1,teple:/pan2|pan3|pani3/.test(jm),ruka:null,pes:null,i:LI.length};o.traverse(q=>{if(q.name==='k_wrist_L')p.ruka=q;});LI.push(p);return p;}
+    const ch=(g.scene.userData.rychlosti||{}).chuze||1;grp.add(o);const p={o,telo:ST,vid:false,mix,A,ch,stiny,jm,vm:rych||ch*nah(1.0,1.18),v:0,x:0,y:0,z:0,h:0,e:0,sm:1,s:0,dalsi:null,off:0,offC:nah(.3,.9),stoj:0,w:1,teple:/pan2|pan3|pani3/.test(jm),ruka:null,pes:null,i:LI.length};o.traverse(q=>{if(q.name==='k_wrist_L')p.ruka=q;});LI.push(p);return p;}
   const bodE=(k,sm,s)=>{const e=CH[k],b=bod(e.c,e.D,sm>0?s:e.L-s);if(sm<0){b[3]=-b[3];b[4]=-b[4];}return b;};
   function vyber(p){const e=CH[p.e],u=p.sm>0?e.b:e.a,K=UZ[u].filter(k=>k!==p.e);if(!K.length)return [p.e,-p.sm];const w=K.map(k=>{const q=CH[k];if(q.p)return e.p?.05:.5;const b=bodE(k,q.a===u?1:-1,1),a=bodE(p.e,p.sm,e.L);return .35+1.2*Math.max(0,a[3]*b[3]+a[4]*b[4]);});let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while((r-=w[i])>0&&i<K.length-1)i++;return [K[i],CH[K[i]].a===u?1:-1];}
   function umistiCh(p,zac){for(let t=0;t<60;t++){let r=Math.random()*CH.reduce((a,e)=>a+(e.p?0:e.L),0),k=0;while(CH[k].p||(r-=CH[k].L)>0)k++;k=Math.min(k,CH.length-1);const s=Math.random()*CH[k].L,b=bodE(k,1,s),dc=Math.hypot(b[0]-KA.x,b[2]-KA.z),dd=Math.hypot(b[0]-4,b[2]+6);
@@ -33,7 +33,7 @@ export function vytvorProvoz(THREE,{data,lide,pes,modely,barvy,slunce,jenDen,kli
     // vpravo podle šířky chodníku; kolem protijdoucích a stojících se uhne
     let cil=(e.p?.15:e.s)*p.offC;const fx=Math.sin(p.h),fz=Math.cos(p.h);
     p.zas=vc>0&&p.v<.4?(p.zas||0)+dt:0;if(p.zas>2.5){p.ign=4;p.zas=0;}p.ign=(p.ign||0)-dt;const uhni=(x,z,vv,r)=>{const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d>4.6||d<.01)return;const k=(dx*fx+dz*fz)/d,bok=-dx*fz+dz*fx;if(k<.25)return;if(Math.abs(bok)<r){if(vv<.25)cil=bok>.04?-Math.max(e.s,.42):Math.max(e.s,.5);if(Math.abs(bok)>.4||p.ign>0)return;if(d<.95)vc=Math.min(vc,vv<.2?.12:vv*.9);else if(d<1.7&&vv>.2)vc=Math.min(vc,vv);}};
-    for(const q of LI)if(q!==p&&q.o.visible){if(q.i<p.i&&Math.hypot(q.x-p.x,q.z-p.z)<.75&&Math.cos(q.h-p.h)>.5&&q.v>.3)vc=Math.min(vc,q.v*.55);uhni(q.x,q.z,(Math.sin(q.h)*fx+Math.cos(q.h)*fz)>0?q.v:0,.55);}if(nav)uhni(nav[0],nav[1],0,.7);
+    for(const q of LI)if(q!==p&&q.vid){if(q.i<p.i&&Math.hypot(q.x-p.x,q.z-p.z)<.75&&Math.cos(q.h-p.h)>.5&&q.v>.3)vc=Math.min(vc,q.v*.55);uhni(q.x,q.z,(Math.sin(q.h)*fx+Math.cos(q.h)*fz)>0?q.v:0,.55);}if(nav)uhni(nav[0],nav[1],0,.7);
     p.off+=mez(cil-p.off,-.7*dt,.7*dt);
     const pred=.75+.35*p.v;let b;if(p.s+pred<=e.L)b=bodE(p.e,p.sm,p.s+pred);else b=bodE(p.dalsi[0],p.dalsi[1],Math.min(D.L,p.s+pred-e.L));
     const tx=b[0]-b[4]*p.off,tz=b[2]+b[3]*p.off,dh=uhel(Math.atan2(tx-p.x,tz-p.z)-p.h),ot=p.v>.05||vc>0?2.4:0;p.h+=mez(dh,-ot*dt,ot*dt);
@@ -44,7 +44,7 @@ export function vytvorProvoz(THREE,{data,lide,pes,modely,barvy,slunce,jenDen,kli
 
   // ---- pes na vodítku ----
   let psi=null,VOD=null;const vA=new V3(),vB=new V3(),vQ=new THREE.Quaternion(),vS=new V3(),vM=new THREE.Matrix4(),vY=new V3(0,1,0),SEG=9;
-  function psa(p,b){if(!pes)return;psi=psi||vytvorKocky(THREE,{data:pes,vyska:()=>0,pes:true,srst:8,jenDen,klid});if(!psi.grp.parent)grp.add(psi.grp);
+  function psa(p,b){if(!pes)return;psi=psi||vytvorKocky(THREE,{lod,data:pes,vyska:()=>0,pes:true,srst:8,jenDen,klid});if(!psi.grp.parent)grp.add(psi.grp);
     const c=psi.novy(b,0,0,0,1.9);c.co='stoj';c.w={stoj:1,sed:0,lez:0,myti:0,protah:0};c.stranaO=1;c.pan=p;c.cich=0;c.cichT=nah(9,20);c.stin=stin(c.M[0],c.o);p.pes=c;
     const krk=c.B.find(q=>q.name==='krk'),ob=new THREE.Mesh(new THREE.TorusGeometry(.0435,.0045,8,28),new THREE.MeshStandardMaterial({color:0x7a1f1a,roughness:.6}));ob.rotation.x=1.05;ob.position.set(0,.014,.010);ob.raycast=()=>{};krk.add(ob);c.obojek=ob;
     VOD=new THREE.InstancedMesh(new THREE.CylinderGeometry(.0042,.0042,1,6),new THREE.MeshStandardMaterial({color:0x7a1f1a,roughness:.7}),SEG);VOD.frustumCulled=false;VOD.raycast=()=>{};VOD.name='voditko';grp.add(VOD);}
@@ -54,7 +54,7 @@ export function vytvorProvoz(THREE,{data,lide,pes,modely,barvy,slunce,jenDen,kli
     const ax=tx+fx*.7-c.x,az=tz+fz*.7-c.z,dh=uhel((c.cich?(ed>.12?Math.atan2(ex,ez):c.h):Math.atan2(ax,az))-c.h);c.h+=mez(dh,-2.8*dt,2.8*dt);let vc=c.cich?mez(ed*1.6,0,.8)*(ed>.12?1:0):mez(p.v+pod*1.3,0,2.4);if(!c.cich&&p.v<.08&&ed<.35)vc=0;c.vr=(c.vr||0)+mez(vc-(c.vr||0),-3.2*dt,2.2*dt);
     c.x+=Math.sin(c.h)*c.vr*dt;c.z+=Math.cos(c.h)*c.vr*dt;c.v=c.vr/c.mer;c.faze=(c.faze+c.vr*dt/(c.mer*(.27+.30*mez((c.v-.8)/1.2,0,1))))%1;
     const dol=c.cich&&ed<.4?1:0;c.krkD=(c.krkD||0)+((dol?.95:0)-(c.krkD||0))*Math.min(1,dt*3.5);c.dolu=c.krkD*.35+(dol?.06*Math.sin(T*9):0);c.kk+=((dol?.35*Math.sin(T*1.3):.18*Math.sin(T*.4))-c.kk)*Math.min(1,dt*3);psi.poza(c,T);
-    c.o.position.set(c.x,p.y,c.z);c.o.rotation.set(0,c.h,0);c.stin.misto(c.x,p.y,c.z);c.stin.tick(den,d);const n=d<3?8:d<7?5:d<14?2:1;c.M.forEach((m,k)=>m.visible=k===0||(n>=8||k%Math.max(1,Math.round(8/n))===0));
+    c.o.position.set(c.x,p.y,c.z);c.o.rotation.set(0,c.h,0);c.stin.misto(c.x,p.y,c.z);c.stin.tick(den,d);psi.uroven(c,d);const n=d<3?8:d<7?5:d<14?2:1;c.M.forEach((m,k)=>m.visible=k===0||(n>=8||k%Math.max(1,Math.round(8/n))===0));
     if(VOD&&p.ruka){p.ruka.getWorldPosition(vA);vA.y-=.06;c.obojek.getWorldPosition(vB);vB.y+=.075;const pr=.05+.05*mez(1.3-vA.distanceTo(vB),0,1);let px=vA.x,py=vA.y,pz=vA.z;for(let i=1;i<=SEG;i++){const t=i/SEG,x=vA.x+(vB.x-vA.x)*t,z=vA.z+(vB.z-vA.z)*t,y=Math.max(p.y+.012,vA.y+(vB.y-vA.y)*t-pr*4*t*(1-t));v1.set(x-px,y-py,z-pz);const l=v1.length()||.001;vQ.setFromUnitVectors(vY,v1.divideScalar(l));vM.compose(v0.set((x+px)/2,(y+py)/2,(z+pz)/2),vQ,vS.set(1,l*1.03,1));VOD.setMatrixAt(i-1,vM);px=x;py=y;pz=z;}VOD.instanceMatrix.needsUpdate=true;}}
 
   // ---- auta ----
@@ -97,7 +97,7 @@ vec2 kC=vec2(position.x>0.?uKo.x:uKo.y,.33),kR=position.xy-kC;float kJe=step(len
   function krokA(a,dt,nav){const d=a.d;let vc=d.V[Math.min(d.V.length-1,Math.floor(a.s))]*a.tem;const dos=7+a.v*2.1;let mz=1e9;
     for(let q=2.5;q<dos&&mz>1e8;q+=1.4){const b=bod(d.P,d.D,a.s+1.38+q);if(a.s+1.38+q>d.L)break;
       if(a.trp<=0)for(const o of AU){if(o===a||!o.jede)continue;const kde=o.dx*b[3]+o.dz*b[4];if(kde<-.6)continue;if(kde<.5&&o.stani>1&&o.i>a.i&&a.v<.2)continue;for(const k of [-1.5,0,1.5])if(Math.hypot(o.x+o.dx*k-b[0],o.z+o.dz*k-b[2])<1.75)mz=Math.min(mz,q-2.2);}
-      for(const p of LI)if(p.o.visible&&(Math.hypot(p.x-b[0],p.z-b[2])<(CH[p.e].p?1.9:1.25)||p.pes&&Math.hypot(p.pes.x-b[0],p.pes.z-b[2])<1.3))mz=Math.min(mz,q-3.0);
+      for(const p of LI)if(p.vid&&(Math.hypot(p.x-b[0],p.z-b[2])<(CH[p.e].p?1.9:1.25)||p.pes&&Math.hypot(p.pes.x-b[0],p.pes.z-b[2])<1.3))mz=Math.min(mz,q-3.0);
       if(nav&&Math.hypot(nav[0]-b[0],nav[1]-b[2])<1.6)mz=Math.min(mz,q-3.0);}
     if(mz<1e8)vc=Math.min(vc,Math.sqrt(2*2.6*Math.max(0,mz)));a.brzdi=vc<a.v-.25||vc<.1;a.v+=mez(vc-a.v,-6.5*dt,1.7*dt);if(a.v<.05){a.v=Math.max(0,a.v);a.stani+=dt;}else a.stani=0;a.trp=Math.max(0,a.trp-dt);if(a.stani>14&&!nav){a.trp=3;a.stani=0;}
     a.s+=a.v*dt;a.tw.value=(a.tw.value+a.v*dt/.33)%(Math.PI*2);if(a.s>d.L-3){a.jede=false;a.o.visible=false;a.ceka=nah(2,mobil?14:9);return;}pozice(a);}
@@ -112,9 +112,9 @@ vec2 kC=vec2(position.x>0.?uKo.x:uKo.y,.33),kR=position.xy-kC;float kJe=step(len
     tick(dt,{den,noc,cam,hyb,zima,nav,cas}){KA.copy(cam.position);F.setFromProjectionMatrix(PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));if(!zac){zac=true;for(const p of LI)umistiCh(p,true);for(const a of AU)vyjed(a,true);}
       dt=Math.min(dt,.1);const jde=hyb&&!klid,T=performance.now()/1000,pozde=cas>=22||cas<5.5;let n=0;
       for(const p of LI){const chce=(!zima||p.teple)&&!(pozde&&++n>2);const d=Math.hypot(p.x-KA.x,p.z-KA.z);if(chce&&jde&&(d>175||Math.hypot(p.x-4,p.z)>185)){if(!vidi(p.x,p.y,p.z,1.5)||d>150)umistiCh(p);}
-        const vid=chce&&d<150&&Math.hypot(d,KA.y-p.y)<170;p.o.visible=vid;if(p.pes)p.pes.o.visible=vid&&d<90;if(p.pes&&VOD)VOD.visible=vid&&d<30;if(!chce)continue;if(jde)for(let k=0,m=Math.ceil(dt/.05);k<m;k++)krokCh(p,dt/m,nav);if(vid)kresliCh(p,jde?dt:0,den,noc,d);if(p.pes){if(!vid||d>=90)kPanovi(p);else psiTick(p,jde?dt:1e-4,den,d,T);}}
+        const vid=chce&&d<150&&Math.hypot(d,KA.y-p.y)<170;const zab=vid&&(d<4||vidi(p.x,p.y,p.z,noc>.5?1.6:4.5));p.vid=vid;p.o.visible=zab;if(zab&&lod){const n=lod.podleDalky(d);if(n!==p.lod){p.lod=n;for(const q of p.telo)lod.nastav(q,n);for(const q of p.stiny)lod.nastav(q.o,Math.max(1,n));}}if(p.pes)p.pes.o.visible=zab&&d<90;if(p.pes&&VOD)VOD.visible=zab&&d<30;if(!chce)continue;if(jde)for(let k=0,m=Math.ceil(dt/.05);k<m;k++)krokCh(p,dt/m,nav);if(zab)kresliCh(p,jde?dt:0,den,noc,d);if(p.pes){if(!vid||d>=90)kPanovi(p);else psiTick(p,jde?dt:1e-4,den,d,T);}}
       mSvit.opacity=.10*noc;mPod.opacity=.30+.32*Math.max(den,noc*.6);
-      for(const a of AU){if(!a.jede){if(jde&&(a.ceka-=dt)<0)vyjed(a);if(!a.jede)continue;}if(jde)for(let k=0,m=Math.ceil(dt/.05);k<m&&a.jede;k++)krokA(a,dt/m,nav);if(!a.jede)continue;const d=Math.hypot(a.x-KA.x,a.y-KA.y,a.z-KA.z);a.o.visible=d<330;if(!a.o.visible)continue;
+      for(const a of AU){if(!a.jede){if(jde&&(a.ceka-=dt)<0)vyjed(a);if(!a.jede)continue;}if(jde)for(let k=0,m=Math.ceil(dt/.05);k<m&&a.jede;k++)krokA(a,dt/m,nav);if(!a.jede)continue;const d=Math.hypot(a.x-KA.x,a.y-KA.y,a.z-KA.z);a.o.visible=d<330&&(d<8||vidi(a.x,a.y,a.z,6));if(!a.o.visible)continue;
         if(!a.uroven.min)uroven(a,'min');uroven(a,mobil?(d<30?'lo':'min'):d<16?'hi':d<65?'lo':'min');if(a.stin){a.stin.misto(a.x,a.y+.01,a.z,a.n);a.stin.tick(den,d,.66);}a.svit.visible=noc>.02&&d<140;
         const cx=(KA.x-a.x)*a.dx+(KA.z-a.z)*a.dz;for(const s of a.sv){const pr=s.userData.sm>0,vz=pr?mez(cx/d,0,1):mez(-cx/d,0,1);s.material.opacity=Math.min(1,(pr?noc*.95+.10*(1-noc):noc*.55+(a.brzdi?.75:0))*Math.sqrt(vz));s.visible=s.material.opacity>.01;s.scale.setScalar((pr?.50+.35*noc:.34)*(1+Math.min(1.6,d/70)));}}}};
 }

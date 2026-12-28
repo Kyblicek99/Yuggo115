@@ -55,11 +55,14 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `veci.py` | okna a římsy okolních domů, haly, mobiliář, koleje, auta |
 | `geodata.py` | zmenší stažená otevřená data do `geodata/` |
 | `zahony.py` | rozmístění trvalkových záhonů (potřebuje plány majitele, v repozitáři nejsou) |
-| `zahony_prekazky.py` | rozestoupí rostliny kolem kládové lavičky a vodního kamene, spouští se po `zahony.py` |
+| `zahony_prekazky.py` | rozestoupí rostliny kolem kládové lavičky, vodního kamene a poklopů šachet, spouští se po `zahony.py` |
 | `trees_real.py` | stromy do 150 m, růst stromů po letech |
 | `oslun_rust.py` | slunce na trávníku a záhonech podle roku od výsadby |
 | `fotovoltaika.py` | rozmístění panelů na střeše, stín a výroba |
 | `stromy_textury.py` | listí a kůra stromů: `python3 scripts/stromy_textury.py ../modely` |
+| `kvety_stromu.py` | jarní květy stromů do `modely/kvety.webp` |
+| `lod_postavy.mjs` | jednodušší úrovně postav, zábradlí a vybavení do `modely/postavy_lod.bin` a `modely/dum_lod.bin`. Spouští se jako poslední po každé změně domu, interiéru nebo postav |
+| `../interier/gauc.py` | rozkládací gauč v pracovně 4. NP |
 | `../interier/rez.mjs`, `../interier/rez.py` | plocha stěn v řezu každým patrem do `modely/rez.png` |
 | `destovka.py` | velikost nádrže na dešťovku podle srážek a potřeby závlahy, trasa svodu a potrubí do `modely/destovka.json` |
 | `topeni.py` | ztráty tepla, radiátory, podlahové smyčky a trasy do `modely/topeni.json` |
