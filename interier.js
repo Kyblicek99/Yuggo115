@@ -32,7 +32,7 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
   I.uvnitr=p=>!!I.data&&p.x>.05&&p.x<8.6&&p.y>-.6&&p.y<14.85&&p.z>(p.y>11.8&&p.x>2.4?.42:-.42)&&p.z<(p.y>8.3?9.62:8.86);   // jen mezi zdmi, balkon a zahrada u domu jsou venku (#170)
   I.nacti=async buf=>{let g;try{g=await parse(buf);}catch(e){throw new Error('Tohle není 3D model, který umím otevřít.');}
     const x=g.scene.userData||{};if(!x.jug115_interier)throw new Error('V souboru není interiér tohoto domu.');
-    const D={vnitrek:cislo(x.vnitrek)&&x.vnitrek.length===6?x.vnitrek:null,dvere:x.dvere||[],pohledy:(x.pohledy||[]).filter(p=>cislo(p[1])&&cislo(p[2])).slice(0,12)};
+    const D={vnitrek:cislo(x.vnitrek)&&x.vnitrek.length===6?x.vnitrek:null,dvere:x.dvere||[],sezeni:x.sezeni||[],pohledy:(x.pohledy||[]).filter(p=>cislo(p[1])&&cislo(p[2])).slice(0,12)};
     const grp=new THREE.Group(),L=[],DV=[];g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh)L.push(o);});
     for(const o of L){o.matrix.copy(o.matrixWorld);o.matrixAutoUpdate=false;const m=o.material;m.side=THREE.DoubleSide;o.geometry.setAttribute('aVnitrni',new THREE.BufferAttribute(new Uint8Array(o.geometry.attributes.position.count).fill(1),1));o.receiveShadow=true;o.castShadow=!/^dup_/.test(m.name)&&/omitka|strop|podlaha|dlazba|sklep|stena|lino$|dub|zelene|kremove|travertin|obklad|kasmir|kuchyn|drevo/.test(m.name);
       svit(m,/zrcadlo/.test(m.name));if(m.map)m.map.anisotropy=4;else if(povrch)povrch(m);

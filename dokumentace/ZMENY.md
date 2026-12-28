@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.45 · 28. 12. 2026
+### Přidáno
+- Při chůzi si jde kliknutím sednout nebo lehnout: gauč, křesla, židle, postele a lavičky na zahradě (#227).
+- Pohledy v chůzi jsou rozdělené na Exteriér a Interiér. Nové exteriéry: Ohniště, Pergola, Vchod ze zahrady, Dům od čísla 113 a 117 (#230–#235).
+- V Pohledech přibyla Celá zahrada a Zahrada od čísla 113 a 117 (#236).
+
+### Změněno
+- Koupelna ve 3. NP: bez zástěny, sprchy a parapetu, kolem vany a pod oknem je obklad (#225, #226).
+- Výklenek garáže a pás pod soklem mají omítku říms (#229).
+
 ## 1.0.44 · 28. 12. 2026
 ### Přidáno
 - Tři kulaté betonové sloupy nástavby na zahradě jsou vidět přímo v modelu domu, průměr 35 cm (#224).

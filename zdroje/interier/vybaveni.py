@@ -134,7 +134,7 @@ def voda(P, norm):
     for jm, k, x, z, Y, cas in (('vana', 'NAUO186/', 1080, 9250, (8772, 8830, 8900, 8980, 9060, 9110), 38), ('umyvadlo', 'NAUO184/', 1850, 7850, (9450, 9460, 9472, 9482), 12), ('umyvadlo', 'NAUO201/', 1420, 5170, (9449, 9460, 9472, 9482), 7), ('umyvadlo', 'NAUO270/', 2730, 1870, (12247, 12258, 12270, 12282), 9)):
         N.append(dict(n=jm, o=S(x, 0, z), y=[round(v / 1000, 3) for v in Y], r=[[round(float(v) / 1000, 3) for v in q] for q in vrstvy(d(k), x, z, Y)], cas=cas))
     A = np.arange(64) * np.pi / 32; h = lambda a: min((230 - 6) / max(abs(np.cos(a)), 1e-6), (300 - 6) / max(abs(np.sin(a)), 1e-6)); q = [round(h(a) / 1000, 3) for a in A]; N.append(dict(n='dřez', o=S(2656, 0, 959), y=[9.344, 9.44], r=[q, q], cas=14))
-    V = [dict(n='vanu', druh='kohoutek', p=S(1950, 9300, 9232), do=0, dno=9.06), dict(n='sprchu', druh='sprcha', p=S(1781, 10258, 9219), r=.10, do=0, dno=8.765), dict(n='vodu', druh='kohoutek', p=S(1962, 9642, 7568), do=1, dno=9.445), dict(n='vodu', druh='kohoutek', p=S(1962, 9642, 8138), do=1, dno=9.445),
+    V = [dict(n='vanu', druh='kohoutek', p=S(1950, 9300, 9232), do=0, dno=9.06), dict(n='vodu', druh='kohoutek', p=S(1962, 9642, 7568), do=1, dno=9.445), dict(n='vodu', druh='kohoutek', p=S(1962, 9642, 8138), do=1, dno=9.445),
          dict(n='vodu', druh='kohoutek', p=S(1489, 9612, 5170), do=2, dno=9.442), dict(n='vodu', druh='kohoutek', p=S(2620, 12442, 1839), do=3, dno=12.243), dict(n='sprchu', druh='sprcha', p=S(2801, 13138, 2726), r=.10, do=-1, dno=11.418), dict(n='vodu', druh='kohoutek', p=S(2582, 9723, 959), do=4, dno=9.341)]
     return dict(nadoby=N, vytoky=V)
 def vse(): skrine(); kuchyn(); prkno()

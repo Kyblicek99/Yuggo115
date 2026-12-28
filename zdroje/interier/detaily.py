@@ -91,8 +91,9 @@ def deleni(n, full, T):
     if re.search('BATERIE|TOPNEBK|TOPN EBK', n): return [('int_med', T)]
     if n == 'VANA':
         s = (c[:, 1] > y0 + 640) | (np.abs(N[:, 1]) < .1) & (N[:, 2] < -.2) & (c[:, 2] < 8862) & (c[:, 1] < y0 + 560)      # i oblé rohy pod vanou (#192)
+        s |= (N[:, 1] > .9) & (np.abs(c[:, 1] - y0 - 560) < 4)                                                             # odkládací plocha kolem vany je obložená (#226)
         return [('int_zelene', T[s]), ('int_keramika_b', T[~s])]
-    if n.startswith('ZTA'): return [('int_sklo', T)]
+    if n.startswith('ZTA') or n.startswith('SPRCHOVA BATERIE'): return []                                                   # u vany není zástěna ani sprcha, jen vanová baterie s ruční sprškou (#225)
     if n.startswith('SPRCHOVKOUT'): s = c[:, 1] > y0 + 90; return [('int_sklo', T[s]), ('int_keramika_b', T[~s])]
     if n.startswith('ZHOD') or n.startswith('ZACHOD'):
         s = (c[:, 1] < y0 + 1010); w = s & ((c[:, 0] > b[:, 0].min() + 300) | (np.abs(N[:, 0]) < .9) & (c[:, 0] > b[:, 0].min() + 200) & (c[:, 1] < y0 + 460)); return [('int_keramika_b', T[w]), ('int_zelene' if n[1] == 'H' else 'int_travertin', T[s & ~w]), ('int_drevo', T[~s])]
@@ -221,7 +222,9 @@ def doplnky(casti):
         q = L[-1] if L else None
         if q and q[2:6] == [y, z0, z1, s] and abs(q[1] - x0) < 5: q[1] = x1; q[6] = min(q[6], a); q[7] = max(q[7], b); q[8] = max(q[8], yy)
         else: L.append([x0, x1, y, z0, z1, s, a, b, yy])
-    for x0, x1, y, z0, z1, s, a, b, yy in L: deska('int_dub', x0 - 4, x1 + 4, yy, yy + 22, *((z1 - 6, b + 28) if s > 0 else (a - 28, z0 + 6)))
+    for x0, x1, y, z0, z1, s, a, b, yy in L:
+        if y == 9230. and x0 < 2100 and z0 > 9000: box('int_zelene', x0 - 4, x1 + 4, yy - 4, yy + 8, a, z0 + 6); box('int_zelene', x0 - 4, x1 + 4, 9150, yy + 8, a - 6, a + 2); continue   # okno u vany: obložená špaleta místo parapetu (#225, #226)
+        deska('int_dub', x0 - 4, x1 + 4, yy, yy + 22, *((z1 - 6, b + 28) if s > 0 else (a - 28, z0 + 6)))
     # ---- obývací pokoj
     x, z = 7280., 1510.; tyc('int_bila', [x, 11100, z], [x, 10420, z], 4); soust('int_bila', x, z, [(0, 0), (60, 0), (60, 22), (0, 24)], 24, 11076)
     for P in ([(28, 330), (150, 318), (175, 285), (150, 292), (30, 318)], [(35, 262), (205, 236), (238, 196), (205, 210), (40, 246)], [(40, 180), (270, 130), (310, 74), (270, 98), (45, 164)], [(40, 60), (125, 40), (150, 4), (125, 20), (45, 48)]): soust('int_bila', x, z, P, 40, 10100)
@@ -246,7 +249,7 @@ def doplnky(casti):
     box('int_travertin', 2317, 2327, 9517, 10281, 352, 2048); box('int_svetlo', 2560, 2580, 10270, 10278, 380, 2030)
     for u, i in ((806, 2), (1206, 0), (1606, 5)): ram(2, 5936, u, 10012, 300, 420, -1, 'int_drevo', i)
     # ---- koupelna a WC 3NP
-    box('int_koberec', 900, 1550, N3 + 1, N3 + 16, 7350, 8350); vaza(2040, N3 + 905, 7820, 170, 55, 220, 6); vaza(420, 9110, 9860, 200, 75, 300, 8)
+    box('int_koberec', 900, 1550, N3 + 1, N3 + 16, 7350, 8350); vaza(2040, N3 + 905, 7820, 170, 55, 220, 6); vaza(420, 9238, 9860, 200, 75, 300, 8)
     # ---- 4NP: chodba
     box('int_koberec', 600, 5750, N4 + 1, N4 + 11, 3560, 4260)
     for u, i in ((1500, 2), (4250, 3)): ram(2, 4576, u, 12950, 430, 600, -1, 'int_mosaz', i)

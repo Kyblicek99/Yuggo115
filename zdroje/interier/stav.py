@@ -45,6 +45,7 @@ CASTI={};UV=collections.defaultdict(list)
 nez=collections.Counter()
 for path,T in P:
     n=norm(str(path[-1]));full=norm(' '.join(map(str,path[1:])))
+    if n.startswith('LEV NA MLO') and T[:,:,2].min()>9749 and T[:,:,1].min()<9200: T=T+np.array([0,78.,0])   # lahvičky stojí na obložené špaletě okna u vany
     if 'SKLEP_SKLEP' in n: T=T[~((T[:,:,2].min(1)>430)&(T[:,:,2].max(1)<515)&(T[:,:,0].min(1)>5400)&(T[:,:,0].max(1)<7950))]
     if re.match(r'(DUP )?D.*3NP$',n): continue   # pomocná deska přes celé patro, zakrývá i schodiště
     ext=np.ptp(T.reshape(-1,3),axis=0)
@@ -173,5 +174,6 @@ for d in DVL:
 extra['pohledy']=[[n,sirka.bod(a),sirka.bod(b)] for n,a,b in extra['pohledy']];extra['svetla']=[sirka.bod(p) for p in extra['svetla']]
 for q in extra['voda']['nadoby']: q['o']=sirka.bod([q['o'][0],q['y'][0],q['o'][2]])[:1]+q['o'][1:]
 for q in extra['voda']['vytoky']: q['p']=sirka.bod(q['p'])
+import sezeni;extra['sezeni']=sezeni.seznam(P,norm)
 sc.metadata.update(extra);sc.export('i0.glb',extras=None) if 0 else open('i0.glb','wb').write(trimesh.exchange.gltf.export_glb(sc,include_normals=True))
 pickle.dump(dict(dily=PEC,zav=[sirka.uvnitr(t/1000.-[0,0,.3],False).astype('f4') for t in ZAV],body=extra['svetla']),open('pec.pkl','wb'));json.dump(extra,open('extra.json','w'),ensure_ascii=False)

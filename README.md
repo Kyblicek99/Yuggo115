@@ -46,6 +46,7 @@ a otevři http://localhost:8000.
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |
 | `dvere.js` | otevírání dveří, vrat, skříní a žehlicího prkna |
+| `sezeni.js` | sezení a ležení na nábytku a lavičkách při chůzi |
 | `voda.js` | tekoucí voda, napouštění a vypouštění umyvadel, dřezu a vany |
 | `travnik.js` | 3D trávník |
 | `postavy.js` | postavy v zahradě: chůze, hra, vyhýbání a stíny |
@@ -84,8 +85,9 @@ Když na položku najedeš myší (na telefonu klepneš), vysunou se z ní dalš
 Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
 
 ## Uvnitř domu
-Interiér a sklep se načtou samy chvíli po hlavním modelu. Položka Uvnitř domu v nabídce chůze přenese do jednotlivých místností a na schodiště, po schodech se dá projít celým domem.
+Interiér a sklep se načtou samy chvíli po hlavním modelu. Položka Interiér v nabídce chůze přenese do jednotlivých místností a na schodiště, po schodech se dá projít celým domem.
 Dveře, vchod i garážová vrata se při chůzi otevírají: přijdi blíž a klikni levým tlačítkem (na telefonu klepni, na klávesnici E). Všechny najednou jde otevřít nebo zavřít v nabídce, i při pohledu zvenku.
+Na gauč, křesla, židle a lavičky v domě i na zahradě se dá sednout a na postele lehnout: podívej se na ně zblízka a klikni. Krokem, mezerníkem nebo dalším kliknutím zase vstaneš.
 Světlo v místnostech je spočítané z oken a svítidel. Ve sklepě a v místnostech bez oken se svítí pořád, jinde večer.
 
 ## Trávník a závlaha
@@ -106,7 +108,7 @@ Položka Fotovoltaika v nabídce ukáže návrh ve třech variantách: počet pa
 ## Chůze
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.
 Panáčka jde i přetáhnout na konkrétní místo. Na počítači se rovnou zapne myš jako ve hře, Esc ji uvolní a další klik na Chůzi ji zase zapne.
-Nabídka chůze má připravená místa, místnosti uvnitř domu a výšku a objektiv zvlášť pro venek a dům. Chůzi ukončí tlačítko Pohledy, kamera zase vyjede nahoru.
+Nabídka chůze má místa venku (Exteriér), místnosti v domě (Interiér) a výšku a objektiv zvlášť pro venek a dům. Chůzi ukončí tlačítko Pohledy, kamera zase vyjede nahoru.
 Klávesy: W A S D, Shift běh, mezerník skok, E dveře, skříně a voda, B hlášení chyby, Esc konec.
 
 ## Hlášení chyb

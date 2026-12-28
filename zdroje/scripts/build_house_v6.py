@@ -30,6 +30,7 @@ def facade(T, n, c):
     m[s & (az > 0.97) & (z >= -0.4)] = "omitka"
     m[s & (az > 0.9) & (z < -0.215) & (y > 4.6) & (y < 5.4)] = "rimsa"          # front of the cornice band between the floors (#88); facade frame: wall plane at z -0.20
     m[s & (az > 0.9) & (z < -0.21) & (y > 1.17) & (y < 1.70)] = "rimsa"           # panel between the two bands of the plinth has the texture of the bands (#167)
+    m[s & (y < 1.18) & (z < 0.02) & (m == "omitka")] = "rimsa"                       # wall below the plinth panel, next to the garage (#229)
     gar = (az > 0.97) & (x > 5.39) & (x < 7.98) & (y < 1.85) & (z > -0.35) & (z < 0.05)
     m[gar] = "vrata"
     t = street & tower
@@ -565,7 +566,7 @@ def _fadd(k, m): _fc.setdefault(k, []).append(m)
 for k in range(4): extra.append(("vrata", box(5.43, 7.945, .465 * k, .465 * (k + 1) - .012, .462, .492)))
 extra.append(("vrata_spara", box(5.43, 7.945, 0, 1.86, .492, .50)))     # dark backing visible in the panel joints
 _nk = lambda x0, x1, y1, z0, z1: [box(x0 - .01, x0, -.02, y1, z0, z1), box(x1, x1 + .01, -.02, y1, z0, z1), box(x0 - .01, x1 + .01, y1, y1 + .01, z0, z1)]
-for _b in _nk(5.35, 8.05, 1.85, -.20, .0) + _nk(5.492, 7.882, 1.789, .0, .452) + [box(5.35, 5.492, -.02, 1.86, -.004, .0), box(7.882, 8.05, -.02, 1.86, -.004, .0), box(5.35, 8.05, 1.789, 1.86, -.004, .0)]: extra.append(("omitka", _b))
+for _b in _nk(5.35, 8.05, 1.85, -.20, .0) + _nk(5.492, 7.882, 1.789, .0, .452) + [box(5.35, 5.492, -.02, 1.86, -.004, .0), box(7.882, 8.05, -.02, 1.86, -.004, .0), box(5.35, 8.05, 1.789, 1.86, -.004, .0)]: extra.append(("rimsa", _b))      # same render as the bands (#229)
 extra.append(("dlazba", box(5.35, 8.05, -.06, .005, -.36, .47)))     # paving runs to the door
 # ---- curtains / blinds behind the glass (glass is semi-transparent in the viewer) ----
 rgw = np.random.default_rng(115)

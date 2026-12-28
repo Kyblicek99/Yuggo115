@@ -45,6 +45,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Při chůzi jde skákat.
 - Klik na panáčka postaví chodce kolmo pod kameru, ne tam, kam se kamera dívá.
 - Přechod do chůze a zpět je plynulý pohyb kamery dolů a nahoru.
+- Pohledy v chůzi jsou rozdělené na Exteriér a Interiér. Pohled Naproti přes ulici neměnit.
+- Na nábytek a lavičky se dá sednout nebo lehnout, aby byl vidět výhled.
 
 ## Model
 - Superb před domem: rok 2024, hnědá barva. Auta mají vypadat jako nová.
@@ -101,7 +103,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Statika má vlastní nabídku s podrobnostmi.
 - Za domem není souvislý betonový pás, sloupy mají samostatné patky. Základy opěrných zídek jsou všechny ve stejné rovině, 40 cm široké a 80 cm hluboké.
 - Společné schodiště: leštěný prvorepublikový beton (teraco) bez hranových lišt, se sokly, designově sladěné. Zábradlí kovářská černá. U okna zábradlí nebude.
-- Garážová vrata jsou až uvnitř za zdí, aby se vešla konstrukce.
+- Garážová vrata jsou až uvnitř za zdí, aby se vešla konstrukce. Výklenek před nimi má omítku říms.
 - Dveře jdou v chůzi otevřít i s uvolněnou myší. Sklo oken a dveří se chová stejně, otevřené i zavřené.
 - Závěsy v oknech visí rovně, okna nesmí působit zaobleně.
 
@@ -118,3 +120,4 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Nástavba: podlaha světlý dub kladený do rybiny. Parapety a dveře světlý dub, stoly teplejší dřevo s výraznou kresbou.
 - Koupelny: lesklý ručně glazovaný obklad kladený svisle na sebe, krémový a zelený.
 - Vzory materiálů od majitele slouží jen jako předloha, do veřejné aplikace nepatří.
+- U vany není zástěna, sprcha ani parapet, jen vanová baterie s ruční sprškou. Všechno kolem vany je obložené.
