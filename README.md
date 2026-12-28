@@ -56,6 +56,7 @@ a otevři http://localhost:8000.
 | `vykon.js`, `modely/postavy_lod.bin`, `modely/dum_lod.bin` | úspory při kreslení a jednodušší úrovně postav, koček, zábradlí a vybavení |
 | `sezona.js` | roční období: sníh, podzimní barvy, spadané a poletující listí |
 | `sezeni.js` | sezení a ležení na nábytku a lavičkách při chůzi |
+| `panacek.js` | panáček tažený za krk z tlačítka Chůze |
 | `telo.js` | vlastní tělo při chůzi, sezení a ležení |
 | `tv.js` | televize v obývacím pokoji |
 | `kamen.js` | vodní kámen v záhonu u ohniště |
@@ -104,7 +105,7 @@ Déšť a bouřka se zapínají také v Denní době. Dlažba a cesty ztmavnou, 
 
 ## Uvnitř domu
 Interiér a sklep se načtou samy chvíli po hlavním modelu. Položka Interiér v nabídce chůze přenese do jednotlivých místností a na schodiště, po schodech se dá projít celým domem.
-Dveře, vchod i garážová vrata se při chůzi otevírají: přijdi blíž a klikni levým tlačítkem (na telefonu klepni, na klávesnici E). Všechny najednou jde otevřít nebo zavřít v nabídce, i při pohledu zvenku.
+Dveře, vchod i garážová vrata se při chůzi otevírají: přijdi blíž a klikni levým tlačítkem (na telefonu klepni, na klávesnici E). Dveře, které se otevřou, mají po obvodu jemnou bílou záři. Přes zavřené dveře se nedá na nic klikat. Všechny najednou jde otevřít nebo zavřít v nabídce, i při pohledu zvenku.
 Na gauč, křesla, židle a lavičky v domě i na zahradě se dá sednout a na postele lehnout: podívej se na ně zblízka a klikni. Krokem, mezerníkem nebo dalším kliknutím zase vstaneš.
 Gauč v pracovně ve 4. NP se dá rozložit na spaní: při chůzi klikni dole na jeho čelo, nebo použij tlačítko v nabídce interiéru. Na rozložený se dá lehnout.
 Světlo v místnostech je spočítané z oken a svítidel. Ve sklepě a v místnostech bez oken se svítí pořád, jinde večer.
@@ -126,7 +127,7 @@ Položka Fotovoltaika v nabídce ukáže návrh ve třech variantách: počet pa
 
 ## Chůze
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.
-Panáčka jde i přetáhnout na konkrétní místo. Na počítači se rovnou zapne myš jako ve hře, Esc ji uvolní a další klik na Chůzi ji zase zapne.
+Panáčka jde i vzít za krk a přetáhnout na konkrétní místo, dopadne na kroužek pod nohama. Na počítači se rovnou zapne myš jako ve hře, Esc ji uvolní a další klik na Chůzi ji zase zapne.
 Nabídka chůze má místa venku (Exteriér), místnosti v domě (Interiér) a výšku a objektiv zvlášť pro venek a dům. Chůzi ukončí tlačítko Pohledy, kamera zase vyjede nahoru.
 Klávesy: W A S D, Shift běh, mezerník skok, E dveře, skříně a voda, B hlášení chyby, Esc konec.
 

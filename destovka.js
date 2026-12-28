@@ -6,7 +6,7 @@ const MO='#2f7fd6',DILY={
   filtr:{b:'#f0a63a',t:'Filtrační šachta',d:'Zachytí listí a nečistoty dřív, než se dostanou do nádrže. Šachta je v záhonu vedle habru, v trávníku nic není. Pod revizním poklopem je koš, čistí se na jaře, na podzim a po opadu listí.'},
   nadrz:{b:'#35b6c9',t:'Nádrž pod trávníkem',d:''},
   sachta:{b:'#8a8f96',t:'Šachta s čerpadlem',d:'Šachta s revizním poklopem je v záhonu, s nádrží ji spojuje trubka u dna. Ponorné čerpadlo asi 12 l/min při 4 barech. Když v nádrži dojde voda, dopustí se sem pitná voda volným výtokem nad hladinu.'},
-  prepad:{b:'#8a6bd1',t:'Přepad',d:'Přebytek teče do kanalizační šachty za opěrnou zdí rampy, se zpětnou klapkou. Místo šachty je odhad. Napojení musí povolit vodárny.'},
+  prepad:{b:'#8a6bd1',t:'Přepad',d:'Přebytek teče do kanalizační šachty za opěrnou zdí rampy, se zpětnou klapkou. Hloubka šachty je odhad. Napojení musí povolit vodárny.'},
   cerp:{b:'#ff9500',t:'Voda k závlaze',d:'Trubka 32 mm z nádrže k šachtě s ventily závlahy. S pitnou vodou se nesmí nikde spojit, ani přes ventil.'}};
 const cz=(v,d=0)=>v.toFixed(d).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' '),PODR='<br><button type="button" data-top="destTxt">Podrobně</button>';
 export function vytvorDestovku(THREE,D,vyska){
@@ -58,5 +58,5 @@ export function destovkaText(D,Z){const c=D.cisla,N=D.nadrz,q=c.vybrano,S=Z?Z.se
     p('<b>Výkop:</b> asi 2,2 m hluboký, půdorys 2,7 × 2,3 m, kolem 14 m³ zeminy. Stěny je nutné zapažit. Nádrž je 1,2 m od zdi rampy, výkop vedle ní musí posoudit statik.'),
     S?p('<b>Závlaha, materiál:</b>')+tab([['12 postřikovačů s tryskami','5 500 až 6 800 Kč'],['Kapková hadice, 3 role','5 500 Kč'],['5 ventilů','2 400 Kč'],['Filtry a regulátory tlaku','2 000 až 4 000 Kč *'],['Trubky a tvarovky','6 000 až 9 000 Kč *'],['Ovládání a šachta','4 000 až 8 000 Kč *'],['Celkem bez práce','25 000 až 36 000 Kč']]):'',
     p('Ceny bez hvězdičky jsou z českých e-shopů (prosinec 2026), s hvězdičkou je můj odhad.').replace('je můj odhad','jde o odhad'),
-    p('<b>Co ověřit:</b> kudy vede kanalizace a jak hluboko je šachta za zdí rampy, souhlas vodáren s přepadem, propustnost jílu, pokud by se přebytek měl vsakovat, a skladbu střechy. Voda z oplechování a ze zelené střechy je na zálivku v pořádku, na pití ne.'),
+    p('<b>Co ověřit:</b> jak hluboko je kanalizační šachta za zdí rampy, souhlas vodáren s přepadem, propustnost jílu, pokud by se přebytek měl vsakovat, a skladbu střechy. Voda z oplechování a ze zelené střechy je na zálivku v pořádku, na pití ne.'),
     p('Srážky: 513 mm za rok (Brno 1991–2020). Rozložení do dnů je simulované.')];}

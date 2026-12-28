@@ -139,3 +139,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Scéna se nesmí trhat: nové modely mají mít jednodušší úrovně a co není vidět, se nekreslí.
 - Dveře ze sklepa na zahradu mají 120 cm. Nádrž na dešťovku může na zahradu dostat i jeřáb při stavbě nástavby.
 - Nádrž na dešťovku má být tak velká, aby ji střecha dokázala naplnit: 5 m³ v jednom kuse, na zahradu jeřábem.
+- U postele ve 3. NP visí mléčné skleněné koule s bronzovou tyčí a bílým kabelem, postel je bíle čalouněná.
+- Zavřenými dveřmi se nedá na nic klikat. Dveře, které kliknutí otevře, mají jemnou bílou záři.
+- Z tlačítka Chůze se táhne jen panáček, zavěšený za krk.
+- Topení má kromě plynového kotle i studii tepelného čerpadla v kačírku u zahradní fasády, mezi sloupem a zídkou rampy.
+- Kanalizační šachta je v mulči u zdi rampy (scéna x 5,60, z 10,23).

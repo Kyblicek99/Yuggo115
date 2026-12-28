@@ -41,10 +41,11 @@ A = dict(x0=2.3, x1=4.745, z0=13.1, z1=15.2, kryti=.7, vyska=1.34); yt = 1.40; h
 SVOD = [[.18, 14.35, 9.97], [.18, 8.45, 9.97], [.18, 8.1, 9.84], [.18, .8, 9.84], [.3, .74, 10.1], [.5, .735, 10.58], [2.8, .70, 10.9], [2.8, .68, 12.22]]
 # filtr a čerpadlo mají vlastní šachty v záhonu 3 mezi habry a trávníkem, v trávníku nic není; šachta čerpadla je s nádrží spojená u dna
 FIL, SAC = [2.8, 12.22], [3.58, 11.88]
+KAN = [5.60, 10.225]      # kanalizační šachta v mulči u zdi rampy, místo ukázal majitel (#254); hloubka je odhad
 _b = next(b for b in json.load(open("../modely/zahony.json"))["zahony"] if b["id"] == 3)["rostliny"]; ZEM = lambda p: round(float(np.mean([r[2] for r in sorted(_b, key=lambda r: (r[1] - p[0]) ** 2 + (r[3] - p[1]) ** 2)[:6]])), 3)
 O = dict(svod=SVOD, natok=[[2.8, .68, 12.22], [2.8, .60, 13.2]], filtr=FIL, sloup=[.18, 9.575, .175], nadrz=dict(**A, y0=round(dno, 2), y1=round(hl, 2), objem=OBJ), sachta=SAC, spoj=[[3.58, round(dno + .12, 2), 11.88], [3.58, round(dno + .12, 2), 13.2]],
-         poklopy=[dict(d="filtr", x=FIL[0], y=ZEM(FIL), z=FIL[1]), dict(d="sachta", x=SAC[0], y=ZEM(SAC), z=SAC[1])],
-         prepad=[[4.45, round(PREP, 2), 13.2], [4.45, .565, 12.75], [5.65, .55, 12.1], [5.65, .50, 9.45]], kanal=[5.6, 9.25], cerp=[[3.58, .1, 11.88], [3.65, .80, 11.75], [4.15, .82, 10.5], [5.45, .85, 10.35]], tabulka=T,
+         poklopy=[dict(d="filtr", x=FIL[0], y=ZEM(FIL), z=FIL[1]), dict(d="sachta", x=SAC[0], y=ZEM(SAC), z=SAC[1]), dict(d="kanal", x=KAN[0], y=1.31, z=KAN[1])],
+         prepad=[[4.45, round(PREP, 2), 13.2], [4.45, .565, 12.75], [5.60, .55, 12.1], [5.60, .52, 10.225]], kanal=KAN, cerp=[[3.58, .1, 11.88], [3.65, .80, 11.75], [4.15, .82, 10.5], [4.95, .85, 10.30]], tabulka=T,
          cisla=dict(strecha=STRECHA, srazky=513, tyden=round(TYDEN / 1000, 1), trava=round(TRAVA), zahon=round(ZAHON), jaro=JARO, vybrano={k: bilance(OBJ * 1000, o) for k, o in ODTOK.items()}))
 json.dump(O, open("../modely/destovka.json", "w"), ensure_ascii=False, separators=(",", ":"))
 if __name__ == "__main__":

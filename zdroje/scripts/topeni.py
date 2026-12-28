@@ -123,6 +123,19 @@ Z = [dict(d="kotel", kv=[KX - .22, 1.0, 3.93, KX + .22, 1.75, 4.25]), dict(d="za
 Z.append(dict(d="sachta", kv=[SACHTA[0], ST + .1, SACHTA[1], SACHTA[2], Y["D"] + .75, SACHTA[3]]))
 for p in "CD": Z.append(dict(d="rozpodl", kv=[1.28, Y[p] + .3, 4.27, 2.03, Y[p] + .95, 4.38]))
 for x in RX: Z.append(dict(d="cerpadlo", va=[x, RY + .2, 4.1, .05, .13]))
+# ---- studie: tepelné čerpadlo místo plynového kotle (#253) ----
+# z="k" je jen u kotle, z="t" jen u čerpadla; jednotka stojí v kačírku u zahradní fasády mezi sloupem a zídkou rampy, pod balkonem 1. NP (spodek +2,20 scény)
+for z in Z:
+    if z["d"] == "kotel": z["z"] = "k"
+for t in T:
+    if t["d"] == "kour": t["z"] = "k"
+TCX, TCZ = (4.60, 5.90), (8.95, 9.38); TCY = (1.40, 2.12)
+Z += [dict(d="venkovni", z="t", kv=[TCX[0], TCY[0], TCZ[0], TCX[1], TCY[1], TCZ[1]]), dict(d="hydro", z="t", kv=[KX - .22, 1.0, 3.93, KX + .22, 1.75, 4.25]), dict(d="aku", z="t", va=[1.25, .08, 4.0, .19, .47])]
+for i, (d, o) in enumerate((("tcpriv", 0.), ("tczpet", .09))):      # za jednotkou ke zdi, skrz zeď a pod stropem sklepa do kotelny
+    tr(d, (4.95 - o, 1.52, 8.95), (4.95 - o, 1.52, 8.83 + o / 3), (4.40 - o, 1.52, 8.83 + o / 3), (4.40 - o, 1.52, 8.18), (4.40 - o, 2.2, 8.18), (4.40 - o, 2.2, 4.95 + o), (1.22 + o, 2.2, 4.95 + o), (1.22 + o, 2.02, 4.95 + o), (1.22 + o, 2.02, 4.1), (1.22 + o, 1.75, 4.1), r=.018); T[-1]["z"] = "t"
+ST_, SV_, ETA = 3.6, 2.7, .92; el = C["rok"]["po"] / ST_ + C["rok"]["voda"] / SV_; ply = (C["rok"]["po"] + C["rok"]["voda"]) / ETA
+r_ = math.dist((5.25, 1.7, 9.2), (8.48, 3.0, 9.2)); hl = lambda Lw, Q: round(Lw + 10 * math.log10(Q / (4 * math.pi * r_ ** 2)))      # hluk na hranici s č. 113, jednotka u zdi a pod balkonem
+C["tc"] = dict(kW=8, kWh=round(el / 100) * 100, plyn=round(ply / 100) * 100, topfaktor=round((C["rok"]["po"] + C["rok"]["voda"]) / el, 1), pomer=round(ply / el, 1), r=round(r_, 1), h55=[hl(55, 4), hl(55, 8)], h50=[hl(50, 4), hl(50, 8)])
 O = dict(mistnosti=R, radiatory=OT, smycky=SM, trubky=T, zarizeni=Z, cisla=C, Y=Y); json.dump(O, open("../modely/topeni.json", "w"), ensure_ascii=False, separators=(",", ":"))
 if __name__ == "__main__":
     for k, r in R.items(): print(f"{k:4} {r['n'][:26]:26} {r['t']} °C {r['S']:5} m²  dnes {r['dnes']:5} W  po {r['po']:5} W ({r['po'] / r['S']:.0f} W/m²)", f"podlaha {r['podl']} W, {r['pokr'] * 100:.0f} %" if "podl" in r else " + ".join(f"{o['typ']} {o['d']:.1f} m {o['W55']}/{o['W70']} W" for o in OT if o["k"] == k))

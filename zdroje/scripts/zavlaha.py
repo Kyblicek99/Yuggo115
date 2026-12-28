@@ -127,7 +127,7 @@ def ypo(x, z):
     if 0 <= i < GH.shape[0] and 0 <= j < GH.shape[1] and abs(GH[i, j] - y) < .35: y = max(y, float(GH[i, j]))
     return round(y, 3)
 def bod3(l, dz=.25): return [[round(x, 2), ypo(x, z), round(z, 2)] for x, z in shapely.segmentize(l.simplify(.004), dz).coords]
-ZDROJ, SACHTA = (5.9, 9.72), (5.45, 10.35)                         # přívod podle předávacího dokumentu: nad horní hranou zpevněné plochy u domu; šachta s ventily vedle něj
+ZDROJ, SACHTA = (5.9, 9.72), (4.95, 10.30)                         # přívod podle předávacího dokumentu: nad horní hranou zpevněné plochy u domu; šachta s ventily stranou od kanalizační šachty (5,60; 10,23), kterou zaměřil majitel (#254)
 ZAH = plochy(2, 1.5); JZ = [g.buffer(-OKR) for g in ZAH]; JZ = [max(getattr(g, "geoms", [g]), key=lambda k: k.area) for g in JZ]
 # okruh, hadice, záhon, místo napojení, zóny v pořadí, jak se hadice pokládá: ((x0, z0, x1, z1), směr řad)
 HADICE = [("K1", "1", 0, (5.4, 10.9), [((0, 8, 9, 14.6), "z")]),

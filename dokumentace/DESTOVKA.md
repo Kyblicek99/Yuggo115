@@ -14,7 +14,7 @@ Návrh, ne projekt. Počítá ho `zdroje/scripts/destovka.py`, v aplikaci je v n
 | Filtr | šachta s košem a revizním poklopem ø 45 cm v záhonu mezi habry a trávníkem |
 | Nádrž | plastová v jednom kuse, 5 000 l, 245 × 210 × 134 cm, asi 240 kg (x 2,3–4,75, z 13,1–15,2), 70 cm pod trávníkem; vlastní víko 20 cm pod trávníkem |
 | Čerpadlo | v druhé šachtě s poklopem v témže záhonu, s nádrží spojené trubkou u dna; ponorné, asi 12 l/min při 4 barech, dopouštění pitné vody volným výtokem nad hladinu |
-| Přepad | do kanalizační šachty za zdí rampy (poloha je odhad), se zpětnou klapkou |
+| Přepad | do kanalizační šachty za zdí rampy (místo ukázal majitel, hloubka je odhad), se zpětnou klapkou |
 | Napojení | trubka 32 mm k šachtě s ventily závlahy, bez jakéhokoli spojení s pitnou vodou |
 
 Na zahradu ji dá jeřáb při stavbě nástavby, výkop musí být hotový předem. Dveře ze sklepa jsou dvoukřídlé, 120 × 185 cm (pasport), nádrž s nejmenším rozměrem 134 cm jimi neprojde.
@@ -83,7 +83,7 @@ Bez hvězdičky podle českých e-shopů v prosinci 2026, s hvězdičkou odhad. 
 | Celkem asi | 25 000–36 000 |
 
 ## Co ověřit
-- poloha a hloubka kanalizační šachty, souhlas vodáren s přepadem
+- hloubka kanalizační šachty, souhlas vodáren s přepadem
 - propustnost jílu, pokud by se přebytek měl vsakovat
 - výkop hluboký asi 2,2 m (kolem 14 m³ zeminy) se musí zapažit; nádrž je 1,2 m od zdi rampy, vliv na zeď posoudí statik
 - přesný typ nádrže: poloha hrdla, výška nátoku, připojení u dna a dovolené krytí zeminou

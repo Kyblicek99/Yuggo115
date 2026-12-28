@@ -110,7 +110,11 @@ def deleni(n, full, T):
         return o
     if n.startswith('CHAIR'): s = c[:, 1] > y0 + 330; return [('int_textil_t', T[s]), ('int_drevo', T[~s])]
     if n.startswith('BAROVA'): return [('int_drevo' if len(k) > 2500 else 'int_textil_t', k) for k in komp(T)]
-    if n.startswith('Dvoul'): return [('int_textil_b' if 1000 > np.ptp(k.reshape(-1, 3)[:, 1]) and k.reshape(-1, 3)[:, 1].min() > y0 + 300 else 'int_drevo', k) for k in komp(T)]
+    if n.startswith('Dvoul'): return [('int_textil_w', T)]      # postel v ložnici je celá bíle čalouněná (#249)
+    if n.startswith('SV') and n.endswith('STOLEK'):             # závěsná světla u postele: mléčná skleněná koule, bronzová tyč a bílý kabel (#248)
+        x, z = b[:, 0].min() + np.ptp(b[:, 0]) / 2, b[:, 2].min() + np.ptp(b[:, 2]) / 2; w = np.linspace(-np.pi / 2, np.pi / 2, 19); y = y0 + 75
+        soust('int_svetlo', x, z, [(max(.01, 75 * np.cos(q)), 75 * np.sin(q)) for q in w], 36, y); soust('int_bronz_s', x, z, [(.01, 66), (24, 66), (24, 82), (15, 90), (7, 94), (7, 370), (5, 380), (.01, 380)], 24, y)
+        soust('int_bila', x, z, [(3.2, 376), (3.2, y1 - y - 24)], 10, y); soust('int_bila', x, z, [(.01, y1 - y - 28), (44, y1 - y - 26), (48, y1 - y - 20), (48, y1 - y)], 28, y); return []
     if n.startswith('POSTEL IKEA') and hor: return [('int_textil_b' if len(k) > 200 else 'int_drevo', k) for k in komp(T)]
     if n.startswith('LAMPA ROLLER') and hor: s = c[:, 1] > y0 + 1080; return [('int_stinidlo', T[s]), ('int_drevo', T[~s])]
     if n.startswith('PRACOVNST') and y0 > 11000 and b[:, 0].mean() > 6500 and b[:, 2].mean() < 6000: s = T[:, :, 1].min(1) > y0 + 736; return [('int_stul', T[s]), ('int_bila', T[~s])]      # dřevěná deska, bílé nohy (#244, #245)

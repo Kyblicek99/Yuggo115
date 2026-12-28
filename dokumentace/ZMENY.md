@@ -2,6 +2,18 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.58 · 28. 12. 2026
+### Přidáno
+- Topení → Zdroj tepla: přepínač Plynový kotel a Tepelné čerpadlo. Studie má venkovní jednotku v kačírku u zahradní fasády, trubky, vnitřní jednotku a kartu se spotřebou, hlukem a riziky (#253).
+- Dveře, které kliknutí otevře, mají po obvodu jemnou bílou záři (#251).
+- Panáček z tlačítka Chůze se táhne za krk a houpe se, tlačítko zůstává na místě. Dopadne na kroužek pod nohama (#252).
+### Změněno
+- Ložnice ve 3. NP: závěsná světla jsou mléčné skleněné koule s bronzovou tyčí a bílým kabelem, postel je bíle čalouněná (#248, #249).
+### Opraveno
+- Dveře bez mezer u futer: dvoje byly o 3 cm užší, jedny o 10 cm širší (#250).
+- Přes zavřené dveře už nejde sednout na židli, pustit vodu ani rozsvítit (#251).
+- Kanalizační šachta je na skutečném místě a má poklop. Upravený je přepad nádrže, šachta závlahy, hadice i rostliny kolem (#254).
+
 ## 1.0.57 · 28. 12. 2026
 ### Změněno
 - Nádrž na dešťovku má velikost podle toho, co střecha dokáže naplnit: 5 m³ v jednom kuse místo boxů, na zahradu jeřábem. Upravené jsou i nákres, ceny, návratnost a výkop.

@@ -16,6 +16,8 @@ VEN = [('Vchodové dveře', 1050, (987, -264), (537, -229), X, Z, [.54, 1.06, -.
 # dveře s opačnou stranou pantů, než má nakreslené křídlo: index v MODEL (hlášení #178, #179, #182, #183)
 OPACNE = {0, 2, 6, 7}
 PEVNE = {(1050, 1637): 0, (0, 6463): 1}                               # pevné světlíky vedle křídla
+# křídla užší nebo širší než futra: index v MODEL -> světlost futer v mm (z v souřadnicích modelu); mezera u kliky (#250)
+FUTRA = {1: (5144.8, 5845.), 4: (3570.6, 4270.5), 6: (2721., 3421.9)}
 D = []; POUZITO = set()
 def stred(T): b = T.reshape(-1, 3); a, c = b.min(0), b.max(0); return a[1], (a[0] + c[0]) / 2, (a[2] + c[2]) / 2
 def uhel(c, o): return float(np.arctan2(c[1] * o[0] - c[0] * o[1], c[0] * o[0] + c[1] * o[1]))
@@ -28,6 +30,13 @@ def opacne(m, p, c, o, t0):
     i = 0 if c[0] else 2; q = R['int_drevo'][..., i]; stred2 = q.min() + q.max(); T = {}
     for k, t in R.items(): t = t.copy(); t[..., i] = stred2 - t[..., i]; T[k] = t[:, ::-1]
     j = 0 if c[0] else 1; p = list(p); p[j] = float(stred2 - p[j]); return T, tuple(p), (-c[0], -c[1])
+def do_futer(m, p, c, o, t0, lo, hi, spara=2.):
+    """roztáhne nebo zúží křídlo na světlost futer; klika si drží vzdálenost od kraje a závěs jde s ním"""
+    a = -uhel(c, o) if t0 else 0; j = 0 if c[0] else 1; i = 2 * j; lo += spara; hi -= spara; p = list(p)
+    def otoc(t, q, a): x, z = t[..., 0] - q[0], t[..., 2] - q[1]; return np.stack([q[0] + x * np.cos(a) + z * np.sin(a), t[..., 1], q[1] - x * np.sin(a) + z * np.cos(a)], -1)
+    R = {k: otoc(t, p, a) for k, t in m.items()}; w = R['int_drevo'][..., i]; a0, b0 = w.min(), w.max(); q = list(p); q[j] = float(lo if c[j] > 0 else hi)
+    for k, t in R.items(): v = t[..., i]; t[..., i] = lo + (v - a0) * (hi - lo) / (b0 - a0) if k == 'int_drevo' else v + (lo - a0 if abs(v.mean() - a0) < abs(v.mean() - b0) else hi - b0); R[k] = otoc(t, q, -a)
+    return R, tuple(q)
 def zavrene(d):
     """box zavřeného křídla v mm"""
     P = np.concatenate([t.reshape(-1, 3) for t in d['m'].values()]); lim = P
@@ -43,6 +52,7 @@ def z_modelu(T, casti):
             m = {k: np.concatenate(v) for k, v in m.items()}
             if i == 0: m = {('int_cerna' if k == 'int_bronz' else k): v for k, v in m.items()}      # vchod do bytu má tmavé kování, ostatní dveře bronzové (#241)
             if i in OPACNE: (m, p, c), t0 = opacne(m, p, c, o, t0), 0
+            if i in FUTRA: m, p = do_futer(m, p, c, o, t0, *FUTRA[i])
             pridej('Dveře', p, c, o, t0, m, posun=[0, 0, -.56] if n == 'posuv' else None); return
 def ramove(a, c, s=85, d=95, h=90):
     """prosklené křídlo: rám místo plné desky z modelu"""

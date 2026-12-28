@@ -30,6 +30,21 @@ Předběžný návrh, ne projekt. Počítá ho `zdroje/scripts/topeni.py`, v apl
 
 S nástavbou, ale bez zateplení starých pater vychází 10,7 kW. Velikost kotle určuje ohřev teplé vody.
 
+## Studie: tepelné čerpadlo
+V nabídce Topení se dá přepnout zdroj tepla. V datech mají díly jen pro kotel `z:"k"`, jen pro čerpadlo `z:"t"`.
+
+| Část | Návrh |
+| --- | --- |
+| Venkovní jednotka | vzduch-voda asi 8 kW, 130 × 72 × 43 cm, v kačírku mezi sloupem a zídkou rampy |
+| V kotelně | vnitřní jednotka místo kotle, akumulační nádoba 50 l, zásobník 300 l s větším výměníkem |
+| Spotřeba za rok | 5900 kWh elektřiny proti 20800 kWh plynu, topný faktor 3,3 (topení 3,6, voda 2,7, předpoklad) |
+| Hluk na hranici s č. 113 | jednotka 55 dB(A): 39–42 dB, 50 dB(A): 34–37 dB; hrubý výpočet pro vzdálenost 3,5 m |
+
+- Výkon stačí až po zateplení. Bez něj by chybějící teplo dodávala elektrická patrona.
+- Balkon je 88 cm nad kačírkem, vejde se proto jen nízká jednotka a nad ní zbude asi 8 cm. Odstup musí schválit výrobce.
+- Jednotka s propanem potřebuje kolem sebe pásmo bez šachet, oken a prohlubní. Blízko je kanalizační šachta a rampa ke garáži.
+- Ověřit: hlukový posudek, odtok kondenzátu, jistič, sazbu a dotaci.
+
 ## Předpoklady výpočtu
 - Prostup tepla W/(m²K): dnešní zeď 1,35, zateplená a nová 0,16, okna 1,3 / 0,9 / 0,8 (dnes / potom / nástavba), střecha 0,14, tepelné mosty +0,05.
 - Větrání 0,5 výměny za hodinu. Sousední domy vytápěné. Schodiště 15 °C, garáž 10 °C.

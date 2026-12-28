@@ -13,7 +13,7 @@ Souřadnice jsou v metrech jako v půdorysu: počátek vlevo dole, x doprava k d
 | T2 | trávník 2 | 10,4 | 3,5 bar | 3,1 bar | 2,7 bar | 2,8 bar |
 | K1 | hadice 1 a 2 | 8,2 | 4,1 bar | 3,7 bar | 3,6 bar | 1,5 bar |
 | K2 | hadice 3 | 5,3 | 4,8 bar | 4,4 bar | 4,3 bar | 1,5 bar |
-| K3 | hadice 4 a 5 | 9,7 | 3,7 bar | 3,3 bar | 3,1 bar | 1,5 bar |
+| K3 | hadice 4 a 5 | 9,7 | 3,7 bar | 3,3 bar | 3,0 bar | 1,5 bar |
 
 ## Postřikovače
 
@@ -52,7 +52,7 @@ Hadice 16 mm s vyrovnáním tlaku, kapkovač 1,6 l/h po 33 cm, řady po 50 cm, 2
 
 - 12 těl PRS40 a trysky 12× MP1000-90
 - 287 m kapkové hadice a 5 koncovek
-- 105 m trubky 25 mm k okruhům, 34 m hlavního výkopu
+- 108 m trubky 25 mm k okruhům, 35 m hlavního výkopu
 - 5 ventilů, z toho 3 s filtrem a regulátorem tlaku
 - chránička DN 63 pod chodníkem v místě dřevěného přechodu
 - ochrana pitné vody proti zpětnému průtoku, typ určí instalatér nebo vodárna
