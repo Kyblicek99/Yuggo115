@@ -99,6 +99,20 @@ def plaster(name, col, T, grain_px, grain_amt, seed, size=N):
     alb *= (0.94 + 0.06 * ao_from(hgt, 2, 0.25))[..., None]
     rough = 0.88 + 0.04 * fnoise(N, 1.0, seed + 5)
     save(name, alb, hgt, 0.55, rough, tile=T, size=size)
+# ------------------------------------------------------------------ beton_sloup: exposed concrete of the round columns, 1,1 m (one turn) x 2,2 m; spiral seam of the paper formwork, air pores, clouds (#257)
+if want("beton_sloup"):
+    yy, xx = np.mgrid[0:N, 0:N].astype(f32) / N; r = np.random.default_rng(257)
+    obl = .6 * fnoise(N, 3.0, 41, 1) + .4 * fnoise(N, 2.4, 42, 3); jem = fnoise(N, 1.2, 43, 40); svis = blur(fnoise(N, 1.0, 44, 2), (110, 5)); svis /= svis.std()
+    f = (yy * 11 + xx) % 1.0; d = np.minimum(f, 1 - f) * .2                                  # distance from the seam in metres, pitch 20 cm
+    svar = np.exp(-(d / .0016) ** 2)
+    pory = np.zeros((N, N), f32); kraj = np.zeros((N, N), f32)
+    for _ in range(1500):
+        a, cx, cy = min(.0045, .0007 + r.exponential(.0009)), r.uniform(0, 1), r.uniform(0, 1); sx, sy = a / 1.1 * N, a * r.uniform(.8, 1.2) / 2.2 * N; k = int(max(sx, sy) * 2 + 3); ix, iy = int(cx * N), int(cy * N)
+        J, I = np.arange(iy - k, iy + k + 1), np.arange(ix - k, ix + k + 1); q = np.hypot((I[None] - cx * N) / sx, (J[:, None] - cy * N) / sy); sl = np.ix_(J % N, I % N); pory[sl] = np.maximum(pory[sl], np.clip(1.25 - q, 0, 1)); kraj[sl] = np.maximum(kraj[sl], np.clip(1 - np.abs(q - 1.35) * 2.2, 0, 1))
+    t = 1 + .055 * obl + .018 * jem + .022 * svis - .10 * svar - .50 * np.clip(pory * 1.6, 0, 1) + .04 * kraj
+    alb = lin([186, 181, 173]) * t[..., None] * (1 + np.stack([.012 * obl, 0 * obl, -.018 * obl], -1))
+    save("beton_sloup", alb, -2.6 * blur(pory, 1.0) + .9 * blur(svar, 1.2) + .10 * jem + .25 * obl, 1.0, .74 + .05 * obl + .03 * jem + .12 * pory, tile=[1.1, 2.2], size=1024)
+
 if want("omitka_krem"): plaster("omitka_krem", [246, 240, 224], 2.0, 1.4, 1.0, 31)
 if want("rimsa"): plaster("rimsa", [226, 224, 218], 2.0, 0.9, 0.45, 41)
 if want("fasada_plna"): plaster("fasada_plna", [236, 236, 234], 3.0, 1.7, 1.5, 51)

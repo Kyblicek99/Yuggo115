@@ -226,7 +226,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
     "brzda": (None, [0.35, 0.34, 0.33], 0.9, 0.45), "trmen": (None, [0.08, 0.08, 0.09], 0.3, 0.5), "sklo_zrcatko": (None, [0.6, 0.62, 0.65], 1.0, 0.02),
     "svetlo_oranz": (None, [0.9, 0.42, 0.05], 0.1, 0.15), "klempir": (None, [0.42, 0.44, 0.46], 0.7, 0.35),
     "spz": ("spz", [1, 1, 1], 0, 0.5),
-    "zelen": (None, [0.2, 0.33, 0.14], 0, 0.9), "mlat": ("mlat_zahrada", [1, 1, 1], 0, 0.95), "kacirek": ("kacirek", [1, 1, 1], 0, 0.8), "kacirek1": (None, [0.62, 0.59, 0.54], 0, 0.75), "kacirek2": (None, [0.45, 0.43, 0.41], 0, 0.75), "kacirek3": (None, [0.72, 0.68, 0.60], 0, 0.75), "mulc": ("mulc", [1, 1, 1], 0, 0.97), "zidka": ("cihla", [1, 1, 1], 0, 0.92), "trvalky1": (None, [0.17, 0.25, 0.11], 0, 0.95), "trvalky2": (None, [0.28, 0.31, 0.16], 0, 0.95), "trvalky3": (None, [0.33, 0.29, 0.34], 0, 0.95), "trvalky4": (None, [0.50, 0.44, 0.28], 0, 0.95), "sloup_zb": (None, [0.56, 0.55, 0.53], 0, 0.8), "dlazba_balkon": ("dlazba_user", [1, 1, 1], 0, 0.88), "clovek": (None, [0.6, 0.6, 0.6], 0, 0.9), "ostatni": (None, [0.86, 0.85, 0.82], 0, 0.9),
+    "zelen": (None, [0.2, 0.33, 0.14], 0, 0.9), "sloup_zb": ("beton_sloup", [1, 1, 1], 0, 0.8), "mlat": ("mlat_zahrada", [1, 1, 1], 0, 0.95), "kacirek": ("kacirek", [1, 1, 1], 0, 0.8), "kacirek1": (None, [0.62, 0.59, 0.54], 0, 0.75), "kacirek2": (None, [0.45, 0.43, 0.41], 0, 0.75), "kacirek3": (None, [0.72, 0.68, 0.60], 0, 0.75), "mulc": ("mulc", [1, 1, 1], 0, 0.97), "zidka": ("cihla", [1, 1, 1], 0, 0.92), "trvalky1": (None, [0.17, 0.25, 0.11], 0, 0.95), "trvalky2": (None, [0.28, 0.31, 0.16], 0, 0.95), "trvalky3": (None, [0.33, 0.29, 0.34], 0, 0.95), "trvalky4": (None, [0.50, 0.44, 0.28], 0, 0.95), "dlazba_balkon": ("dlazba_user", [1, 1, 1], 0, 0.88), "clovek": (None, [0.6, 0.6, 0.6], 0, 0.9), "ostatni": (None, [0.86, 0.85, 0.82], 0, 0.9),
 }
 
 import fast_simplification
@@ -251,6 +251,25 @@ def drop_over(V, F, back=0.12):
     return F[~over]
 # objects moved by the owner in the viewer (#128, #129, #130)
 POSUN = [(lambda n, p: len(p) > 3 and p[3] == "NAUO801", [.295, -.015, -.141]), (lambda n, p: "OHNI" in n, [.369, .039, .804]), (lambda n, p: "LAVICE" in n, [.358, .033, .628])]
+SLOUPY, SLOUP_Z, SLOUP_R = (.18, 4.65, 8.30), 9.575 + .30, .175                             # round concrete columns, the same axes as in konstrukce.js (model z = scene z + 0.30)
+def bok_zabradli(V, F):
+    """side railing of a garden balcony divided anew: whole ornaments between the wall post, the column and the corner post, rails end in the concrete (#257)"""
+    T = V[F]; z0 = T[..., 2].min(); y0 = T[..., 1].min(); d = 0 if T[..., 0].mean() < 6 else .118; h = np.sqrt(SLOUP_R ** 2 - d * d); f1, f2 = SLOUP_Z - h, SLOUP_Z + h; k = z0 + .058, z0 + .866
+    def cut(a, b, m=None):
+        q = trimesh.Trimesh(V, F if m is None else F[m], process=False)
+        for o, n_ in ((a, 1), (b, -1)): q = q.slice_plane([0, 0, o], [0, 0, n_], cap=False)
+        return q.vertices[q.faces]
+    zl, zh = T[..., 2].min(1) - z0, T[..., 2].max(1) - z0; orn = (zl > .0685) & (zh < .1905) & (np.abs(T[..., 0] - T[..., 0].mean()).max(1) < .009); O = T[orn]; o_ = z0 + .1295
+    kol = cut(z0 + .1905, z0 + .2045); kol = kol; prut = cut(z0 + .0800, z0 + .1890, ~orn); a_, b_ = z0 + .0800, z0 + .1890
+    out = [cut(z0 - 1, z0 + .0735, ~orn), cut(z0 + .8505, z0 + 2, ~orn)]
+    def dil(p, q, n_, kraj):
+        """n_ ornaments between p and q, baluster between them; kraj: the rails run to p and q"""
+        r = prut.copy(); r[..., 2] = kraj[0] + (r[..., 2] - a_) / (b_ - a_) * (kraj[1] - kraj[0]); out.append(r); w = (q - p) / n_; m = np.clip((w - .015) / .1215, .85, 1.12)
+        for i in range(n_):
+            o = O.copy(); o[..., 2] = p + w * (i + .5) + (o[..., 2] - o_) * m; out.append(o)
+            if i: b = kol.copy(); b[..., 2] += p + w * i - (z0 + .1975); out.append(b)
+    dil(k[0], f1, max(1, round((f1 - k[0]) / .135)), (z0 + .0735, f1 + .02)); dil(f2, k[1], 1, (f2 - .02, z0 + .8505)); T = np.concatenate(out)
+    return T.reshape(-1, 3), np.arange(len(T) * 3).reshape(-1, 3)
 WINS = []; buckets = {}; extra = []; fac = None; windows = []; forecourt = None
 for path, V, F in P:
     if len(F) == 0: continue
@@ -260,6 +279,7 @@ for path, V, F in P:
     nmU = path[-1].upper()
     if g_ and nmU.startswith("STROM"): continue
     if "FERI" in nmU: continue                                                      # old lamps under the hoods, the viewer draws the new ones (#164, #165)
+    if len(path) == 3 and path[1] in ("NAUO84", "NAUO87", "NAUO90", "NAUO91") and "RADL" in nmU: V, F = bok_zabradli(V, F)
     if nmU.startswith("SLOUPEK"): continue                                          # posts under the balcony removed (#131)
     for q_, d_ in POSUN: 
         if g_ and q_(nmU, path): V = V + d_
@@ -420,15 +440,16 @@ def _blade(base, h, w, lean, rng):                      # tapered, bent grass bl
 # fire pit already in the model; hoggin circle around it comes from the garden surface classes
 # balcony deck in front of the mansard doors was missing: one could look through the house (#9, #10)
 # round reinforced concrete columns of 35 cm carrying the upper storeys (#224): at 117, in the outer corner of the balconies (it replaces the brick pillar of #158) and at 113
-SLOUPY, SLOUP_Z, SLOUP_R = (.18, 4.65, 8.30), 9.575 + .30, .175                             # the same axes as in konstrukce.js (model z = scene z + 0.30)
 for _x in SLOUPY: extra.append(("sloup_zb", cyl([_x, -.10, SLOUP_Z], [_x, 8.16, SLOUP_Z], SLOUP_R, 56)))
-# railing of the garden balconies ends at the columns: flat end posts screwed to their faces, handrail and bottom rail closed against them (#224)
-for _x, _xs in ((4.65, 1), (8.499, -1)):                                                     # 8.499 becomes 8.418 in sirka.venku
+# railing of the garden balconies ends at the columns: curved steel plates bolted to the concrete under the ends of the rails (#224, #257)
+for _x, _dx in ((4.65, 0), (8.499, .118)):                                                    # 8.499 becomes 8.418 in sirka.venku, 118 mm off the axis of the column
     for _y in (2.40, 5.50):
-        for _f, _s in ((SLOUP_Z - SLOUP_R, -1), (SLOUP_Z + SLOUP_R, 1)):
-            _z = lambda a, b: (min(_f + _s * a, _f + _s * b), max(_f + _s * a, _f + _s * b))
-            extra.append(("zabradli", box(_x - .022, _x + .022, _y + .06, _y + 1.135, *_z(-.012, .012))))
-            for _k in (.20, .62, 1.02): extra.append(("zabradli", box(_x - .036, _x + .036, _y + _k - .03, _y + _k + .03, *_z(-.012, .006)))); extra += [("chrom", cyl([_x + _q, _y + _k, _f], [_x + _q, _y + _k, _f + _s * .012], .006, 8)) for _q in (-.029, .029)]
+        for _s in (-1, 1):
+            _a0 = np.arctan2(_dx, _s * np.sqrt(SLOUP_R ** 2 - _dx ** 2)); _cx = _x - _dx
+            for _y0, _y1, _sr in ((.955, 1.150, ((-.029, .985), (.029, .985), (-.029, 1.075), (.029, 1.075))), (.004, .090, ((-.029, .066), (.029, .066)))):
+                _u = np.linspace(_a0 - .045 / SLOUP_R, _a0 + .045 / SLOUP_R, 13); _ob = _Pg([(_cx + _q * np.sin(k), SLOUP_Z + _q * np.cos(k)) for _q, _L in ((SLOUP_R - .002, _u), (SLOUP_R + .006, _u[::-1])) for k in _L])
+                _pl = trimesh.creation.extrude_polygon(_ob, _y1 - _y0); _v = _pl.vertices.copy(); _pl = trimesh.Trimesh(np.stack([_v[:, 0], _y + _y0 + _v[:, 2], _v[:, 1]], 1), _pl.faces[:, ::-1], process=False); extra.append(("zabradli", _pl))
+                for _q, _k in _sr: _w = _a0 + _q / SLOUP_R; extra.append(("chrom", cyl([_cx + SLOUP_R * np.sin(_w), _y + _k, SLOUP_Z + SLOUP_R * np.cos(_w)], [_cx + (SLOUP_R + .012) * np.sin(_w), _y + _k, SLOUP_Z + (SLOUP_R + .012) * np.cos(_w)], .006, 8)))
 # hoods over the garage and the entrance: sheet metal also over the front and the sides, with a small upstand at the wall (#168, #172)
 for _x0, _x1, _y, _z0, _z1 in ((5.014, 8.365, 2.335, -.683, -.200), (.223, 2.151, 3.51, -.989, -.500)):
     for q in ((_x0 - .004, _x1 + .004, _y, _y + .003, _z0 - .004, _z1), (_x0 - .004, _x1 + .004, _y - .042, _y + .003, _z0 - .004, _z0 - .001), (_x0 - .004, _x0 - .001, _y - .042, _y + .003, _z0 - .004, _z1), (_x1 + .001, _x1 + .004, _y - .042, _y + .003, _z0 - .004, _z1),
@@ -651,6 +672,10 @@ for name, parts in buckets.items():
             c_, s_ = np.cos(MUST_UH), np.sin(MUST_UH); a_ = (Ts[..., 0] - 4.3) * c_ + (Ts[..., 2] - 22.3) * s_; b_ = 22.3 - (Ts[..., 0] - 4.3) * s_ + (Ts[..., 2] - 22.3) * c_
             k_ = np.floor((b_.mean(1) - _v0) / .146)[:, None]; UV = np.stack([(k_ * 5 % 12 + .5) / 12 + (b_ - _v0 - k_ * .146 - .07) / .14 / 12 * .8, a_ / 1.5 + k_ * .37], -1).reshape(-1, 2)
         mesh = trimesh.Trimesh(Ts.reshape(-1, 3), np.arange(len(Ts) * 3).reshape(-1, 3), process=False)
+        if name == "sloup_zb":                          # the texture is wrapped once around the column, each column turned and shifted; smooth normals (#257)
+            xs_ = np.array(SLOUPY)[np.abs(Ts[..., 0].mean(1)[:, None] - np.array(SLOUPY)).argmin(1)][:, None]; a_ = np.arctan2(Ts[..., 0] - xs_, Ts[..., 2] - SLOUP_Z) / (2 * np.pi); c_ = np.angle(np.exp(2j * np.pi * a_).mean(1))[:, None] / (2 * np.pi); a_ = c_ + (a_ - c_ + .5) % 1 - .5
+            UV = np.stack([a_ + xs_ * .37, Ts[..., 1] / tv + xs_ * .61], -1).reshape(-1, 2); bok = np.abs(n[:, 1]) < .5 * np.linalg.norm(n, axis=1); r_ = Ts - np.stack([xs_, 0 * xs_, 0 * xs_ + SLOUP_Z], -1); r_[..., 1] = 0; r_ /= np.linalg.norm(r_, axis=2, keepdims=True) + 1e-9
+            n_ = np.where(bok[:, None, None], r_, (n / (np.linalg.norm(n, axis=1)[:, None] + 1e-12))[:, None]); mesh = trimesh.Trimesh(mesh.vertices, mesh.faces, vertex_normals=n_.reshape(-1, 3), process=False)
         rt = rtex(texname)
         mat = PBRMaterial(name=name, baseColorTexture=tex(texname), normalTexture=ntex(texname), baseColorFactor=np.array(col + [1.0], dtype=float),
                           metallicRoughnessTexture=rt, metallicFactor=(1.0 if rt is not None else met), roughnessFactor=(1.0 if rt is not None else rou), doubleSided=True)

@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.60 · 28. 12. 2026
+### Opraveno
+- #257 Betonové sloupy mají povrch pohledového betonu (`beton_sloup` v `zdroje/scripts/make_textures_v2.py`), ovinutý jednou kolem sloupu.
+- #257 Boky zábradlí na zahradních balkonech jsou kolem sloupů nově rozdělené na celé ozdoby. Madla a pásy končí v betonu na zakulacených patkách se šrouby (`bok_zabradli` v `zdroje/scripts/build_house_v6.py`).
+
 ## 1.0.59 · 28. 12. 2026
 ### Přidáno
 - Barvy a materiály kuchyně: pravé tlačítko na skříňce, desce, obkladu, dřezu, baterii nebo barové židli otevře výběr pro tuto plochu. Vzorník má skupinu Neoklasicistní (například slonovinová, greige, šedomodrá, lahvově zelená, burgundská, mramory a mosaz), moderní barvy, dřevo, kámen a kovy. Na telefonu stačí podržet prst nebo zvolit Barvy kuchyně v nabídce Interiér (#256).
