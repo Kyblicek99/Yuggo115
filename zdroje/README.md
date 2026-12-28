@@ -66,6 +66,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `../interier/rez.mjs`, `../interier/rez.py` | plocha stěn v řezu každým patrem do `modely/rez.png` |
 | `destovka.py` | velikost nádrže na dešťovku podle srážek a potřeby závlahy, trasa svodu a potrubí do `modely/destovka.json` |
 | `topeni.py` | ztráty tepla, radiátory, podlahové smyčky a trasy do `modely/topeni.json` |
+| `klima_zatez.py`, `klima_proud.py`, `proudeni.c`, `klima_data.py` | tepelná zátěž bytů, proudění vzduchu a výsledky do `modely/klima.json`; `proudeni.c` se přeloží příkazem `gcc -Ofast -march=native -fopenmp proudeni.c -o proudeni -lm` |
 | `provoz.py` | trasy chodců a aut do `modely/provoz.json`, volitelný parametr je název kontrolní mapy |
 | `pes.py` | pes do `modely/pes.bin` |
 | `clovek.py` | postavy v zahradě (`muz`, `kluk`, `holka`) a kolemjdoucí (`pan1`–`pan3`, `pani1`–`pani3`) z dat MakeHuman (CC0; data nejsou v repozitáři, stáhnou se z projektu a z npm balíčku `makehuman-data`; pohyb ze souborů `139_02`, `113_21`, `07_04`, `08_04`, `16_35`, `49_02` a `79_69` z github.com/una-dinosauria/cmu-mocap), pak `clovek_min.mjs` |

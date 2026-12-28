@@ -49,6 +49,7 @@ a otevři http://localhost:8000.
 | `vypinace.js`, `rez.js`, `fasada.js` | vypínače v místnostech, řez po patrech, barvy a materiál fasády |
 | `kuchyn.js` | barvy a materiály kuchyně po plochách (pravé tlačítko na kuchyni) |
 | `topeni.js`, `modely/topeni.json` | návrh vytápění celého domu a okna nabídky Topení, popis v [TOPENI.md](dokumentace/TOPENI.md) |
+| `klima.js`, `modely/klima.json` | studie klimatizace bytů: teploty, proudění vzduchu a okna nabídky Klimatizace, popis v [KLIMATIZACE.md](dokumentace/KLIMATIZACE.md) |
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |
 | `dvere.js` | otevírání dveří, vrat, skříní a žehlicího prkna |

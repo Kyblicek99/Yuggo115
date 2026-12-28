@@ -19,7 +19,8 @@ OB = stena(2.32, 11.10, 3.66, (0, 1), 3000, 660)
 def kan(k, W, Q, kam): return dict(t="k", sani=k, W=W, Q=Q, kam=kam)
 # výústě kanálové jednotky: osa a směr, rovina, střed příčně, šířka, podíl, spodní hrana
 KD = [(0, 1, 6.1, 3.62, .6, .34, 14.0), (2, 1, 4.55, 3.07, .6, .33, 14.0), (2, 1, 4.55, 5.42, .6, .33, 14.0)]
-VAR = {"3_bez": dict(j=[OB], d=1), "3_chodba": dict(j=[OB, stena(.25, 14.0, 3.62, (0, 1), 2500, 560)], d=1), "3_pracovna": dict(j=[OB, stena(8.23, 14.0, 3.5, (0, -1), 2500, 560)], d=1), "3_pokoj": dict(j=[OB, stena(.25, 14.0, 7.3, (0, 1), 2500, 560)], d=1),
+KC = [(o, d, r, m, w, .24, y) for o, d, r, m, w, _, y in KD] + [(2, 1, 6.35, 4.25, .6, .28, 11.2)]            # navíc svislá větev do ložnice ve 3. NP u příčky mezi pokoji
+VAR = {"3_kanal_c2": dict(j=[OB, kan((2.7, 3.15, 3.5, 4.05, 14.05), 3500, 750, KC)], d=1, snizit=(2.45, 2.94, 5.95, 4.29, 14.05)), "3_bez": dict(j=[OB], d=1), "3_chodba": dict(j=[OB, stena(.25, 14.0, 3.62, (0, 1), 2500, 560)], d=1), "3_pracovna": dict(j=[OB, stena(8.23, 14.0, 3.5, (0, -1), 2500, 560)], d=1), "3_pokoj": dict(j=[OB, stena(.25, 14.0, 7.3, (0, 1), 2500, 560)], d=1),
        "3_kanal": dict(j=[OB, kan((2.7, 3.15, 3.5, 4.05, 14.05), 2500, 560, KD)], d=1, snizit=(2.45, 2.94, 5.95, 4.29, 14.05)), "3_kanal_z": dict(j=[OB, kan((2.7, 3.15, 3.5, 4.05, 14.05), 2500, 560, KD)], d=0, snizit=(2.45, 2.94, 5.95, 4.29, 14.05)),
        "2_obyvak": dict(j=[stena(8.30, 7.75, 4.03, (0, -1), 3000, 600)], d=1), "2_nad": dict(j=[stena(4.33, 7.75, 4.03, (0, 1), 3000, 600)], d=1),
        "2_kanal": dict(j=[kan((2.6, 2.6, 3.4, 3.3, 7.83), 3000, 600, [(0, 1, 4.28, 4.0, .6, .5, 7.8), (2, 1, 4.57, 3.25, .6, .25, 7.8), (0, 1, 4.28, 1.5, .6, .25, 7.8)])], d=1, snizit=(2.33, 1.1, 4.23, 4.42, 7.83))}
@@ -66,7 +67,7 @@ def priprav(slozka, var):
                     B[bun(f - 1, a)] = False; tv.append((N1(*bun(f, a)), o, 0, ji, s * v, q * pod * max(0, 2.2 - v) / na / H ** 3))
     # teploty stěn a zisky v 18 h ze zónového modelu téže varianty
     jd = {"3_bez": {"C1": 3000}, "3_chodba": {"C1": 3000, "D5": 2500}, "3_pracovna": {"C1": 3000, "D1": 2500}, "3_pokoj": {"C1": 3000, "D2": 2500}, "3_kanal": {"C1": 3000, "D5": dict(W=2500, Q=560, kam=dict(D1=.34, D2=.33, D3=.33))}, "2_obyvak": {"B05": 3000}, "2_nad": {"B05": 3000}, "2_kanal": {"B02": dict(W=3000, Q=600, kam=dict(B05=.5, B04=.25, B06=.25))}}
-    jd["3_kanal_z"] = jd["3_kanal"]; K_, o = model(Z3 if b3 else zb("B"), P3 if b3 else pb("B"), S3 if b3 else sb("B"), jd[var], dvere=c["d"], tset=TSET); r = o[HOD * 60 - 30:HOD * 60 + 30].mean(0)
+    jd["3_kanal_z"] = jd["3_kanal"]; jd["3_kanal_c2"] = {"C1": 3000, "D5": dict(W=3500, Q=750, kam=dict(D1=.24, D2=.24, D3=.24, C2=.28))}; K_, o = model(Z3 if b3 else zb("B"), P3 if b3 else pb("B"), S3 if b3 else sb("B"), jd[var], dvere=c["d"], tset=TSET); r = o[HOD * 60 - 30:HOD * 60 + 30].mean(0)
     Z = np.where(B, Z, -1); Z = np.where(B & (Z < 0), K.index("D5" if b3 else "B02"), Z); Ta = np.full(B.shape, 25., "f4"); Tw = Ta.copy(); qq = np.zeros(B.shape, "f4")
     for j, k in enumerate(K):
         m = Z == j; Ta[m] = r[j, 0]; Tw[m] = r[j, 1]; y0 = c1(Y[k[0]], 1); d = m.copy(); d[:, y0 + 13:] = False; d[:, :y0] = False; qq[d] = r[j, 4] / max(1, d.sum()) / H ** 3 / 1200

@@ -148,3 +148,4 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Z tlačítka Chůze se táhne jen panáček, zavěšený za krk.
 - Topení má kromě plynového kotle i studii tepelného čerpadla v kačírku u zahradní fasády, mezi sloupem a zídkou rampy.
 - Kanalizační šachta je v mulči u zdi rampy (scéna x 5,60, z 10,23).
+- Klimatizace: v obývacím pokoji bytu č. 3 zůstává jednotka, která už je v modelu. Cílem je vychladit celý byt, ne jen jednu místnost.

@@ -236,6 +236,11 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Jen topení: `topSam()` přepne kameru na vrstvu 6 stejně jako Jen konstrukce, navíc ukáže půdorysy místností. Oba pohledy se navzájem vypínají.
 - Skutečný kotel, zásobník, rozdělovač a nádoby jsou v interiéru, staví je `zdroje/interier/kotelna.py`. Polohy musí souhlasit s `topeni.py`.
 
+## Klimatizace
+- Postup výpočtu, výsledky a nejistoty jsou v [KLIMATIZACE.md](KLIMATIZACE.md). `klima.js` z `modely/klima.json` kreslí teploty 1,1 m nad podlahou, dráhy vzduchu a jednotky, a skládá okna nabídky.
+- Patro se ukazuje přes řez (`rezUkaz`). `kliStav()` se volá po každé změně řezu, vypne popisky řezu a dá místo nich teploty. Bez řezu je vidět „Zvenku“ (venkovní jednotky) nebo proudění při chůzi bytem.
+- Byt č. 1 se kreslí z výpočtu bytu č. 2 o patro níž. Když se změní příčky, dveře nebo velký nábytek, výpočet proudění se musí pustit znovu, trvá asi hodinu a půl.
+
 ## Nádrž na dešťovku
 - Počítá ji `zdroje/scripts/destovka.py` do `modely/destovka.json` (denní bilance 40 simulovaných let a trasy), zásady a ceny jsou v [DESTOVKA.md](DESTOVKA.md). `destovka.js` kreslí díly dvakrát (normálně a slabě přes zem) a skládá okno. Revizní poklopy (`vytvorPoklopy`) jsou v zahradě vidět pořád. Ceny jsou napsané přímo v `destovka.js`.
 - Když se pohne zahradní sloup, uprav v `destovka.py` i `SVOD`.

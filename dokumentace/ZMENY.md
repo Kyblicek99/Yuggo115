@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.62 · 28. 12. 2026
+### Přidáno
+- Nabídka Klimatizace: studie pro byty č. 1, 2 a 3. V řezu po patrech ukazuje teploty v místnostech, dráhy proudění vzduchu a umístění vnitřních i venkovních jednotek.
+- Deset spočítaných variant, mezi kterými se dá přepínat: pro byt č. 3 kanálová jednotka s větví do ložnice, bez ní, se zavřenými dveřmi, nástěnná na chodbě, v pracovně nebo v pokoji a jen jednotka v obývacím pokoji, pro byty č. 1 a 2 kanálová a dvě místa nástěnné.
+- Okna s výsledkem, zátěží teplem, venkovními jednotkami a s tím, co je potřeba ověřit. Podrobnosti jsou v KLIMATIZACE.md.
+### Opraveno
+- Řez po patrech zapnutý hned po otevření počká na načtení interiéru místo chybové zprávy.
+
 ## 1.0.61 · 28. 12. 2026
 ### Přidáno
 - Roadmapa ukazuje stav: co je hotové, rozpracované, co čeká na majitele a co ještě nezačalo.
