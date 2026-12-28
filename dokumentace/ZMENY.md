@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.49 · 28. 12. 2026
+### Přidáno
+- Kotelna ve sklepě (#239): závěsný kotel, zásobník teplé vody v rohu, rozdělovač s čerpadly a expanzní nádoby jsou v interiéru.
+- Nová nabídka Topení: návrh vytápění celého domu z jedné kotelny. Přes zdi je vidět kotelna, rozvody v komínových průduších, radiátory ve sklepě, 1. a 2. NP a smyčky podlahového topení ve 3. a 4. NP. Díly jdou zapínat zvlášť nebo ukázat bez domu, kliknutím se ukáže popis.
+- Okna s vysvětlením, jak spojit radiátory s podlahovkou, kolik tepla dům potřebuje, velikosti radiátorů, délky smyček a co ověřit. Podrobnosti jsou v TOPENI.md.
+
 ## 1.0.48 · 28. 12. 2026
 ### Přidáno
 - Po Jugoslávské a okolních ulicích chodí lidé: šest různých postav na chodnících, vyhýbají se sobě i tobě a na přechodech počkají na auto. V zimě jen v bundách, pozdě v noci skoro nikdo.

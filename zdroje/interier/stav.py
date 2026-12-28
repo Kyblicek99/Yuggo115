@@ -105,7 +105,7 @@ for f in (schody.dum,schody.horni):
             if uv is None: NOVE[k].append(T)
             else: UVN[k].append((T,uv))
 D_.doplnky(CASTI)
-import vybaveni;vybaveni.vse()
+import vybaveni;vybaveni.vse();import kotelna;kotelna.vse()
 import dekorace;dekorace.vse(B,UV)
 NIKA=lambda T:(T[:,:,0].min(1)>5338)&(T[:,:,0].max(1)<8066)&(T[:,:,1].max(1)<1870)&(T[:,:,2].max(1)<452)   # výklenek před garážovými vraty kreslí model domu (#222)
 vyrad(NIKA)

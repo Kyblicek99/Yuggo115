@@ -198,6 +198,11 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `zdroje/scripts/fotovoltaika.py` rozmístí panely na střechu, spočítá stín a výrobu a napíše `modely/fotovoltaika.json`. Sluneční data jsou v `zdroje/slunce_brno.json` (NASA POWER, dlouhodobý průměr). Spustit po změně střechy nebo okolních výšek.
 - Panely kreslí `fotovoltaika.js`, v modelu domu nejsou.
 
+## Vytápění
+- Návrh počítá `zdroje/scripts/topeni.py` do `modely/topeni.json`, zásady a čísla jsou v [TOPENI.md](TOPENI.md). `topeni.js` kreslí díly dvakrát (normálně a slabě přes zdi) a skládá okna nabídky Topení. Data se stáhnou až při prvním zapnutí nebo otevření okna.
+- Jen topení: `topSam()` přepne kameru na vrstvu 6 stejně jako Jen konstrukce, navíc ukáže půdorysy místností. Oba pohledy se navzájem vypínají.
+- Skutečný kotel, zásobník, rozdělovač a nádoby jsou v interiéru, staví je `zdroje/interier/kotelna.py`. Polohy musí souhlasit s `topeni.py`.
+
 ## Nosná konstrukce
 - `konstrukce.js` kreslí nosníky, věnec pod štíty na bočních zdech, sloupy, nosníky balkonů, nové základy, základy opěrných zídek (`ZID`) a uliční čáru. Polohy sloupů jsou v `ULICE` a `ZAHRADA`, barvy a popisy v `DILY`.
 - Jen konstrukce: `konSam()` přepne kameru na vrstvu 6, ve které je jen konstrukce, světla a náznak terénu. Vrstvy nabídky se tím nemění.

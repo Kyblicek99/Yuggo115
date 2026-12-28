@@ -84,5 +84,5 @@ export const OKNA={
     p('<b>Schody:</b> 20 stupňů do 3. NP jde bez podesty. Jestli to norma dovolí, potvrdí architekt.'),
     p('<b>Světlá výška 2,50 m</b> a požadavky na hluk a požár podle toho, jestli se dům posuzuje jako rodinný, nebo bytový.'),
     p('<b>Konečný návrh</b> musí spočítat a orazítkovat autorizovaný statik.')]]};
-export function vytvorOkna(cards){const X='<button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
-  for(const [k,[n,f]] of Object.entries(OKNA))cards.insertAdjacentHTML('beforeend',`<div data-c="${k}" hidden><section class="mute"><div class="mh"><h2>${n}</h2>${X}</div><div class="pg">${f().join('')}</div></section></div>`);}
+export function vytvorOkna(cards,O=OKNA){const X='<button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  for(const [k,[n,f]] of Object.entries(O))cards.insertAdjacentHTML('beforeend',`<div data-c="${k}" hidden><section class="mute"><div class="mh"><h2>${n}</h2>${X}</div><div class="pg">${(typeof f==='function'?f():f).join('')}</div></section></div>`);}
