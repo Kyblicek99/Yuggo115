@@ -13,7 +13,7 @@ Vnitřek domu i sklep jsou součástí webu. Zbývá:
 ## Další v pořadí
 | Funkce | Co přinese | Náročnost |
 |---|---|---|
-| Roční období | jaro s cibulovinami, podzimní barvy, zima se sněhem a holými stromy. Karta Denní doba se pak bude jmenovat Denní doba a roční období | střední |
+| Jaro podrobněji | rozkvetlé stromy a svěží zeleň mladého listí. Podzim a zima jsou hotové | střední |
 | Barvy a materiály fasády | přepínání omítky, cihly a plechu přímo v prohlížeči, porovnání dvou verzí vedle sebe | střední |
 | Před a po nástavbě | posuvník přes obrazovku mezi dnešním domem a nástavbou ze stejného místa | malá |
 | Přehrání dne | slunce projde od východu do západu za pár vteřin, i jako video | malá |

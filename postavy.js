@@ -80,7 +80,8 @@ export function vytvorPostavy(THREE,{muz,kluk,holka,mapa,slunce,jenDen,klid=fals
     return {misto(x,y,z){const e=.35;u.uN.value.set(vyska(x-e,z)-vyska(x+e,z),2*e,vyska(x,z-e)-vyska(x,z+e)).normalize();u.uR.value.set(x,y,z);},tick(den,d){s.visible=den>.02&&slunce.y>.06;sm.opacity=.62*den;u.uZ.value=.02+.0012*d;}};}
   return {grp,lidi:L,stred:ST,HR,MU,vyska,stin,
     // den = síla slunce 0–1, kam = poloha kamery (postavy se jí vyhnou), hyb = smí se hýbat, noc = po setmění jsou děti doma
-    tick(dt,den,kam,hyb,noc){for(const p of [K,H])if(p)p.o.visible=!noc;for(const p of L){const s=den>.02&&slunce.y>.06;for(const q of p.o.userData.stiny)q.visible=s;p.sm.opacity=.62*den;p.u.uZ.value=.024+.0012*kam.distanceTo(p.o.position);}
+    tick(dt,den,kam,hyb,noc,zima){for(const p of L)p.o.visible=!zima&&(p===muzP||!noc);   // v létě oblečení lidé nejsou v zimě na sněhu
+      for(const p of L){const s=den>.02&&slunce.y>.06;for(const q of p.o.userData.stiny)q.visible=s;p.sm.opacity=.62*den;p.u.uZ.value=.024+.0012*kam.distanceTo(p.o.position);}
       if(!hyb||klid)return;dt=Math.min(dt,.05);P.length=0;const k=Math.abs(kam.y-1.6-vyska(kam.x,kam.z))<1.2;
       const poz=p=>{P.length=0;for(const q of L)if(q!==p&&(p===muzP||q===muzP))P.push([q.x,q.z,p===muzP?.6:.95]);if(k)P.push([kam.x,kam.z,.9]);return P;};
       if(muzP)muzTick(dt,poz(muzP));if(K&&H)detiTick(dt,poz(K));}};

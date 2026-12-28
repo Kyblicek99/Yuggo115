@@ -45,7 +45,7 @@ float gn=gN(gw*1.7)*.6+gN(gw*6.)*.4;vec3 gt=mix(vec3(.082,.150,.040),vec3(.105,.
   const grp=new THREE.Group();grp.name='travnik';R.forEach(r=>grp.add(r.o));
   const F=new THREE.Frustum(),M=new THREE.Matrix4(),sp=new THREE.Sphere(new THREE.Vector3(),S*.75),L=new THREE.Matrix4();
   // každý snímek jen vybere čtverce v dosahu a v záběru
-  const Z={grp,plocha:CE.length*S*S,vyska(x,z){const i=Math.floor((x-x0)/T),j=Math.floor((z-z0)/T),k=(j*W+i)*4;return i>=0&&j>=0&&i<W&&j<H&&D[k+1]?D[k]:null;},tick(cam){if(L.equals(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)))return;L.copy(M);F.setFromProjectionMatrix(M);const p=cam.position,far=R[1].far,n=[0,0];
+  const Z={grp,maska:uni,plocha:CE.length*S*S,vyska(x,z){const i=Math.floor((x-x0)/T),j=Math.floor((z-z0)/T),k=(j*W+i)*4;return i>=0&&j>=0&&i<W&&j<H&&D[k+1]?D[k]:null;},tick(cam){if(L.equals(M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)))return;L.copy(M);F.setFromProjectionMatrix(M);const p=cam.position,far=R[1].far,n=[0,0];
     if(p.x>x0-far&&p.x<x0+W*T+far&&p.z>z0-far&&p.z<z0+H*T+far)for(const e of CE){const dx=e[0]+S/2-p.x,dy=e[1]-p.y,dz=e[2]+S/2-p.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d>far+S)continue;sp.center.set(e[0]+S/2,e[1],e[2]+S/2);if(!F.intersectsSphere(sp))continue;
       for(let i=0;i<2;i++){const r=R[i];if(d<r.near-S||d>r.far||n[i]>=r.max)continue;const k=n[i]++*3;r.A.array[k]=e[0];r.A.array[k+1]=e[2];r.A.array[k+2]=e[3];}}
     R.forEach((r,i)=>{r.g.instanceCount=n[i];r.o.visible=n[i]>0;if(n[i]){r.A.clearUpdateRanges();r.A.addUpdateRange(0,n[i]*3);r.A.needsUpdate=true;}});},stav:()=>R.map(r=>r.g.instanceCount*r.g.index.count/3)};

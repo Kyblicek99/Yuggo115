@@ -106,6 +106,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Garážová vrata jsou až uvnitř za zdí, aby se vešla konstrukce. Výklenek před nimi má omítku říms.
 - Dveře jdou v chůzi otevřít i s uvolněnou myší. Sklo oken a dveří se chová stejně, otevřené i zavřené.
 - Závěsy v oknech visí rovně, okna nesmí působit zaobleně.
+- V zimě má být sníh. Na podzim napadané listí na zemi a listí poletující ve vzduchu.
 
 ## Interiér
 - Stěny a stropy v bytech: sádrová omítka a Primalex Plus, hladké a bez fleků.

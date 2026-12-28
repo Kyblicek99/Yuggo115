@@ -46,6 +46,7 @@ a otevři http://localhost:8000.
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |
 | `dvere.js` | otevírání dveří, vrat, skříní a žehlicího prkna |
+| `sezona.js` | roční období: sníh, podzimní barvy, spadané a poletující listí |
 | `sezeni.js` | sezení a ležení na nábytku a lavičkách při chůzi |
 | `voda.js` | tekoucí voda, napouštění a vypouštění umyvadel, dřezu a vany |
 | `travnik.js` | 3D trávník |
@@ -83,6 +84,9 @@ Dole vpravo se volí Pohledy shora, nebo Chůze. Dole vlevo je brouček pro hlá
 Na počítači je hlavní nabídka vpravo nahoře stále vidět, na telefonu ji vysune tlačítko. Je v ní: denní doba, stín nástavby, zahrada, fotovoltaika, vrstvy a o modelu.
 Když na položku najedeš myší (na telefonu klepneš), vysunou se z ní další. Vrstvy jsou ve čtyřech skupinách s přepínači. Kliknutím zůstanou otevřené. Okna mají jen věci, které ikonou nejdou, a vejdou se celá na obrazovku; delší obsah se listuje po stránkách.
 Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
+
+## Roční období
+Vybírá se v Denní době tlačítky Jaro, Léto, Podzim a Zima nebo vlastním datem. Od prosince do února leží všude sníh a sněží, stromy jsou holé, jen jehličnany zůstávají zelené. Od poloviny září listí postupně žloutne a červená, v říjnu a listopadu padá, leží na zemi a poletuje ve vzduchu. Na jaře kvetou cibuloviny. Sníh a listí jde vypnout ve Vrstvách.
 
 ## Uvnitř domu
 Interiér a sklep se načtou samy chvíli po hlavním modelu. Položka Interiér v nabídce chůze přenese do jednotlivých místností a na schodiště, po schodech se dá projít celým domem.

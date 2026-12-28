@@ -154,6 +154,16 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `sezeni.js`: místa k sezení a ležení. Venkovní jsou v `VENKU`, vnitřní počítá `zdroje/interier/sezeni.py` do extras `sezeni`. Pohled sjede do výšky očí nad sedákem (`sedTick`), krok, skok nebo kliknutí vrátí chodce na původní místo.
 - Parapety dělá `detaily.parapety` podle oken v modelu: uvnitř deska z masivu, venku `int_rimsa`.
 
+## Roční období
+- `sezona.js`, funkce `obdobi(datum)` určí sníh, barvu listí, množství na zemi a podíl opadaných korun. Hodnoty jsou v `uSz` (x sníh, y listí na zemi, z barva, w opad) a mění se plynule.
+- Materiály se upravují až při první zimě nebo podzimu (`S.oprav`), po několika za snímek. V létě tak nic nestojí. Nový materiál se najde sám do 1,2 s. Které materiály sníh nedostanou, říká `VYN`.
+- Kam dopadne sníh a listí, určuje výšková mapa shora (`S.mapa`, 170 × 170 m kolem domu, 8 cm na bod, na telefonu 17 cm). Přepočítá se, když se načtou nebo zmizí dlaždice (`BT.ver`). Co do ní nepatří, je v poli `skryj` v `index.html`.
+- Množství listí řídí mapa korun (`S.koruny`) z polohy a velikosti stromů.
+- Barvy listí podle druhu jsou v `PAL` ve stejném pořadí jako pole v `modely/listi.webp`. Smrk, tis a zerav neopadávají.
+- Vločky, letící a ležící listy se počítají na grafické kartě v krychli kolem kamery. Pod střechou a uvnitř domu se nekreslí.
+- Záhony mimo květen až září sledují měsíc data (`sezonaZah`), ruční volba měsíce v záhonech má přednost.
+- Při omezeném pohybu v systému se nic nehýbe, sníh a listí na zemi zůstanou. V zimě lidé v zahradě nejsou.
+
 ## Kamera při chůzi
 - Obraz je obyčejná rovná perspektiva. Verze 1.0.25 ho převáděla na válcovou (Panini) projekci, z pohybu v ní bylo majiteli špatně, od 1.0.26 je pryč.
 - Výchozí objektiv je 24 mm venku a 21 mm v domě (`WK_CFG.mm`, `mmIn`, snímek široký 36 mm). Uložené nastavení má `v:3`, starší objektivy se nepřevezmou.

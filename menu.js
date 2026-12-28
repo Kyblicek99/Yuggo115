@@ -42,6 +42,7 @@ export const IK={
   vitr:S('<path d="M3 9h11a2.700 2.700 0 1 0-2.600-3.500"/><path d="M3 13h15.500a2.600 2.600 0 1 1-2.500 3.400"/><path d="M3 17h7.500a2 2 0 1 1-1.900 2.600"/>'),
   paprsky:S('<circle cx="6" cy="6" r="2.600"/><path d="M10 7.500 20.500 11M9.300 9.300 18 18M7.500 10 11 20.500"/>'),
   castice:S('<circle cx="6" cy="7" r="1.200" fill="currentColor"/><circle cx="16.500" cy="5.500" r="1.500" fill="currentColor"/><circle cx="12" cy="12.500" r="1.100" fill="currentColor"/><circle cx="6.500" cy="17.500" r="1.500" fill="currentColor"/><circle cx="18" cy="16.500" r="1.200" fill="currentColor"/>'),
+  snih:S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>'),
   svetla:S('<path d="M12 3.500v3M7 12a5 5 0 0 1 10 0z"/><path d="M8.500 15.500 7 19.500M12 15.500v4.500M15.500 15.500l1.500 4"/>'),
   dvere:S('<path d="M7 20V4.500h10V20M4 20h16"/><circle cx="14" cy="12.500" r=".7" fill="currentColor"/>'),
   vrata:S('<path d="M3.500 20V8.500L12 4l8.500 4.500V20"/><path d="M7 20v-8.500h10V20M7 14.500h10"/>'),

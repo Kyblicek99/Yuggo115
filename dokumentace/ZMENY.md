@@ -2,6 +2,17 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.46 · 28. 12. 2026
+### Přidáno
+- Zima: sníh na střechách, zemi, autech, větvích a jehličnanech, na silnici s vyjetými kolejemi, zatažená obloha a padající vločky. Listnaté stromy a keře jsou holé, trvalky suché a zasněžené, v zahradě nejsou lidé.
+- Podzim: listí žloutne a červená podle druhu stromu, napadané leží na zemi, trávníku i autech a poletuje ve vzduchu.
+- V Denní době je nové tlačítko Podzim (25. 10.). Zima (21. 12.) a vlastní datum mění i přírodu.
+- Ve Vrstvách je přepínač Sníh a listí.
+
+### Změněno
+- Záhony a truhlíky mimo květen až září odpovídají zvolenému datu. Ruční volba měsíce má přednost.
+- Kliknutí na holý strom projde neviditelnou korunou.
+
 ## 1.0.45 · 28. 12. 2026
 ### Přidáno
 - Při chůzi si jde kliknutím sednout nebo lehnout: gauč, křesla, židle, postele a lavičky na zahradě (#227).
