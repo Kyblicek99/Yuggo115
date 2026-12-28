@@ -75,10 +75,10 @@ export function strankuj(el,H,strana=0){
   let nav=el.nextElementSibling;if(!nav||!nav.classList.contains('pgn')){nav=document.createElement('div');nav.className='pgn';el.after(nav);
     nav.innerHTML='<button type="button" aria-label="Předchozí">‹</button><span></span><button type="button" aria-label="Další">›</button>';
     nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nav._u(+el.dataset.pg+(b===nav.firstChild?-1:1));});}
-  const D=[...el.children];D.forEach(d=>d.hidden=false);nav.hidden=true;const o=el.getBoundingClientRect().top;let top=0,p=0,poc=true;const P=[];
+  const D=[...el.children];const skryj=(d,h)=>{d.toggleAttribute('hidden',h);if(d.namespaceURI.endsWith('svg'))d.style.display=h?'none':'';};D.forEach(d=>skryj(d,false));nav.hidden=true;const o=el.getBoundingClientRect().top;let top=0,p=0,poc=true;const P=[];
   if(el.scrollHeight>H+2)H-=40;
   for(const d of D){const r=d.getBoundingClientRect(),a=r.top-o,b=r.bottom-o;if(!poc&&b-top>H&&a>top){p++;top=a;}poc=false;P.push(p);}
-  const ukaz=k=>{k=Math.max(0,Math.min(p,k));el.dataset.pg=k;D.forEach((d,i)=>d.hidden=P[i]!==k);nav.children[1].textContent=`${k+1} / ${p+1}`;nav.firstChild.disabled=!k;nav.lastChild.disabled=k===p;};
+  const ukaz=k=>{k=Math.max(0,Math.min(p,k));el.dataset.pg=k;D.forEach((d,i)=>skryj(d,P[i]!==k));nav.children[1].textContent=`${k+1} / ${p+1}`;nav.firstChild.disabled=!k;nav.lastChild.disabled=k===p;};
   nav._u=ukaz;nav.hidden=!p;ukaz(strana);return p+1;}
 
 export function vytvorMenu({menuEl,panelBtn,cards,SUB,priOtevreni,rusit,dole=[],predDole}){

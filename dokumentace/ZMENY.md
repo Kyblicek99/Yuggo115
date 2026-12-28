@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.56 · 28. 12. 2026
+### Opraveno
+- Okna s nákresem (Topení, Statika, Dešťovka) na dalších stránkách přetékala z obrazovky, protože se nákres opakoval na každé z nich.
+
 ## 1.0.55 · 28. 12. 2026
 ### Přidáno
 - Dešťovka a ceny podrobně: která nádrž se zaplatí a za jak dlouho, se zelenou i běžnou střechou.
