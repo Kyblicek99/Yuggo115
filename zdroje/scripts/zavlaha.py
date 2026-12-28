@@ -165,7 +165,7 @@ for i, t in enumerate(Z["travniky"]):
     for k, h in enumerate(t["hlavice"]): h["id"] = "ABC"[i] + str(k + 1)
 for ok_, H_ in HL.items():
     zi = H_[0]["zahon"]; q = sum(h["l"].length for h in H_) * KRIZ / 60; V = [po_vykopu(h["l"].coords[0], zi == 1) for h in H_]
-    okruh(ok_, "zahon", q, V, 2.3, 1.5, hadice=[dict(j=h["j"], m=round(h["l"].length), l=bod3(h["l"])) for h in H_])
+    okruh(ok_, "zahon", q, V, 2.3, 1.5, hadice=[dict(j=h["j"], m=round(h["l"].length), l=[[.37, *p[1:]] if p[0] < .37 and 9.25 < p[-1] < 9.95 else p for p in bod3(h["l"])]) for h in H_])     # u č. 117 obejde betonový sloup (#224)
 for i, g in enumerate(ZAH):
     d = sum(h["l"].length for o in HL.values() for h in o if h["zahon"] == i); Z["zahony"].append(dict(plocha=round(g.area, 1), slunce=slunce(g), delka=round(d), l_min=round(d * KRIZ / 60, 1), mm_h=round(d * KRIZ / g.area, 1), okruhy=[k for k, o in HL.items() if o[0]["zahon"] == i]))
 Z["trasa"] = bod3(T, .6); Z["prechod"] = [[round(x, 2), yat(x, z), round(z, 2)] for x, z in PRECH]; Z["zdroj"] = [ZDROJ[0], yat(*SACHTA), ZDROJ[1]]; Z["sachta"] = [SACHTA[0], yat(*SACHTA), SACHTA[1]]

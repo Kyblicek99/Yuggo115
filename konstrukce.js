@@ -5,30 +5,30 @@ export const DILY={
   podl3:{b:'#c9a06a',t:'Podlaha 3. NP',d:'Shora dolů: podlaha 15 mm, anhydrit s podlahovým topením 50 mm, minerální vata proti kroku 35 mm, betonová deska na trapézovém plechu 100 mm, nosníky 400 mm s vatou mezi nimi, mezera 30 mm. Pod tím zůstává dnešní strop, jen se z půdy odebere asi 15 cm mazaniny a násypu. Podlaha bude 48 cm nad dnešní půdou (+6,580), světlá výška 2,50 m.'},
   podl4:{b:'#8f9aa3',t:'Strop 3. NP a podlaha 4. NP',d:'Shora dolů: podlaha 15 mm, anhydrit s podlahovým topením 50 mm, minerální vata proti kroku 35 mm, železobetonová deska 250 mm, omítka 10 mm. Dohromady 36 cm. Podlaha 4. NP je na +9,440, světlá výška 2,50 m.'},
   bok:{b:'#3f9d5c',t:'Štíty na bočních zdech',d:'Cihlové štíty nástavby stojí přes železobetonový věnec přímo na bočních zdech domu, ne na nosnících. Vnitřní zdi z nástavby nenesou nic. Je nutné ověřit, že zdi patří jen k tomuto domu.'},
-  zahrada:{b:'#e08a1e',t:'Sloupy na zahradě',d:'Tři betonové sloupy 30 × 30 cm před zahradní zdí. Prostřední stojí v pilíři mezi okny, krajní u sousedů. Každý má vlastní patku asi 2 m pod záhonem.'},
+  zahrada:{b:'#e08a1e',t:'Sloupy na zahradě',d:'Tři kulaté betonové sloupy o průměru 35 cm před zahradní zdí. Prostřední stojí ve volném rohu balkonů místo dnešního cihlového pilíře a nese je přímo, krajní jsou u sousedů. Každý má vlastní patku asi 2 m pod záhonem.'},
   balkon:{b:'#16a08a',t:'Nosníky balkonů',d:'Přední hrana balkonů v 1. a 2. NP leží na sloupech, přímo pod okrajem nástavby. Balkony tak nezatěžují starou zahradní zeď celou vahou.'},
   ulice:{b:'#d6362b',t:'Sloupy v zateplení',d:'Čtyři uzavřené ocelové profily (jekly) 200 × 120 × 12,5 mm z oceli S355, přiložené zvenku k dnešní uliční zdi a kotvené do ní v úrovni každého stropu. Váhu nese sloup do základu, kotvy ho drží, aby se nevybočil. Stojí na betonových soklech, které sahají na rozšířený základ asi metr a půl pod terénem. Schovají se do zateplení, před sloupem zbude asi 7 cm účinnější izolace. Vzhled domu se nezmění.'},
   zaklad:{b:'#8d8779',t:'Nové základy',d:'Bez mikropilot a bez zásahu do sklepa. V ulici se dnešní základ po částech podbetonuje a rozšíří asi o půl metru ven, sloupy stojí na rozšířené části. Na zahradě má každý sloup vlastní patku, souvislý pás tam není.'},
   stary:{b:'#5f7f96',t:'Dnešní základy',d:'Základy uliční a zahradní zdi, jak je předpokládá pasport: šířka 55 cm, spodní hrana −3,04. Skutečný rozměr ukáže sonda.'},
-  zidky:{b:'#e6c23a',t:'Základy zídek',d:'Základy opěrných zídek 40 cm široké a 80 cm hluboké, všechny ve stejné rovině. Zídky zůstanou stát. U anglického dvorku se jejich základ provrtá a výztuží spojí s novou patkou, zídek u rampy se patky nedotknou. Přesnou polohu je nutné ověřit sondou.'},
+  zidky:{b:'#e6c23a',t:'Základy zídek',d:'Základy opěrných zídek 40 cm široké a 80 cm hluboké, všechny ve stejné rovině. Zídky zůstanou stát. Prostřední patka se vejde mezi zídku u dvorku a zídku u rampy, základy obou se provrtají a spojí s ní výztuží. Stejně se spojí patka u č. 117 se zídkou dvorku. Přesnou polohu je nutné ověřit sondou.'},
   cara:{b:'#c2189a',t:'Uliční čára',d:'Líc fasády se zateplením 20 cm. 3. NP lícuje s částí u schodiště, nad zapuštěnou částí průčelí ji přesahuje o 28 cm.'}};
-const ULICE=[[8.3,-.365],[4.85,-.365],[2.66,-.365],[.18,-.655]],ZAHRADA=[8.35,4.15,.25],ZS=9.575,Y1=8.35;   // sloupy: x (jih), z (západ, ulice záporná)
+const ULICE=[[8.3,-.365],[4.85,-.365],[2.66,-.365],[.18,-.655]],ZAHRADA=[8.30,4.65,.18],ZS=9.575,Y1=8.35;   // sloupy: x (jih), z (západ, ulice záporná)
 
 export function vytvorKonstrukci(THREE){
   const grp=new THREE.Group();grp.name='konstrukce';const G={};for(const k in DILY)G[k]={p:[],n:[],i:[]};
   const pridej=(k,g)=>{const s=G[k],o=s.p.length/3,P=g.attributes.position,N=g.attributes.normal;s.p.push(...P.array);s.n.push(...N.array);for(const i of g.index.array)s.i.push(i+o);g.dispose();};
   const kv=(k,x0,x1,y0,y1,z0,z1)=>{const g=new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0));g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);pridej(k,g);};
-  // hlavní nosníky HEB 400 a HEM 360 s mezerou 3 cm nad stropem, krajní HEB 260 na zahradě a HEB 200 v ulici (u schodiště až nad oknem)
+  // hlavní nosníky HEB 400 a HEM 360 s mezerou 3 cm nad stropem, krajní HEB 300 na zahradě a HEB 200 v ulici (u schodiště až nad oknem)
   for(const [x,z0] of [[7.04,-.365],[5.64,-.365],[4.24,-.365],[2.63,-.365],[2.32,-.64],[1.23,3.36]]){const b=ZS-.13,h=.4,y=Y1+.03,t=x<3&&x>2?.04:.025;kv('rost',x-.15,x+.15,y,y+t,z0,b);kv('rost',x-.15,x+.15,y+h-t,y+h,z0,b);kv('rost',x-.01,x+.01,y+t,y+h-t,z0,b);}
   {const y=Y1+.03,z=3.36;kv('rost',.18,2.17,y,y+.02,z-.13,z+.13);kv('rost',.18,2.17,y+.38,y+.4,z-.13,z+.13);kv('rost',.18,2.17,y+.02,y+.38,z-.006,z+.006);}   // výměna u schodiště
-  for(const [z,x0,x1,h,v] of [[-.365,2.56,8.48,.2],[-.64,.02,2.56,.2,9.45],[ZS,.02,8.48,.26]]){const w=h/2,y=v||Y1+(h<.25?.1:.07);kv('rost',x0,x1,y,y+.017,z-w,z+w);kv('rost',x0,x1,y+h-.017,y+h,z-w,z+w);kv('rost',x0,x1,y+.017,y+h-.017,z-.006,z+.006);}
+  for(const [z,x0,x1,h,v] of [[-.365,2.56,8.48,.2],[-.64,.02,2.56,.2,9.45],[ZS,.02,8.48,.3]]){const w=h/2,y=v||Y1+(h<.25?.1:.07);kv('rost',x0,x1,y,y+.017,z-w,z+w);kv('rost',x0,x1,y+h-.017,y+h,z-w,z+w);kv('rost',x0,x1,y+.017,y+h-.017,z-.006,z+.006);}
   for(const [x,a] of [[.09,-.35],[8.39,-.06]])kv('bok',x-.09,x+.09,Y1,Y1+.25,a,8.6);   // věnec pod štíty na bočních zdech
-  // zahrada: základy opěrných zídek (všechny ve stejné rovině) a samostatné patky, u dvorku spojené přes základ zídky výztuží
+  // zahrada: základy opěrných zídek (všechny ve stejné rovině) a samostatné patky, spojené se základy zídek výztuží
   for(const [x0,x1,b] of [[.6,1,10.75],[3,3.4,10.75],[5.9,6.3,13.9],[7.5,7.9,13.9]])kv('zidky',x0,x1,-.8,0,8.8,b);
-  for(const [a,b,z] of [[2.45,3,10.35],[3.4,5.85,10.35],[7.92,8.48,11.1],[0,.6,10.35]])kv('zaklad',a,b,-.8,-.1,8.8,z);
-  for(const [a,b] of [[2.6,3.9],[.1,.95]])for(const y of [-.68,-.22])for(let z=8.95;z<10.3;z+=.25)kv('rost',a,b,y-.012,y+.012,z-.012,z+.012);
-  for(const x of ZAHRADA)kv('zahrada',x-.15,x+.15,-.1,Y1+.07,ZS-.15,ZS+.15);
-  for(const y of [2.2,5.3])kv('balkon',ZAHRADA[1]+.15,ZAHRADA[0]-.15,y-.02,y+.18,ZS-.06,ZS+.06);   // přední hrana balkonů mezi krajním a prostředním sloupem
+  for(const [a,b,z] of [[3.4,5.9,10.35],[7.92,8.48,11.1],[0,.6,10.35]])kv('zaklad',a,b,-.8,-.1,8.8,z);
+  for(const [a,b] of [[3.05,3.9],[5.4,6.25],[.1,.95]])for(const y of [-.68,-.22])for(let z=8.95;z<10.3;z+=.25)kv('rost',a,b,y-.012,y+.012,z-.012,z+.012);
+  for(const x of ZAHRADA){const g=new THREE.CylinderGeometry(.18,.18,Y1+.17,40);g.translate(x,(Y1-.03)/2,ZS);pridej('zahrada',g);}   // o 5 mm silnější než sloupy v modelu domu, ať barva neproblikává
+  for(const y of [2.2,5.3])kv('balkon',ZAHRADA[1]+.17,ZAHRADA[0]-.17,y-.02,y+.18,ZS-.06,ZS+.06);   // přední hrana balkonů mezi krajním a prostředním sloupem
   for(const [x,z] of ULICE){const t=x>5.1?-.05:.8;kv('zaklad',x-.18,x+.18,-.64,t,z-.23,z+.06);kv('ulice',x-.15,x+.15,t,t+.025,z-.11,z+.06);kv('ulice',x-.1,x+.1,t+.025,x<3?9.45:Y1+.1,z-.06,z+.06);}   // betonový sokl z rozšířeného základu po terén (vjezd do garáže je níž), patní plech, sloup
   // podlahy: deska a skladba nad ní, s otvorem pro schodiště
   for(const [k,y0,y1] of [['podl3',Y1+.43,8.98],['podl4',11.48,11.84]]){kv(k,2.17,8.31,y0,y1,k==='podl4'?.45:-.55,9.65);kv(k,.17,2.17,y0,y1,2.95,9.65);}

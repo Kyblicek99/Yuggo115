@@ -3,7 +3,7 @@ Spouští se po zahony.py z adresáře zdroje/, čte a přepisuje ../modely/zaho
 import json, lzma, pickle, numpy as np, shapely
 P = pickle.load(lzma.open("house_v3.pkl.xz"))
 klady = [shapely.MultiPoint((np.asarray(V, float) / 1000)[:, [0, 2]] + [.295, -.141 - .30]).convex_hull for p, V, F in P if len(p) > 3 and p[3] == "NAUO801"]
-kmeny = [shapely.Point(t["x"], t["z"]).buffer(.15) for t in json.load(open("../modely/stromy.json")) if t["zdroj"] == "tvůj model" or "rust" in t] + [shapely.box(4.55, 9.56, 5.0, 10.01)]      # poslední je cihlový sloup pod balkonem (#158)
+kmeny = [shapely.Point(t["x"], t["z"]).buffer(.15) for t in json.load(open("../modely/stromy.json")) if t["zdroj"] == "tvůj model" or "rust" in t] + [shapely.box(x - .22, 9.355, x + .22, 9.795) for x in (.18, 4.65, 8.30)]      # poslední jsou betonové sloupy nástavby (#224)
 lampy = [shapely.Point(p).buffer(.11) for p in ((7.86, 16.2), (7.32, 19), (5.86, 21.6), (2.3, 23.6), (1.24, 27), (1.12, 30.4), (1.76, 33.8), (1.46, 38.2))]      # stejné jako v noc.js
 K = shapely.union_all([k.buffer(.07) for k in klady] + kmeny + lampy); D = json.load(open("../modely/zahony.json")); n = 0
 for b in D["zahony"]:

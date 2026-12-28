@@ -39,7 +39,7 @@ def sm(T):
     m[up]='int_podlaha';m[up&(y<2100)]='int_dlazba'
     m[up&(np.abs(y-8600)<40)&(x<2170)&(z>5000)]='int_dlazba';m[up&(np.abs(y-11400)<40)&(x>2400)&(x<4520)&(z>900)&(z<3100)]='int_dlazba'
     m[(x<2240)&(z<3300)&(y>8602)&(y<11402)&(up|(np.abs(n[:,2])>.9)&(np.ptp(T[:,:,1],axis=1)<170)&(z>900))]='int_dub';return m
-import detaily as D_, dvere as DV_, vysky
+import detaily as D_, dvere as DV_, vysky, sirka
 D_.okna([(norm(str(p[-1])),T) for p,T in P])
 CASTI={};UV=collections.defaultdict(list)
 nez=collections.Counter()
@@ -138,11 +138,12 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
     T=np.concatenate(L+[np.zeros((0,3,3))])/1000.;T=T if '~' in k else np.concatenate([vysky.uvnitr(T),*[t/1000. for t in NOVE.pop(k,[])]]);a=area(T);T=T[a>1e-7];T[:,:,2]-=.30
     if k in('int_stena_s','dup_int_stena_s'): T,q=vysky.spolecne(T);NOVE['int_omitka'].append((q+[0,0,.3])*1000)   # společné schodiště je celé bílé, malba bytu začíná až nad ním
     for b in ([] if '~' in k else OT): c=T.mean(1);T=T[~((c>np.array(b[:3])).all(1)&(c<np.array(b[3:])).all(1))]
+    T=sirka.uvnitr(T)   # šířka podle pasportu
     if not len(T) and not UV.get(k) and not UVN.get(k): continue
     k0=k;k=k.replace('dup_','').split('~')[-1];c,r,me=M[k];kn=k if '~' in k0 else k0;T0=len(T);uv=None
     ROVNE=k in textury.VSE or k in('int_omitka','int_strop','int_sklep_z','int_sokl')
     if k in textury.VSE:
-        E=[(vysky.uvnitr(t/1000.,False)-[0,0,.3],u) for t,u in UV.get(k0,[])]+[(t/1000.-[0,0,.3],u) for t,u in UVN.get(k0,[])];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);ax=np.abs(n).argmax(1);me_=textury.MERITKO[textury.VSE[k][1]]
+        E=[(sirka.uvnitr(t,False),u) for t,u in [(vysky.uvnitr(t/1000.,False)-[0,0,.3],u) for t,u in UV.get(k0,[])]+[(t/1000.-[0,0,.3],u) for t,u in UVN.get(k0,[])]];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);ax=np.abs(n).argmax(1);me_=textury.MERITKO[textury.VSE[k][1]]
         uv=np.where((ax==1)[:,None,None],T[:,:,[0,2]],np.where((ax==0)[:,None,None],T[:,:,[2,1]],T[:,:,[0,1]]))/me_
         if E: T=np.concatenate([T]+[t for t,_ in E]);uv=np.concatenate([uv]+[u for _,u in E])
         uv=uv-np.floor(uv.mean(1,keepdims=True)*0);uv[...,1]=1-uv[...,1]
@@ -165,5 +166,12 @@ _b=lambda p:[p[0],round(vysky.bod(*p),3),p[2]]
 extra['pohledy']=[[n,_b(a),_b(b)] for n,a,b in extra['pohledy']];extra['svetla']=[_b(p) for p in extra['svetla']]
 for q in extra['voda']['nadoby']: q['y']=[round(vysky.bod(q['o'][0],y,q['o'][2]),3) for y in q['y']]
 for q in extra['voda']['vytoky']: q['dno']=round(vysky.bod(q['p'][0],q['dno'],q['p'][2]),3);q['p']=_b(q['p'])
+for d in DVL:
+    for k in ('b','ven'):
+        if d.get(k): b=d[k];m=[(b[i]+b[i+3])/2 for i in range(3)];q=sirka.uvnitr(np.array([[[b[0],m[1],m[2]],[b[3],m[1],m[2]],m]]),False)[0];b[0],b[3]=round(float(q[0,0]),4),round(float(q[1,0]),4)
+    if d.get('p'): b=d['b'];q=sirka.uvnitr(np.array([[[d['p'][0],(b[1]+b[4])/2,d['p'][1]],[b[0],(b[1]+b[4])/2,b[2]],[b[3],(b[1]+b[4])/2,b[5]]]]),False)[0];d['p'][0]=round(float(q[0,0]),4)
+extra['pohledy']=[[n,sirka.bod(a),sirka.bod(b)] for n,a,b in extra['pohledy']];extra['svetla']=[sirka.bod(p) for p in extra['svetla']]
+for q in extra['voda']['nadoby']: q['o']=sirka.bod([q['o'][0],q['y'][0],q['o'][2]])[:1]+q['o'][1:]
+for q in extra['voda']['vytoky']: q['p']=sirka.bod(q['p'])
 sc.metadata.update(extra);sc.export('i0.glb',extras=None) if 0 else open('i0.glb','wb').write(trimesh.exchange.gltf.export_glb(sc,include_normals=True))
-pickle.dump(dict(dily=PEC,zav=[(t/1000.-[0,0,.3]).astype('f4') for t in ZAV],body=extra['svetla']),open('pec.pkl','wb'));json.dump(extra,open('extra.json','w'),ensure_ascii=False)
+pickle.dump(dict(dily=PEC,zav=[sirka.uvnitr(t/1000.-[0,0,.3],False).astype('f4') for t in ZAV],body=extra['svetla']),open('pec.pkl','wb'));json.dump(extra,open('extra.json','w'),ensure_ascii=False)

@@ -2,6 +2,17 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.44 · 28. 12. 2026
+### Přidáno
+- Tři kulaté betonové sloupy nástavby na zahradě jsou vidět přímo v modelu domu, průměr 35 cm (#224).
+
+### Změněno
+- Prostřední sloup stojí v rohu balkonů místo cihlového pilíře a nese nástavbu i balkony. Patka je kratší a za zídku dvorku už nesahá (#223, #224).
+- Zábradlí balkonů končí u sloupů a je k nim přikotvené.
+- Šířka domu odpovídá pasportu: 8,48 m mezi sousedy místo 8,66 m, uvnitř i venku. Zateplení zůstává 20 cm.
+- Statika: krajní nosník na zahradě je HEB 300, nové rozměry patek a polohy sloupů.
+- Trvalky a kapková hadice obcházejí sloupy.
+
 ## 1.0.43 · 28. 12. 2026
 - Po vydání se už nemůže stát, že nová stránka použije starý model uložený v prohlížeči (vrata v garáži a schodiště zůstávaly po staru, i když „O modelu“ ukazovalo novou verzi). Adresa každého modelu, textury a modulu teď obsahuje otisk obsahu.
 

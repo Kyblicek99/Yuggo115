@@ -4,6 +4,7 @@ from PIL import Image
 from trimesh.visual.material import PBRMaterial
 from trimesh.visual import TextureVisuals
 W = "."
+import sys; sys.path.insert(0, f"{W}/scripts"); import sirka
 TX = f"{W}/textures"; tiles = json.load(open(f"{TX}/tiles.json"))
 P = pickle.load(lzma.open(f"{W}/house_v3.pkl.xz"))
 
@@ -224,7 +225,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
     "brzda": (None, [0.35, 0.34, 0.33], 0.9, 0.45), "trmen": (None, [0.08, 0.08, 0.09], 0.3, 0.5), "sklo_zrcatko": (None, [0.6, 0.62, 0.65], 1.0, 0.02),
     "svetlo_oranz": (None, [0.9, 0.42, 0.05], 0.1, 0.15), "klempir": (None, [0.42, 0.44, 0.46], 0.7, 0.35),
     "spz": ("spz", [1, 1, 1], 0, 0.5),
-    "zelen": (None, [0.2, 0.33, 0.14], 0, 0.9), "mlat": ("mlat_zahrada", [1, 1, 1], 0, 0.95), "kacirek": ("kacirek", [1, 1, 1], 0, 0.8), "kacirek1": (None, [0.62, 0.59, 0.54], 0, 0.75), "kacirek2": (None, [0.45, 0.43, 0.41], 0, 0.75), "kacirek3": (None, [0.72, 0.68, 0.60], 0, 0.75), "mulc": ("mulc", [1, 1, 1], 0, 0.97), "zidka": ("cihla", [1, 1, 1], 0, 0.92), "trvalky1": (None, [0.17, 0.25, 0.11], 0, 0.95), "trvalky2": (None, [0.28, 0.31, 0.16], 0, 0.95), "trvalky3": (None, [0.33, 0.29, 0.34], 0, 0.95), "trvalky4": (None, [0.50, 0.44, 0.28], 0, 0.95), "dlazba_balkon": ("dlazba_user", [1, 1, 1], 0, 0.88), "clovek": (None, [0.6, 0.6, 0.6], 0, 0.9), "ostatni": (None, [0.86, 0.85, 0.82], 0, 0.9),
+    "zelen": (None, [0.2, 0.33, 0.14], 0, 0.9), "mlat": ("mlat_zahrada", [1, 1, 1], 0, 0.95), "kacirek": ("kacirek", [1, 1, 1], 0, 0.8), "kacirek1": (None, [0.62, 0.59, 0.54], 0, 0.75), "kacirek2": (None, [0.45, 0.43, 0.41], 0, 0.75), "kacirek3": (None, [0.72, 0.68, 0.60], 0, 0.75), "mulc": ("mulc", [1, 1, 1], 0, 0.97), "zidka": ("cihla", [1, 1, 1], 0, 0.92), "trvalky1": (None, [0.17, 0.25, 0.11], 0, 0.95), "trvalky2": (None, [0.28, 0.31, 0.16], 0, 0.95), "trvalky3": (None, [0.33, 0.29, 0.34], 0, 0.95), "trvalky4": (None, [0.50, 0.44, 0.28], 0, 0.95), "sloup_zb": (None, [0.56, 0.55, 0.53], 0, 0.8), "dlazba_balkon": ("dlazba_user", [1, 1, 1], 0, 0.88), "clovek": (None, [0.6, 0.6, 0.6], 0, 0.9), "ostatni": (None, [0.86, 0.85, 0.82], 0, 0.9),
 }
 
 import fast_simplification
@@ -301,7 +302,8 @@ for path, V, F in P:
     if len(path) > 2 and nmU.startswith("ZAHRADA"): ZAHR = (V, F, m); _kt = V[F[(m == "kacirek") & (tri_info(V, F)[1][:, 1] > 0.5)]]
     for name in np.unique(m):
         if name == "_drop": continue
-        buckets.setdefault(name, []).append((V, F[m == name]))
+        dum_ = not g_ and not any(k in nmU for k in ("EDDOM", "POPELNICE", "STROMEK"))
+        buckets.setdefault(name, []).append((sirka.venku(V) if dum_ else V, F[m == name]))      # width of the house from the survey
     if "OKNO" in nmU:                                             # explicit dark pane: never see into the building
         mn_, mx_ = V.min(0), V.max(0); ext_ = mx_ - mn_; th = int(np.argmin(ext_))
         lo = mn_ + 0.045; hi = mx_ - 0.045; mid = (mn_[th] + mx_[th]) / 2; lo[th] = mid - 0.004; hi[th] = mid + 0.004
@@ -412,14 +414,16 @@ def _blade(base, h, w, lean, rng):                      # tapered, bent grass bl
 # perennial beds: plants are placed by scripts/zahony.py and drawn by the viewer (rostliny3d.js), the model holds only the mulch
 # fire pit already in the model; hoggin circle around it comes from the garden surface classes
 # balcony deck in front of the mansard doors was missing: one could look through the house (#9, #10)
-# brick pillar under the outer north corner of the garden balcony (#158): two bricks side by side, the next course turned by 90 degrees
-_PX, _PZ, _rs = 4.63, 9.64 + .30, np.random.default_rng(158)                              # 29 x 29 cm, 12 courses of 75 mm up to the slab at 2.20
-extra.append(("ostatni", box(_PX + .012, _PX + .278, 1.10, 2.20, _PZ + .012, _PZ + .278)))    # mortar
-extra.append(("rimsa", box(_PX - .03, _PX + .32, 1.05, 1.30, _PZ - .03, _PZ + .32)))         # footing
-for _k in range(12):
-    for _j in (0, 1):
-        _y, _o = 1.31 + _k * .075, _j * .15
-        extra.append((f"cihla_kus{_rs.integers(4)}", box(*((_PX, _PX + .29) if _k % 2 else (_PX + _o, _PX + _o + .14)), _y, _y + .065, *((_PZ + _o, _PZ + _o + .14) if _k % 2 else (_PZ, _PZ + .29)))))
+# round reinforced concrete columns of 35 cm carrying the upper storeys (#224): at 117, in the outer corner of the balconies (it replaces the brick pillar of #158) and at 113
+SLOUPY, SLOUP_Z, SLOUP_R = (.18, 4.65, 8.30), 9.575 + .30, .175                             # the same axes as in konstrukce.js (model z = scene z + 0.30)
+for _x in SLOUPY: extra.append(("sloup_zb", cyl([_x, -.10, SLOUP_Z], [_x, 8.16, SLOUP_Z], SLOUP_R, 56)))
+# railing of the garden balconies ends at the columns: flat end posts screwed to their faces, handrail and bottom rail closed against them (#224)
+for _x, _xs in ((4.65, 1), (8.499, -1)):                                                     # 8.499 becomes 8.418 in sirka.venku
+    for _y in (2.40, 5.50):
+        for _f, _s in ((SLOUP_Z - SLOUP_R, -1), (SLOUP_Z + SLOUP_R, 1)):
+            _z = lambda a, b: (min(_f + _s * a, _f + _s * b), max(_f + _s * a, _f + _s * b))
+            extra.append(("zabradli", box(_x - .022, _x + .022, _y + .06, _y + 1.135, *_z(-.012, .012))))
+            for _k in (.20, .62, 1.02): extra.append(("zabradli", box(_x - .036, _x + .036, _y + _k - .03, _y + _k + .03, *_z(-.012, .006)))); extra += [("chrom", cyl([_x + _q, _y + _k, _f], [_x + _q, _y + _k, _f + _s * .012], .006, 8)) for _q in (-.029, .029)]
 # hoods over the garage and the entrance: sheet metal also over the front and the sides, with a small upstand at the wall (#168, #172)
 for _x0, _x1, _y, _z0, _z1 in ((5.014, 8.365, 2.335, -.683, -.200), (.223, 2.151, 3.51, -.989, -.500)):
     for q in ((_x0 - .004, _x1 + .004, _y, _y + .003, _z0 - .004, _z1), (_x0 - .004, _x1 + .004, _y - .042, _y + .003, _z0 - .004, _z0 - .001), (_x0 - .004, _x0 - .001, _y - .042, _y + .003, _z0 - .004, _z1), (_x1 + .001, _x1 + .004, _y - .042, _y + .003, _z0 - .004, _z1),
@@ -592,7 +596,8 @@ for _x in np.arange(0.215, 8.6, 0.6195):                      # rear rim: same l
 print("rim seams", _n)
 for name, msh in extra:
     key = "spz" if name.startswith("spz") else name
-    buckets.setdefault(key, []).append((msh.vertices, msh.faces))
+    lo_, hi_ = msh.bounds; dum_ = lo_[2] > -1.15 and hi_[2] < 10.65 and name not in ("corten", "zemina", "sloup_zb") and not name.startswith(("kacirek", "drevo", "mustek"))
+    buckets.setdefault(key, []).append((sirka.venku(msh.vertices) if dum_ else msh.vertices, msh.faces))
 
 def zvedni(V, F):
     V = np.asarray(V, float)

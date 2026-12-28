@@ -23,7 +23,7 @@ function pudorys(){
   let o=R(0,0,9.12,.18,B('bok'))+R(0,8.3,9.42,.18,B('bok'))+R(5.55,6.35,3.5,1.9,'none',`stroke="${MUT}" stroke-dasharray="4 3"`)+t(X(7.3),Y(7.45),'schodiště','text-anchor="middle"');
   for(const y of [1.4,2.8,4.2])o+=L(-.85,y,9.19,y,3);for(const y of [5.85,6.16])o+=L(-.85,y,9.19,y,4);
   o+=L(-.85,7.25,5.37,7.25,3)+L(5.37,6.16,5.37,8.3,3)+L(-.85,.1,-.85,8.38,3)+L(9.19,.1,9.19,5.92,3)+L(9.46,5.84,9.46,8.38,3);
-  for(const y of [.13,4.33,8.23])o+=R(-1,y-.15,.3,.3,B('zahrada'));for(const [x,y] of [[9.13,.2],[9.13,3.63],[9.13,5.82],[9.4,8.3]])o+=R(x,y-.1,.12,.2,B('ulice'),`stroke="${B('ulice')}" stroke-width="2"`);
+  for(const y of [.18,3.83,8.30])o+=`<circle cx="${X(-.85)}" cy="${Y(y)}" r="${.175*s}" fill="${B('zahrada')}"/>`;for(const [x,y] of [[9.13,.2],[9.13,3.63],[9.13,5.82],[9.4,8.3]])o+=R(x,y-.1,.12,.2,B('ulice'),`stroke="${B('ulice')}" stroke-width="2"`);
   o+=C(3.6,1.4,1)+C(3.6,2.8,1)+C(3.6,4.2,1)+C(3.6,6,2)+C(2.2,7.25,3)+C(5.37,7.45,4)+C(-.85,2.4,5)+C(9.19,1.9,6);
   return `<svg viewBox="0 0 328 266" width="100%" role="img" aria-label="Schéma nosníků shora">${o}${t(4,14,'zahrada')}${t(324,14,'ulice','text-anchor="end"')}${t(164,14,'soused č. 117','text-anchor="middle"')}${t(164,260,'soused č. 113','text-anchor="middle"')}</svg>`;}
 
@@ -34,8 +34,8 @@ function rezUlice(){const s=82,X=x=>118+x*s,Y=y=>14+(.75-y)*s,R=(x0,x1,y0,y1,f,e
   return `<svg viewBox="0 0 328 402" width="100%" role="img" aria-label="Řez základem v ulici">${o}<path d="M${X(.2)} ${Y(z)}H${X(1.05)}" stroke="${INK}" stroke-width="1.5"/>${t(X(-1.1),26,'dům')}${t(212,26,'ulice')}${V(.06,-.2,212,80,'ocelový sloup')}${V(.17,-.6,212,118,'zateplení')}${t(212,Y(z)-5,'terén')}${V(.25,-2.2,212,Y(-2.2)+4,'betonový sokl')}${V(-.3,-2.8,212,Y(-2.75)+4,'dnešní základ')}${V(.4,-3.4,212,Y(-3.4)+4,'nový základ')}${t(X(-1.1),Y(-2.5)-5,'sklep')}</svg>`;}
 // půdorys patek při pohledu shora: nahoře dům, dole zahrada, vlevo (sever) č. 117
 function patky(){const s=36,X=x=>10+x*s,Y=z=>30+(z-8.2)*s,R=(x0,x1,z0,z1,f,e='')=>`<rect x="${X(x0)}" y="${Y(z0)}" width="${(x1-x0)*s}" height="${(z1-z0)*s}" fill="${f}" ${e}/>`;
-  let o=R(0,8.48,8.2,8.75,B('stary'));for(const [a,b,z] of [[2.45,5.85,10.35],[7.92,8.48,11.1],[0,1,10.35]])o+=R(a,b,8.8,z,B('zaklad'));
-  for(const [a,b,z] of [[.6,1,10.75],[3,3.4,10.75],[5.9,6.3,12],[7.5,7.9,12]])o+=R(a,b,8.75,z,B('zidky'),'opacity=".6"');for(const x of [8.33,4.15,.15])o+=R(x-.15,x+.15,9.425,9.725,B('zahrada'));
+  let o=R(0,8.48,8.2,8.75,B('stary'));for(const [a,b,z] of [[3.4,5.9,10.35],[7.92,8.48,11.1],[0,1,10.35]])o+=R(a,b,8.8,z,B('zaklad'));
+  for(const [a,b,z] of [[.6,1,10.75],[3,3.4,10.75],[5.9,6.3,12],[7.5,7.9,12]])o+=R(a,b,8.75,z,B('zidky'),'opacity=".6"');for(const x of [8.30,4.65,.18])o+=`<circle cx="${X(x)}" cy="${Y(9.575)}" r="${.175*s}" fill="${B('zahrada')}"/>`;
   return `<svg viewBox="0 0 328 186" width="100%" role="img" aria-label="Patky na zahradě shora">${t(10,20,'č. 117')}${t(X(4.24),20,'dnešní základ domu','text-anchor="middle"')}${t(316,20,'č. 113','text-anchor="end"')}${o}${t(X(6.9),Y(10.6),'rampa','text-anchor="middle"')}${t(X(1.72),Y(9.7),'dvorek','text-anchor="middle"')}${t(X(4.6),Y(10.85),'zahrada','text-anchor="middle"')}</svg>`;}
 
 export const OKNA={
@@ -50,19 +50,19 @@ export const OKNA={
     p('<b>Schody</b> do 3. NP mají 20 stupňů po 17,4 cm, mezi 3. a 4. NP je 17 stupňů po 16,8 cm.')]],
   stNos:['Nosníky',()=>[
     `<div>${pudorys()}</div>`,
-    `<div>${tab([['1 · Hlavní nosníky','3 × HEB 400, 10 m'],['2 · Dvojice u schodiště','2 × HEM 360, 10 m'],['3 · Krátký nosník','HEB 400, 6,2 m'],['4 · Výměna u schodiště','HEB 400, 2,1 m'],['5 · Kraj na zahradě','HEB 260, 8,5 m'],['6 · Kraj v ulici','HEB 200, 8,5 m']])}</div>`,
+    `<div>${tab([['1 · Hlavní nosníky','3 × HEB 400, 10 m'],['2 · Dvojice u schodiště','2 × HEM 360, 10 m'],['3 · Krátký nosník','HEB 400, 6,2 m'],['4 · Výměna u schodiště','HEB 400, 2,1 m'],['5 · Kraj na zahradě','HEB 300, 8,5 m'],['6 · Kraj v ulici','HEB 200, 8,5 m']])}</div>`,
     p('<b>Celkem</b> asi 12 tun oceli S355. Hlavní nosníky jsou od sebe 1,4 m.'),
     p('<b>Dvojice u schodiště</b> nese stěnu mezi bytem a schodištěm. Krátký nosník končí před schodištěm u výměny.'),
     p('<b>Kraj v ulici</b> jde u schodiště výš, až nad schodišťové okno.'),
     p('<b>Spolupráce s betonem:</b> deska podlahy 3. NP je s nosníky spojená trny. Bez toho by se nosníky prohýbaly víc, je to proto podmínka návrhu.'),
     p('<b>Montáž:</b> strop pod nosníky se nesmí podpírat ani zatížit, proto se betonuje na plech. Nosníky potřebují požární ochranu.')]],
   stZak:['Sloupy a základy',()=>[
-    `<div>${tab([['Sloupy na zahradě','3 × beton 30 × 30 cm'],['Sloupy v ulici','4 × jekl 200 × 120 × 12,5 mm'],['Základ v ulici','rozšířený o 0,5 m ven'],['Štíty','věnec na bočních zdech']])}</div>`,
+    `<div>${tab([['Sloupy na zahradě','3 × beton, průměr 35 cm'],['Sloupy v ulici','4 × jekl 200 × 120 × 12,5 mm'],['Základ v ulici','rozšířený o 0,5 m ven'],['Štíty','věnec na bočních zdech']])}</div>`,
     `<div><h3>Ulice, řez u sloupu</h3>${rezUlice()}</div>`,
-    `<div><h3>Zahrada, patky shora</h3>${patky()}${tab([['Prostřední sloup','3,4 × 1,55 m'],['Sloup u č. 113','0,56 × 2,3 m'],['Sloup u č. 117','1,0 × 1,55 m']])}</div>`,
-    p('<b>Zahrada:</b> sloupy stojí přímo pod zahradní stěnou 3. NP, prostřední v pilíři mezi okny. Nesou i přední hranu balkonů.'),
+    `<div><h3>Zahrada, patky shora</h3>${patky()}${tab([['Prostřední sloup','2,5 × 1,55 m'],['Sloup u č. 113','0,56 × 2,3 m'],['Sloup u č. 117','1,0 × 1,55 m']])}</div>`,
+    p('<b>Zahrada:</b> sloupy stojí přímo pod zahradní stěnou 3. NP. Prostřední je ve volném rohu balkonů místo dnešního cihlového pilíře a s krajním u č. 113 je nese.'),
     p('<b>Patky na zahradě</b> jsou tři samostatné, vysoké 0,7 m, asi 2 m pod záhonem. Souvislý pás není potřeba. Spodek mají ve stejné rovině jako základy opěrných zídek, zídky se proto nepodkopávají.'),
-    p('<b>Zídky u dvorku:</b> patka prostředního sloupu a sloupu u č. 117 navazuje na základ zídky. Ten se provrtá a obě strany spojí výztuž. Zídek u rampy se patky nedotknou.'),
+    p('<b>Spojení se zídkami:</b> prostřední patka leží mezi zídkou dvorku a zídkou u rampy, patka u č. 117 navazuje na zídku dvorku z druhé strany. Základy zídek se provrtají a spojí s patkami výztuží. Za zídku u dvorku prostřední patka nesahá.'),
     p('<b>Krajní patky</b> nejde vystředit pod sloup, protože by zasahovaly k sousedům. Sloupy jsou proto silněji vyztužené a přikotvené k domu v úrovni stropů.'),
     p('<b>Ulice:</b> sloupy jsou uzavřené profily z oceli S355 schované ve 20 cm zateplení. Váhu nesou do základu, do zdi se kotví v úrovni každého stropu, aby se nevybočily. Před sloupem zbude asi 7 cm na účinnější izolaci.'),
     p('<b>Základ v ulici:</b> sloupy nestojí na starém základu, ale na jeho nové rozšířené části. Od ní vede betonový sokl až pod terén, ocel tak není v zemi. U garáže je terén níž, sokl je tam kratší.'),

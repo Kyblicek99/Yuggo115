@@ -71,7 +71,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Bříza himálajská je vícekmenná. Bříza a třešeň se teprve budou sázet: v modelu jsou malé a skoro nestíní, záhony kolem nich počítají se sluncem.
 - Obrubník mezi trávníkem a záhony je stejně vysoký jako u chodníku.
 - Přes chodník vede dřevěný přechod mezi trávníky. Okraje jsou kolmo k chodníku a navzájem rovnoběžné, prkna stejně dlouhá, aby se snadno vyrobil.
-- Balkon podpírá jeden cihlový sloup, dvě cihly vedle sebe. Pod balkonem, nad garáží a nad vchodem jsou polokulová světla, v cihlové zdi u cesty ze sklepa zapuštěná.
+- Nástavbu a balkony na zahradě nesou tři kulaté betonové sloupy, prostřední v rohu balkonů (dřívější cihlový pilíř zrušen). Jsou vidět i v běžném modelu a zábradlí balkonů na ně navazuje.
+- Rozměry domu určuje pasport: mezi sousedy 8,48 m, boční zdi 18 cm.
+- Pod balkonem, nad garáží a nad vchodem jsou polokulová světla, v cihlové zdi u cesty ze sklepa zapuštěná.
 - Zadní hranice pozemku je šikmá.
 - Zábradlí balkonu ve 4. NP je beze změny z původního modelu, nezjednodušuje se.
 - Oplechování má stojaté falce i na vodorovných okrajích střechy a falce jsou celé z plechu.
