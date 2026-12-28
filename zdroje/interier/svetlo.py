@@ -6,7 +6,7 @@ from scipy.ndimage import distance_transform_edt
 from komp import komp
 K = .2; A0 = np.array([0., -.1, -.5]); N = np.array([44, 75, 53]); NR = 240; ODRAZY = 5
 t0 = time.time(); P = pickle.load(open('pec.pkl', 'rb')); T, al, sv = [], [], []
-VYN = ('int_svetlo', 'int_svetlo_s', 'int_sklo', 'int_sklo_r', 'int_stinidlo', 'int_zelen', 'int_kura', 'int_med', 'int_mosaz', 'int_kuchyn_b')
+VYN = ('int_svetlo', 'int_svetlo_s', 'int_sklo', 'int_sklo_r', 'int_stinidlo', 'int_zelen', 'int_kura', 'int_med', 'int_mosaz', 'int_kuchyn_b', 'int_box_p')
 for k, t, c in P['dily']:
     if k in ('int_svetlo', 'int_svetlo_s', 'int_stinidlo'): sv.append((k, t))
     if k in VYN or k.startswith('dup_int_okno') and False: continue
@@ -31,7 +31,7 @@ for k, t in sv:
 for k, a, c in SC:
     e = c - a; m = (a + c) / 2; sada = 1 if k == 'int_svetlo_s' else 2
     if e.max() > .5 and e[1] < .06 and max(e[0], e[2]) > 4 * sorted(e)[1] and sorted(e)[1] < .05:   # LED pásky
-        n = max(1, int(e.max() / .4)); ax = int(e.argmax()); s = -1 if m[0] > 7.9 else 1
+        n = max(1, int(e.max() / .4)); ax = int(e.argmax()); s = -1 if m[0] > 8.0 else 1
         for i in range(n): p = m.copy(); p[ax] = a[ax] + e[ax] * (i + .5) / n; p[0] += .10 * s if ax != 0 else 0; p[1] -= .03; lampa(p, 130 * e.max() / n * 1.6, .05, sada)
     elif e[1] < .08 and e.max() > .4: lampa(m - [0, .10, 0], 2600 * e.max() / 1.2, .2, sada)            # LED panely
     elif e[1] < .06: lampa(m - [0, .06, 0], 250, .05, sada)
@@ -54,7 +54,8 @@ for a in range(0, nv, 20000):
     bk = np.zeros(len(p), bool); bk[h] = (Nn[p[h]] * dd[h]).sum(1) > 0; blizko = h & (t < .35); rub[s] = (bk & blizko).reshape(m, NR).mean(1); q = o + dd * np.where(h, t, 0)[:, None]; n = np.where(h[:, None], np.where(bk[:, None], -1, 1) * Nn[np.maximum(p, 0)], 0); HIT[s] = p.reshape(m, NR); CIL[s] = idx(q + n * .14).reshape(m, NR); DD[s] = d
     if a == 0: PLN = []
     PLN.append(n.astype('f4').reshape(m, NR, 3))
-NH = np.concatenate(PLN); del PLN; ok = rub < .22; print('paprsky', round(time.time() - t0), 's, volných buněk', ok.mean().round(2))
+NH = np.concatenate(PLN); del PLN; byt = lambda p: (p[:, 1] > 8.9) & ((p[:, 0] > 2.2) | (p[:, 2] > 3.2) & (p[:, 1] < 11.6) | (p[:, 2] > 4.5)); zdi = lambda p: (p[:, 0] < np.where(byt(p), .25, .18)) | (p[:, 0] > np.where(p[:, 1] > 8.9, 8.23, 8.30))      # dutina ve štítových zdech: svítilo do ní nebe a prosakovalo do rohů (#259, #261)
+ok = (rub < .22) & ~zdi(C); print('paprsky', round(time.time() - t0), 's, volných buněk', ok.mean().round(2))
 # ---- buňky ve zdech převezmou hodnotu nejbližší volné buňky
 near = distance_transform_edt(~ok.reshape(N), return_distances=False, return_indices=True).reshape(3, -1); NEAR = np.ravel_multi_index(near, N); CIL = NEAR[CIL]
 y = DD[..., 1]; nebe = np.where(y > .30, 1., np.where(y > 0, .30, .10)).astype('f4'); venku = HIT < 0; ALB = al[np.maximum(HIT, 0)]; W = 4 * np.pi / NR
@@ -138,7 +139,7 @@ def davky(co, n, k): return [(co, a, min(n, a + k), 1000 * (co + 2) + a) for a i
 UK = davky(-1, len(CF), 6000) + davky(0, len(PX), 5000) + davky(1, len(PX), 5000)
 with get_context('fork').Pool(4) as pool: V_ = pool.map(dil, UK, chunksize=1)
 def sber(co): q = [v for u, v in zip(UK, V_) if u[0] == co]; return np.concatenate([a for a, _ in q]), np.concatenate([b for _, b in q])
-G, ru = sber(-1); vol = ru < .22; g = np.arange(len(CF)).reshape(N2); VID2 = []
+G, ru = sber(-1); vol = (ru < .22) & ~zdi(CF); g = np.arange(len(CF)).reshape(N2); VID2 = []
 for ax in range(3): a = np.delete(g, -1, ax).ravel(); b = np.delete(g, 0, ax).ravel(); k = vol[a] & vol[b]; a, b = a[k], b[k]; k = videt(CF[a], CF[b] + np.eye(3)[ax] * .04); VID2.append((a[k], b[k]))
 for _ in range(4):
     s = G * 2; w = np.full(len(G), 2.)
@@ -149,7 +150,7 @@ def kod(E): return (np.clip(E / MAX, 0, 1) ** .25 * 4095 + .5).astype('i4')     
 from scipy.ndimage import gaussian_filter, uniform_filter
 PL = []
 for co in (0, 1):
-    E, ru = sber(co); v = (ru < .12).reshape(NP); E = E.reshape(*NP, 3); hl = lambda a: gaussian_filter(uniform_filter(a, 5), .7); w = hl(v.astype(float)); F = np.stack([hl(E[..., s] * v) / np.maximum(w, 1e-4) for s in range(3)], -1); ii = distance_transform_edt(w < .3, return_distances=False, return_indices=True); PL.append(kod(F[ii[0], ii[1]]).transpose(1, 0, 2))
+    E, ru = sber(co); v = ((ru < .12) & ~zdi(np.c_[PX[:, 0], np.full(len(PX), PODL[co] + .1), PX[:, 1]])).reshape(NP); E = E.reshape(*NP, 3); hl = lambda a: gaussian_filter(uniform_filter(a, 5), .7); w = hl(v.astype(float)); F = np.stack([hl(E[..., s] * v) / np.maximum(w, 1e-4) for s in range(3)], -1); ii = distance_transform_edt(w < .3, return_distances=False, return_indices=True); PL.append(kod(F[ii[0], ii[1]]).transpose(1, 0, 2))
 def rozdily(a):
     """rozdíl proti předchozí hodnotě v řádku, dolní a horní bajty zvlášť, ať se dobře balí"""
     a = np.moveaxis(a, -1, 0); d = np.diff(a, axis=-1, prepend=0).astype('i2').view('u2'); return (d & 255).astype('u1').tobytes() + (d >> 8).astype('u1').tobytes()

@@ -1,17 +1,18 @@
 // Dveře a vrata: otevřou se kliknutím, když je chodec blízko a dívá se na ně. Popis dveří je v extras modelu interiéru (zdroje/interier/dvere.py).
 // Dveře ven kreslí i model domu. Dokud jsou zavřené a kamera je venku, platí ten; jinak se v jeho otvoru nic nekreslí a ukáže se křídlo odsud.
 export function vytvorDvere(THREE,{uni,priZmene}){
-  const D=[],grp=new THREE.Group(),I={D,grp,uvnitr:false,vnitrni:true,ted:null};grp.name='dvere';const v=new THREE.Vector3();
+  const DIL=.465,D=[],grp=new THREE.Group(),I={D,grp,uvnitr:false,vnitrni:true,ted:null};grp.name='dvere';const v=new THREE.Vector3();
   I.nacti=(popis,dily)=>{popis.forEach((d,i)=>{const g=new THREE.Group(),f=new THREE.Group();const o={...d,g,f,t:0,cil:0,ven:d.ven||null,vr:[]};const px=d.p?d.p[0]:0,pz=d.p?d.p[1]:0;g.position.set(px,0,pz);
       for(const m of dily){const pevny=m.name.startsWith('dp'+i+'~');if(!pevny&&!m.name.startsWith('dv'+i+'~'))continue;m.updateMatrixWorld(true);const G=m.geometry.clone();
         for(const k of ['position','normal']){const a=G.attributes[k];if(!a)continue;const f32=new Float32Array(a.count*3);for(let j=0;j<a.count;j++){v.fromBufferAttribute(a,j);if(k==='position')v.applyMatrix4(m.matrixWorld);else v.transformDirection(m.matrixWorld);f32.set([v.x-(k==='position'&&!pevny?px:0),v.y,v.z-(k==='position'&&!pevny?pz:0)],j*3);}G.setAttribute(k,new THREE.BufferAttribute(f32,3));}
         G.boundingBox=G.boundingSphere=null;G.computeBoundingBox();G.computeBoundingSphere();G.boundsTree=null;m.geometry=G;m.matrixAutoUpdate=true;m.matrix.identity();m.position.set(0,0,0);m.quaternion.identity();m.scale.set(1,1,1);m.castShadow=m.material.name!=='int_sklo';if(d.ven&&I.sklo&&m.material.name==='int_sklo')m.material=I.sklo;m.receiveShadow=true;(pevny?f:g).add(m);
-        if(d.typ==='vrata'&&!pevny){m.frustumCulled=false;G.userData={bvhQ:1};o.vr.push([G,G.attributes.position.array.slice()]);}}
+        if(d.typ==='vrata'&&!pevny){m.frustumCulled=false;G.userData={bvhQ:1};const P=G.attributes.position.array.slice(),n=P.length/3,K=new Uint8Array(n),x=G.index;for(let i=0,l=x?x.count:n;i<l;i+=3){const t=[0,1,2].map(j=>x?x.getX(i+j):i+j),k=Math.max(0,Math.min(3,Math.floor((P[t[0]*3+1]+P[t[1]*3+1]+P[t[2]*3+1])/3/DIL)));for(const j of t)K[j]=k;}o.vr.push([G,P,K]);}}
       grp.add(g,f);const b=d.b;o.stred=new THREE.Vector3((b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2);o.osa=b[3]-b[0]<b[5]-b[2]?0:2;D.push(o);poloha(o);});otvory();};
-  // sekční vrata: po svislé dráze nahoru, obloukem pod strop a dál dovnitř
-  function draha(s,z,z0){const H=1.80,R=.17,L=R*Math.PI/2;if(s<H)return [s,z];const d=z-z0;if(s<H+L){const a=(s-H)/R;return [H+(R-d)*Math.sin(a),z0+R-(R-d)*Math.cos(a)];}return [H+R-d,z0+R+s-H-L];}
+  // sekční vrata (#273): čtyři tuhé díly spojené panty. Panty jedou po svislé dráze nahoru, obloukem 50 cm pod strop a dál dovnitř, horní kladka má vlastní dráhu od překladu.
+  function draha(s,H,R){const L=R*Math.PI/2;if(s<H)return [s,0];if(s<H+L){const a=(s-H)/R;return [H+R*Math.sin(a),R-R*Math.cos(a)];}return [H+R,R+s-H-L];}
+  function panty(s){const J=[draha(s,1.47,.50)];for(let k=1;k<5;k++){const f=q=>k<4?draha(q,1.47,.50):draha(q,1.86,.11),p=J[k-1];let a=s,b=s+DIL*1.8;for(let i=0;i<26;i++){const m=(a+b)/2,q=f(m);if(Math.hypot(q[0]-p[0],q[1]-p[1])<DIL)a=m;else b=m;}J.push(f(b));s=b;}return J;}
   function poloha(o){const t=o.t,e=t*t*(3-2*t);if(o.typ==='kridlo')o.g.rotation.y=(e-o.t0)*o.a;else if(o.typ==='posuv')o.g.position.set(o.posun[0]*e,o.posun[1]*e,o.posun[2]*e);
-    else for(const [G,P] of o.vr){const A=G.attributes.position,a=A.array,z0=o.b[2]+.015;for(let i=0;i<a.length;i+=3){const q=draha(P[i+1]+e*2.03,P[i+2],z0);a[i+1]=q[0];a[i+2]=q[1];}A.needsUpdate=true;G.computeVertexNormals();}}
+    else{const J=panty(e*2.03),z0=o.b[2]+.015;for(const [G,P,K] of o.vr){const A=G.attributes.position,a=A.array;for(let i=0;i<a.length;i+=3){const k=K[i/3],p=J[k],q=J[k+1],u=(q[0]-p[0])/DIL,w=(q[1]-p[1])/DIL,s=P[i+1]-k*DIL,d=P[i+2]-z0;a[i+1]=p[0]+u*s-w*d;a[i+2]=z0+p[1]+w*s+u*d;}A.needsUpdate=true;G.computeVertexNormals();}}}
   const aktivni=o=>o.t>0||I.uvnitr;
   // Při pohledu zvenku otevřenými dveřmi se v místnosti za nimi nekreslí vnitřní stěny z modelu domu, nahradí je stěny interiéru (dup_*).
   // výřezy končí pod šikmou střechou, jinak by zmizel plech a byla by vidět omítka (#211)

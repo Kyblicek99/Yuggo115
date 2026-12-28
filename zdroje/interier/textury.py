@@ -2,7 +2,7 @@
 import io, numpy as np
 from PIL import Image, ImageFilter
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
-MERITKO = dict(beton=1.0, teraco_t=.6, rohoz=.12, parkety=1.2 * 2 ** .5, sklep=1.2, obklad_s=1.2, zelene=.75, kremove=.75, stul=1.2, travertin=1.6, stuk=1.8, dub=1.2, koberec=.5, vzor=1, koberec_p=.8, terazo=.8, osb=.8, dub_s=1.2, obrazy=1)
+MERITKO = dict(kvh=1.2, beton=1.0, teraco_t=.6, rohoz=.12, parkety=1.2 * 2 ** .5, sklep=1.2, obklad_s=1.2, zelene=.75, kremove=.75, stul=1.2, travertin=1.6, stuk=1.8, dub=1.2, koberec=.5, vzor=1, koberec_p=.8, terazo=.8, osb=.8, dub_s=1.2, obrazy=1)
 def sum_(n, f, sd, ax=(1, 1)):                                        # dlaždicový šum, f = počet vln na šířku
     r = np.random.default_rng(sd); q = np.fft.fftfreq(n) * n; k = np.hypot(q[:, None] / ax[0], q[None] / ax[1]); a = np.fft.ifft2(np.fft.fft2(r.normal(size=(n, n))) * np.exp(-((k - f) / (f * .45)) ** 2)).real; return a / a.std()
 def frak(n, sd, f0=2, okt=6, p=.55, ax=(1, 1)): return sum(sum_(n, f0 * 2 ** i, sd + i, ax) * p ** i for i in range(okt)) / 1.6
@@ -122,7 +122,8 @@ def obrazy(n=384):                                                    # dvanáct
             strom(a, (.36, .64, .5, .42)[(3, 4, 6, 11).index(k)], .80, .62, Z[2], np.array([c[1], np.array(c[1]) * .8, Z[5]])); strom(a, (.80, .22, .86, .78)[(3, 4, 6, 11).index(k)], .73, .26, Z[2], np.array([c[1]]))
         o[:, k * n:(k + 1) * n] = a
     return obr(o, 90)
-VSE = dict(int_vzor=(vzor, 'vzor'), int_koberec_p=(koberec_p, 'koberec_p'), int_terazo=(terazo, 'terazo'), int_osb=(osb, 'osb'), int_dub_s=(dub_s, 'dub_s'), int_obraz=(obrazy, 'obrazy'), int_beton=(beton, 'beton'), int_beton_s=(beton, 'beton'), int_teraco_t=(teraco_t, 'teraco_t'), int_rohoz=(rohoz, 'rohoz'), int_podlaha=(rybina, 'parkety'), int_dub=(dub, 'dub'), int_drevo=(dub, 'dub'), int_dlazba=(sklep, 'sklep'), int_obklad_s=(obklad_s, 'obklad_s'),
+def kvh(): return fosny(1024, 1.2, [20, 20, 20, 20, 20, 20], ([.835, .700, .505], [.890, .770, .585]), 33, [.075, .115, .16])           # smrkové hranoly KVH: světlé dřevo s jemnou kresbou (#277)
+VSE = dict(int_kvh=(kvh, 'kvh'), int_vzor=(vzor, 'vzor'), int_koberec_p=(koberec_p, 'koberec_p'), int_terazo=(terazo, 'terazo'), int_osb=(osb, 'osb'), int_dub_s=(dub_s, 'dub_s'), int_obraz=(obrazy, 'obrazy'), int_beton=(beton, 'beton'), int_beton_s=(beton, 'beton'), int_teraco_t=(teraco_t, 'teraco_t'), int_rohoz=(rohoz, 'rohoz'), int_podlaha=(rybina, 'parkety'), int_dub=(dub, 'dub'), int_drevo=(dub, 'dub'), int_dlazba=(sklep, 'sklep'), int_obklad_s=(obklad_s, 'obklad_s'),
     int_zelene=(lambda: ZEL()[0], 'zelene'), int_kremove=(lambda: KRE()[0], 'kremove'), int_stul=(stul, 'stul'), int_travertin=(travertin, 'travertin'), int_stuk=(stuk, 'stuk'), int_koberec=(koberec, 'koberec'),
     int_kuchyn_p=(stul, 'stul'), int_kuchyn_q=(stul, 'stul'), int_kuchyn_n=(dub, 'dub'), int_kuchyn_z=(travertin, 'travertin'))      # plochy kuchyně, které jde v aplikaci přebarvit (#256)
 def tex(k, _c={}):

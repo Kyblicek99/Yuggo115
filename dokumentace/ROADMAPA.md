@@ -1,10 +1,38 @@
-# Plán dalších funkcí
+# Roadmapa a stav věcí
 
-Návrhy, ne sliby. Pořadí je doporučené: nahoře to, co pomůže rozhodnout něco na domě nebo zahradě. Hotové se přesune do [seznamu změn](ZMENY.md).
+Stav k verzi 1.0.61 (28. 12. 2026). Podrobnosti k hotovým věcem jsou v [seznamu změn](ZMENY.md).
 
-## Technika
-| Funkce | Co přinese | Náročnost |
+## Rozpracované
+| Co | Kde to je | Co zbývá |
 |---|---|---|
-| Ověření na skutečném telefonu a slabším počítači | kontroly zatím běží jen na počítači bez grafické karty, plynulost potvrdí jen skutečné zařízení | malá, potřebuje tvoji zkoušku |
-| Přesnější sousedé | zaměření nebo ostřejší snímky fasád místo odhadu | velká, potřebuje podklady |
-| VR | procházka s brýlemi v měřítku 1 : 1 | velká |
+| Studie klimatizace pro byty č. 1, 2 a 3 | hotový výpočet tepelné zátěže všech tří bytů, běží simulace proudění vzduchu pro 9 variant umístění jednotek | vyhodnotit varianty, ukázat proudění a teploty v modelu, sepsat doporučení |
+
+## Čeká na tebe
+| Co | Co je potřeba |
+|---|---|
+| Statika nástavby: přepočet patek a sloupů | rozměry šachty a výsledky kopaných sond a průzkumu zeminy |
+| Kontrola na skutečném telefonu | otevřít aplikaci na mobilu a napsat, jestli se načte a jak je plynulá; zatím je ověřená jen na počítači bez grafické karty |
+| Přesnější sousední domy | zaměření nebo ostřejší snímky fasád, teď jsou zčásti odhadnuté |
+| Topení: přesnější výběr tepelného čerpadla | typ a délka stávajících radiátorů |
+
+## Nezačaté
+| Co | Co přinese | Náročnost |
+|---|---|---|
+| Virtuální realita | procházka s brýlemi v měřítku 1 : 1 | velká |
+
+## Hotové
+| Oblast | Co je hotové | Verze |
+|---|---|---|
+| Hlášení z broučka | všechna do #277 | 1.0.61 |
+| Společné schodiště | stejná dlažba jako ve sklepě místo teraca | 1.0.61 |
+| Střecha do ulice | okapy na vikýřích a mezi nimi, svody na terasu a do zateplení | 1.0.61 |
+| Garáž | sekční vrata z tuhých dílů, rakev, pneumatiky, hranoly KVH, průhledné boxy | 1.0.61 |
+| Nástavba | sloupy a zábradlí v modelu, menu se statikou, předběžný výpočet (není veřejný) | do 1.0.60 |
+| Kuchyň | přebarvování ploch, vzorník včetně neoklasických barev | 1.0.59 |
+| Topení | studie tepelného čerpadla, kotelna a otopná soustava celého domu | 1.0.58 |
+| Dešťovka | nádrž podle výtěžnosti střechy, šachty v záhonech | do 1.0.58 |
+| Interiér | byt podle vizualizací, vypínače, televize, měkké stíny, sezení a ležení, vlastní tělo | do 1.0.58 |
+| Ulice | chodci, chodec se psem, projíždějící auta | do 1.0.58 |
+| Roční období a počasí | jaro, podzim s padajícím listím, zima se sněhem, déšť, ptáci a zvuky | do 1.0.58 |
+| Prohlížení | stav před nástavbou a po ní, řez po patrech, barvy fasády, přehrání dne, filmový průlet, odkaz na pohled, instalace na plochu | do 1.0.58 |
+| Zahrada | trvalkové záhony, závlaha s cenami, růst stromů po letech, fotovoltaika | do 1.0.58 |

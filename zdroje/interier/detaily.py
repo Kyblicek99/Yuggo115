@@ -255,6 +255,13 @@ def doplnky(casti):
     for x0, x1, y, z0, z1, s, a, b, yy in L:
         if y == 9230. and x0 < 2100 and z0 > 9000: box('int_zelene', x0 - 4, x1 + 4, yy - 4, yy + 8, a, z0 + 6); box('int_zelene', x0 - 4, x1 + 4, 9150, yy + 8, a - 6, a + 2); continue   # okno u vany: obložená špaleta místo parapetu (#225, #226)
         deska('int_dub', x0 - 4, x1 + 4, yy, yy + 22, *((z1 - 6, b + 28) if s > 0 else (a - 28, z0 + 6)))
+    box('int_stena_s', 185, 2160, 12488.5, 12550, -5, 38)                      # stěna nad oknem schodiště dotažená k liště rámu (#260)
+    # ---- garáž: složené věci v průhledných boxech
+    G_ = ('int_textil_g', 'int_textil_d', 'int_textil_c', 'int_kniha0', 'int_textil_t', 'int_textil_w', 'int_oliva', 'int_textil_v')
+    for i, x in enumerate((3570, 3985, 4400)):
+        for j, y in enumerate((58, 558, 1058, 1558)):
+            r_ = np.random.default_rng(i * 7 + j * 3 + 2); h_ = y + 14
+            while h_ < y + r_.uniform(210, 340): d_ = r_.uniform(34, 70); a_, b_ = r_.uniform(28, 48, 2); box(G_[r_.integers(0, 8)], x + a_, x + 390 - b_, h_, h_ + d_ - 3, 457 + a_ + 12, 1027 - b_ - 12); h_ += d_
     # ---- obývací pokoj
     x, z = 7280., 1510.; tyc('int_bila', [x, 11100, z], [x, 10420, z], 4); soust('int_bila', x, z, [(0, 0), (60, 0), (60, 22), (0, 24)], 24, 11076)
     for P in ([(28, 330), (150, 318), (175, 285), (150, 292), (30, 318)], [(35, 262), (205, 236), (238, 196), (205, 210), (40, 246)], [(40, 180), (270, 130), (310, 74), (270, 98), (45, 164)], [(40, 60), (125, 40), (150, 4), (125, 20), (45, 48)]): soust('int_bila', x, z, P, 40, 10100)
@@ -267,7 +274,7 @@ def doplnky(casti):
     for i, u in enumerate(ur):
         h = (ur[i + 1] if i + 1 < len(ur) else 11060) - u
         if h < 180: continue
-        for j, (a, b) in enumerate(zip(pol[::2], pol[1::2])): DK.knihy2(8010, 8315, a, b, u, h, -1, co=POLICE[i % 5][j]); box('int_svetlo', 8290, 8300, u + h - 42, u + h - 34, a + 10, b - 10)
+        for j, (a, b) in enumerate(zip(pol[::2], pol[1::2])): DK.knihy2(8010, 8315, a, b, u, h, -1, co=POLICE[i % 5][j]); s_ = u + h - 20 if i + 1 < len(ur) else 11029.; box('int_svetlo', 8056, 8064, s_ - 3, s_ - .5, a + 12, b - 12); box('int_drevo', 8037, 8045, s_ - 12, s_ + .5, a, b)      # LED pásek zapuštěný za předním okrajem police (#258)
     for i, zz in enumerate((1500, 2550)): ram(0, 8312, zz, 10050, 560, 760, -1, 'int_drevo', i); tyc('int_mosaz', [8325, 10500, zz], [8200, 10520, zz], 6); tyc('int_mosaz', [8200, 10512, zz - 130], [8200, 10512, zz + 130], 14, 12); box('int_svetlo', 8190, 8210, 10492, 10497, zz - 110, zz + 110)
     box('int_kuchyn_z', 2317, 2327, 9517, 10281, 352, 2048); box('int_svetlo', 2560, 2580, 10270, 10278, 380, 2030)
     for u, i in ((806, 2), (1206, 0), (1606, 5)): ram(2, 5936, u, 10012, 300, 420, -1, 'int_drevo', i)

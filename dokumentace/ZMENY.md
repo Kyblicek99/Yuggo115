@@ -2,6 +2,25 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.61 · 28. 12. 2026
+### Přidáno
+- Roadmapa ukazuje stav: co je hotové, rozpracované, co čeká na majitele a co ještě nezačalo.
+- Garáž: leskle černý střešní box, čtyři pneumatiky, regál z hranolů KVH a průhledné boxy s věcmi (#274, #276, #277).
+- Střecha do ulice: okapy na vikýřích i mezi nimi, tři svody a svod okapu arkýře do okapu terasy. Okap terasy má čela a odtok do zateplení (#263, #267, #268).
+- Opěrné zídky na zahradě mají mezi cihlami maltu (#272).
+### Změněno
+- Společné schodiště má stejnou dlažbu jako sklep (dekor dubu 15 × 60 cm) na stupních, podstupnicích, podestách i soklech. Nahradila teraco.
+- Garážová vrata jsou sekční ze čtyř tuhých dílů, koleje mají oblouk 50 cm (#273).
+- LED pásky v knihovně jsou schované za hranou polic (#258), ostění dveří na terasu vystupuje 5 cm místo 14 cm (#262).
+- Parapety do zahrady a hrana soklu mají materiál říms (#265, #266, #270).
+### Opraveno
+- Rozbalovací nabídky jsou čitelné i v tmavém vzhledu, měly tmavé písmo na tmavém pozadí.
+- V oknech už nejsou černé čárky: do stínů v koutech se zvenku počítá i sklo (`vykon.js`) (#269).
+- Světlo z dutiny štítových zdí už neprosakuje do rohů místností (`svetlo.py`) (#259, #261).
+- Skryté plochy mezi díly stěn se z modelu vynechávají, jejich hrany prosvítaly jako čárkované linky (`uvnitr_zdi` ve `stav.py`, `rezy` v `build_house_v6.py`).
+- Dveře ze sklepa do zahrady nejsou zvenku černé (#271), mezera nad oknem schodiště je zavřená (#260), štít je bez úlomků plechu (#264).
+- Deska na stěně garáže je pryč (#275).
+
 ## 1.0.60 · 28. 12. 2026
 ### Opraveno
 - #257 Betonové sloupy mají povrch pohledového betonu (`beton_sloup` v `zdroje/scripts/make_textures_v2.py`), ovinutý jednou kolem sloupu.

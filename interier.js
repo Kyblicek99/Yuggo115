@@ -39,7 +39,7 @@ else{if(uSvV.x>.002)e3.x=svE(uSv0,q,w);if(sL.x>.002)e3.y=svE(uSv1,q,w);if(sL.y>.
 vec3 E=vec3(1.0,.99,.95)*uSvV.x*e3.x+vec3(1.05,1.,.90)*sL.x*e3.y+vec3(1.16,.98,.74)*sL.y*e3.z;
 if(uTvB.z>.01&&abs(vPw.y-uTvP.y)<1.75&&vPw.x>3.05&&vPw.z<uTvP.z){vec3 dv=uTvP-vPw;float d2=dot(dv,dv);dv/=sqrt(d2);E+=uTvB*max(dot(w,dv)*.85+.15,0.)*max(dv.z,0.)/(d2*.35+.5);}
 float l=max(dot(E,vec3(.2126,.7152,.0722)),.01);float kj=uSvG/(l+uSvV.w);E*=kj;
-outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEmissiveRadiance${m.userData.sv?(m.userData.sv==='s'?'*dot(smoothstep(.25,.6,texture(uVy,(vPw-uSvA)*uSvR).rg),vec2(uSvV.y,1.))':'*dot(smoothstep(.25,.6,texture(uVy,(vPw-uSvA)*uSvR).rg),vec2(uSvV.z,1.))'):''}+reflectedLight.indirectSpecular*mix(min(l*kj*${zrcadlo?'1.6':'.55'}+${zrcadlo?'.08':'0.'},1.),1.,uSvP)+diffuseColor.rgb*(1.-metalnessFactor*.92*uSvP)*E;if(!(dot(outgoingLight,outgoingLight)<1e6))outgoingLight=diffuseColor.rgb*.3;outgoingLight=min(outgoingLight,vec3(12.));}\n#include <opaque_fragment>`);};m.customProgramCacheKey=()=>'pokoj12'+(zrcadlo?1:0)+(m.userData.sv||'');}
+outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEmissiveRadiance${m.userData.sv?(m.userData.sv==='s'?'*dot(smoothstep(.25,.6,texture(uVy,(vPw-uSvA)*uSvR).rg),vec2(uSvV.y,1.))':'*dot(smoothstep(.25,.6,texture(uVy,(vPw-uSvA)*uSvR).rg),vec2(uSvV.z,1.))'):''}+reflectedLight.indirectSpecular*mix(min(l*kj*${zrcadlo?'1.6':'.55'}+${zrcadlo?'.08':'0.'},1.),1.,uSvP)+diffuseColor.rgb*(1.-metalnessFactor*.92*uSvP)*E;if(!(dot(outgoingLight,outgoingLight)<1e6))outgoingLight=diffuseColor.rgb*.3;outgoingLight=min(outgoingLight,vec3(12.));}\n#include <opaque_fragment>`);};m.customProgramCacheKey=()=>'pokoj12'+(+zrcadlo||0)+(m.userData.sv||'');}
   // zevnitř se stěny domu z veřejného modelu nekreslí, nahradí je stejné stěny ze souboru (materiály dup_*); zvenku to v místnosti za otevřenými dveřmi zařídí dvere.js
   // odrazy místnosti: okolí sejmuté z místa kamery (sonda) místo oblohy
   const LESK=[];I.sonda=t=>{for(const m of LESK){if(!m.envMap)m.needsUpdate=true;m.envMap=t;m.envMapIntensity=m.name==='int_sklo'?.5:1;}S.uSvP.value=1;};
@@ -51,10 +51,10 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
     const D={vnitrek:cislo(x.vnitrek)&&x.vnitrek.length===6?x.vnitrek:null,dvere:x.dvere||[],sezeni:x.sezeni||[],tv:x.tv||null,pohledy:(x.pohledy||[]).filter(p=>cislo(p[1])&&cislo(p[2])).slice(0,12)};
     const grp=new THREE.Group(),L=[],DV=[];g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh)L.push(o);});
     for(const o of L){o.matrix.copy(o.matrixWorld);o.matrixAutoUpdate=false;const m=o.material;m.side=THREE.DoubleSide;o.geometry.setAttribute('aVnitrni',new THREE.BufferAttribute(new Uint8Array(o.geometry.attributes.position.count).fill(1),1));o.receiveShadow=true;o.castShadow=!/^dup_/.test(m.name)&&/omitka|strop|podlaha|dlazba|sklep|stena|lino$|dub|zelene|kremove|travertin|obklad|kasmir|kuchyn|drevo/.test(m.name);
-      svit(m,/zrcadlo/.test(m.name));if(m.map)m.map.anisotropy=4;else if(povrch)povrch(m);
+      svit(m,/zrcadlo/.test(m.name)?1:/rakev/.test(m.name)?2:0);if(m.map)m.map.anisotropy=4;else if(povrch)povrch(m);
       if(/zrcadlo/.test(m.name)&&zrcadla){zrcadla.sklo(m);zrcadla.pridej(o);zrcadla.hotovo();}
-      if(/displej|plamen/.test(m.name)){m.emissive.copy(m.color);m.emissiveIntensity=/plamen/.test(m.name)?2.2:.9;}if(!LESK.includes(m)&&/med|mosaz|bronz|kov|ocel|zrcadlo|keramika|sklo|mramor|hlinik|kuze|cerna|zelene|kremove|travertin|antracit|obklad|terazo|teraco|beton|stul|kasmir|kuchyn|bila|okno|drevo|dub|podlaha|lino|dlazba/.test(m.name))LESK.push(m);
-      if(m.name==='int_sklo'){m.depthWrite=false;m.envMapIntensity=.5;}
+      if(/displej|plamen/.test(m.name)){m.emissive.copy(m.color);m.emissiveIntensity=/plamen/.test(m.name)?2.2:.9;}if(!LESK.includes(m)&&/med|mosaz|bronz|kov|ocel|zrcadlo|keramika|sklo|mramor|hlinik|kuze|cerna|zelene|kremove|travertin|antracit|obklad|terazo|teraco|beton|stul|kasmir|kuchyn|bila|okno|drevo|dub|podlaha|lino|dlazba|rakev|box_p/.test(m.name))LESK.push(m);
+      if(m.name==='int_sklo'||m.name==='int_box_p'){m.depthWrite=false;m.envMapIntensity=.5;}
       if(/svetlo|stinidlo/.test(m.name)&&!m.userData.sv){m.userData.sv=/_s$/.test(m.name)?'s':'v';m.emissive.copy(m.color);m.emissiveIntensity=/stinidlo/.test(m.name)?.8:1.5;}
       if(/^d[vp]\d+~/.test(o.name)){DV.push(o);continue;}grp.add(o);}
     grp.name='interier';I.obj=grp;I.data=D;I.box.setFromObject(grp);I.box.expandByScalar(.05);

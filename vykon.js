@@ -7,7 +7,7 @@ export function podkladAO(THREE,{gtao,scene,cam,dohled=95}){
   const K=new THREE.PerspectiveCamera(),N=gtao.normalMaterial,V=new Map(),S=[],H=[],sp=new THREE.Sphere(),p=new THREE.Vector3();K.matrixAutoUpdate=K.matrixWorldAutoUpdate=false;gtao.camera=K;
   // jeden materiál pro každý druh sítě: three.js by jinak při každém střídání znovu skládal klíč programu
   const mat=o=>{const g=o.geometry,k=(o.isBatchedMesh?1:0)|(o.isInstancedMesh?2:0)|(o.isSkinnedMesh?4:0)|(o.isInstancedMesh&&o.instanceColor?8:0)|(o.isBatchedMesh&&o._colorsTexture?16:0)|(g.morphAttributes.position?32:0);let m=V.get(k);if(!m){m=N.clone();m.blending=N.blending;m.side=N.side;m.onBeforeCompile=N.onBeforeCompile;V.set(k,m);}return m;};
-  const nejde=m=>m.alphaTest>0||m.transparent;
+  const A={V,sklo:false},nejde=m=>(m.alphaTest>0||m.transparent)&&!(A.sklo&&m.name==='sklo');   // zvenku se sklo oken počítá jako plocha, jinak se do místnosti za ním otisknou kouty zadní fasády (#269)
   function projdi(o){if(!o.visible)return;if(o.userData.bezAO){o.visible=false;H.push(o);return;}if(o.isSprite||o.isPoints||o.isLine){if(o.material){o.visible=false;H.push(o);return;}}
     else if(o.isMesh){const m=o.material;let pryc=!m||(Array.isArray(m)?m.some(nejde):nejde(m))||/^travnik|^kocka|vlasy|^zahon_.*_(lo|md)$/.test(o.name||'');
       if(!pryc&&o.frustumCulled&&!o.isSkinnedMesh){if(o.isInstancedMesh||o.isBatchedMesh){if(o.boundingSphere)sp.copy(o.boundingSphere);else sp.radius=-1;}else{const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();sp.copy(g.boundingSphere);}
@@ -20,7 +20,7 @@ export function podkladAO(THREE,{gtao,scene,cam,dohled=95}){
     r.setRenderTarget(rt);r.autoClear=false;r.setClearColor(barva);r.setClearAlpha(alfa);r.clear();r.render(scene,K);r.autoClear=ac;r.setClearColor(cl);r.setClearAlpha(a);scene.background=bg;};
   // na konci dohledu stíny v koutech plynule zmizí
   const g=gtao.gtaoMaterial;g.fragmentShader=g.fragmentShader.replace('gl_FragColor = FRAGMENT_OUTPUT;',`ao=mix(ao,1.,smoothstep(${(dohled*.62).toFixed(1)},${(dohled*.97).toFixed(1)},-viewPos.z));\ngl_FragColor = FRAGMENT_OUTPUT;`);g.needsUpdate=true;
-  return {V};}
+  return A;}
 
 // ---- jednodušší postavy: kratší seznamy trojúhelníků nad stejnými vrcholy (modely/postavy_lod.bin, zdroje/scripts/lod_postavy.mjs) ----
 export function vytvorLod(THREE){

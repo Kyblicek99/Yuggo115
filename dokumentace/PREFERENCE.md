@@ -102,8 +102,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Domovní schodiště ústí do bytu ve 3. NP na původním místě, stupně navíc se řeší točením.
 - Statika má vlastní nabídku s podrobnostmi.
 - Za domem není souvislý betonový pás, sloupy mají samostatné patky. Základy opěrných zídek jsou všechny ve stejné rovině, 40 cm široké a 80 cm hluboké.
-- Společné schodiště: leštěný prvorepublikový beton (teraco) bez hranových lišt, se sokly, designově sladěné. Zábradlí kovářská černá. U okna zábradlí nebude.
-- Garážová vrata jsou až uvnitř za zdí, aby se vešla konstrukce. Výklenek před nimi má omítku říms.
+- Společné schodiště: stejná dlažba jako ve sklepě (dekor dubu 15 × 60 cm) na stupních, podstupnicích, podestách i soklech, bez hranových lišt. Teraco bylo dřívější volba. Zábradlí kovářská černá. U okna zábradlí nebude.
+- Garážová vrata jsou až uvnitř za zdí, aby se vešla konstrukce. Výklenek před nimi má omítku říms. Jsou sekční: díly zůstávají rovné a lámou se jen ve spárách, co nejméně.
 - Dveře jdou v chůzi otevřít i s uvolněnou myší. Sklo oken a dveří se chová stejně, otevřené i zavřené.
 - Závěsy v oknech visí rovně, okna nesmí působit zaobleně.
 - V zimě má být sníh. Na podzim napadané listí na zemi a listí poletující ve vzduchu.
@@ -120,6 +120,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Voda jde pustit a umyvadlo, dřez i vana napustit. Žehlicí prkno je vyjížděcí.
 - Sklep a společné schodiště: stěny jemný štuk a Primalex Plus.
 - Garáž a sklep: dlažba v tmavě hnědém dekoru dubu, obklad středně šedý beton 2 : 1.
+- V garáži: střešní box Thule leskle černý, čtyři pneumatiky, regál z hranolů KVH a průhledné boxy IKEA. Deska na stěně vedle nich tam nepatří.
+- Okapy: tmavý plech i zevnitř, s čely. Na vikýřích i mezi nimi je okap, aby voda netekla po fasádě. Okap cihlového arkýře je svedený do okapu terasy a ten do zateplení.
+- Opěrné zídky na zahradě mají mezi cihlami maltu. Parapety do zahrady mají materiál říms.
 - Nástavba: podlaha světlý dub kladený do rybiny. Parapety a dveře světlý dub, stoly teplejší dřevo s výraznou kresbou.
 - Koupelny: lesklý ručně glazovaný obklad kladený svisle na sebe, krémový a zelený.
 - Vzory materiálů od majitele slouží jen jako předloha, do veřejné aplikace nepatří.

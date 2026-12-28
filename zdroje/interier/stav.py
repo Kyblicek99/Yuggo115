@@ -7,6 +7,7 @@ P=pickle.load(open('int.pkl','rb'))
 SHELL=re.compile(r'^(SKLEP_SKLEP|FLOOR PLAN|D.*BYT|3NPWALL|4NPWALL|4NP$|D.*3NP$|FAS|NOS)',re.I)
 def norm(s): return unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().replace('\x08','').replace('\x0c','').replace('\x04','')
 R=[ # (vzor, materiál)
+ (r'^RAKEV','int_rakev'),(r'^PNEUMATIKA','int_pneu'),(r'^HRANOL','int_kvh'),(r'^Ikea Box','int_box_p'),      # garáž: střešní box Thule, pneumatiky, trámky KVH a průhledné boxy (#274, #276, #277)
  (r'^PRACOVNST|ST - TIMBER|^DESK','int_stul'),
  (r'SV.?TLO|SVITIDLO|NYMANE LIGHT|LED|ZAROV','int_svetlo'),(r'ZRCADLO','int_zrcadlo'),
  (r'Yaprak|STROMEK|branch','int_zelen'),(r'Stone|Vazo|Pot|podstava','int_keramika'),
@@ -33,7 +34,7 @@ M={'int_omitka':([.90,.885,.855],.95,0),'int_strop':([.93,.93,.92],.95,0),'int_s
  'int_kniha0':([0.774,0.718,0.595],.8,0),'int_kniha1':([0.148,0.156,0.087],.8,0),'int_kniha2':([0.428,0.258,0.133],.8,0),'int_kniha3':([0.061,0.056,0.052],.8,0),'int_kniha4':([0.579,0.500,0.375],.8,0),'int_kniha5':([0.237,0.112,0.066],.8,0),'int_textil_m':([.045,.06,.115],.95,0),'int_textil_d':([.115,.18,.29],.95,0),'int_textil_g':([.33,.33,.34],.95,0),'int_textil_c':([.42,.27,.13],.95,0),'int_textil_v':([.20,.035,.045],.95,0),'int_textil_n':([.42,.54,.68],.95,0),'int_sklo_c':([.012,.012,.014],.08,0),'int_sklo_t':([.045,.035,.028],.06,0),'int_popis':([.55,.55,.56],.5,0),'int_displej':([.85,.93,1.],.4,0),'int_stroj':([.16,.30,.36],.5,.4),'int_stena_k':([.755,.680,.580],.8,0),'int_textil_k':([.605,.500,.385],.95,0),'int_oliva_h':([.205,.165,.090],.95,0),'int_prehoz_o':([.255,.225,.140],.95,0),'int_prehoz_t':([.330,.265,.195],.95,0),'int_prehoz_r':([.640,.420,.360],.95,0),
  'int_vafle':([.800,.745,.650],.95,0),'int_vzor':(None,.95,0),'int_koberec_p':(None,1,0),'int_plys':([.80,.745,.66],1,0),'int_plys_h':([.40,.25,.13],1,0),'int_kos':([.47,.33,.19],.9,0),'int_houba':([.62,.42,.20],1,0),'int_vosk':([.88,.80,.66],.6,0),'int_plamen':([1.,.62,.22],.5,0),
  'int_keramika_p':([.655,.570,.460],.75,0),'int_keramika_c':([.050,.044,.038],.6,0),'int_sklo_h':([.115,.040,.012],.08,0),'int_sklo_z':([.52,.60,.44],.12,0),'int_sklo_o':([.62,.50,.16],.08,0),'int_sklo_t2':([.055,.050,.045],.06,0),'int_hruska':([.390,.370,.075],.5,0),'int_stonek':([.30,.36,.17],.8,0),
- 'int_travertin_m':([.62,.53,.41],.5,0),'int_dub_m':([.56,.385,.225],.5,0),'int_stul_m':([.36,.195,.085],.45,0),'int_mramor':([.030,.026,.024],.15,0),'int_kuze_h':([.085,.036,.020],.45,0),'int_hlinik':([.62,.62,.63],.3,1),'int_jine':([.66,.64,.61],.7,0)}
+ 'int_travertin_m':([.62,.53,.41],.5,0),'int_dub_m':([.56,.385,.225],.5,0),'int_stul_m':([.36,.195,.085],.45,0),'int_rakev':([.012,.012,.014],.10,0),'int_pneu':([.026,.026,.028],.86,0),'int_kvh':(None,.62,0),'int_box_p':([.86,.90,.93],.22,0),'int_mramor':([.030,.026,.024],.15,0),'int_kuze_h':([.085,.036,.020],.45,0),'int_hlinik':([.62,.62,.63],.3,1),'int_jine':([.66,.64,.61],.7,0)}
 B=collections.defaultdict(list);drop=0
 def area(T): return np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1)/2
 def sm(T):
@@ -56,6 +57,7 @@ for path,T in P:
     if T[:,:,1].min()>11000 and re.search('wieltje|verstelling|sterpoot|armleuning|beugel|rugleuning|schelp|zitting|bevest|zuiger',full): continue   # kancelářské židle v podkroví nahradila čalouněná křesla (dekorace.py)
     if re.match('OKEN|PARAPET_',n) and 'PARAPET' not in n: continue
     if ''.join(c for c in n if c.isprintable()).startswith('DVE_'): DV_.z_modelu(T,D_.deleni(n,full,T));continue
+    if re.match(r'DR\W?.{0,3} ?KOL',n) and T[:,:,1].max()<2150: continue   # deska na stěně garáže odstraněná (#275)
     if n.startswith('OKNO') and DV_.ven(T): continue
     if n.startswith('OKNO'):
         g=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False);g.merge_vertices(digits_vertex=1);keep=np.ones(len(g.faces),bool)
@@ -85,7 +87,7 @@ for path,T in P:
             cil=int(max(120,min(5200,len(Ff)*(.05 if re.search('STEP|stp',full) else .20 if len(Ff)>900 else .45),ext.max()*(3 if ext.max()>300 else 1.6))))
             if len(Ff)>cil: v2,f2=fs.simplify(Vv.astype('f'),Ff.astype('i4'),target_count=cil,agg=5);T=v2[f2].astype(float)
         if k=='int_stul' and T[:,:,1].min()>11300 and T[:,:,0].max()<3500: k='int_drevo'      # dětský stůl je ze světlého dubu
-        if k in ('int_stul','int_drevo','int_kuchyn_p','int_kuchyn_q','int_kuchyn_n'): UV[k]+=D_.podel(T);continue   # kresba dřeva běží po délce dílu
+        if k in ('int_stul','int_drevo','int_kuchyn_p','int_kuchyn_q','int_kuchyn_n','int_kvh'): UV[k]+=D_.podel(T);continue   # kresba dřeva běží po délce dílu
         B[k].append(T)
 print('bez zařazení',nez.most_common(25))
 def kv(x0,x1,y0,y1,z0,z1): return trimesh.creation.box(bounds=[[x0,y0,z0],[x1,y1,z1]]).triangles
@@ -145,6 +147,25 @@ def rampa(T):
     T=np.concatenate(o);m=(T[:,:,1].min(1)>11390)&(T[:,:,0].min(1)>2300)&(T[:,:,2].min(1)<695)     # podlaha a stěny končí u rámu, dál je dlažba balkonu (#198)
     if m.any(): g=trimesh.Trimesh(T[m].reshape(-1,3),np.arange(m.sum()*3).reshape(-1,3),process=False);v,f,_=trimesh.intersections.slice_faces_plane(g.vertices,g.faces,[0,0,1.],[0,0,695.]);T=np.concatenate([T[~m],v[f]])
     return T
+def uvnitr_zdi(T):
+    """skryté plochy mezi dvěma díly, které na sebe doléhají; jejich hrana jinak prosvítá na stěně jako čárkovaná linka (#259)"""
+    n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);l=np.linalg.norm(n,axis=1)+1e-15;n=n/l[:,None];pryc=np.zeros(len(T),bool)
+    W=np.array([[.98,.01,.01],[.01,.98,.01],[.01,.01,.98],[.49,.49,.02],[.02,.49,.49],[.49,.02,.49],[.34,.33,.33],[.6,.2,.2],[.2,.6,.2],[.2,.2,.6]])
+    for ax in range(3):
+        i=np.where(np.abs(n[:,ax])>.9999)[0];o=[q for q in range(3) if q!=ax];h=collections.defaultdict(list);d=T[i,0,ax]
+        for j,v in zip(i,d): h[(int(np.floor(v/.5)),n[j,ax]>0)].append(j)
+        for (b,z),L in h.items():
+            P_=np.array(sum((h.get((b+e,not z),[]) for e in (-1,0,1)),[]),int)
+            if not len(P_): continue
+            A=T[P_][:,:,o];e0=A[:,1]-A[:,0];e1=A[:,2]-A[:,0];D=e0[:,0]*e1[:,1]-e0[:,1]*e1[:,0]
+            for j in L:
+                q=(W@T[j][:,o])[:,None]-A[:,0];u=(q[...,0]*e1[:,1]-q[...,1]*e1[:,0])/D;w=(e0[:,0]*q[...,1]-e0[:,1]*q[...,0])/D
+                pryc[j]=((u>-1e-3)&(w>-1e-3)&(u+w<1.001)).any(1).all()
+    return pryc
+STAVBA=[k for k in B if '~' not in k and re.match('(dup_)?int_(stena|omitka|strop|sklep_z|podlaha|dlazba|dub|travertin|obklad)',k) and sum(map(len,B[k]))]
+_T=[np.concatenate(B[k]) for k in STAVBA];_m=np.split(~uvnitr_zdi(np.concatenate(_T)),np.cumsum([len(t) for t in _T])[:-1])
+for k,t,m in zip(STAVBA,_T,_m): B[k]=[t[m]]
+print('skryté plochy',{k:int((~m).sum()) for k,m in zip(STAVBA,_m)})
 for k in [k for k in B if k.startswith('dup_')]: B[k]=[rampa(np.concatenate(B[k]))]
 for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
     T=np.concatenate(L+[np.zeros((0,3,3))])/1000.;T=T if '~' in k else np.concatenate([vysky.uvnitr(T),*[t/1000. for t in NOVE.pop(k,[])]]);a=area(T);T=T[a>1e-7];T[:,:,2]-=.30
@@ -171,12 +192,12 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
         m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False);m.merge_vertices(digits_vertex=5);m.update_faces(m.nondegenerate_faces());m=trimesh.graph.smooth_shade(m,angle=np.radians(32))
     n=np.asarray(m.vertex_normals)
     if uv is not None: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(uv=uv.reshape(-1,2),material=PBRMaterial(name=kn,baseColorTexture=textury.tex(k),roughnessFactor=r,metallicFactor=0,**(dict(normalTexture=textury.NORM[k]()) if k in textury.NORM else {}))),process=False)
-    else: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(material=PBRMaterial(name=kn,baseColorFactor=[int(255*v) for v in c]+[45 if k=='int_sklo' else 255],roughnessFactor=r,metallicFactor=me,**(dict(alphaMode='BLEND') if k=='int_sklo' else {}))),process=False)
+    else: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(material=PBRMaterial(name=kn,baseColorFactor=[int(255*v) for v in c]+[{'int_sklo':45,'int_box_p':70}.get(k,255)],roughnessFactor=r,metallicFactor=me,**(dict(alphaMode='BLEND') if k in ('int_sklo','int_box_p') else {}))),process=False)
     cel+=len(m.faces);sc.add_geometry(m,node_name=k0,geom_name=k0)
 print('trojúhelníků',cel,{k:sum(map(len,v)) for k,v in B.items()},'vynecháno',drop)
 extra={'jug115_interier':1,'vnitrek':[.10,-.02,-.535,8.42,14.74,9.70],'dole':[8.3,8.92],'balkon':[11.78,2.3,.405],'nika':[5.34,8.06,1.86,.152],
  # kvádry místností: při pohledu zvenku okny se v nich místo vnitřku veřejného modelu kreslí interiér (#199)
- 'skrz':[[.10,-.02,-.545,2.25,12.84,8.56],[.10,12.74,0,2.25,13.14,8.5],[.10,13.04,.4,2.25,13.54,8.5],[.10,13.44,.8,2.25,13.94,8.5],[.10,13.84,1.2,2.25,14.12,8.5],[2.2,-.02,.20,8.42,2.15,8.595],[2.2,2.1,-.078,8.42,8.45,8.515],[2.2,8.4,-.545,8.42,11.74,9.645],[2.2,11.69,.455,8.42,14.12,9.645],[2.86,14.11,3.30,4.90,15.001,4.14],[.10,8.4,8.4,2.25,14.12,9.645]],'otevrit':[],'voda':vybaveni.voda(P,norm),'dvere':DVL,
+ 'skrz':[[.10,-.02,-.545,2.25,12.84,8.56],[.10,12.74,0,2.25,13.14,8.5],[.10,13.04,.4,2.25,13.54,8.5],[.10,13.44,.8,2.25,13.94,8.5],[.10,13.84,1.2,2.25,14.12,8.5],[2.2,-.02,.20,8.42,2.15,8.595],[2.2,2.1,-.078,8.42,8.45,8.515],[2.2,8.4,-.545,8.42,11.74,9.645],[2.2,11.69,.455,8.42,14.12,9.645],[2.86,14.11,3.30,4.90,15.001,4.14],[.10,8.4,8.4,2.25,14.12,9.645],[6.05,-.02,8.59,7.80,2.04,8.856]],'otevrit':[],'voda':vybaveni.voda(P,norm),'dvere':DVL,
  'pohledy':[['Schodiště',[1.45,2.65,-.15],[1.0,1.35,1.9]],['Garáž',[6.7,1.63,.6],[6.5,1.2,7]],['Sklep',[3.1,1.63,7.7],[.8,1.1,5.6]],['1. NP',[4.75,4.03,5.6],[7.7,3.2,7.0]],['2. NP',[4.75,7.13,3.6],[7.8,6.5,7.6]],
   ['Obývací pokoj',[3.4,10.23,4.6],[7.4,9.2,1.0]],['Ložnice',[2.9,10.23,8.7],[5.3,9.2,6.9]],['Pracovna',[5.2,13.03,1.2],[7.9,12.2,3.5]],['Pokoj v podkroví',[3.1,13.03,5.5],[1.0,12.0,7.8]]],
  'svetla':[[6.6,2.0,1.7],[6.6,2.0,5.2],[6.6,2.0,7.6],[1.9,2.0,6.6],[3.0,2.0,3.2],[1.3,2.0,3.2],[6.2,5.1,1.9],[6.4,5.1,5.8],[2.0,5.1,6.8],[3.1,5.1,2.6],[6.2,8.2,1.9],[6.4,8.2,5.8],[2.0,8.2,6.8],[3.1,8.2,2.6],[6.4,10.9,1.2],[5.6,10.9,4.2],[3.3,10.9,3.6],[1.2,10.9,6.6],[4.6,10.9,7.6],[7.4,10.9,7.8],[1.2,13.7,2.0],[3.4,13.7,1.7],[6.6,13.7,1.9],[4.0,13.7,3.7],[2.0,13.7,6.4],[6.9,13.7,6.4]]}

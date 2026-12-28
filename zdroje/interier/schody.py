@@ -2,7 +2,7 @@
 
 Stupně se dělí po výstupní čáře uprostřed ramene stejně široce, u vnitřní hrany se zužují plynule (tažené stupně).
 Mezi podlažími je 18 výšek: rovné rameno k oknu (6), v rohu u okna podesta, od ní kosé stupně v druhém rohu, rovné rameno zpět a čtvrtotáčka na podestu s dveřmi bytu (12).
-Stupně, schodnice a podesty jsou z leštěného teraca se zaoblenou hranou bez lišt, sokl a bordura podest z tmavého (#220).
+Stupně, podstupnice, podesty a soklíky mají stejnou dlažbu jako sklep: dekor dubu 15 x 60 cm podél hrany stupně, hrana spojená na pokos bez lišt. Schodnice u zrcadla je štuková.
 Do 3. NP je výšek 20, protože podlaha leží nad nosníky, viz scripts/vysky.py. Dva stupně navíc jsou v točení: místo podesty u okna jdou kosé stupně celou půlotáčkou, konec i dveře bytu zůstávají na původním místě.
 """
 import numpy as np, shapely, trimesh
@@ -14,9 +14,9 @@ ZT, ZP = 1025., 2212.                                                 # začáte
 N3, V3 = 8980., 20; Z3, ZK = 2800., 3247.                                # podlaha 3. NP, počet výšek k ní, poslední stupeň a konec podesty před bytem
 LM, RM = LI - 450, RI + 450                                           # výstupní čára
 PAS = 45.                                                             # stupňovitá schodnice u zrcadla
-NOS, RN = 24., 19.                                                    # teracový stupeň: přesah před podstupnici a poloměr oblé hrany
-SH, ST = 92., 12.                                                     # sokl z tmavého teraca: výška a tloušťka
-TER, POD, SOK = 'int_beton', 'int_beton_s', 'int_teraco_t'
+NOS, RN = 14., 6.                                                     # dlaždice na stupni: přesah před podstupnici a poloměr hrany spojené na pokos
+SH, ST = 75., 10.                                                     # soklík ze stejné dlažby: výška a tloušťka
+TER = POD = SOK = 'int_dlazba'; SCHN = 'int_sklep_z'; DM = 1200.             # DM = velikost textury dlažby v mm (osm řad po 150 mm, dvě dlaždice 600 mm)
 OUT = {}
 def add(m, T, uv=None): OUT.setdefault(m, []).append((np.asarray(T, float).reshape(-1, 3, 3), None if uv is None else np.asarray(uv, float).reshape(-1, 3, 2)))
 def fan(P):
@@ -39,6 +39,13 @@ def hranol(m, P, y0, y1, spod=True, uv=None):
         if spod: hor(m, p, y0, False, uv)
         c = np.array(p.exterior.coords)
         for a, b in zip(c[:-1], c[1:]): d = b - a; zed(m, a, b, y0, y1, y0, y1, (d[1], -d[0]), uv)
+def klad(o, e, f, y, k):                                              # kladení dlažby: řady podél směru e, první spára v bodě o, řady běží ve směru f; svisle od výšky y dolů; k = číslo stupně posouvá vzor
+    o = np.asarray(o, float); du, dv = (k * 7 % 12) / 12 + .11, (k * 3 % 8) / 8
+    def uv(T):
+        T = np.asarray(T, float); n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); r = np.abs(n[:, 1]) > .7 * np.linalg.norm(n, axis=1); p = T[..., [0, 2]] - o; return np.stack([(p @ e) / DM + du, np.where(r[:, None], p @ f, y - T[..., 1]) / DM + dv], -1)
+    return uv
+def sokl(a, b, nv, y0, y1, k=0):                                      # soklík u stěny mezi body a, b, dlaždice na délku
+    a, b = np.asarray(a, float), np.asarray(b, float); u = (b - a) / max(np.linalg.norm(b - a), 1); P = Polygon([a, b, b + nv * ST, a + nv * ST]); hranol(SOK, P, y0, y1, False, klad(a - nv * 40, u, nv, y0 + 145, k))
 def trubka(m, a, b, r, n=10, konce=True):
     a, b = np.asarray(a, float), np.asarray(b, float); s = trimesh.creation.cylinder(radius=r, segment=[a, b], sections=n); add(m, s.triangles)
 def koule(m, c, r): s = trimesh.creation.icosphere(1, r); s.apply_translation(c); add(m, s.triangles)
@@ -67,7 +74,7 @@ def obvod(p, zd):                                                     # poloha n
 def rohy(p, q, zd):
     A = zd - ZU; B = XR - XL; a, b = obvod(p, zd), obvod(q, zd); return [np.array(c) for s, c in ((A, (XR, ZU)), (A + B, (XL, ZU)), (2 * A + B, (XL, zd))) if a + 1 < s < b - 1]
 
-def nos(c, e, f, y, zd, konec=None):                                  # oblá hrana stupně od vnitřní hrany c ke stěně, f = směr výstupu
+def nos(c, e, f, y, zd, konec=None, uv=None):                                  # oblá hrana stupně od vnitřní hrany c ke stěně, f = směr výstupu
     t = np.linspace(0, np.pi, 9); A = np.r_[RN - NOS - RN * np.sin(t), 0]; Y = np.r_[y - RN + RN * np.cos(t), y - 2 * RN]; p = [c + f * a for a in A]; o = [paprsek(v, v + e, zd) if konec is None else v + e * konec for v in p]
     P3 = lambda v, w: np.array([v[0], w, v[1]]); T = []
     for i in range(len(A) - 1):
@@ -75,9 +82,8 @@ def nos(c, e, f, y, zd, konec=None):                                  # oblá hr
     for s, w in ((p, -e), (o, e)):                                    # čela
         m = P3(c + f * (RN - NOS), y - RN) + (P3(s[0], y) - P3(p[0], y)) * 1.
         for i in range(8): q = [m, P3(s[i], Y[i]), P3(s[i + 1], Y[i + 1])]; n = np.cross(q[1] - q[0], q[2] - q[0]); T.append(q if n @ P3(w, 0) > 0 else q[::-1])
-    add(TER, np.array(T))
-def podesta(P, y, vyrez=None):                                        # teracová podlaha s tmavou bordurou 7 cm ve vzdálenosti 9 cm od kraje
-    R = P.buffer(-90, join_style=2).difference(P.buffer(-160, join_style=2)); R = R if vyrez is None else R.difference(vyrez); hor(SOK, R, y); hor(TER, P.difference(R), y)
+    T = np.array(T); add(TER, T, None if uv is None else uv(T))
+def podesta(P, y, vyrez=None): hor(TER, P, y)                          # dlažba podesty navazuje na síť dlažby ve sklepě
 
 def rameno(casti, y0, y1, n, zd=ZD, desk=130., plyn=215):
     S, d, Q = cara(casti, plyn); h = (y1 - y0) / n; ks = np.linspace(0, d[-1], n); ii = np.clip(np.searchsorted(d, ks), 0, len(d) - 1); s, q = S[ii], Q[ii]
@@ -90,13 +96,13 @@ def rameno(casti, y0, y1, n, zd=ZD, desk=130., plyn=215):
         y = lad(k); r = rohy(o[k], o[k + 1], zd); P = Polygon([vn[k], o[k], *r, o[k + 1], vn[k + 1]]).buffer(0); PB = Polygon([q[k], vn[k], vn[k + 1], q[k + 1]]).buffer(0)
         f = np.array([-e[k][1], e[k][0]]); f = f if f @ (s[k + 1] - s[k]) > 0 else -f                              # směr výstupu
         pas = lambda a, b: Polygon([vn[k] + f * a, o[k] + f * a + e[k] * 300, o[k] + f * b + e[k] * 300, vn[k] + f * b])
-        W = shapely.box(XL, ZU, XR, zd); hor(TER, P.buffer(4, join_style=2).union(pas(RN - NOS, 1).intersection(W)).difference(PB), y); nos(vn[k], e[k], f, y, zd); zed(POD, vn[k], o[k], y - h - 5, y - 2 * RN, y - h - 5, y - 2 * RN, -f)
+        W = shapely.box(XL, ZU, XR, zd); kl = klad(q[k] - f * (NOS + 2), e[k], f, y, k); hor(TER, P.buffer(4, join_style=2).union(pas(RN - NOS, 1).intersection(W)).difference(PB), y, True, kl); nos(vn[k], e[k], f, y, zd, None, kl); zed(POD, vn[k], o[k], y - h - 5, y - 2 * RN, y - h - 5, y - 2 * RN, -f, kl)
         b0, b1 = y0 + k * h - desk, y0 + (k + 1) * h - desk
         # schodnice: stoupá se stupni, přesahuje o 12 mm
         PBx = PB.union(Polygon([q[k] - f * (NOS + 4), vn[k] - f * (NOS + 4), vn[k], q[k]]).buffer(0)) if PB.area > 1 else PB; PBx = PBx.convex_hull
         if PBx.area > 1:
-            hor(TER, PBx, y + 14); zed(TER, q[k] - f * (NOS + 4), vn[k] - f * (NOS + 4), y - h - 5, y + 14, y - h - 5, y + 14, -f); m_ = e[k] + e[k + 1]
-            zed(TER, q[k] - f * (NOS + 4), q[k + 1], b0 - 14, y + 14, b1 - 14, y + 14, -m_); zed(TER, vn[k] - f * (NOS + 4), vn[k + 1], y - 5, y + 14, y - 5, y + 14, m_)
+            hor(SCHN, PBx, y + 14); zed(SCHN, q[k] - f * (NOS + 4), vn[k] - f * (NOS + 4), y - h - 5, y + 14, y - h - 5, y + 14, -f); m_ = e[k] + e[k + 1]
+            zed(SCHN, q[k] - f * (NOS + 4), q[k + 1], b0 - 14, y + 14, b1 - 14, y + 14, -m_); zed(SCHN, vn[k] - f * (NOS + 4), vn[k + 1], y - 5, y + 14, y - 5, y + 14, m_)
         # podhled: plynulá plocha pod stupni
         ob = [o[k], *r, o[k + 1]]; L = np.r_[0, np.cumsum([np.linalg.norm(b - a) for a, b in zip(ob[:-1], ob[1:])])]; yb = b0 + (b1 - b0) * L / L[-1]; p3 = [np.array([p[0], v, p[1]]) for p, v in zip(ob, yb)]; i0, i1 = np.array([q[k][0], b0, q[k][1]]), np.array([q[k + 1][0], b1, q[k + 1][1]])
         for a, b in zip(p3[:-1], p3[1:]):
@@ -106,12 +112,12 @@ def rameno(casti, y0, y1, n, zd=ZD, desk=130., plyn=215):
         for a, b in zip(ob[:-1], ob[1:]):
             L_ = np.linalg.norm(b - a)
             if L_ < 5: continue
-            u = (b - a) / L_; nv = np.array([-u[1], u[0]]); c = np.array([(XL + XR) / 2, 1500.]); nv = nv if nv @ (c - a) > 0 else -nv; hranol(SOK, Polygon([a, b, b + nv * ST, a + nv * ST]), y, y + SH, False)
+            u = (b - a) / L_; nv = np.array([-u[1], u[0]]); c = np.array([(XL + XR) / 2, 1500.]); nv = nv if nv @ (c - a) > 0 else -nv; sokl(a, b, nv, y, y + SH, k)
         u = ob[-1] - ob[-2]; L_ = np.linalg.norm(u)
-        if L_ > 80: u = u / L_; nv = np.array([-u[1], u[0]]); nv = nv if nv @ (np.array([(XL + XR) / 2, 1500.]) - ob[-1]) > 0 else -nv; a = ob[-1] - u * SH; hranol(SOK, Polygon([a, ob[-1], ob[-1] + nv * ST, a + nv * ST]), y + SH, y + h + SH, False)
+        if L_ > 80: u = u / L_; nv = np.array([-u[1], u[0]]); nv = nv if nv @ (np.array([(XL + XR) / 2, 1500.]) - ob[-1]) > 0 else -nv; a = ob[-1] - u * SH; sokl(a, ob[-1], nv, y + SH, y + h + SH, k)
     # hrana podesty nahoře
     k = n - 1; y = y1; f = np.array([-e[k][1], e[k][0]]); f = f if f @ (s[k] - s[k - 1]) > 0 else -f; P = Polygon([q[k] + f * (RN - NOS), o[k] + f * (RN - NOS), o[k] + f * 1, q[k] + f * 1])
-    hor(TER, P.intersection(shapely.box(XL, ZU, XR, zd)), y); nos(q[k], e[k], f, y, zd); zed(POD, q[k], o[k], y - h - 5, y - 2 * RN, y - h - 5, y - 2 * RN, -f)
+    kl = klad(q[k] - f * (NOS + 2), e[k], f, y, k); hor(TER, P.intersection(shapely.box(XL, ZU, XR, zd)), y, True, kl); nos(q[k], e[k], f, y, zd, None, kl); zed(POD, q[k], o[k], y - h - 5, y - 2 * RN, y - h - 5, y - 2 * RN, -f, kl)
     print('rameno', y0, y1, 'výška', round(h, 1), 'šířka na výstupní čáře', round(sirka, 1), 'u hrany', [round(float(np.linalg.norm(b - a))) for a, b in zip(q[:-1], q[1:])])
     global OKRAJ; OKRAJ = o; return q, [lad(k) for k in range(n)]
 
@@ -134,21 +140,21 @@ def dum():
         L6 = a + 6 * 3100 / 18; qa, ya = rameno([('P', ZP, ZT)], a, L6, 6)
         qb, yb = rameno([('okno',), ('L', ZT, ZP), ('ctvrt',)], L6, a + 3100, 12); R.append((np.concatenate([qa, qb]), ya + yb))
         P = shapely.box(xs, ZU, XR, ZT); podesta(P, L6); hor('int_strop', P, L6 - 302, False); zed('int_omitka', (xs, ZU), (xs, ZT), L6 - 305, L6 - 125, L6 - 305, L6 - 125, (-1, 0))
-        hranol(SOK, shapely.box(xs, ZU, XR, ZU + ST), L6, L6 + SH, False); hranol(SOK, shapely.box(XR - ST, ZU, XR, ZT), L6, L6 + SH, False); hranol('int_omitka', shapely.box(LI - 5, ZT - 45, RI + PAS, ZT + 12), L6 - 302, L6 + 14)
+        sokl((xs, ZU), (XR, ZU), np.array([0, 1.]), L6, L6 + SH); sokl((XR, ZU), (XR, ZT), np.array([-1., 0]), L6, L6 + SH); hranol('int_omitka', shapely.box(LI - 5, ZT - 45, RI + PAS, ZT + 12), L6 - 302, L6 + 14)
     q, y = rameno([('P', ZP, ZT), ('pul',), ('L', ZT, Z3)], 5500, N3, V3, ZK, plyn=300); R.append((q, y))      # do 3. NP bez podesty, točí se celá půlotáčka
     for i, y in ((0, 2400), (1, 5500)):                               # podesty u bytů
         P = shapely.box(LI, ZP, XR, ZD); podesta(P, y); hor('int_strop', P, y - 300, False); zed('int_omitka', (LI, ZP), (LI, ZD), y - 300, y - 35, y - 300, y - 35, (-1, 0)); zed('int_omitka', (LI, ZP), (XR, ZP), y - 300, y, y - 300, y, (0, -1))
-        hranol(SOK, shapely.box(LI, ZD - ST, XR, ZD), y, y + SH, False); hranol('int_omitka', shapely.box(LI - 5, ZP - 40, RI + PAS, ZP + 45), y - 300, y + 14)
-    P = shapely.box(XL, Z3, LI, ZK); podesta(P, N3); hor('int_strop', P, 8300, False); zed('int_omitka', (XL, Z3), (LI, Z3), 8300, N3 - 180, 8300, N3 - 180, (0, -1)); zed('int_omitka', (LI, Z3), (LI, ZK), 8300, N3 + 12, 8300, N3 + 12, (1, 0)); hranol(SOK, shapely.box(XL, Z3, XL + ST, ZK), N3, N3 + SH, False)
+        sokl((LI, ZD), (XR, ZD), np.array([0, -1.]), y, y + SH); hranol('int_omitka', shapely.box(LI - 5, ZP - 40, RI + PAS, ZP + 45), y - 300, y + 14)
+    P = shapely.box(XL, Z3, LI, ZK); podesta(P, N3); hor('int_strop', P, 8300, False); zed('int_omitka', (XL, Z3), (LI, Z3), 8300, N3 - 180, 8300, N3 - 180, (0, -1)); zed('int_omitka', (LI, Z3), (LI, ZK), 8300, N3 + 12, 8300, N3 + 12, (1, 0)); sokl((XL, Z3), (XL, ZK), np.array([1., 0]), N3, N3 + SH)
     for x, v in ((537, 1), (1842, -1)): zed('int_omitka', (x, -215), (x, ZU), 1050, 3152, 1050, 3152, (v, 0))      # ostění vchodu mezi rámem dveří a zdí (#221)
     hor('int_omitka', shapely.box(537, -215, 1842, ZU), 3152, False)
     # vstupní podesta s rohoží v rámu a rameno do sklepa (5 výšek, v modelu už je)
     podesta(shapely.box(XL, ZU, 2240, ZT), 1052.5, shapely.box(655, 15, 1385, 545)); hor(TER, shapely.box(537, -230, 1837, ZU), 1052.5); hranol('int_ocel', shapely.box(700, 60, 1340, 500).difference(shapely.box(708, 68, 1332, 492)), 1050, 1056, False); hor('int_rohoz', shapely.box(708, 68, 1332, 492), 1055)
     f = np.array([0., 1.]); x0, x1 = 1200., 2240.
     for k in range(5):
-        z = ZT + 248.5 * k; y = 1050 - 210 * k; nos(np.array([x0, z + 2]), np.array([1., 0]), -f, y + 2.5, 0, x1 - x0); zed(POD, (x0, z + 2), (x1, z + 2), y - 210, y + 2.5 - 2 * RN, y - 210, y + 2.5 - 2 * RN, (0, 1))
-        hor(TER, shapely.box(x0, z - (248.5 if k else 1), x1, z + 2 + NOS - RN), y + 2.5)
-        if k: hranol(SOK, shapely.box(x1 - ST, z - 248.5, x1, z), y, y + SH, False); hranol(SOK, shapely.box(x1 - ST, z - SH, x1, z), y - 210 + SH, y, False)
+        z = ZT + 248.5 * k; y = 1050 - 210 * k; kl = klad((x0, z + 2 + NOS), np.array([1., 0]), -f, y + 2.5, k + 2); nos(np.array([x0, z + 2]), np.array([1., 0]), -f, y + 2.5, 0, x1 - x0, kl); zed(POD, (x0, z + 2), (x1, z + 2), y - 210, y + 2.5 - 2 * RN, y - 210, y + 2.5 - 2 * RN, (0, 1), kl)
+        hor(TER, shapely.box(x0, z - (248.5 if k else 1), x1, z + 2 + NOS - RN), y + 2.5, True, kl)
+        if k: sokl((x1, z - 248.5), (x1, z), np.array([-1., 0]), y, y + SH, k); sokl((x1, z - SH), (x1, z), np.array([-1., 0]), y - 210 + SH, y, k)
     # zábradlí: pro každé rameno rovný kus na bílé hraně
     q, y = R[0]; xl, xr = LI - 22, RI + 22; nl = [(p[1], v) for p, v in zip(q, y)]; a0, a1 = zabradli(xl, nl, ZT + 15, ZP - 10, 1050, 2400)
     for i in (1, 2):

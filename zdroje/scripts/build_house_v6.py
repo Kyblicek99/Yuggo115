@@ -29,7 +29,7 @@ def facade(T, n, c):
     m[s & (az < 0.97)] = "rimsa"                                              # reveals, band tops/undersides
     m[s & (az > 0.97) & (z >= -0.4)] = "omitka"
     m[s & (az > 0.9) & (z < -0.215) & (y > 4.6) & (y < 5.4)] = "rimsa"          # front of the cornice band between the floors (#88); facade frame: wall plane at z -0.20
-    m[s & (az > 0.9) & (z < -0.21) & (y > 1.17) & (y < 1.70)] = "rimsa"           # panel between the two bands of the plinth has the texture of the bands (#167)
+    m[s & (az > 0.9) & (z < -0.21) & (y > 1.17) & (y < 1.747)] = "rimsa"           # panel between the two bands of the plinth has the texture of the bands (#167)
     m[s & (y < 1.18) & (z < 0.02) & (m == "omitka")] = "rimsa"                       # wall below the plinth panel, next to the garage (#229)
     gar = (az > 0.97) & (x > 5.39) & (x < 7.98) & (y < 1.85) & (z > -0.35) & (z < 0.05)
     m[gar] = "vrata"
@@ -69,6 +69,10 @@ def facade(T, n, c):
     m[(y > 15.012) & (x > 0.25) & (x < 2.3)] = "plech"                          # flue pots (#108)
     m[(y > 14.53) & (y < 14.60) & np.isin(m, ("omitka", "rimsa"))] = "plech"                                             # seams on the side rims
     m[(y > 11.45) & ((z < 1.7) | (y > 14.3)) & (lng > 0.08) & (wid < 0.06) & (sx < 0.06) & (np.isin(m, ("omitka", "rimsa")) | ((m == "cihla") & (y > 14.5) & (z < 1.9)))] = "plech"      # standing seams are sheet metal on all their faces (#148)
+    m[(m == "cihla") & (ax > 0.97) & (x > 2.55) & (x < 2.72) & (y > 13.35)] = "plech"      # edge of the tower roof next to the dormers: no brick strip above the sheet
+    m[tower & (ax > 0.97) & (x < -0.15) & (y > 11.35) & (y < 14.28) & (m == "plech")] = "omitka"      # slivers of the gable wall are plaster too, the verge has its own flashing (#264)
+    m[(z > 9.9) & (z < 10.6) & (y > 11.6) & (y < 12.7) & (m == "plech")] = "rimsa"                 # window sills towards the garden have the finish of the cornices (#265, #266)
+    m[(z > 0.3) & (z < 0.4) & (y > 13.7) & (y < 13.9) & (az > 0.97) & (x > 2.7)] = "plech"         # front edge of the dormer roofs, the gutter hangs on it
     return m
 
 def thin_vertical(T, sel):
@@ -214,7 +218,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
     "plech": ("plech", [0.78, 0.78, 0.78], 0.3, 0.5), "sedum": ("sedum", [1, 1, 1], 0, 1), "trava": ("trava", [0.68, 0.80, 0.78], 0, 1),
     "corten": (None, [0.40, 0.16, 0.06], 0.35, 0.78), "zemina": ("zemina", [1, 1, 1], 0, 1), "dlazba": ("dlazba_user", [1, 1, 1], 0, 0.88), "vrata": (None, [0.022, 0.023, 0.025], 0.1, 0.55), "vrata_spara": (None, [0.006, 0.006, 0.007], 0, 0.9),
     "drevo": ("drevo", [1, 1, 1], 0, 0.85), "drevo_mustek": ("drevo", [1.35, 1.22, 1.02], 0, 0.8), "mustek_podklad": (None, [0.035, 0.028, 0.022], 0, 1), "solar": ("solar", [1, 1, 1], 0.2, 0.25),
-    "cihla_kus0": ("cihla_kus", [0.95, 0.9, 0.88], 0, 0.9), "cihla_kus1": ("cihla_kus", [0.84, 0.76, 0.75], 0, 0.9),
+    "malta": (None, [0.52, 0.485, 0.43], 0, 0.95), "cihla_kus0": ("cihla_kus", [0.95, 0.9, 0.88], 0, 0.9), "cihla_kus1": ("cihla_kus", [0.84, 0.76, 0.75], 0, 0.9),
     "cihla_kus2": ("cihla_kus", [1.0, 1.0, 1.0], 0, 0.9), "cihla_kus3": ("cihla_kus", [0.92, 0.84, 0.8], 0, 0.9),
     "okno_ram": (None, [0.025, 0.025, 0.028], 0.2, 0.45), "sklo": (None, [0.045, 0.052, 0.06], 0, 0.03), "zaclona": (None, [0.85, 0.84, 0.81], 0, 0.95), "zaluzie": (None, [0.78, 0.77, 0.74], 0, 0.8), "popelnice": (None, [0.10, 0.13, 0.11], 0, 0.6), "zelen2": (None, [0.15, 0.27, 0.11], 0, 0.95), "zelen3": (None, [0.25, 0.38, 0.17], 0, 0.95),
     "kov_cerny": (None, [0.035, 0.035, 0.04], 0.6, 0.45), "kov_pozink": (None, [0.58, 0.59, 0.6], 0.85, 0.4), "solar_ram": (None, [0.62, 0.63, 0.65], 0.8, 0.35),
@@ -236,7 +240,7 @@ def slice_axis(mesh, axis, val):
     a = trimesh.intersections.slice_mesh_plane(mesh, nrm, org, cap=False)
     b = trimesh.intersections.slice_mesh_plane(mesh, -nrm, org, cap=False)
     return trimesh.util.concatenate([m for m in (a, b) if m is not None and len(m.faces)])
-CARS = {}; OPEN = [(mn_, mx_) for path_, V_, F_ in P if len(F_) and "OKNO" in path_[-1].upper() for mn_, mx_ in [(V_.astype(float).min(0) / 1000, V_.astype(float).max(0) / 1000)]]
+CIH = []; CARS = {}; OPEN = [(mn_, mx_) for path_, V_, F_ in P if len(F_) and "OKNO" in path_[-1].upper() for mn_, mx_ in [(V_.astype(float).min(0) / 1000, V_.astype(float).max(0) / 1000)]]
 OPEN.append((np.array([5.39, 0.0, -0.3]), np.array([7.98, 1.89, -0.15])))
 def drop_over(V, F, back=0.12):
     """faces of non-window parts lying across a window/door opening (within the window depth)"""
@@ -325,6 +329,7 @@ for path, V, F in P:
         if name == "_drop": continue
         dum_ = not g_ and not any(k in nmU for k in ("EDDOM", "POPELNICE", "STROMEK"))
         buckets.setdefault(name, []).append((sirka.venku(V) if dum_ else V, F[m == name]))      # width of the house from the survey
+        if name.startswith("cihla_kus"): CIH.append((V.min(0), V.max(0)))
     if "OKNO" in nmU:                                             # explicit dark pane: never see into the building
         mn_, mx_ = V.min(0), V.max(0); ext_ = mx_ - mn_; th = int(np.argmin(ext_))
         lo = mn_ + 0.045; hi = mx_ - 0.045; mid = (mn_[th] + mx_[th]) / 2; lo[th] = mid - 0.004; hi[th] = mid + 0.004
@@ -367,7 +372,6 @@ for side in ("ulice",):
     # no gutter along the balcony edge: it doubled the cornice (#145); the pipe drains the balcony through the cornice
     zp = (-0.2 - 0.07) if side == "ulice" else 9.23 + 0.07
     ybot = fc_height(8.55, -0.6) if side == "ulice" else 1.3
-    extra.append(("klempir", cyl([8.58, ye - 0.05, zp], [8.58, ybot + 0.05, zp], 0.05, 14)))
 print("sills", ns, "eaves ok")
 # steel edging between lawn / hoggin and the beds, as high as the one along the path (#133)
 _NAD = .055; _Vz, _Fz, _mz = ZAHR; _Tz, _nz, _cz, _ = tri_info(_Vz, _Fz)
@@ -511,7 +515,7 @@ for wmn, wmx in windows:
     extra.append(("rimsa", box(wmn[0], wmx[0], wmx[1] - 0.012, wmx[1], z0, z1))); nrv += 1
 # reveals of the balcony doors in the mansard: jambs and lintel from the surround (z 0.50) to the frame (z 0.70), one could look past them (#147)
 for x0_, x1_ in ((3.12, 3.92), (5.23, 7.63)):
-    extra.append(("rimsa", box(x0_ - 0.012, x0_ + 0.002, 11.38, 13.612, 0.36, 0.78))); extra.append(("rimsa", box(x1_ - 0.002, x1_ + 0.012, 11.38, 13.612, 0.36, 0.78)))
+    extra.append(("rimsa", box(x0_ - 0.012, x0_ + 0.002, 11.38, 13.612, 0.36, 0.78))); extra.append(("rimsa", box(x1_ - 0.010, x1_ + 0.012, 11.38, 13.612, 0.36, 0.78)))
     extra.append(("rimsa", box(x0_ - 0.012, x1_ + 0.012, 13.598, 13.612, 0.36, 0.78)))
 print("reveal liners", nrv)
 # window boxes on the tower windows behind the ornamental railings (#65-#67); plants: scripts/truhliky.py (#150)
@@ -629,11 +633,59 @@ def zvedni(V, F):
     V = np.asarray(V, float)
     if not len(F) or V[:, 1].max() < 8.4: return V, F
     T = vysky.dum(V[F]); v, i = np.unique(np.round(T.reshape(-1, 3), 6), axis=0, return_inverse=True); f = i.reshape(-1, 3); f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]; return v, f
+# ---- gutters of the street side, in final scene coordinates (#263, #267, #268) ----
+def _zpet(z): z = np.asarray(z, float); return np.where(z < -.5, (z + .3 * 5.3 / 5.1) / (1 - .3 / 5.1), z + .3)      # scene z -> model z, inverse of house_dz
+HOT = []                                                    # parts that skip the change of width and storey heights
+def _hot(m, mat="plech"): v = np.array(m.vertices, float); v[:, 2] = _zpet(v[:, 2]); HOT.append((mat, v, np.array(m.faces)))
+def _zlab(x0, x1, y, z, r):
+    """half-round gutter with closed ends, a bead along the front edge and hooks"""
+    a = np.linspace(0, np.pi, 19); k = lambda q: [(z - q * np.cos(u), y - q * np.sin(u)) for u in a]
+    def tah(P, xa, xb): m = trimesh.creation.extrude_polygon(_Pg(P), xb - xa); v = m.vertices; return trimesh.Trimesh(np.stack([xa + v[:, 2], v[:, 1], v[:, 0]], 1), m.faces[:, ::-1], process=False)
+    _hot(tah(k(r) + k(r - .003)[::-1], x0, x1)); _hot(cyl([x0, y, z - r], [x1, y, z - r], .007, 10))
+    for q in (x0, x1 - .003): _hot(tah(k(r + .003), q, q + .003))
+    n = max(2, int(round((x1 - x0) / .9)) + 1)
+    for q in np.linspace(x0 + .12, x1 - .12, n): _hot(tah(k(r + .005) + k(r)[::-1], q - .013, q + .013)); _hot(box(q - .010, q + .010, y - .003, y + .003, z - r, z + r))
+def _svod(P, r=.035, obj=()):
+    """downpipe along the points P with round elbows; obj = heights of the clamps"""
+    for p, q in zip(P[:-1], P[1:]): _hot(cyl(p, q, r, 18))
+    for p in P[1:-1]: m = trimesh.creation.icosphere(subdivisions=2, radius=r); m.apply_translation(p); _hot(m)
+    for x, yo, z in obj: _hot(cyl([x, yo - .012, z], [x, yo + .012, z], r + .005, 18))
+_vpust = lambda x, y, z, r: _hot(cyl([x, y - r + .003, z], [x, y - r + .006, z], .030, 18), "kov_cerny")              # outlet in the bottom of the gutter
+_zlab(2.645, 8.67, 11.830, -.872, .080); _vpust(8.42, 11.830, -.872, .080); _svod([[8.42, 11.755, -.868], [8.42, 11.700, -.862], [8.42, 11.600, -.770], [8.42, 11.40, -.700]])       # terrace: the pipe goes down inside the insulation
+_zlab(-.19, 2.612, 12.781, -.965, .060); _vpust(2.555, 12.781, -.965, .060)                       # brick bay, its water runs into the gutter of the terrace
+_svod([[2.555, 12.725, -.965], [2.555, 12.640, -.965], [2.700, 12.420, -.872], [2.700, 11.800, -.872]], obj=[(2.700, 12.36, -.872), (2.700, 11.95, -.872)])
+for _a, _b in ((2.65, 2.955), (4.080, 5.060), (7.795, 8.67)): _zlab(_a, _b, 13.872, .096, .050)      # eaves between the dormers
+for _x in (2.705, 4.570, 8.300): _vpust(_x, 13.872, .096, .050); _svod([[_x, 13.825, .096], [_x, 13.790, .096], [_x, 13.690, .156], [_x, 11.930, .156], [_x, 11.875, .095]], obj=[(_x, 13.55, .156), (_x, 12.75, .156), (_x, 12.05, .156)])
+for _a, _b, _x, _c in ((2.935, 4.095, 4.040, 4.200), (5.045, 7.805, 5.100, 4.940)):                # dormers
+    _zlab(_a, _b, 14.258, -.002, .050); _vpust(_x, 14.258, -.002, .050); _svod([[_x, 14.212, -.002], [_x, 14.165, -.002], [_c, 13.985, .096], [_c, 13.850, .096]])
+def dokonc(name, V, F):
+    """last changes in scene coordinates: old gutters out, surrounds of the balcony doors only 5 cm deep instead of 14 (#262)"""
+    if name not in ("plech", "rimsa", "omitka", "cihla") or not len(F): return V, F
+    S_ = np.array(V, float); S_[:, 2] = house_dz(S_[:, 2]); T_ = S_[F]; ven = np.zeros(len(F), bool)
+    for y, z, r, k, x in ((11.830, -.8717, .080, .0865, 2.5), (12.7814, -.9625, .048, .056, -1)): ven |= ((np.hypot(T_[..., 1] - y, T_[..., 2] - z) < k) & (T_[..., 1] < y + .012) & (T_[..., 0] > x)).all(1)
+    if name == "rimsa":
+        x, y, z = S_.T; k = (((x > 2.95) & (x < 4.08)) | ((x > 5.07) & (x < 7.79))) & (y > 11.815) & (y < 14.2) & (z > .055) & (z < .2); V = np.array(V, float); V[k, 2] = _zpet(.2 - (.2 - z[k]) * .36)
+    return V, F[~ven]
+# mortar between the bricks of the garden walls (#272): every brick gets a core that reaches to the middle of the joint on the sides where another brick is, and lies 4 mm deep on the exposed sides
+_A, _B = np.array([a for a, _ in CIH]), np.array([b for _, b in CIH]); _ma, _mb = _A.copy(), _B.copy()
+for i in range(len(_A)):
+    for d in range(3):
+        e, f = [q for q in range(3) if q != d]; pr = lambda q: np.clip(np.minimum(_B[:, q], _B[i, q]) - np.maximum(_A[:, q], _A[i, q]), 0, None); pl = pr(e) * pr(f); cel = (_B[i, e] - _A[i, e]) * (_B[i, f] - _A[i, f])
+        for s, g in ((1, _A[:, d] - _B[i, d]), (-1, _A[i, d] - _B[:, d])):
+            k = (g > -.002) & (g < .026) & (pl > 0); k[i] = False; u = g[k].max() / 2 + .0004 if pl[k].sum() > .55 * cel else -.004
+            if s > 0: _mb[i, d] += u
+            else: _ma[i, d] -= u
+_mal = trimesh.util.concatenate([trimesh.creation.box(bounds=[a, b]) for a, b in zip(_ma, _mb)]); buckets["malta"] = [(_mal.vertices, _mal.faces)]; print("mortar", len(_ma))
+# cuts between stacked wall pieces: hidden inside the walls, but they reach 4 mm past the finish of the rooms and show as a line (#259)
+_REZY = np.array([.5, 2.1, 2.9, 5.2, 6.0, 8.3, 9.48, 11.54, 12.34, 14.34])
+def rezy(T):          # final scene coordinates
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n = np.abs(n[:, 1]) / (np.linalg.norm(n, axis=1) + 1e-12)
+    return (n > .99) & (np.abs(T[:, :, 1].mean(1)[:, None] - _REZY).min(1) < .006) & (T[:, :, 2].min(1) > .05) & (T[:, :, 2].max(1) < 9.75) & (T[:, :, 0].min(1) > -.02) & (T[:, :, 0].max(1) < 8.5)
 SIMPL = {"kov_pozink": 0.6, "clovek": 0.7, "mulc": 0.5, "zidka": 0.5}
 sc = trimesh.Scene(); stats = {}
 for name, parts in buckets.items():
     texname, col, met, rou = MAT[name]
-    if name != "spz": parts = [zvedni(V, F) for V, F in parts]      # storey heights from the floor design (vysky.py)
+    if name != "spz": parts = [dokonc(name, *zvedni(V, F)) for V, F in parts] + [(V, F) for q, V, F in HOT if q == name]      # storey heights from the floor design (vysky.py)
     if texname is None:
         mesh = trimesh.util.concatenate([trimesh.Trimesh(V, F, process=False) for V, F in parts])
         mesh.remove_unreferenced_vertices()
@@ -682,6 +734,7 @@ for name, parts in buckets.items():
         mesh.visual = TextureVisuals(uv=UV, material=mat)
     if name != "spz":                                   # house to the street line: facade with 20 cm ETICS on the KN line
         vv = mesh.vertices.copy(); vv[:, 2] = house_dz(vv[:, 2]); mesh.vertices = vv
+    if name == "ostatni": _r = rezy(mesh.triangles); mesh.update_faces(~_r); print("cuts in walls", _r.sum())
     if name in ("solar", "solar_ram"): continue          # panels are drawn by fotovoltaika.js, three variants (#159)
     sc.add_geometry(mesh, node_name=name, geom_name=name); stats[name] = len(mesh.faces)
 res_car, _, _ = car_v3.build_world(CAR_WHEELS)           # procedural Superb B9 L&K (garage car is behind the closed door: omitted)

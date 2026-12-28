@@ -73,20 +73,16 @@ def ven(T):
     return False
 PEV = []
 def vrata():
-    """sekční garážová vrata uvnitř za zdí (#208, #222): rozřezaná po 9 cm, aby se při vyjíždění ohnula pod strop; s nimi vedení, pružinová hřídel a pohon u stropu"""
-    x0, x1, z0, z1, H = 5432., 7942., 462., 492., 1860.; n = 21; Y = np.linspace(0, H, n + 1); T = []
-    for a, b in zip(Y[:-1], Y[1:]):
-        for z, s in ((z0, 1), (z1, -1)):
-            q = [[x0, a, z], [x0, b, z], [x1, b, z], [x1, a, z]]; q = q if s > 0 else q[::-1]; T += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
-    S = []
-    for y in (465, 930, 1395):
-        for z, s in ((z0 - 1.5, 1), (z1 + 1.5, -1)): q = [[x0, y - 5, z], [x0, y + 5, z], [x1, y + 5, z], [x1, y - 5, z]]; q = q if s > 0 else q[::-1]; S += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
+    """sekční garážová vrata uvnitř za zdí (#208, #222): čtyři tuhé díly vysoké 46,5 cm, které se při vyjíždění lámou jen ve spárách (#273); s nimi vedení, pružinová hřídel a pohon u stropu"""
+    x0, x1, z0, z1, H = 5432., 7942., 462., 492., 1860.
     bx = lambda p, q: trimesh.creation.box(bounds=[p, q]).triangles
-    d = pridej('Garážová vrata', None, None, None, 0, {'int_vrata': np.array(T), 'int_cerna': np.array(S), 'int_kov': bx([6600, 330, z0 - 30], [6780, 345, z0])}, [5.40, .006, .153, 7.99, 1.90, .30]); d['typ'] = 'vrata'; zs = (z0 + z1) / 2; K = []
-    for a, b in ((5404, 5428), (7946, 7970)):                         # svislé vedení, oblouk 17 cm a vodorovná dráha se závěsem
-        K += [bx([a, 0, zs - 24], [b, 1800, zs + 24]), bx([a, 1946, zs + 170], [b, 1994, 2620]), bx([a + 8, 1994, 2560], [b - 8, 2100, 2590])]; t = np.linspace(0, np.pi / 2, 7)
+    T = np.concatenate([bx([x0, H / 4 * k + (2.5 if k else 0), z0], [x1, H / 4 * (k + 1) - 2.5, z1]) for k in range(4)])
+    S = np.concatenate([bx([x0 + 2, H / 4 * k - 14, z0 + 7], [x1 - 2, H / 4 * k + 5, z1 - 7]) for k in (1, 2, 3)])      # pero ve spáře patří spodnímu dílu
+    d = pridej('Garážová vrata', None, None, None, 0, {'int_vrata': T, 'int_cerna': S, 'int_kov': bx([6600, 330, z0 - 30], [6780, 345, z0])}, [5.40, .006, .153, 7.99, 1.90, .30]); d['typ'] = 'vrata'; zs = (z0 + z1) / 2; K = []
+    for a, b in ((5404, 5428), (7946, 7970)):                         # svislé vedení, oblouk 50 cm a vodorovná dráha se závěsem; horní kladka jede po vlastní dráze už od překladu
+        K += [bx([a, 0, zs - 24], [b, 1470, zs + 24]), bx([a, 1946, zs + 110], [b, 1994, 2620]), bx([a + 8, 1994, 2560], [b - 8, 2100, 2590])]; t = np.linspace(0, np.pi / 2, 11)
         for u, v in zip(t[:-1], t[1:]):
-            P = [(1800 + r * np.sin(w), zs + 170 - r * np.cos(w)) for w, r in ((u, 146), (u, 194), (v, 194), (v, 146))]; V = np.array([[x, *p] for x in (a, b) for p in P]); K.append(trimesh.convex.convex_hull(V).triangles)
+            P = [(1470 + r * np.sin(w), zs + 500 - r * np.cos(w)) for w, r in ((u, 476), (u, 524), (v, 524), (v, 476))]; V = np.array([[x, *p] for x in (a, b) for p in P]); K.append(trimesh.convex.convex_hull(V).triangles)
     K += [trimesh.creation.cylinder(radius=13, segment=[[5404, 2062, 500], [7970, 2062, 500]], sections=12).triangles, *[trimesh.creation.cylinder(radius=26, segment=[[a, 2062, 500], [b, 2062, 500]], sections=16).triangles for a, b in ((5560, 6300), (7080, 7800))], *[bx([x - 4, 2030, 452], [x + 4, 2100, 530]) for x in (5500, 6687, 7880)]]
     K += [bx([7035, 2046, 500], [7065, 2076, 3260])]; d['pevne'] = {'int_kov': np.concatenate(K), 'int_antracit': np.concatenate([bx([6950, 1975, 3200], [7150, 2092, 3560])])}
 def hotovo():
