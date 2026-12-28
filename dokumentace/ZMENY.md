@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.57 · 28. 12. 2026
+### Změněno
+- Nádrž na dešťovku má velikost podle toho, co střecha dokáže naplnit: 5 m³ v jednom kuse místo boxů, na zahradu jeřábem. Upravené jsou i nákres, ceny, návratnost a výkop.
+### Opraveno
+- Šachta čerpadla v modelu sahá až ke dnu nádrže.
+
 ## 1.0.56 · 28. 12. 2026
 ### Opraveno
 - Okna s nákresem (Topení, Statika, Dešťovka) na dalších stránkách přetékala z obrazovky, protože se nákres opakoval na každé z nich.

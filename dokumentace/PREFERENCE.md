@@ -138,3 +138,4 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Gauč v pracovně ve 4. NP jde rozložit na spaní.
 - Scéna se nesmí trhat: nové modely mají mít jednodušší úrovně a co není vidět, se nekreslí.
 - Dveře ze sklepa na zahradu mají 120 cm. Nádrž na dešťovku může na zahradu dostat i jeřáb při stavbě nástavby.
+- Nádrž na dešťovku má být tak velká, aby ji střecha dokázala naplnit: 5 m³ v jednom kuse, na zahradu jeřábem.
