@@ -91,8 +91,10 @@ def spocti(sada):
         for a in range(0, nv, 40000): s = slice(a, a + 40000); Lr[s] = np.where(venku[s][..., None], 0, ALB[s] * oz(E, NH[s], CIL[s]) / np.pi)
         E = Z + np.concatenate([Lr.sum(1)[:, None] * W / 4, np.einsum('nkc,nkd->ndc', Lr, DD) * W / 2], 1)
     return dopln(vyhlad(E))
-from multiprocessing import get_context
-with get_context('fork').Pool(3) as pool: sady = pool.map(spocti, range(3))
+import os; from multiprocessing import get_context
+if os.environ.get('JEN_STINY'): _z = np.load('svetlo.npz'); sady = [_z[f'arr_{i}'] for i in range(3)]      # jen přepočet jemných stínů
+else:
+    with get_context('fork').Pool(3) as pool: sady = pool.map(spocti, range(3))
 np.savez('svetlo.npz', *sady, ok=ok)
 MIST = {'garáž': (6.6, 1.2, 4), 'sklep pokoj': (2, 1.2, 6.5), 'sklep chodba': (2.8, 1.2, 3), 'WC sklep': (2.8, 1.2, 1), 'schody vstup': (1.2, 2.3, .4), 'podesta 1NP': (1.7, 3.5, 2.3), 'obyvák střed': (5.5, 9.8, 4), 'jídelna u okna': (6.5, 9.8, .8), 'koupelna': (1.2, 9.8, 7.5), 'WC': (1.5, 9.8, 5.2), 'chodba 4NP': (3, 12.6, 3.6), 'pokoj': (2, 12.6, 7), 'schodiště 4NP': (1, 12.6, 1), '1NP': (6, 3.6, 4), 'ložnice': (5, 9.8, 8)}
 for k, p in MIST.items(): c = NEAR[idx(np.array([p]))[0]]; print(f'{k:16}', *[f'{s[c, 0, 1]:7.0f}' for s in sady], 'lx')
@@ -102,3 +104,51 @@ for E in sady:
     e = (E * JAS).sum(-1); q = np.clip(e[:, 0] / MAX, 0, 1) ** (1 / 4); v = np.clip(e[:, 1:] / np.maximum(e[:, :1], 1e-3) / 2 * .5 + .5, 0, 1); D.append(np.concatenate([q[:, None], v], 1).reshape(*N, 4).transpose(2, 1, 0, 3))
     c = E[:, 0] / np.maximum(e[:, :1], 1e-3); D.append(np.concatenate([np.clip(c / 2, 0, 1), np.ones((nv, 1))], 1).reshape(*N, 4).transpose(2, 1, 0, 3)) if 0 else None
 raw = b''.join((d * 255 + .5).astype('u1').tobytes() for d in D); h = json.dumps(H).encode(); h += b' ' * ((4 - len(h) % 4) % 4); out = gzip.compress(np.uint32(len(h)).tobytes() + h + raw, 9, mtime=0); open('svetlo.bin', 'wb').write(out); print('svetlo.bin', len(out), 'celkem', round(time.time() - t0), 's')
+# ==== jemné stíny bytu ve 3. a 4. NP (modely/stiny.bin): mřížka po 10 cm a podlahy po 2,5 cm. Směr světla zůstává z hrubé mřížky, tady je jen jeho množství.
+t1 = time.time(); K2 = .1; A2 = np.array([0., 8.35, -.5]); N2 = np.array([86, 65, 103]); NF = 128; KP = .025; NP = np.array([344, 412]); PODL = (8.98, 11.84); NPR = 224
+E3 = [E * 1. for E in sady]; W2 = 4 * np.pi / NF; i = np.arange(NF) + .5; ph = np.arccos(1 - 2 * i / NF); th = np.pi * (1 + 5 ** .5) * i; S2 = np.stack([np.sin(ph) * np.cos(th), np.cos(ph), np.sin(ph) * np.sin(th)], 1)
+def zare(o, d):
+    """jas (jen světlost) ze směru d pro tři sady, vzdálenost a zda paprsek narazil na rub"""
+    p, t = luc(o, d); h = p >= 0; pm = np.maximum(p, 0); n = Nn[pm]; bk = h & ((n * d).sum(1) > 0); n = np.where(bk[:, None], -n, n); c = NEAR[idx(o + d * np.where(h, t, 0)[:, None] + n * .14)]; a = al[pm]; R = np.zeros((len(o), 3), 'f4'); y = d[:, 1]
+    for s in range(3): R[:, s] = np.where(h, ((a * oz(E3[s], n, c)) * JAS).sum(1) / np.pi, 0)
+    R[:, 0] += np.where(h, 0, np.where(y > .30, 1., np.where(y > 0, .30, .10)) * 10000 * 1.25 / np.pi * .72 * .98); return R, np.where(h, t, 1e9), bk
+def lampy(o, n, vz, rr):
+    """přímé světlo lamp s měkkým stínem (vzorky na povrchu svítidla); bez normály střední osvětlenost ze všech stran"""
+    R = np.zeros((len(o), 3), 'f4')
+    for p, lm, Rl, sd in L:
+        if p[1] < A2[1] - .5: continue
+        v = p - o; d2 = (v ** 2).sum(1); k = np.where(d2 < 49)[0]
+        if n is not None: k = k[(v[k] * n).sum(1) > 0]
+        if not len(k): continue
+        vi = np.zeros(len(k))
+        for _ in range(vz): q = rr.normal(size=(len(k), 3)); q *= max(Rl, .07) / np.linalg.norm(q, axis=1)[:, None]; vi += videt(o[k], p + q)
+        E = lm / (4 * np.pi) / np.maximum(d2[k], max(Rl, .12) ** 2) * vi / vz; R[k, sd] += E / 4 if n is None else E * (v[k] * n).sum(1) / np.sqrt(d2[k])
+    return R
+def dil(u):
+    co, a, b, sem = u; rr = np.random.default_rng(sem)
+    if co < 0:                                                               # mřížka
+        o = CF[a:b]; m = len(o); q = rr.normal(size=(m, 4)); q /= np.linalg.norm(q, axis=1)[:, None]; w, x, y, z = q.T; M = np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)], 1).reshape(-1, 3, 3)
+        d = np.einsum('nij,kj->nki', M, S2).reshape(-1, 3).astype('f4'); R, t, bk = zare(np.repeat(o, NF, 0), d); ru = (bk & (t < .25)).reshape(m, NF).mean(1); return R.reshape(m, NF, 3).sum(1) * W2 / 4 + lampy(o, None, 3, rr), ru
+    o = np.c_[PX[a:b, 0], np.full(b - a, PODL[co] + .022), PX[a:b, 1]]; m = len(o); pr = PRO[a:b, None]; g = (np.arange(NPR)[None] + (pr + .5) / 25) / NPR; f = np.pi * (1 + 5 ** .5) * np.arange(NPR)[None] + (pr * 7 % 25) / 25 * 6.2832; s = np.sqrt(g);      # sousedních 5 x 5 bodů má každý jiné paprsky, průměr přes ně zrno zruší
+    d = np.stack([s * np.cos(f), np.sqrt(1 - s * s), s * np.sin(f)], -1).reshape(-1, 3).astype('f4')
+    R, t, bk = zare(np.repeat(o, NPR, 0), d); return R.reshape(m, NPR, 3).mean(1) * np.pi + lampy(o, np.array([0., 1, 0]), 8, rr), (bk & (t < .4)).reshape(m, NPR).mean(1)
+CF = A2 + (np.stack(np.meshgrid(*[np.arange(n) for n in N2], indexing='ij'), -1).reshape(-1, 3) + .5) * K2; PX = np.array([0., -.5]) + (np.stack(np.meshgrid(*[np.arange(n) for n in NP], indexing='ij'), -1).reshape(-1, 2) + .5) * KP
+_g = np.stack(np.meshgrid(np.arange(NP[0]) % 5, np.arange(NP[1]) % 5, indexing='ij'), -1).reshape(-1, 2); PRO = (_g[:, 0] * 5 + _g[:, 1]) * 11 % 25
+def davky(co, n, k): return [(co, a, min(n, a + k), 1000 * (co + 2) + a) for a in range(0, n, k)]
+UK = davky(-1, len(CF), 6000) + davky(0, len(PX), 5000) + davky(1, len(PX), 5000)
+with get_context('fork').Pool(4) as pool: V_ = pool.map(dil, UK, chunksize=1)
+def sber(co): q = [v for u, v in zip(UK, V_) if u[0] == co]; return np.concatenate([a for a, _ in q]), np.concatenate([b for _, b in q])
+G, ru = sber(-1); vol = ru < .22; g = np.arange(len(CF)).reshape(N2); VID2 = []
+for ax in range(3): a = np.delete(g, -1, ax).ravel(); b = np.delete(g, 0, ax).ravel(); k = vol[a] & vol[b]; a, b = a[k], b[k]; k = videt(CF[a], CF[b] + np.eye(3)[ax] * .04); VID2.append((a[k], b[k]))
+for _ in range(2):
+    s = G * 2; w = np.full(len(G), 2.)
+    for a, b in VID2: np.add.at(s, a, G[b]); np.add.at(s, b, G[a]); np.add.at(w, a, 1); np.add.at(w, b, 1)
+    G = s / w[:, None]
+nb = np.ravel_multi_index(distance_transform_edt(~vol.reshape(N2), return_distances=False, return_indices=True).reshape(3, -1), N2); G = np.where(vol[:, None], G, G[nb])
+def kod(E): return (np.clip(E / MAX, 0, 1) ** .25 * 255 + .5).astype('u1')
+from scipy.ndimage import gaussian_filter, uniform_filter
+PL = []
+for co in (0, 1):
+    E, ru = sber(co); v = (ru < .12).reshape(NP); E = E.reshape(*NP, 3); hl = lambda a: gaussian_filter(uniform_filter(a, 5), .7); w = hl(v.astype(float)); F = np.stack([hl(E[..., s] * v) / np.maximum(w, 1e-4) for s in range(3)], -1); ii = distance_transform_edt(w < .3, return_distances=False, return_indices=True); PL.append(kod(F[ii[0], ii[1]]).transpose(1, 0, 2))
+raw = kod(G).reshape(*N2, 3).transpose(2, 1, 0, 3).tobytes() + b''.join(p.tobytes() for p in PL); h = json.dumps(dict(n=[int(v) for v in N2], k=K2, a=[float(v) for v in A2], pn=[int(v) for v in NP], pk=KP, pa=[0., -.5], py=list(PODL))).encode(); h += b' ' * ((4 - len(h) % 4) % 4)
+out = gzip.compress(np.uint32(len(h)).tobytes() + h + raw, 9, mtime=0); open('stiny.bin', 'wb').write(out); np.savez('stiny.npz', *PL); print('stiny.bin', len(out), 'jemné stíny', round(time.time() - t1), 's')

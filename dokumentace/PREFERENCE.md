@@ -107,6 +107,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Dveře jdou v chůzi otevřít i s uvolněnou myší. Sklo oken a dveří se chová stejně, otevřené i zavřené.
 - Závěsy v oknech visí rovně, okna nesmí působit zaobleně.
 - V zimě má být sníh. Na podzim napadané listí na zemi a listí poletující ve vzduchu.
+- Dešťovka: svod od okapu na zahradní straně musí obejít nosný sloup nástavby.
 
 ## Interiér
 - Stěny a stropy v bytech: sádrová omítka a Primalex Plus, hladké a bez fleků.
@@ -122,3 +123,10 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Koupelny: lesklý ručně glazovaný obklad kladený svisle na sebe, krémový a zelený.
 - Vzory materiálů od majitele slouží jen jako předloha, do veřejné aplikace nepatří.
 - U vany není zástěna, sprcha ani parapet, jen vanová baterie s ruční sprškou. Všechno kolem vany je obložené.
+- Interiér a dekorace odpovídají vizualizacím majitele. Stíny uvnitř mají být měkké a skutečné jako na nich.
+- Pracovní deska linky je ze stejného dřeva jako ostrůvek.
+- Při sezení a ležení je předem vidět místo, na které se chodec dívá. Hlava neprochází polštářem.
+- Vlastní tělo je vidět při chůzi, sezení i ležení.
+- Když se v obývacím pokoji sedne nebo lehne na pohovku, zapne se televize.
+- V záhonu u ohniště je kámen, ze kterého vytéká voda.
+- Celý dům bude mít jednu kotelnu ve sklepě. Kotel ve 2.NP se zruší, v bytech zůstanou radiátory a ve 3. a 4.NP bude podlahové topení.

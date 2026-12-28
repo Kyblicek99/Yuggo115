@@ -55,7 +55,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `veci.py` | okna a římsy okolních domů, haly, mobiliář, koleje, auta |
 | `geodata.py` | zmenší stažená otevřená data do `geodata/` |
 | `zahony.py` | rozmístění trvalkových záhonů (potřebuje plány majitele, v repozitáři nejsou) |
-| `zahony_prekazky.py` | rozestoupí rostliny kolem kládové lavičky, spouští se po `zahony.py` |
+| `zahony_prekazky.py` | rozestoupí rostliny kolem kládové lavičky a vodního kamene, spouští se po `zahony.py` |
 | `trees_real.py` | stromy do 150 m, růst stromů po letech |
 | `oslun_rust.py` | slunce na trávníku a záhonech podle roku od výsadby |
 | `fotovoltaika.py` | rozmístění panelů na střeše, stín a výroba |

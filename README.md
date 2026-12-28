@@ -34,7 +34,7 @@ a otevři http://localhost:8000.
 | `modely/zahony.json` | rozmístění rostlin v trvalkových záhonech |
 | `modely/truhliky.json` | rostliny v okenních truhlících a slunce na nich |
 | `modely/interier.glb` | interiér a sklep |
-| `modely/svetlo.bin` | spočítané světlo uvnitř domu |
+| `modely/svetlo.bin`, `modely/stiny.bin` | spočítané světlo uvnitř domu a jemné stíny ve 3. a 4. NP |
 | `modely/listi.webp`, `modely/kura.webp` | listí a kůra stromů podle druhů |
 | `modely/clovek.glb`, `kluk.glb`, `holka.glb` | muž 175 cm, chlapec a holčička s animacemi (z dat MakeHuman, licence CC0; pohyb mocap.cs.cmu.edu) |
 | `modely/chuze.json`, `modely/trava_ulice.bin` | kudy postavy chodí; plochy 3D trávy v ulici |
@@ -48,6 +48,9 @@ a otevři http://localhost:8000.
 | `dvere.js` | otevírání dveří, vrat, skříní a žehlicího prkna |
 | `sezona.js` | roční období: sníh, podzimní barvy, spadané a poletující listí |
 | `sezeni.js` | sezení a ležení na nábytku a lavičkách při chůzi |
+| `telo.js` | vlastní tělo při chůzi, sezení a ležení |
+| `tv.js` | televize v obývacím pokoji |
+| `kamen.js` | vodní kámen v záhonu u ohniště |
 | `voda.js` | tekoucí voda, napouštění a vypouštění umyvadel, dřezu a vany |
 | `travnik.js` | 3D trávník |
 | `postavy.js` | postavy v zahradě: chůze, hra, vyhýbání a stíny |

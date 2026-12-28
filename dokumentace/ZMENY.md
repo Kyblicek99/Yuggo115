@@ -2,6 +2,23 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.47 · 28. 12. 2026
+### Přidáno
+- Byt má měkké stíny pod nábytkem, v rozích a za dekoracemi, spočítané z oken a lamp. Na telefonu zůstává jednodušší světlo.
+- Dekorace ve všech pokojích podle vizualizací majitele: vázy, větve, knihy, deky, prošívané přikrývky, polštáře, hračky a nádobí.
+- Při chůzi, sezení a ležení je vidět vlastní tělo, v zrcadle celá postava.
+- Místo k sezení nebo ležení se zvýrazní ještě před kliknutím.
+- Televize v obývacím pokoji se zapne po usednutí na pohovku a po vstání zhasne.
+- Vodní kámen v záhonu u ohniště: balvan, ze kterého vyvěrá voda a mizí v kamínkách pod ním. V zimě neteče (#237).
+
+### Změněno
+- Deska kuchyňské linky je ze stejného dřeva jako ostrůvek.
+- Při ležení je hlava nad polštářem a tělo na lůžku.
+- Koupelny mají štukové stěny, bronzová ovládací tlačítka a světlejší obklady. Koberce a stůl v dětském pokoji jsou světlejší.
+
+### Opraveno
+- Cortenový obrubník mezi trávníkem, ohništěm a záhony je dotažený až k cestě (#238).
+
 ## 1.0.46 · 28. 12. 2026
 ### Přidáno
 - Zima: sníh na střechách, zemi, autech, větvích a jehličnanech, na silnici s vyjetými kolejemi, zatažená obloha a padající vločky. Listnaté stromy a keře jsou holé, trvalky suché a zasněžené, v zahradě nejsou lidé.

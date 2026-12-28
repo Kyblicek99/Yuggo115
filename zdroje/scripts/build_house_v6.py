@@ -372,6 +372,10 @@ for A, B in _seg:
     A, B = np.array(A), np.array(B); t = (B - A) / np.linalg.norm(B - A); A, B = A - t * .004, B + t * .004; w = np.array([-t[1], t[0]]) * .005
     Q = [[p[0], y, p[1]] for p, yt in ((A - w, ya), (A + w, ya), (B + w, yb), (B - w, yb)) for y in (yt - .17, yt)]
     extra.append(("corten", trimesh.convex.convex_hull(np.array(Q)))); _nob += 1
+for A, B, ya, yb in (((3.860, 33.328), (3.565, 33.280), 2.071, 2.074), ((4.092, 35.168), (3.790, 35.245), 2.139, 2.146), ((3.510, 38.560), (3.235, 38.415), 2.254, 2.252)):      # dojezd obrubníku až k cestě (#238)
+    A, B = np.array(A) + (0, .30), np.array(B) + (0, .30);      # souřadnice scény -> skriptu
+    t = (B - A) / np.linalg.norm(B - A); w = np.array([-t[1], t[0]]) * .005
+    extra.append(("corten", trimesh.convex.convex_hull(np.array([[q[0], y, q[1]] for q, yt in ((A - w, ya), (A + w, ya), (B + w, yb), (B - w, yb)) for y in (yt - .17, yt)])))); _nob += 1
 print("edging lawn/bed", _nob, "segments", round(sum(float(np.hypot(*(np.array(a) - b))) for a, b in _seg), 1), "m")
 # timber crossing: larch boards across the path so that one can walk from lawn to lawn (#137)
 from shapely.geometry import Polygon as _Pg, Point as _Pt, box as _bx
