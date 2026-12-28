@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jugoslávská 115 v okolí</title>
-<meta name="version" content="1.0.50">
+<meta name="version" content="1.0.51">
 <link rel="manifest" href="aplikace.webmanifest"><link rel="icon" type="image/png" href="ikony/192.png"><link rel="apple-touch-icon" href="ikony/180.png"><meta name="theme-color" content="#f3ede2"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jugoslávská 115">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -351,6 +351,9 @@ aside{right:182px}
 <div data-c="zavTxt" hidden><section class="mute"><div class="mh"><h2>Návrh závlahy</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="pg" id="zavTxt"></div>
 </section></div>
+<div data-c="destTxt" hidden><section class="mute"><div class="mh"><h2>Nádrž na dešťovku</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="pg" id="destTxt"></div>
+</section></div>
 <div data-c="rustC" hidden><section><div class="mh"><h2>Růst stromů</h2><button type="button" class="mx" aria-label="Zavřít"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="row" style="align-items:center"><button type="button" id="rustHr" aria-label="Přehrát 20 let" style="flex:none;width:44px;padding:0"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M7 4.500v15l12-7.500z"/></svg></button><output id="rustT" for="rustV" class="big" style="font-size:19px">Rok výsadby</output></div>
 <input type="range" id="rustV" min="0" max="20" step="1" value="0" aria-label="Kolik let od výsadby">
@@ -380,8 +383,8 @@ aside{right:182px}
 </section>
 </aside>
 </main>
-<script src="otisky.js?v=c91a8af2"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js","three-gpu-pathtracer":"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js","./dvere.js":"./dvere.js?v=ce1b14a9","./efekty.js":"./efekty.js?v=5c0239d1","./fotovoltaika.js":"./fotovoltaika.js?v=72cff704","./grafika.js":"./grafika.js?v=49c55c53","./interier.js":"./interier.js?v=69f2ede7","./kamen.js":"./kamen.js?v=16957d99","./kocky.js":"./kocky.js?v=054915c9","./konstrukce.js":"./konstrukce.js?v=7379d160","./menu.js":"./menu.js?v=3d1b4614","./noc.js":"./noc.js?v=200a7924","./pohled.js":"./pohled.js?v=56874fab","./postavy.js":"./postavy.js?v=b7b786da","./pravitko.js":"./pravitko.js?v=3a27020e","./provoz.js":"./provoz.js?v=34127a31","./rostliny3d.js":"./rostliny3d.js?v=6af3176e","./sezeni.js":"./sezeni.js?v=a19e8d64","./sezona.js":"./sezona.js?v=55b201fd","./statika.js":"./statika.js?v=8c362d54","./telo.js":"./telo.js?v=bf700ca6","./topeni.js":"./topeni.js?v=e3478464","./travnik.js":"./travnik.js?v=f24b01b4","./tv.js":"./tv.js?v=e1e4db99","./vitr.js":"./vitr.js?v=fcd2aefe","./voda.js":"./voda.js?v=2620233a","./zahony.js":"./zahony.js?v=6418ec91","./zavlaha.js":"./zavlaha.js?v=71f0931a"}}</script>
+<script src="otisky.js?v=395809b3"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js","three-gpu-pathtracer":"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/build/index.module.js","./destovka.js":"./destovka.js?v=389462e7","./dvere.js":"./dvere.js?v=ce1b14a9","./efekty.js":"./efekty.js?v=5c0239d1","./fotovoltaika.js":"./fotovoltaika.js?v=72cff704","./grafika.js":"./grafika.js?v=49c55c53","./interier.js":"./interier.js?v=69f2ede7","./kamen.js":"./kamen.js?v=16957d99","./kocky.js":"./kocky.js?v=054915c9","./konstrukce.js":"./konstrukce.js?v=7379d160","./menu.js":"./menu.js?v=b4b9899e","./noc.js":"./noc.js?v=200a7924","./pohled.js":"./pohled.js?v=56874fab","./postavy.js":"./postavy.js?v=b7b786da","./pravitko.js":"./pravitko.js?v=3a27020e","./provoz.js":"./provoz.js?v=34127a31","./rostliny3d.js":"./rostliny3d.js?v=6af3176e","./sezeni.js":"./sezeni.js?v=a19e8d64","./sezona.js":"./sezona.js?v=55b201fd","./statika.js":"./statika.js?v=8c362d54","./telo.js":"./telo.js?v=bf700ca6","./topeni.js":"./topeni.js?v=e3478464","./travnik.js":"./travnik.js?v=f24b01b4","./tv.js":"./tv.js?v=e1e4db99","./vitr.js":"./vitr.js?v=fcd2aefe","./voda.js":"./voda.js?v=2620233a","./zahony.js":"./zahony.js?v=6418ec91","./zavlaha.js":"./zavlaha.js?v=71f0931a"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -406,7 +409,7 @@ import {vytvorFV} from './fotovoltaika.js';
 import {vytvorKonstrukci} from './konstrukce.js';
 import {vytvorOkna as statikaOkna} from './statika.js';
 import {PRED,vytvorSrovnani,vytvorDen,vytvorPrulet,zapisPohled,ctiPohled} from './pohled.js';
-import {vytvorTopeni,okna as topeniOkna} from './topeni.js';
+import {vytvorTopeni,okna as topeniOkna} from './topeni.js';import {vytvorDestovku,destovkaText} from './destovka.js';
 import {vytvorPravitko} from './pravitko.js';
 import {vytvorPostavy} from './postavy.js';
 import {vytvorTelo} from './telo.js';
@@ -564,7 +567,7 @@ const fovAt=k=>{const e=k*k*(3-2*k),a=mmFov(WK_CFG.mm);return e?Math.min(mmFov(W
 const vDome=p=>!!INT&&INT.uvnitr(p);
 function walkFov(){if(!WALK)return;cam.fov=fovAt(WS.kin);cam.updateProjectionMatrix();}
 function fovTick(dt){const c=vDome(cam.position)?1:0;if(WS.kin===c)return;WS.kin=c>WS.kin?Math.min(1,WS.kin+dt/.7):Math.max(0,WS.kin-dt/.7);walkFov();}
-const KON={on:false,d:null},TOP={on:false,d:null,sam:false};let INT=null,VODA=null,KAMEN=null,PROV=null,KOCKY=null,DVE=null,FV=null;window.__wf=()=>walkFov();const SEZ=vytvorSezeni(THREE);scene.add(SEZ.znak);let TELO=null,TV=null;let WALK=false;const WS={yaw:0,pitch:0,vel:new THREE.Vector3(),eye:0,ready:false,gy:null,air:false,fy:0,vy:0,kin:0};
+const KON={on:false,d:null},TOP={on:false,d:null,sam:false},DEST={on:false,d:null};let INT=null,VODA=null,KAMEN=null,PROV=null,KOCKY=null,DVE=null,FV=null;window.__wf=()=>walkFov();const SEZ=vytvorSezeni(THREE);scene.add(SEZ.znak);let TELO=null,TV=null;let WALK=false;const WS={yaw:0,pitch:0,vel:new THREE.Vector3(),eye:0,ready:false,gy:null,air:false,fy:0,vy:0,kin:0};
 function walk(on,pos,dir){if(FLY){FLY=null;if(!on&&!WALK){cam.fov=50;cam.updateProjectionMatrix();ctl.enabled=true;}}
   SEZ.na=null;if(on)teloNacti();else if(TELO)TELO.schovej();if(on){WALK=true;if(cam.near!==0.12){cam.near=0.12;cam.updateProjectionMatrix();}ctl.enabled=false;if(pos)cam.position.copy(pos);
     if(dir){WS.yaw=Math.atan2(-dir.x,-dir.z);WS.pitch=Math.asin(Math.max(-0.99,Math.min(0.99,dir.y)));}
@@ -1289,6 +1292,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   actLog(hit?{p:hit.point.toArray().map(v=>+v.toFixed(3)),o:hit.object.name||'–',m:(hit.object.material&&hit.object.material.name)||'–',d:+hit.distance.toFixed(2)}:{o:'obloha'});
   if(TRU)TRU.zvyrazni(null);if(!hit){p.hidden=true;plantMark(null);if(ZAH)ZAH.zvyrazni(null);return;}p.hidden=false;clearTimeout(p._t);
   const bpv=hit.point.y+Y0, rel=bpv-PM0;
+  {const k=DEST.on&&DEST.d&&!(zh&&zh.t<hit.distance+.01)&&DEST.d.vyber(ray);if(k){plantMark(null);if(ZAH)ZAH.zvyrazni(null);p.innerHTML=DEST.d.popis(k);return;}}
   {const k=TOP.on&&TOP.d&&!(zh&&zh.t<hit.distance+.01)&&TOP.d.vyber(ray);if(k){plantMark(null);if(ZAH)ZAH.zvyrazni(null);p.innerHTML=TOP.d.popis(k);return;}}
   {const k=KON.on&&!(zh&&zh.t<hit.distance+.01)&&KON.d.vyber(ray);if(k){plantMark(null);if(ZAH)ZAH.zvyrazni(null);p.innerHTML=KON.d.popis(k);return;}}
   if(FV&&FV.je(hit.object)){plantMark(null);if(ZAH)ZAH.zvyrazni(null);p.innerHTML=FV.popis();return;}
@@ -1831,7 +1835,8 @@ const sk=(n,L)=>Object.assign(L,{n}),bt=id=>document.getElementById(id),vrstva=(
     studie:[[{t:'Stín v nastaveném čase',s:'V čase',i:IK.stinCas,on:()=>SH.mode==='now',dis:()=>bt('shNow').disabled,f:()=>bt(SH.mode==='now'?'shOff':'shNow').click(),zavri:1},{t:'Stín za celý den',s:'Celý den',i:IK.stinDen,on:()=>SH.mode==='day',dis:()=>bt('shDay').disabled,f:()=>bt(SH.mode==='day'?'shOff':'shDay').click(),zavri:1},
       {t:'Listí na stromech',s:'Listí',i:IK.list,on:()=>shLeaf.checked,f:()=>shLeaf.click()},{t:'Výsledek a vysvětlení',s:'Výsledek',i:IK.info,card:'stTxt'}]],
     zahrada:[[{t:'Slunce pro rostliny',s:'Slunce',i:IK.slunceZ,on:()=>garOn.checked,f:()=>garOn.click()},{t:'Nastavit slunce',s:'Nastavit',i:IK.posuv,card:'garSet'},{t:'Zahrada shora',s:'Shora',i:IK.shora,f:()=>garShora(),zavri:1},{t:'Růst stromů po letech',s:'Růst stromů',i:IK.strom,card:'rustC'}],
-      [{t:'Trvalkové záhony',s:'Záhony',i:IK.kvet,card:'zahony'},{t:'Návrh závlahy',s:'Závlaha',i:IK.voda,on:()=>ZAV.on,f:()=>zavUkaz(!ZAV.on),zavri:1},{t:'Závlaha podrobně',s:'Podrobně',i:IK.info,card:'zavTxt'}]],
+      [{t:'Trvalkové záhony',s:'Záhony',i:IK.kvet,card:'zahony'},{t:'Návrh závlahy',s:'Závlaha',i:IK.voda,on:()=>ZAV.on,f:()=>zavUkaz(!ZAV.on),zavri:1},{t:'Závlaha podrobně',s:'Podrobně',i:IK.info,card:'zavTxt'}],
+      [{t:'Nádrž na dešťovku',s:'Dešťovka',i:IK.nadrz,on:()=>DEST.on,f:()=>destUkaz(!DEST.on),zavri:1},{t:'Dešťovka a ceny podrobně',s:'Podrobně',i:IK.info,card:'destTxt'}]],
     get uvnitr(){if(!INT||!INT.data)return [[{t:INT&&INT.chyba?'Interiér se nenačetl':INT&&!INT.bezi?'Načíst interiér':'Interiér se načítá',s:INT&&INT.chyba?'Zkusit znovu':INT&&!INT.bezi?'Načíst':'Načítám',i:IK.dvere,f:()=>intNacti()}]];
       const P=INT.data.pohledy.map(([t,p,k])=>({t,s:t,i:IK.dvere,zavri:1,f:()=>{const A=new THREE.Vector3(...p),d=new THREE.Vector3(...k).sub(A).normalize();if(!groups.interier.on)bt('l-interier').click();const jdi=()=>walk(true,A,d);if(WALK)jdi();else walkTo(A,d);zamkni();}})),R=[];for(let i=0;i<P.length;i+=4)R.push(P.slice(i,i+4));
       R.push([{t:'Všechny dveře otevřené',s:'Otevřené dveře',i:IK.vrata,on:()=>DVE.otevreno(),f:()=>{DVE.vse(!DVE.otevreno());MENU.sync();}},{t:'O vnitřku domu',s:'Vysvětlení',i:IK.info,card:'intTxt'}]);return R;},
@@ -1846,7 +1851,7 @@ const sk=(n,L)=>Object.assign(L,{n}),bt=id=>document.getElementById(id),vrstva=(
       sk('Světlo a vzduch',[vrstva('shadows','stiny','Stíny'),vrstva('svetla','svetla','Večerní světla'),vrstva('paprsky','paprsky','Paprsky slunce'),vrstva('mlha','mlha','Opar v dálce'),vrstva('castice','castice','Pyl a motýli'),vrstva('sezona','snih','Sníh a listí'),vrstva('mraky','mrak','Mraky')]),
       sk('Vzhled obrazu',[vrstva('film','film','Filmové barvy'),vrstva('mekke','mekke','Měkké stíny'),vrstva('ao','kout','Stín v koutech'),...(ODR?[vrstva('odrazy','odraz','Odrazy v oknech')]:[]),vrstva('povrch','povrch','Drobný povrch')])]}});
 const {menuCard,menuOpen}=MENU,merBtn=document.getElementById('merBtn');
-cards.addEventListener('okno',e=>{if(e.detail==='zavTxt')zavText();if(e.detail==='rustC')rustUI();if(e.detail==='fvC')fvUI();if(TO_K.includes(e.detail)&&!topData.ok)topData().then(()=>{topData.ok=1;}).catch(()=>{}).then(()=>MENU.misto());});
+cards.addEventListener('okno',e=>{if(e.detail==='zavTxt')zavText();if(e.detail==='destTxt'&&!destData.ok)destData().catch(()=>{}).then(()=>MENU.misto());if(e.detail==='rustC')rustUI();if(e.detail==='fvC')fvUI();if(TO_K.includes(e.detail)&&!topData.ok)topData().then(()=>{topData.ok=1;}).catch(()=>{}).then(()=>MENU.misto());});
 // ---- pravítko (#161) ----
 const PRAV=vytvorPravitko(THREE,{cam,platno:renderer.domElement,Y0,zmena:()=>{MENU.sync&&MENU.sync();merBtn.setAttribute('aria-pressed',String(PRAV.on));if(PRAV.on&&document.pointerLockElement)document.exitPointerLock();},
   panel:h=>{const p=document.getElementById('probe');clearTimeout(p._t);if(ZAH)ZAH.zvyrazni(null);plantMark(null);p.hidden=!h;p.innerHTML=h?`<div class="prv">${h}</div>`:'';},
@@ -1888,6 +1893,9 @@ function zavText(){const c=ZAV.c,Z=ZAV.d;if(!c)return;const h=c.travniky.reduce(
     '<a href="dokumentace/zavlaha-plan.pdf" target="_blank" rel="noopener">Plán na tisk</a> · <a href="https://github.com/Kyblicek99/Yuggo115/blob/main/dokumentace/ZAVLAHA.md" target="_blank" rel="noopener">Tabulky a materiál</a>'].map(t=>`<p>${t}</p>`).join('');}
 function zavUkaz(on){ZAV.on=on&&!!ZAV.d;if(ZAV.on&&!ZAV.grp){ZAV.grp=vytvorZavlahu(THREE,ZAV.d,(x,z)=>TRAVA&&TRAVA.vyska?TRAVA.vyska(x,z):null);scene.add(ZAV.grp);}if(ZAV.grp)ZAV.grp.visible=ZAV.on;bt('zavLeg').hidden=!ZAV.on;if(ZAV.on&&garOn.checked){garOn.checked=false;garUpdate();}else garPlants();
   if(ZAV.on&&!WALK&&(cam.position.z<9||cam.position.distanceTo(new THREE.Vector3(4.3,1.2,27))>60))garShora();MENU.sync();}
+function destData(){return destData.p||=fetch('modely/destovka.json').then(r=>{if(!r.ok)throw r.status;return r.json();}).then(D=>{bt('destTxt').innerHTML=destovkaText(D,ZAV.d).join('');destData.ok=1;return D;}).catch(e=>{destData.p=null;bt('destTxt').innerHTML='<p>Návrh se nenačetl. Zkontrolujte připojení a otevřete okno znovu.</p>';throw e;});}
+async function destUkaz(on){DEST.on=on;MENU.sync();if(on&&!DEST.d){try{const D=await destData();if(!DEST.d){DEST.d=vytvorDestovku(THREE,D,(x,z)=>TRAVA&&TRAVA.vyska?TRAVA.vyska(x,z):null);scene.add(DEST.d.grp);}}catch(e){DEST.on=false;MENU.sync();return;}}
+  if(!DEST.d)return;on=DEST.on;DEST.d.grp.visible=on;const p=document.getElementById('probe');clearTimeout(p._t);plantMark(null);if(ZAH)ZAH.zvyrazni(null);p.hidden=!on;p.innerHTML=on?DEST.d.prehled():'';if(on&&!WALK)viewTo(new THREE.Vector3(9,8.5,23.5),new THREE.Vector3(3.2,2.2,12.5));MENU.sync();}
 function garShora(){walk(false);viewTo(new THREE.Vector3(-13,29,27.5),new THREE.Vector3(4.6,1.2,28));}
 // a dot on the icon while its colours are shown in the scene
 for(const [l,k] of [['shLeg','studie'],['garLeg','zahrada'],['zavLeg','zahrada']]){const el=document.getElementById(l),b=menuEl.querySelector(`[data-m=${k}]`),u=()=>b.classList.toggle('act',k==='zahrada'?!garLeg.hidden||!bt('zavLeg').hidden:!el.hidden);new MutationObserver(u).observe(el,{attributes:true,attributeFilter:['hidden']});u();}
@@ -2335,7 +2343,7 @@ function fxTick(){const n=performance.now(),dt=Math.min(.1,(n-FX.t)/1000);FX.t=n
   if(CAST.grp.visible)CAST.tick(dt,{cam,slunce:SUNV,barvaS:FX.c.copy(sun.color).multiplyScalar(sun.intensity),vitr:v,smer:VITR.uni.uVsmer.value,mes:ZAH&&ZAH.mesic||new Date(dIn.value).getMonth()+1,den:SZ.o&&SZ.o.snih?0:den,vyska:h,px:renderer.domElement.height/(2*Math.tan(cam.fov*Math.PI/360))});}
 // ---- dnes a potom, přehrání dne, průlet a odkaz na pohled (pohled.js) ----
 const zprava=(t,ms=5000)=>{const p=document.getElementById('probe');clearTimeout(p._t);plantMark(null);if(ZAH)ZAH.zvyrazni(null);p.hidden=false;p.textContent=t;p._t=setTimeout(()=>p.hidden=true,ms);};
-const SROV=vytvorSrovnani(THREE,{renderer,composer,scene,sh,uPred:SHU.uPred,zmena:()=>MENU.sync(),skryj:()=>{const sk=SHU.uSkN.value,vn=NOC.uni.uVni.value,L=[];SHU.uSkN.value=0;if(sk)NOC.uni.uVni.value=0;for(const o of [groups.interier.obj,FV&&FV.grp,TRU&&TRU.grp,KON.d&&KON.d.grp,TOP.d&&TOP.d.grp])if(o&&o.visible){o.visible=false;L.push(o);}return ()=>{SHU.uSkN.value=sk;NOC.uni.uVni.value=vn;L.forEach(o=>o.visible=true);};}});
+const SROV=vytvorSrovnani(THREE,{renderer,composer,scene,sh,uPred:SHU.uPred,zmena:()=>MENU.sync(),skryj:()=>{const sk=SHU.uSkN.value,vn=NOC.uni.uVni.value,L=[];SHU.uSkN.value=0;if(sk)NOC.uni.uVni.value=0;for(const o of [groups.interier.obj,FV&&FV.grp,TRU&&TRU.grp,KON.d&&KON.d.grp,TOP.d&&TOP.d.grp,DEST.d&&DEST.d.grp])if(o&&o.visible){o.visible=false;L.push(o);}return ()=>{SHU.uSkN.value=sk;NOC.uni.uVni.value=vn;L.forEach(o=>o.visible=true);};}});
 const srovnej=on=>{if(on){if(KON.sam)konSam(false);if(TOP.sam)topSam(false);if(PT.on)return;if(WALK&&INT.uvnitr(cam.position))go(0);}SROV.zapni(on);};
 const DENP=window.__v.DENP=vytvorDen({hodina:hIn,vyska:h=>sunPos(dIn.value,h).alt*180/Math.PI,mobil:PHONE,zmena:()=>MENU.sync()});
 const PRUL=window.__v.PRUL=vytvorPrulet(THREE,{cam,ctl,platno:renderer.domElement,zem:groundAt,zprava,zmena:()=>MENU.sync(),start:()=>{FLY=null;if(WALK)walk(false);if(document.pointerLockElement)document.exitPointerLock();menuOpen(false);bugShow(false);document.getElementById('probe').hidden=true;},konec:()=>{CG.prev.set(1e9,0,0);}});

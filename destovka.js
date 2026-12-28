@@ -1,0 +1,48 @@
+// Návrh nádrže na dešťovku: svod z ploché střechy kolem zahradního sloupu, filtr, nádrž pod trávníkem, přepad a napojení na závlahu.
+// Data počítá zdroje/scripts/destovka.py do modely/destovka.json. Je to návrh, ne projekt.
+const MO='#2f7fd6',DILY={
+  svod:{b:MO,t:'Svod ze střechy',d:'Trubka ø 10 cm z ploché střechy. Římsy se v jejím místě vyříznou. Pod převislou částí uhne o 13 cm zpět a jde těsně před kulatým sloupem u čísla 117. Do sloupu se nevrtá, objímky jsou na nerezovém pásku kolem něj.'},
+  natok:{b:MO,t:'Potrubí k nádrži',d:'Trubka ø 11 cm asi 60 cm pod povrchem se spádem 1 %. Vede za zídkou u dvorku a kmeny habrů obchází aspoň o metr.'},
+  filtr:{b:'#f0a63a',t:'Filtrační šachta',d:'Zachytí listí a nečistoty dřív, než se dostanou do nádrže. Víko je v trávníku, koš se čistí na jaře, na podzim a po opadu listí.'},
+  nadrz:{b:'#35b6c9',t:'Nádrž pod trávníkem',d:''},
+  sachta:{b:'#8a8f96',t:'Šachta s čerpadlem',d:'Ponorné čerpadlo asi 12 l/min při 4 barech. Když v nádrži dojde voda, dopustí se sem pitná voda volným výtokem nad hladinu.'},
+  prepad:{b:'#8a6bd1',t:'Přepad',d:'Přebytek teče do kanalizační šachty za opěrnou zdí rampy, se zpětnou klapkou. Místo šachty je odhad. Napojení musí povolit vodárny.'},
+  cerp:{b:'#ff9500',t:'Voda k závlaze',d:'Trubka 32 mm z nádrže k šachtě s ventily závlahy. S pitnou vodou se nesmí nikde spojit, ani přes ventil.'}};
+const cz=(v,d=0)=>v.toFixed(d).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' '),PODR='<br><button type="button" data-top="destTxt">Podrobně</button>';
+export function vytvorDestovku(THREE,D,vyska){
+  const grp=new THREE.Group();grp.name='destovka';const M=[],N=D.nadrz;
+  const pridej=(d,g,o={})=>{const c=DILY[d].b,a=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.5})),b=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o.o||.75,depthWrite:false,depthFunc:THREE.GreaterDepth,toneMapped:false}));
+    b.renderOrder=20;b.raycast=()=>{};for(const m of [a,b]){m.name=m.material.name='destovka_'+d;m.userData={d};m.castShadow=m.receiveShadow=false;grp.add(m);}M.push(a);};
+  const V=p=>new THREE.Vector3(...p),nahoru=V([0,1,0]),trubka=(d,L,r)=>{for(let i=0;i<L.length;i++){const a=V(L[i]);if(i&&i<L.length-1)pridej(d,new THREE.SphereGeometry(r,14,10).translate(a.x,a.y,a.z));if(!i)continue;
+    const b=V(L[i-1]),l=a.distanceTo(b),g=new THREE.CylinderGeometry(r,r,l,14).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(nahoru,a.clone().sub(b).divideScalar(l)));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);pridej(d,g);}};
+  const k=D.svod.findIndex(p=>p[1]<1);trubka('svod',D.svod.slice(0,k+1),.05);trubka('natok',[...D.svod.slice(k),...D.natok.slice(1)],.055);trubka('prepad',D.prepad,.055);trubka('cerp',D.cerp,.022);
+  const Y=(x,z)=>(vyska&&vyska(x,z))??1.41,sachta=(d,[x,z],r,dno)=>{const y=Y(x,z)+.02;pridej(d,new THREE.CylinderGeometry(r,r,y-dno,28).translate(x,(y+dno)/2,z));};
+  sachta('filtr',D.filtr,.2,D.svod[D.svod.length-1][1]-.35);sachta('sachta',D.sachta,.2,N.y1);sachta('prepad',D.kanal,.2,.15);
+  // boxy nádrže: průhledná voda a hrany jednotlivých kusů
+  pridej('nadrz',new THREE.BoxGeometry(N.x1-N.x0,N.vyska,N.z1-N.z0).translate((N.x0+N.x1)/2,(N.y0+N.y1)/2,(N.z0+N.z1)/2),{o:.42});
+  const E=[],h=N.vyska/2;for(let x=N.x0;x<N.x1-.1;x+=1.2)for(let z=N.z0;z<N.z1-.1;z+=.6)for(let i=0;i<2;i++){const y=N.y0+i*h,q=[[x,z],[x+1.2,z],[x+1.2,z+.6],[x,z+.6]];q.forEach(([a,b],j)=>{const [c,e]=q[(j+1)%4];E.push(a,y,b,c,y,e,a,y+h,b,c,y+h,e,a,y,b,a,y+h,b);});}
+  const l=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(E,3)),new THREE.LineBasicMaterial({color:'#fff',transparent:true,opacity:.6,depthTest:false,toneMapped:false}));l.name='destovka_hrany';l.renderOrder=21;l.raycast=()=>{};grp.add(l);
+  return {grp,on:false,vyber(ray){const t=ray.intersectObjects(M,false);return t.length?t[0].object.userData:null;},
+    popis({d}){const c=D.cisla.vybrano;return `<b>${DILY[d].t}</b><br>${d==='nadrz'?`${N.boxu} plastových boxů 120 × 60 × 42 cm obalených fólií, půdorys ${cz(N.x1-N.x0,1)} × ${cz(N.z1-N.z0,1)} m, ${cz(N.kryti*100)} cm pod trávníkem.<br><span class="mute">Využije se ${cz(N.objem,1)} m³. Pokryje asi ${c.zelena.kryti} % potřeby závlahy se zelenou střechou a ${c.bezna.kryti} % s běžnou.</span>`:DILY[d].d}${PODR}`;},
+    prehled:()=>`<b>Nádrž na dešťovku, návrh</b><div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:5px 0 4px;font-size:13px">${['svod','filtr','nadrz','sachta','prepad','cerp'].map(k=>`<span style="display:flex;align-items:center;gap:6px"><i style="flex:none;width:10px;height:10px;border-radius:3px;background:${DILY[k].b}"></i>${DILY[k].t}</span>`).join('')}</div><span class="mute">Klikněte na díl.</span>${PODR}`};}
+// okno Nádrž na dešťovku
+const p=h=>`<p>${h}</p>`,tab=R=>`<div class="stT">${R.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+function rez(){const I='var(--ink)',t=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" font-size="11" fill="${I}" text-anchor="${a}">${s}</text>`,c=(d,b,w=3)=>`<path d="${d}" fill="none" stroke="${b}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,r=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+  return `<svg viewBox="0 0 360 236" style="width:100%;height:auto" role="img" aria-label="Řez: svod před sloupem, filtr, nádrž pod trávníkem a šachta s čerpadlem">`+
+    r(0,150,360,86,'#a98b63','opacity=".35"')+r(0,147,360,4,'#6fa64a')+r(18,10,34,84,'#c9b9a4')+r(8,6,52,6,'#8a8f96')+r(8,94,16,56,'#d9cdbd')+r(34,94,13,92,'#a7a29a')+
+    c('M58 12V88L52.500 96V166L62 172L150 178',MO)+r(108,144,16,46,'#f0a63a','rx="2"')+r(150,176,150,44,'#35b6c9','opacity=".55"')+Array.from({length:4},(_,i)=>`<path d="M${180+i*30} 176v44" stroke="#fff" stroke-width=".8"/>`).join('')+'<path d="M150 198h150" stroke="#fff" stroke-width=".8"/>'+
+    r(262,144,18,76,'none','stroke="#8a8f96" stroke-width="2" rx="2"')+r(266,206,10,12,I,'rx="2"')+c('M271 206V160H350','#ff9500',2)+c('M300 182H350','#8a6bd1')+
+    t(66,52,'svod','start')+t(60,118,'jde před sloupem','start')+t(116,140,'filtr')+t(225,140,'trávník')+t(205,232,'nádrž')+t(271,140,'čerpadlo','start')+t(356,157,'závlaha','end')+t(356,197,'přepad','end')+'</svg>';}
+export function destovkaText(D,Z){const c=D.cisla,N=D.nadrz,q=c.vybrano,S=Z?Z.seznam:null;
+  return [rez(),p(`<b>Jak to funguje:</b> voda z ploché střechy (asi ${c.strecha} m²) teče svodem na zahradní straně přes filtr do nádrže pod trávníkem. Odtud ji čerpadlo žene do stejných okruhů, které má navržené závlaha.`),
+    p('<b>Svod a sloup:</b> svod je u čísla 117. Převislou částí jde po fasádě, pod ní uhne těsně před kulatý sloup a u sloupu zajde do země. Patka sloupu je hlouběji, trubka jde nad ní.'),
+    p('<b>Kolik zálivky pokryje</b> (se zelenou střechou / s běžnou):')+tab(D.tabulka.zelena.map((a,i)=>[`${a.V/1000} m³`,`${a.kryti} % / ${D.tabulka.bezna[i].kryti} %`])),
+    p(`Navržená nádrž má využitelných <b>${cz(N.objem,1)} m³</b> a pokryje ${q.zelena.kryti} % / ${q.bezna.kryti} %. V létě plná vystačí asi na ${Math.round(N.objem/c.tyden*7)} dní. Za rok ušetří ${cz(q.zelena.z_nadrze)} až ${cz(q.bezna.z_nadrze)} m³ pitné vody.`),
+    p('<b>Peníze (materiál, hrubě):</b>')+tab([['Nádrž z boxů','62 000 až 75 000 Kč'],['Fólie a geotextilie','8 000 až 15 000 Kč *'],['Filtr a šachty','8 000 až 18 000 Kč *'],['Čerpadlo','3 000 až 10 000 Kč'],['Potrubí a svod','8 000 až 12 000 Kč *'],['Celkem bez výkopu','90 000 až 130 000 Kč']]),
+    p(`Úspora na vodě je při 110 Kč za m³ asi ${cz(q.zelena.z_nadrze*110/100)}00 až ${cz(q.bezna.z_nadrze*110/100)}00 Kč ročně, takže penězi se nádrž nevrátí. Menší nádrž 3 m³ z poloviny boxů je zhruba o třetinu levnější a pokryje ${D.tabulka.zelena[2].kryti} % / ${D.tabulka.bezna[2].kryti} %. To je nejlepší poměr.`),
+    p('Boxy proto, že dveře ze sklepa na zahradu mají 90 cm. Celá nádrž 5 m³ stojí asi 32 000 až 41 000 Kč, ale musela by přes dům jeřábem.'),
+    p('<b>Výkop:</b> asi 1,6 m hluboký. Stěny je nutné zešikmit nebo zapažit a výkop držet aspoň metr od opěrných zdí.'),
+    S?p('<b>Závlaha, materiál:</b>')+tab([['12 postřikovačů s tryskami','5 500 až 6 800 Kč'],['Kapková hadice, 3 role','5 500 Kč'],['5 ventilů','2 400 Kč'],['Filtry a regulátory tlaku','2 000 až 4 000 Kč *'],['Trubky a tvarovky','6 000 až 9 000 Kč *'],['Ovládání a šachta','4 000 až 8 000 Kč *'],['Celkem bez práce','25 000 až 36 000 Kč']]):'',
+    p('Ceny bez hvězdičky jsou z českých e-shopů (prosinec 2026), s hvězdičkou je můj odhad.').replace('je můj odhad','jde o odhad'),
+    p('<b>Co ověřit:</b> kudy vede kanalizace a jak hluboko je šachta za zdí rampy, souhlas vodáren s přepadem, propustnost jílu, pokud by se přebytek měl vsakovat, a skladbu střechy. Voda z oplechování a ze zelené střechy je na zálivku v pořádku, na pití ne.'),
+    p('Srážky: 513 mm za rok (Brno 1991–2020). Rozložení do dnů je simulované.')];}

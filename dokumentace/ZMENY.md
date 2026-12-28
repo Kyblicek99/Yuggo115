@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.51 · 28. 12. 2026
+### Přidáno
+- Zahrada → Nádrž na dešťovku: návrh svodu, filtru, nádrže pod trávníkem, čerpadla a přepadu přímo v modelu. Svod obchází nosný sloup nástavby.
+- Zahrada → Dešťovka a ceny podrobně: jakou část zálivky pokryje která velikost nádrže a hrubé ceny nádrže i závlahy.
+- Dokument `DESTOVKA.md`.
+
 ## 1.0.50 · 28. 12. 2026
 ### Přidáno
 - Pohledy → Dnes a nástavba: čárou přes obrazovku jde přejíždět mezi dnešním domem se sedlovou střechou a nástavbou, i se správnými stíny.

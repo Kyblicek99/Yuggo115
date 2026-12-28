@@ -211,6 +211,10 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Jen topení: `topSam()` přepne kameru na vrstvu 6 stejně jako Jen konstrukce, navíc ukáže půdorysy místností. Oba pohledy se navzájem vypínají.
 - Skutečný kotel, zásobník, rozdělovač a nádoby jsou v interiéru, staví je `zdroje/interier/kotelna.py`. Polohy musí souhlasit s `topeni.py`.
 
+## Nádrž na dešťovku
+- Počítá ji `zdroje/scripts/destovka.py` do `modely/destovka.json` (denní bilance 40 simulovaných let a trasy), zásady a ceny jsou v [DESTOVKA.md](DESTOVKA.md). `destovka.js` kreslí díly dvakrát (normálně a slabě přes zem) a skládá okno. Ceny jsou napsané přímo v `destovka.js`.
+- Když se pohne zahradní sloup, uprav v `destovka.py` i `SVOD`.
+
 ## Nosná konstrukce
 - `konstrukce.js` kreslí nosníky, věnec pod štíty na bočních zdech, sloupy, nosníky balkonů, nové základy, základy opěrných zídek (`ZID`) a uliční čáru. Polohy sloupů jsou v `ULICE` a `ZAHRADA`, barvy a popisy v `DILY`.
 - Jen konstrukce: `konSam()` přepne kameru na vrstvu 6, ve které je jen konstrukce, světla a náznak terénu. Vrstvy nabídky se tím nemění.

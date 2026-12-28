@@ -15,8 +15,6 @@ Vnitřek domu i sklep jsou součástí webu. Zbývá:
 |---|---|---|
 | Jaro podrobněji | rozkvetlé stromy a svěží zeleň mladého listí. Podzim a zima jsou hotové | střední |
 | Barvy a materiály fasády | přepínání omítky, cihly a plechu přímo v prohlížeči, porovnání dvou verzí vedle sebe | střední |
-| Nádrž na dešťovku | návrh velikosti a místa nádrže podle ploché střechy (asi 80 m²), srážek v Brně a potřeby závlahy, přepad, filtr a napojení na okruhy. Hrubý odhad výnosu 28 až 32 m³ za rok z běžné ploché střechy, 15 až 18 m³ ze zelené. Přání majitele | střední |
-| Závlaha: ceny | počty a metry jsou hotové v [ZAVLAHA.md](ZAVLAHA.md), zbývá odhad ceny | malá |
 
 ## Atmosféra
 | Funkce | Co přinese | Náročnost |
