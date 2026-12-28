@@ -60,6 +60,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `oslun_rust.py` | slunce na trávníku a záhonech podle roku od výsadby |
 | `fotovoltaika.py` | rozmístění panelů na střeše, stín a výroba |
 | `stromy_textury.py` | listí a kůra stromů: `python3 scripts/stromy_textury.py ../modely` |
+| `../interier/rez.mjs`, `../interier/rez.py` | plocha stěn v řezu každým patrem do `modely/rez.png` |
 | `destovka.py` | velikost nádrže na dešťovku podle srážek a potřeby závlahy, trasa svodu a potrubí do `modely/destovka.json` |
 | `topeni.py` | ztráty tepla, radiátory, podlahové smyčky a trasy do `modely/topeni.json` |
 | `provoz.py` | trasy chodců a aut do `modely/provoz.json`, volitelný parametr je název kontrolní mapy |

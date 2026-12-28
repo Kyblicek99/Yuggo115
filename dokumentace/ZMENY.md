@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.52 · 28. 12. 2026
+### Přidáno
+- Vypínače u dveří ve všech místnostech: kliknutím v chůzi nebo klávesou L se rozsvítí a zhasne jen ta místnost. V nabídce chůze jde rozsvítit nebo zhasnout všude.
+- Pohledy → Řez: pohled shora do sklepa a každého patra s názvy a plochami místností.
+- Pohledy → Barvy a materiál fasády: omítka domu, nástavba (omítka, cihlový pásek, plech), římsy a střecha, s porovnáním proti současnému návrhu.
+
 ## 1.0.51 · 28. 12. 2026
 ### Přidáno
 - Zahrada → Nádrž na dešťovku: návrh svodu, filtru, nádrže pod trávníkem, čerpadla a přepadu přímo v modelu. Svod obchází nosný sloup nástavby.

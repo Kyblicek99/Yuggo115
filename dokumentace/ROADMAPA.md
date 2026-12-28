@@ -2,19 +2,10 @@
 
 Návrhy, ne sliby. Pořadí je doporučené: nahoře to, co pomůže rozhodnout něco na domě nebo zahradě. Hotové se přesune do [seznamu změn](ZMENY.md).
 
-## Interiér
-Vnitřek domu i sklep jsou součástí webu. Zbývá:
-
-| Co | Poznámka | Náročnost |
-|---|---|---|
-| Vypínače | rozsvítit a zhasnout lampy v jednotlivých místnostech | střední |
-| Řez po patrech | pohled shora do jednoho patra jako v půdorysu | střední |
-
 ## Další v pořadí
 | Funkce | Co přinese | Náročnost |
 |---|---|---|
 | Jaro podrobněji | rozkvetlé stromy a svěží zeleň mladého listí. Podzim a zima jsou hotové | střední |
-| Barvy a materiály fasády | přepínání omítky, cihly a plechu přímo v prohlížeči, porovnání dvou verzí vedle sebe | střední |
 
 ## Atmosféra
 | Funkce | Co přinese | Náročnost |

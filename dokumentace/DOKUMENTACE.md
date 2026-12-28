@@ -203,6 +203,11 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Přehrání dne posouvá posuvník hodin a na konci vrátí původní čas. Průlet jede po bodech `TRASA`, video se nahrává přímo v prohlížeči.
 - Odkaz: `#pohled=x,y,z,cíl x,y,z,chůze,objektiv,datum,hodina`. Po otevření se z adresy odstraní.
 
+## Vypínače, řez po patrech a barvy fasády
+- Vypínače: `vypinace.js`. Světlo lamp je v `svetlo.bin` spočítané dohromady, místnost se proto zhasíná maskou `uVy` ve stejné mřížce. Místnosti bere z `modely/topeni.json`, sklep a průchody bez dveří má v konstantách. Zhasnutá místnost dostane trochu světla dveřmi ze sousední.
+- Řez: `rez.js` nastaví `uRez`, shadery domu (`PRED`) i interiéru nad touto výškou nic nekreslí, stíny zůstávají jako u celého domu. Řezané zdivo je maska `modely/rez.png`, po změně stěn ji přepočítej (`zdroje/interier/rez.mjs` a `rez.py`).
+- Fasáda: `fasada.js` mění barvu omítky, říms a plechu v shaderu, cihla a plech na nástavbě se kreslí podle polohy. Volba se pamatuje v prohlížeči. Porovnání používá stejnou čáru jako Dnes a nástavba.
+
 ## Instalace a provoz bez připojení
 - `sw.js` drží v paměti soubory s otiskem v adrese. Stránka a hlášení se berou vždy ze sítě, takže nová verze se projeví hned. Bez připojení funguje to, co už se jednou načetlo. Při místním zkoušení se zapne jen s `?sw=1`.
 

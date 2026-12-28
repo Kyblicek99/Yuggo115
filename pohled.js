@@ -3,9 +3,9 @@ const uprav=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // ---- dnes a potom: snímek se kreslí dvakrát, vlevo od čáry bez nástavby a se střechou podle městských dat ----
 // Které části domu patří nástavbě, rozhoduje shader podle polohy (uPred), aby se nemusela měnit žádná geometrie.
-export const PRED=`uniform float uPred;bool pred(vec3 p){if(uPred<.5||p.x<-.3||p.x>8.8||p.z<-2.6||p.z>11.2)return false;if(p.y>8.42||p.y>7.55&&(p.z>8.86||p.z<-.72))return true;
+export const PRED=`uniform float uPred,uRez;bool pred(vec3 p){if(p.x<-.3||p.x>8.8||p.z<-2.6||p.z>11.2)return false;if(p.y>uRez)return true;if(uPred<.5)return false;if(p.y>8.42||p.y>7.55&&(p.z>8.86||p.z<-.72))return true;
 if(p.y>-.3&&p.z>9.37&&p.z<9.78&&(abs(p.x-.18)<.2||abs(p.x-4.65)<.2||abs(p.x-8.3)<.2))return true;return false;}\n`;
-export function vytvorSrovnani(THREE,{renderer,composer,scene,sh,uPred,skryj,zmena}){
+export function vytvorSrovnani(THREE,{renderer,composer,scene,sh,uPred,uFas,skryj,zmena}){
   let strecha=null;const MAPY=[null,null],CIST=[true,true],S={on:false,x:.5};
   const cara=document.createElement('div');cara.id='predPo';cara.hidden=true;cara.innerHTML='<span class="glass">Dnes</span><i role="slider" tabindex="0" aria-label="Hranice mezi dnešním domem a nástavbou" aria-valuemin="0" aria-valuemax="100"><b class="glass"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></b></i><span class="glass">Nástavba</span>';
   document.body.appendChild(cara);const tah=cara.querySelector('i'),poloz=x=>{S.x=uprav(x,.03,.97);cara.style.setProperty('--x',S.x*100+'%');tah.setAttribute('aria-valuenow',Math.round(S.x*100));};poloz(.5);
@@ -25,8 +25,10 @@ export function vytvorSrovnani(THREE,{renderer,composer,scene,sh,uPred,skryj,zme
     kv(ta,A,B,H-.05,H+.07,Z-.1,Z+.1);
     const x0=.73,x1=2.32,yt=11.0,zf=8.62;kv(om,x0,x1,8.9,yt,naZ(yt)+.02,zf);kv(pl,x0-.12,x1+.12,yt,yt+.08,naZ(yt)-.3,zf+.16);kv(sk,x0+.3,x1-.3,9.55,10.75,zf,zf+.03);
     kv(ci,.35,2.15,11.8,14.15,4.25,4.72);kv(pl,.28,2.22,14.15,14.22,4.18,4.79);g.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.material.userData.st=true;o.material.name='pred_strecha';}});g.visible=false;scene.add(g);return g;}
-  return {S,zapni(on){if(S.on===on)return;S.on=on;cara.hidden=!on;document.body.classList.toggle('srovnani',on);if(on){strecha||=postav();CIST[0]=CIST[1]=true;MAPY[1]=sh.map;}else{if(MAPY[0]&&MAPY[0]!==MAPY[1]){MAPY[0].dispose();MAPY[0]=null;}sh.map=MAPY[1]||sh.map;renderer.setScissorTest(false);}sh.needsUpdate=true;zmena();},
+  return {S,zapni(on,fas=false){if(on&&S.on&&S.fas!==fas)this.zapni(false);if(S.on===on)return;S.on=on;S.fas=fas;{const [a,b]=cara.querySelectorAll('span');a.textContent=fas?'Současná':'Dnes';b.textContent=fas?'Vaše volba':'Nástavba';}
+    if(fas||S.byla){S.byla=on;cara.hidden=!on;document.body.classList.toggle('srovnani',on);if(!on)renderer.setScissorTest(false);zmena();return;}cara.hidden=!on;document.body.classList.toggle('srovnani',on);if(on){strecha||=postav();CIST[0]=CIST[1]=true;MAPY[1]=sh.map;}else{if(MAPY[0]&&MAPY[0]!==MAPY[1]){MAPY[0].dispose();MAPY[0]=null;}sh.map=MAPY[1]||sh.map;renderer.setScissorTest(false);}sh.needsUpdate=true;zmena();},
     kresli(){if(sh.needsUpdate)CIST[0]=CIST[1]=true;const v=renderer.getSize(new THREE.Vector2()),x=Math.round(v.x*S.x);renderer.setScissorTest(true);
+      if(S.fas){renderer.setScissor(x,0,v.x-x,v.y);composer.render();const b=uFas().value;uFas().value=0;renderer.setScissor(0,0,x,v.y);composer.render();uFas().value=b;renderer.setScissorTest(false);return;}
       const dil=(i,a,b)=>{renderer.setScissor(a,0,b-a,v.y);sh.map=MAPY[i];sh.needsUpdate=CIST[i];composer.render();MAPY[i]=sh.map;CIST[i]=false;};
       dil(1,x,v.x);const zpet=skryj();uPred.value=1;strecha.visible=true;dil(0,0,x);uPred.value=0;strecha.visible=false;zpet();sh.map=MAPY[1];sh.needsUpdate=false;renderer.setScissorTest(false);}};}
 
