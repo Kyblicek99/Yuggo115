@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.48 · 28. 12. 2026
+### Přidáno
+- Po Jugoslávské a okolních ulicích chodí lidé: šest různých postav na chodnících, vyhýbají se sobě i tobě a na přechodech počkají na auto. V zimě jen v bundách, pozdě v noci skoro nikdo.
+- Pán se psem na vodítku. Pes se občas zastaví a čmuchá.
+- Ulicí projíždějí auta: drží se vpravo, v zatáčkách zpomalí, dají přednost na přechodu, zastaví před tebou a večer svítí.
+- Vrstvy → Zahrada a okolí → Lidé a auta celý provoz vypne. Na telefonu je ve výchozím stavu vypnutý.
+
 ## 1.0.47 · 28. 12. 2026
 ### Přidáno
 - Byt má měkké stíny pod nábytkem, v rozích a za dekoracemi, spočítané z oken a lamp. Na telefonu zůstává jednodušší světlo.

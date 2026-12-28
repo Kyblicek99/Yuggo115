@@ -55,6 +55,7 @@ a otevři http://localhost:8000.
 | `travnik.js` | 3D trávník |
 | `postavy.js` | postavy v zahradě: chůze, hra, vyhýbání a stíny |
 | `kocky.js`, `modely/kocka.bin` | dvě britské kočky: srst, pohyb a chování |
+| `provoz.js`, `modely/provoz.json`, `modely/lide/`, `modely/pes.bin` | život na ulici: chodci, pán se psem na vodítku a projíždějící auta (vrstva Lidé a auta) |
 | `vitr.js` | vítr pro květiny, trávu a listí |
 | `efekty.js` | sluneční paprsky, pyl, padající listí a motýli |
 | `noc.js` | večerní světla, rozsvícená okna, oheň, hvězdy a měsíc |

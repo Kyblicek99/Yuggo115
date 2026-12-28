@@ -1,12 +1,8 @@
 // Postavy v zahradě: muž pomalu chodí po cestě, kluk a holčička si hrají na jednom trávníku a pak přeběhnou na druhý.
 // Podklady: modely/clovek.glb, kluk.glb, holka.glb (zdroje/scripts/clovek.py) a modely/chuze.json (zdroje/scripts/chuze.py).
 // Mapa stínů se nepřekresluje každý snímek, proto má každá postava vlastní stín promítnutý na zem (jen tam, kam svítí slunce).
-export function vytvorPostavy(THREE,{muz,kluk,holka,mapa,slunce,jenDen,klid=false}){
-  const grp=new THREE.Group();grp.name='postavy';
-  const TRAVNIKY=[{x:3.7,z:16.2,a:1.45,b:3.1},{x:5.2,z:27.4,a:1.45,b:3.6}],MUSTEK=[4.45,21.75];
-  const vyska=(x,z)=>{const M=mapa,u=Math.min(M.nx-1.001,Math.max(0,(x-M.x0)/M.krok)),v=Math.min(M.nz-1.001,Math.max(0,(z-M.z0)/M.krok)),i=u|0,j=v|0,f=u-i,g=v-j,q=(a,b)=>M.y[b*M.nx+a];
-    return (q(i,j)*(1-f)+q(i+1,j)*f)*(1-g)+(q(i,j+1)*(1-f)+q(i+1,j+1)*f)*g;};
-  const uhel=a=>Math.atan2(Math.sin(a),Math.cos(a)),mez=(v,a,b)=>Math.min(b,Math.max(a,v)),nah=(a,b)=>a+Math.random()*(b-a);
+// stín pohyblivé postavy nebo auta promítnutý na zem
+export function stinZem(THREE,slunce){
   const M4=new THREE.Matrix4(),PL=new THREE.Vector4(),VP=new THREE.Vector4();
 
   // stín na zemi: vrcholy se posunou po směru slunce na rovinu země pod postavou; každý bod obrazu ztmavne jen jednou (hloubka je spočtená z roviny)
@@ -18,6 +14,17 @@ export function vytvorPostavy(THREE,{muz,kluk,holka,mapa,slunce,jenDen,klid=fals
     return m;}
 
   function rovina(r,c,u,sm){const n=u.uN.value,p=u.uR.value;PL.set(n.x,n.y,n.z,-(n.dot(p)+u.uZ.value));M4.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse).invert().transpose();PL.applyMatrix4(M4);r.getCurrentViewport(VP); const a=-PL.x/PL.z,b=-PL.y/PL.z,d=-PL.w/PL.z;u.uD.value.set(a/VP.z,b/VP.w,.5*(d-a-b)+.5-(a*VP.x/VP.z+b*VP.y/VP.w));sm.uniformsNeedUpdate=true;}
+  // hotový stín pro síť q připojený do o; plocha země se zadává bodem a normálou
+  function stin(q,o,geo){const u={uSl:{value:slunce},uN:{value:new THREE.Vector3(0,1,0)},uR:{value:new THREE.Vector3()},uZ:{value:.014},uD:{value:new THREE.Vector3()}},sm=stinMat(u),s=q.isSkinnedMesh?new THREE.SkinnedMesh(q.geometry,sm):new THREE.Mesh(geo||q.geometry,sm);s.name='clovek_stin';if(q.isSkinnedMesh)s.bind(q.skeleton,q.bindMatrix);s.frustumCulled=false;s.receiveShadow=true;s.castShadow=false;s.raycast=()=>{};s.renderOrder=2;s.userData.stin=1;s.onBeforeRender=(r,_,c)=>rovina(r,c,u,sm);o.add(s);
+    return {o:s,u,misto(x,y,z,n){if(n)u.uN.value.copy(n);u.uR.value.set(x,y,z);},tick(den,d,sila=.62){s.visible=den>.02&&slunce.y>.06;sm.opacity=sila*den;u.uZ.value=.02+.0012*d;}};}
+  return {stinMat,rovina,stin};}
+export function vytvorPostavy(THREE,{muz,kluk,holka,mapa,slunce,jenDen,klid=false}){
+  const grp=new THREE.Group();grp.name='postavy';
+  const TRAVNIKY=[{x:3.7,z:16.2,a:1.45,b:3.1},{x:5.2,z:27.4,a:1.45,b:3.6}],MUSTEK=[4.45,21.75];
+  const vyska=(x,z)=>{const M=mapa,u=Math.min(M.nx-1.001,Math.max(0,(x-M.x0)/M.krok)),v=Math.min(M.nz-1.001,Math.max(0,(z-M.z0)/M.krok)),i=u|0,j=v|0,f=u-i,g=v-j,q=(a,b)=>M.y[b*M.nx+a];
+    return (q(i,j)*(1-f)+q(i+1,j)*f)*(1-g)+(q(i,j+1)*(1-f)+q(i+1,j+1)*f)*g;};
+  const uhel=a=>Math.atan2(Math.sin(a),Math.cos(a)),mez=(v,a,b)=>Math.min(b,Math.max(a,v)),nah=(a,b)=>a+Math.random()*(b-a);
+  const {stinMat,rovina}=stinZem(THREE,slunce);
   function postava(gltf,jm,x,z,ry){const o=gltf.scene,mix=new THREE.AnimationMixer(o),R=gltf.scene.userData.rychlosti||{},A={};
     const u={uSl:{value:slunce},uN:{value:new THREE.Vector3(0,1,0)},uR:{value:new THREE.Vector3()},uZ:{value:.014},uD:{value:new THREE.Vector3()}},sm=stinMat(u),telo=[];
     o.traverse(q=>{if(q.isMesh)telo.push(q);});

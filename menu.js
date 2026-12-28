@@ -41,6 +41,7 @@ export const IK={
   kout:S('<path d="M12 3.500v9M12 12.500 4 18M12 12.500 20 18"/><path d="M9.500 14.200 12 9.500l2.500 4.700" fill="currentColor" fill-opacity=".35"/>'),
   vitr:S('<path d="M3 9h11a2.700 2.700 0 1 0-2.600-3.500"/><path d="M3 13h15.500a2.600 2.600 0 1 1-2.500 3.400"/><path d="M3 17h7.500a2 2 0 1 1-1.900 2.600"/>'),
   paprsky:S('<circle cx="6" cy="6" r="2.600"/><path d="M10 7.500 20.500 11M9.300 9.300 18 18M7.500 10 11 20.500"/>'),
+  chodci:S('<circle cx="7.500" cy="5" r="1.700"/><path d="M7.500 8.500v5.500M7.500 14l-2.200 6M7.500 14l2.200 6M4.500 12l3-2.500 3 2.500"/><path d="M13 18.500v-3.200l1.500-3.300h4.500l1.500 3.300v3.200zM13 15.300h7.500"/>'),
   castice:S('<circle cx="6" cy="7" r="1.200" fill="currentColor"/><circle cx="16.500" cy="5.500" r="1.500" fill="currentColor"/><circle cx="12" cy="12.500" r="1.100" fill="currentColor"/><circle cx="6.500" cy="17.500" r="1.500" fill="currentColor"/><circle cx="18" cy="16.500" r="1.200" fill="currentColor"/>'),
   snih:S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>'),
   svetla:S('<path d="M12 3.500v3M7 12a5 5 0 0 1 10 0z"/><path d="M8.500 15.500 7 19.500M12 15.500v4.500M15.500 15.500l1.500 4"/>'),

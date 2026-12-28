@@ -60,7 +60,9 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `oslun_rust.py` | slunce na trávníku a záhonech podle roku od výsadby |
 | `fotovoltaika.py` | rozmístění panelů na střeše, stín a výroba |
 | `stromy_textury.py` | listí a kůra stromů: `python3 scripts/stromy_textury.py ../modely` |
-| `clovek.py` | postavy v zahradě (`muz`, `kluk`, `holka`) z dat MakeHuman (CC0; data nejsou v repozitáři, stáhnou se z projektu a z npm balíčku `makehuman-data`; pohyb ze souborů `139_02`, `113_21`, `07_04`, `08_04`, `16_35`, `49_02` a `79_69` z github.com/una-dinosauria/cmu-mocap), pak `clovek_min.mjs` |
+| `provoz.py` | trasy chodců a aut do `modely/provoz.json`, volitelný parametr je název kontrolní mapy |
+| `pes.py` | pes do `modely/pes.bin` |
+| `clovek.py` | postavy v zahradě (`muz`, `kluk`, `holka`) a kolemjdoucí (`pan1`–`pan3`, `pani1`–`pani3`) z dat MakeHuman (CC0; data nejsou v repozitáři, stáhnou se z projektu a z npm balíčku `makehuman-data`; pohyb ze souborů `139_02`, `113_21`, `07_04`, `08_04`, `16_35`, `49_02` a `79_69` z github.com/una-dinosauria/cmu-mocap), pak `clovek_min.mjs` |
 | `chuze.py` | výšky povrchu a osa cesty pro postavy, spouští se po domu |
 | `trava_ulice.py` | plochy 3D trávy v ulici, spouští se po `build_v4.py` |
 | `../cislo115.json` | obrysy číslic 115 z písma Gelasio SemiBold (licence SIL OFL 1.1), vysazuje je `build_house_v6.py` |
