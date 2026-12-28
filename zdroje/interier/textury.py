@@ -123,7 +123,8 @@ def obrazy(n=384):                                                    # dvanáct
         o[:, k * n:(k + 1) * n] = a
     return obr(o, 90)
 VSE = dict(int_vzor=(vzor, 'vzor'), int_koberec_p=(koberec_p, 'koberec_p'), int_terazo=(terazo, 'terazo'), int_osb=(osb, 'osb'), int_dub_s=(dub_s, 'dub_s'), int_obraz=(obrazy, 'obrazy'), int_beton=(beton, 'beton'), int_beton_s=(beton, 'beton'), int_teraco_t=(teraco_t, 'teraco_t'), int_rohoz=(rohoz, 'rohoz'), int_podlaha=(rybina, 'parkety'), int_dub=(dub, 'dub'), int_drevo=(dub, 'dub'), int_dlazba=(sklep, 'sklep'), int_obklad_s=(obklad_s, 'obklad_s'),
-    int_zelene=(lambda: ZEL()[0], 'zelene'), int_kremove=(lambda: KRE()[0], 'kremove'), int_stul=(stul, 'stul'), int_travertin=(travertin, 'travertin'), int_stuk=(stuk, 'stuk'), int_koberec=(koberec, 'koberec'))
+    int_zelene=(lambda: ZEL()[0], 'zelene'), int_kremove=(lambda: KRE()[0], 'kremove'), int_stul=(stul, 'stul'), int_travertin=(travertin, 'travertin'), int_stuk=(stuk, 'stuk'), int_koberec=(koberec, 'koberec'),
+    int_kuchyn_p=(stul, 'stul'), int_kuchyn_q=(stul, 'stul'), int_kuchyn_n=(dub, 'dub'), int_kuchyn_z=(travertin, 'travertin'))      # plochy kuchyně, které jde v aplikaci přebarvit (#256)
 def tex(k, _c={}):
     f, m = VSE[k]
     if m not in _c: _c[m] = f()

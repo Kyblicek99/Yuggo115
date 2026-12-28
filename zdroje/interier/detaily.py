@@ -55,6 +55,9 @@ def podel(T):
         o.append((t, np.stack([v / 1200 + s, t[:, :, a] / 1200 + s * 3], -1)))
     return o
 def drez(k): c = k.mean(1); return (np.abs(c[:, 0] - 2656) < 232) & (np.abs(c[:, 2] - 959) < 302) & (c[:, 1] > 9330) & (c[:, 1] < 9521) & (k[:, :, 0].max(1) < 2890)
+def kde_kuchyn(q):
+    """skupina skříněk, do které patří bod: ostrůvek, spodní řada linky, vysoké a horní skříňky (#256)"""
+    return 'int_kuchyn_o' if q[0] > 3500 else 'int_kuchyn_d' if q[1] < 8600 + 1300 and 350 < q[2] < 2050 else 'int_kuchyn_h'
 def deleni(n, full, T):
     n = ''.join(c for c in n if c.isprintable())
     # [(materiál, trojúhelníky)] pro díly složené z více materiálů, None = platí obecná pravidla
@@ -102,14 +105,18 @@ def deleni(n, full, T):
     if n.startswith('WASHTOWER'): return [('int_cerna' if np.ptp(k.reshape(-1, 3)[:, 1]) < 600 else 'int_antracit', k) for k in komp(T)]
     if n.startswith('PAX - MODULAR'): import vybaveni; vybaveni.PAXY.append((b.min(0), b.max(0))); return []      # skříně, spotřebiče a prkno dělá vybaveni.py (#191, #195, #197)
     if n.startswith('TROUBA') or n.startswith('EHLPRKNO'): return []
-    if n.startswith('KUCHY-'): return [('int_kuchyn', T)]
+    if n.startswith('KUCHY-'): return [(kde_kuchyn(c.mean(0)), T)]
     if n == 'KUCHY':
         o = []
         for k in komp(T):
-            t = k.mean(1)[:, 1] - y0; q = k.reshape(-1, 3); d = (t > 874) & (t < 925); o += [('int_stul', k[d]), ('int_kuchyn', k[~d & ~drez(k)]), ('int_kov', k[~d & drez(k)])]
+            linka = k.reshape(-1, 3)[:, 0].min() < 3500
+            if linka:                                                    # skříň linky je jeden kus: rozřízne se na spodní, vysoké a horní skříňky (#256)
+                for osa, h in ((2, 350.), (2, 2050.), (1, y0 + 1300.)): k = rez(k, osa, h)
+            t = k.mean(1)[:, 1] - y0; d = (t > 874) & (t < 925); s = drez(k); o += [('int_kuchyn_p' if linka else 'int_kuchyn_q', k[d]), ('int_kuchyn_s', k[~d & s])]
+            z = np.array([kde_kuchyn(q) for q in k.mean(1)], object); o += [(m, k[~d & ~s & (z == m)]) for m in ('int_kuchyn_d', 'int_kuchyn_h', 'int_kuchyn_o')]
         return o
     if n.startswith('CHAIR'): s = c[:, 1] > y0 + 330; return [('int_textil_t', T[s]), ('int_drevo', T[~s])]
-    if n.startswith('BAROVA'): return [('int_drevo' if len(k) > 2500 else 'int_textil_t', k) for k in komp(T)]
+    if n.startswith('BAROVA'): return [('int_kuchyn_n' if len(k) > 2500 else 'int_kuchyn_k', k) for k in komp(T)]
     if n.startswith('Dvoul'): return [('int_textil_w', T)]      # postel v ložnici je celá bíle čalouněná (#249)
     if n.startswith('SV') and n.endswith('STOLEK'):             # závěsná světla u postele: mléčná skleněná koule, bronzová tyč a bílý kabel (#248)
         x, z = b[:, 0].min() + np.ptp(b[:, 0]) / 2, b[:, 2].min() + np.ptp(b[:, 2]) / 2; w = np.linspace(-np.pi / 2, np.pi / 2, 19); y = y0 + 75
@@ -236,6 +243,10 @@ POLICE = [(('k', 'v', 'k'), ('k', 'b', 'c', 'k'), ('k', 'l', 'k'), ('k', 'd', 'v
 def doplnky(casti):
     """casti: název → trojúhelníky původních dílů, o které se doplňky opírají"""
     import dekorace as DK; CASTI_.update(casti)
+    for i in range(2):                                                   # plochu prostředního křídla si mohla vzít sousední: převezme desku po nich, aby byl parapet v celé šířce (#255)
+        for o in OKNA:
+            v = [PARAP[q] for q in PARAP if q[2:] == o[2:] and min(abs(q[0] - o[1]), abs(q[1] - o[0])) < 5]
+            if o not in PARAP and v: PARAP[o] = list(v[0])
     L = []
     for (x0, x1, y, z0, z1, s), (a, b, yy) in sorted(PARAP.items(), key=lambda q: (q[0][2], q[0][3], q[0][0])):      # křídla vedle sebe mají jednu desku
         q = L[-1] if L else None
@@ -258,7 +269,7 @@ def doplnky(casti):
         if h < 180: continue
         for j, (a, b) in enumerate(zip(pol[::2], pol[1::2])): DK.knihy2(8010, 8315, a, b, u, h, -1, co=POLICE[i % 5][j]); box('int_svetlo', 8290, 8300, u + h - 42, u + h - 34, a + 10, b - 10)
     for i, zz in enumerate((1500, 2550)): ram(0, 8312, zz, 10050, 560, 760, -1, 'int_drevo', i); tyc('int_mosaz', [8325, 10500, zz], [8200, 10520, zz], 6); tyc('int_mosaz', [8200, 10512, zz - 130], [8200, 10512, zz + 130], 14, 12); box('int_svetlo', 8190, 8210, 10492, 10497, zz - 110, zz + 110)
-    box('int_travertin', 2317, 2327, 9517, 10281, 352, 2048); box('int_svetlo', 2560, 2580, 10270, 10278, 380, 2030)
+    box('int_kuchyn_z', 2317, 2327, 9517, 10281, 352, 2048); box('int_svetlo', 2560, 2580, 10270, 10278, 380, 2030)
     for u, i in ((806, 2), (1206, 0), (1606, 5)): ram(2, 5936, u, 10012, 300, 420, -1, 'int_drevo', i)
     # ---- koupelna a WC 3NP
     box('int_koberec', 900, 1550, N3 + 1, N3 + 16, 7350, 8350); vaza(2040, N3 + 905, 7820, 170, 55, 220, 6); [svitnik_k(0, w, u, y, sm) for w, u, y, sm in ((2166, 8433, 9935, -1), (2166, 7263, 9935, -1), (166, 9222, 10233, 1))]; svitnik_k(2, 5045, 1168, 10165, 1, 'int_med', 'int_sklo_z')

@@ -100,16 +100,20 @@ def kuchyn():
     b('int_sklo_c', 0, 14, 9894, 10274, 2055, 2500); b('int_sklo_c', 0, 13, 9894, 10274, 2504, 2645); b('int_sklo_t', 14, 14.8, 9950, 10215, 2100, 2440); b('int_displej', 13, 13.8, 10190, 10222, 2535, 2615); b('int_kov', 14, 34, 9925, 10243, 2468, 2478)
     for i in range(4):
         for j in range(3): b('int_kov', 13, 13.6, 9960 + i * 46, 9982 + i * 46, 2532 + j * 32, 2554 + j * 32)
-    # indukční deska v ostrůvku
-    x0, x1, z0, z1, y = 4070., 4590., 1070., 1830., 9517.; D.box('int_sklo_c', x0, x1, y - 2, y + 5, z0, z1)
+    # indukční deska v ostrůvku s digestoří uprostřed: pára se odsává dolů mřížkou mezi zónami (#256)
+    x0, x1, z0, z1, y = 4070., 4590., 1035., 1865., 9517.; D.box('int_sklo_c', x0, x1, y - 2, y + 5, z0, z1)
     def kruh(x, z, r): a = np.linspace(0, 2 * np.pi, 41); q = lambda r_: np.stack([x + r_ * np.cos(a), np.full(41, y + 5.4), z + r_ * np.sin(a)], 1); A, B = q(r), q(r - 2.2); D.add('int_popis', np.concatenate([np.stack([A[:-1], B[:-1], B[1:]], 1), np.stack([A[:-1], B[1:], A[1:]], 1)]))
-    for x, z, r in ((4210, 1235, 92), (4445, 1235, 105), (4210, 1665, 105), (4445, 1665, 78), (4330, 1450, 118)): kruh(x, z, r); kruh(x, z, 14)
+    for x, z, r in ((4225, 1195, 90), (4455, 1195, 105), (4225, 1705, 105), (4455, 1705, 90)): kruh(x, z, r); kruh(x, z, 14)
+    mx0, mx1, mz0, mz1 = 4175., 4525., 1390., 1510.; D.box('int_kuchyn_m', mx0 + 2, mx1 - 2, y + 5, y + 5.6, mz0 + 2, mz1 - 2)      # tmavý otvor sání
+    for a, b, c, d in ((mx0, mx1, mz0, mz0 + 7), (mx0, mx1, mz1 - 7, mz1), (mx0, mx0 + 7, mz0 + 7, mz1 - 7), (mx1 - 7, mx1, mz0 + 7, mz1 - 7)): D.box('int_kuchyn_g', a, b, y + 5, y + 13, c, d)
+    for i in range(15): x = mx0 + 7 + (i + .5) * (mx1 - mx0 - 14) / 15; D.box('int_kuchyn_g', x - 4, x + 4, y + 9, y + 13, mz0 + 7, mz1 - 7)
+    D.box('int_kuchyn_g', mx0 + 7, mx1 - 7, y + 7, y + 11, 1446, 1454)
     for i in range(9): D.box('int_popis', 4092, 4102, y + 5, y + 5.4, 1330 + i * 28, 1348 + i * 28)
     D.box('int_displej', 4094, 4100, y + 5, y + 5.5, 1290, 1312)
     # baterie nad dřezem
-    x, z, y = 2372., 959., 9520.; D.soust('int_med', x, z, [(0, 0), (27, 0), (27, 8), (20, 12), (18, 60), (0, 60)], 24, y); a = np.linspace(np.pi, 0, 13); L = [[x, y + 50, z], [x, y + 300, z]] + [[x + 105 + 105 * np.cos(t), y + 300 + 105 * np.sin(t), z] for t in a[1:]] + [[x + 210, y + 215, z]]
-    for p, q in zip(L[:-1], L[1:]): D.tyc('int_med', p, q, 12, 14)
-    D.tyc('int_med', [x + 210, y + 250, z], [x + 210, y + 205, z], 15, 16); D.tyc('int_med', [x, y + 40, z + 15], [x, y + 40, z + 42], 9, 10); D.tyc('int_med', [x, y + 40, z + 38], [x + 20, y + 112, z + 52], 5, 8)
+    x, z, y = 2372., 959., 9520.; D.soust('int_kuchyn_b', x, z, [(0, 0), (27, 0), (27, 8), (20, 12), (18, 60), (0, 60)], 24, y); a = np.linspace(np.pi, 0, 13); L = [[x, y + 50, z], [x, y + 300, z]] + [[x + 105 + 105 * np.cos(t), y + 300 + 105 * np.sin(t), z] for t in a[1:]] + [[x + 210, y + 215, z]]
+    for p, q in zip(L[:-1], L[1:]): D.tyc('int_kuchyn_b', p, q, 12, 14)
+    D.tyc('int_kuchyn_b', [x + 210, y + 250, z], [x + 210, y + 205, z], 15, 16); D.tyc('int_kuchyn_b', [x, y + 40, z + 15], [x, y + 40, z + 42], 9, 10); D.tyc('int_kuchyn_b', [x, y + 40, z + 38], [x + 20, y + 112, z + 52], 5, 8)
 def prkno():
     """žehlicí prkno: vyjíždí ze skříně v koupelně 3. NP na dvoustupňovém pojezdu"""
     z0, z1 = 6884., 7172.; m = (z0 + z1) / 2; a = np.linspace(-np.pi / 2, np.pi / 2, 13); o = np.array([[190, z0], [700, z0]] + [[700 + 255 * np.cos(t), m + (z1 - z0) / 2 * np.sin(t)] for t in a[1:-1]] + [[700, z1], [190, z1]])

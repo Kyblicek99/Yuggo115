@@ -2,6 +2,15 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.59 · 28. 12. 2026
+### Přidáno
+- Barvy a materiály kuchyně: pravé tlačítko na skříňce, desce, obkladu, dřezu, baterii nebo barové židli otevře výběr pro tuto plochu. Vzorník má skupinu Neoklasicistní (například slonovinová, greige, šedomodrá, lahvově zelená, burgundská, mramory a mosaz), moderní barvy, dřevo, kámen a kovy. Na telefonu stačí podržet prst nebo zvolit Barvy kuchyně v nabídce Interiér (#256).
+### Změněno
+- Indukční deska v ostrůvku je široká 83 cm a má uprostřed zabudovanou digestoř s mřížkou (#256).
+- Interiér je o 1,1 MB menší, stejné textury se už neukládají dvakrát.
+### Opraveno
+- Parapet trojdílného okna ve 3. NP do ulice je jedna deska přes celou šířku, uprostřed chyběla (#255).
+
 ## 1.0.58 · 28. 12. 2026
 ### Přidáno
 - Topení → Zdroj tepla: přepínač Plynový kotel a Tepelné čerpadlo. Studie má venkovní jednotku v kačírku u zahradní fasády, trubky, vnitřní jednotku a kartu se spotřebou, hlukem a riziky (#253).

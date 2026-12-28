@@ -47,6 +47,7 @@ a otevři http://localhost:8000.
 | `sw.js`, `aplikace.webmanifest`, `ikony/` | instalace na plochu, rychlejší druhé otevření a provoz bez připojení |
 | `destovka.js`, `modely/destovka.json` | návrh nádrže na dešťovku a ceny závlahy, popis v [DESTOVKA.md](dokumentace/DESTOVKA.md) |
 | `vypinace.js`, `rez.js`, `fasada.js` | vypínače v místnostech, řez po patrech, barvy a materiál fasády |
+| `kuchyn.js` | barvy a materiály kuchyně po plochách (pravé tlačítko na kuchyni) |
 | `topeni.js`, `modely/topeni.json` | návrh vytápění celého domu a okna nabídky Topení, popis v [TOPENI.md](dokumentace/TOPENI.md) |
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |

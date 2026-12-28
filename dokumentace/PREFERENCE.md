@@ -115,7 +115,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Vnitřní parapety z masivu, venkovní z materiálu římsy.
 - Zrcadla mají zrcadlit.
 - Skříně jsou IKEA PAX, jdou otevřít a uvnitř je oblečení.
-- Kuchyň má troubu, baterii nad dřezem a varnou desku v ostrůvku.
+- Kuchyň má troubu, baterii nad dřezem a varnou desku v ostrůvku. Digestoř je zabudovaná uprostřed indukční desky, jiná v kuchyni není.
+- Pravé tlačítko na kuchyni otevře výběr materiálů a barev jednotlivých ploch. Vzorník má mít hodně barev, hlavně ty vhodné do neoklasicistního stylu.
 - Voda jde pustit a umyvadlo, dřez i vana napustit. Žehlicí prkno je vyjížděcí.
 - Sklep a společné schodiště: stěny jemný štuk a Primalex Plus.
 - Garáž a sklep: dlažba v tmavě hnědém dekoru dubu, obklad středně šedý beton 2 : 1.
