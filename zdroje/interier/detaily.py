@@ -124,7 +124,7 @@ def deleni(n, full, T):
         soust('int_svetlo', x, z, [(max(.01, 75 * np.cos(q)), 75 * np.sin(q)) for q in w], 36, y); soust('int_bronz_s', x, z, [(.01, 66), (24, 66), (24, 82), (15, 90), (7, 94), (7, 370), (5, 380), (.01, 380)], 24, y)
         soust('int_bila', x, z, [(3.2, 376), (3.2, y1 - y - 24)], 10, y); soust('int_bila', x, z, [(.01, y1 - y - 28), (44, y1 - y - 26), (48, y1 - y - 20), (48, y1 - y)], 28, y); return []
     if n.startswith('POSTEL IKEA') and hor: return [('int_textil_b' if len(k) > 200 else 'int_drevo', k) for k in komp(T)]
-    if n.startswith('LAMPA ROLLER') and hor: s = c[:, 1] > y0 + 1080; return [('int_stinidlo', T[s]), ('int_drevo', T[~s])]
+    if n.startswith('LAMPA ROLLER') and hor: s = c[:, 1] > y0 + 1080; return [('lv0~int_stinidlo', T[s]), ('lv0~int_drevo', T[~s])]
     if n.startswith('PRACOVNST') and y0 > 11000 and b[:, 0].mean() > 6500 and b[:, 2].mean() < 6000: s = T[:, :, 1].min(1) > y0 + 736; return [('int_stul', T[s]), ('int_bila', T[~s])]      # dřevěná deska, bílé nohy (#244, #245)
     if n.startswith('LAVI') and hor: lavice(b.min(0), b.max(0)); return []            # čalouněná lavička v šatně (#240)
     if y1 < 2350:

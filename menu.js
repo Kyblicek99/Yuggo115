@@ -111,7 +111,7 @@ export function vytvorMenu({menuEl,panelBtn,cards,SUB,AKT={},priOtevreni,rusit,d
     if(vnor){const x=SUB[kde][vnor.r]?.[vnor.i];if(!x||x.on&&!x.on()){vnor=null;return kresli();}
       zpet=nazev(kde);const L=seznam(x[vnor.a]);cur=vnor.a==='info'?[Object.assign([...L],{n:'Podrobně'})]:L;}
     else{cur=SUB[kde];if(RADA.matches&&!jeDole(kde))zpet='Nabídka';}
-    const kr=RADA.matches&&cur.length>2,h=(zpet?`<button type="button" class="zpet glass" data-z aria-label="Zpět: ${zpet}"><b>‹</b>${zpet}</button>`:'')+cur.map((r,j)=>`<div class="sk glass${r.length>8?' dva':''}">${r.n?`<b>${r.n}</b>`:''}${r.map((x,i)=>radek(x,j,i,kr)).join('')}</div>`).join('');
+    const kr=RADA.matches&&cur.length>2,h=(zpet?`<button type="button" class="zpet glass" data-z aria-label="Zpět: ${zpet}"><b>‹</b>${zpet}</button>`:'')+cur.map((r,j)=>{const o=r.map((x,i)=>radek(x,j,i,kr)).join('');return o&&`<div class="sk glass${r.length>8?' dva':''}">${r.n?`<b>${r.n}</b>`:''}${o}</div>`;}).join('');
     if(h===posl)return false;const f=sub.contains(document.activeElement)&&document.activeElement.outerHTML.match(/data-[riqa]="[^"]*"/g);posl=h;sub.innerHTML=h;
     if(f)sub.querySelector('button'+f.map(q=>`[${q}]`).join('')+(f.some(q=>q.startsWith('data-a'))?'':':not([data-a])'))?.focus({preventScroll:true});return true;}
   const pol=b=>{const x=cur[+b.dataset.r]?.[+b.dataset.i];return x&&b.dataset.q?x.seg[+b.dataset.q]:x;};

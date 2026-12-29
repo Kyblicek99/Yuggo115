@@ -1,6 +1,6 @@
 # Roadmapa a stav věcí
 
-Stav k verzi 1.0.64 (29. 12. 2026). Podrobnosti k hotovým věcem jsou v [seznamu změn](ZMENY.md).
+Stav k verzi 1.0.69 (29. 12. 2026). Podrobnosti k hotovým věcem jsou v [seznamu změn](ZMENY.md).
 
 ## Rozpracované
 Teď nic, další krok je v oddílu Čeká na tebe nebo v broučkovi.
@@ -22,6 +22,8 @@ Teď nic, další krok je v oddílu Čeká na tebe nebo v broučkovi.
 ## Hotové
 | Oblast | Co je hotové | Verze |
 |---|---|---|
+| Osvětlení | návrh svítidel do všech místností, scény pro chytrou domácnost, vánoční stromeček | 1.0.69 |
+| Výkon uvnitř domu | okolí se kreslí jen skrz okna, jen potřebná patra | 1.0.68 |
 | Klimatizace | studie pro byty č. 1, 2 a 3: zátěž, 10 variant proudění vzduchu, umístění jednotek bez snížení stropů, v bytě č. 3 malé nástěnné | 1.0.64 |
 | Hlášení z broučka | všechna do #277 | 1.0.61 |
 | Společné schodiště | stejná dlažba jako ve sklepě místo teraca | 1.0.61 |

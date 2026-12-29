@@ -1,0 +1,28 @@
+// Přehled návrhu osvětlení: svítidla, scény a osvětlenost místností. Čísla počítá zdroje/interier/svetlo.py do modely/osvetleni.json.
+// Skupiny, scény i stmívání řeší chytré žárovky a chytré LED pásky, instalace je běžná, bez zvláštních okruhů.
+import {SCENY} from './vypinace.js';
+const kus=n=>`${n}×`,lm=v=>`${Math.round(v/50)*50} lm`.replace(/(\d)(\d{3})/,'$1 $2');
+// typ: název, popis, čím svítí (podle světelného toku jednoho svítidla)
+export const TYPY={
+  plise:['Stropní s plisovaným stínidlem','Přisazené, průměr 46 cm, výška 16 cm. Plátno a mosazný lem, dole mléčný kryt, takže neoslní ani vleže. Pokoje a ložnice.',v=>`${Math.ceil(v/1000)}× E27`],
+  lustr:['Lustr s pěti opálovými koulemi','Mosazný kruh přisazený ke stropu, celá výška 25 cm. Pod světlou výškou 2,50 m se dá projít. Obývák ve 3. NP.',()=>'5× E14, tvar kapka'],
+  opal:['Opálové svítidlo s kovovým prstencem','Přisazené, průměr 20 až 34 cm. Chodby, WC a šatna, do koupelny s krytím IP44.',v=>v>1700?'3× E27':v>1000?'2× E27':'1× E27'],
+  bod:['Válcová bodovka','Přisazená, mosaz, průměr 7,5 cm. Zdroj je zapuštěný, svítí jen dolů. Nad linkou, ostrůvkem a pracovním stolem.',()=>'1× GU10'],
+  nastenne:['Nástěnné s bílým žebrovaným sklem','Rodina, která už je v bytě u vstupu a na schodišti. Rozptýlené světlo do stran.',()=>'1× E14, na schodišti E27'],
+  koupelnove:['Nástěnné k zrcadlu','Bronz a sklo, krytí IP44.',()=>'1× E14'],
+  kaskada:['Kaskáda tří koulí na schodišti','Závěsy 33, 57 a 81 cm v zrcadle schodiště ve 4. NP. Koule jsou stranou od chůze.',()=>'3× E27'],
+  pas:['LED pásek v profilu s mléčným krytem','Pod horními skříňkami, v knihovně a v nikách. Zdroj není vidět.',()=>'chytrý pásek 24 V'],
+  jidelna:['Závěsné nad jídelním stolem','Bílé lamelové svítidlo z vizualizací.',()=>'1× E27'],stojaci:['Stojací lampa u televize','Trojnožka z dubu a plátno. Místo ní se dá přepnout vánoční stromeček.',()=>'1× E27'],
+  stolni:['Stolní lampa','Čtení a tlumené světlo.',()=>'1× E27'],koule:['Skleněná koule u postele','Závěs s bronzovou tyčí, z obou stran postele.',()=>'1× E27'],obraz:['Lampička nad obrazem','',()=>'pásek v liště'],panel:['Plochý panel','Sklep a garáž zůstávají, jak jsou.',()=>'zabudovaná LED']};
+const VIC=new Set(['lustr','kaskada']),PATRA=[['D','4. NP'],['C','3. NP'],['B','2. NP, byt č. 2'],['A','1. NP, byt č. 1'],['S','Sklep a garáž']];
+const p=h=>`<p>${h}</p>`,tab=R=>`<div class="stT">${R.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
+export const OKNA={svSvit:'Svítidla',svMist:'Osvětlenost',svSceny:'Chytré scény',svOver:'Na co myslet'};
+export function okna(D){
+  const T={};let cel=0;for(const m of Object.values(D))for(const [t,s,n,v] of m.sv){const q=T[t]??={n:0,lm:0};q.n+=VIC.has(t)?1:n;q.lm+=v;cel+=v;}
+  const pasy=T.pas?Math.round(T.pas.lm/900*10)/10:0,sv=Object.keys(TYPY).filter(t=>T[t]).map(t=>{const [n,d,z]=TYPY[t],q=T[t],j=q.lm/q.n;return `<div><h3>${n}</h3>${d?p(d):''}${tab(t==='pas'?[['Délka',`asi ${String(pasy).replace('.',',')} m`],['Zdroj',z(j)]]:[['Kusů',q.n],['Světla z jednoho',lm(j)],['Zdroj',z(j)]])}</div>`;});
+  const pocet=m=>{const L=m.sv.filter(q=>q[0]!=='pas').map(([t,,n])=>TYPY[t]?`${VIC.has(t)?'':kus(n)+' '}${TYPY[t][0].charAt(0).toLowerCase()+TYPY[t][0].slice(1)}`:'');if(m.sv.some(q=>q[0]==='pas'))L.push('LED pásek');return L.filter(Boolean).join(', ')||'světlo ze sousedního patra';};
+  return {
+  svSvit:[p('Jedna řada pro celý dům: mosaz, opálové sklo a plisované plátno, k tomu nástěnná svítidla se žebrovaným sklem, která už v bytě jsou. Všechno je přisazené, strop se nesnižuje.'),...sv,p(`Dohromady asi ${Math.round(cel/1000)} tisíc lumenů. Kdyby svítilo všechno naplno, je to kolem ${Math.round(cel/90/10)*10} W.`)],
+  svMist:[p('Vpravo je běžná osvětlenost, když svítí všechno. U pokojů ve výšce 85 cm, u chodeb a schodů na podlaze.'),...PATRA.flatMap(([k,n])=>{const L=Object.entries(D).filter(([q])=>q[0]===k);return L.map(([,m],i)=>`<div>${i?'':`<h3>${n}</h3>`}<div class="stT" style="margin:0"><div><span style="flex:1;min-width:0">${m.n}<small style="display:block;color:var(--mute)">${pocet(m)}. Nejvíc ${m.hlmax+m.na} lx${m.na>9?`, jen lampy ${m.na} lx`:''}.</small></span><b style="white-space:nowrap;flex:none;max-width:none;margin-left:10px">${m.hl+m.na} lx</b></div></div></div>`);})],
+  svSceny:[p('Každá místnost má hlavní světlo a náladové lampy. Obojí jsou jen skupiny v aplikaci chytré domácnosti, elektřina zůstává zapojená běžně.'),tab(SCENY.map(([k,n,[a,b]])=>[n,k==='tma'?'vše vypnuto':`hlavní ${Math.round(a*100)} %, lampy ${Math.round(b*100)} %`])),`<h3>Barva světla</h3>`,tab([['Hlavní světlo ve dne','3000 K'],['Večer a lampy','2700 K, pozdě večer 2200 K'],['Linka, koupelna u zrcadla','3000 až 4000 K'],['Garáž a kotelna','4000 K']]),`<h3>Co se hodí nastavit</h3>`,p('Schodiště a chodby: v noci pohybové čidlo a scéna Noční orientace. Koupelny: po 22. hodině rozsvítit rovnou tlumeně. Obývák: při zapnutí televize přejít na Večerní pohodu.')],
+  svOver:[p('Vypínač na zdi nesmí chytré žárovky odpojit od proudu. Buď ho nechte trvale zapnutý, nebo ho nahraďte bezdrátovým ovladačem.'),p('Ke každému svítidlu patří žárovka se závitem nebo GU10, ne zabudovaná LED. Jen tak ji půjde vyměnit za chytrou.'),p('Klasický stmívač na zdi se s chytrými žárovkami nesnáší, mohly by blikat.'),p('Chytré GU10 dávají kolem 400 lumenů, s tím návrh počítá. U zdrojů hledejte podání barev Ra 90 a víc.'),p('V koupelnách musí krytí a vzdálenost od vany a sprchy potvrdit elektrikář podle zón.'),p('Osvětlenost je spočítaná z modelu i s odrazy od stěn. Je to orientační výpočet, ne měření ani posudek podle normy. Závisí na barvě stěn, nábytku a skutečných žárovkách.')]};}

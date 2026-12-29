@@ -2,6 +2,19 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.69 · 29. 12. 2026
+### Přidáno
+- Návrh osvětlení všech místností: mosazný lustr s opálovými koulemi v obýváku, stropní svítidla s plisovaným stínidlem v pokojích, opálová v koupelnách a chodbách, válcové bodovky nad linkou, ostrůvkem a stolem, závěsná kaskáda nad schodištěm a LED pásky v knihovně a pod skříňkami.
+- V nabídce Osvětlení jsou scény Plné světlo, Večerní pohoda, Noční orientace a Zhasnuto pro celý dům, patro i místnost. V chůzi přepíná místnost klávesa L.
+- Přehled návrhu: typy a počty svítidel, spočítaná osvětlenost místností, nastavení scén pro chytrou domácnost a na co si dát pozor.
+- Lampa v obýváku ve 3. NP jde přepnout na vánoční stromeček.
+### Změněno
+- Kliknutí na lampu přepne jen její skupinu, hlavní světlo nebo náladové lampy.
+- Večerní světlo v domě je spočítané znovu podle nových svítidel.
+### Opraveno
+- Uvnitř domu už nepadá sníh ani nelétá podzimní listí.
+- Kolem nástěnných svítidel nejsou tmavé skvrny.
+
 ## 1.0.68 · 29. 12. 2026
 ### Změněno
 - Uvnitř domu se okolí kreslí jen skrz okna, která jsou z místnosti vidět. Dřív se zahrada a ulice kreslily i za zdmi.

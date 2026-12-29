@@ -157,6 +157,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Strop chodby ve 4. NP se kvůli klimatizaci nesnižuje, zůstává 2,50 m. Klimatizace nesmí ohrozit kolaudaci.
 - Byt č. 3 bude mít malé nástěnné jednotky v každém pokoji, ne jednotku ve skříních.
 - Vypínače na zdech nejsou. Světlo se ovládá kliknutím přímo na lampu nebo v nabídce Osvětlení, v nabídce chůze osvětlení není.
+- Osvětlení řídí chytrá domácnost. Žádné zvláštní elektrické okruhy, stmívají samy chytré žárovky a LED pásky. Svítidla proto mají běžné patice.
+- Osvětlení má být příjemné a svítidla ve stylu domu: mosaz, opálové sklo, plisované plátno, žebrované sklo.
+- Lampa v obýváku jde přepnout na vánoční stromeček.
 - Kuchyň má jít opravdu používat: vestavná lednice bez mrazáku, mrazák pod troubou, myčka, výsuvná spíž, koše na odpad pod dřezem a v ostrůvku šuplíky na hrnce, náčiní a spotřebiče. Na lince stojí mixér Tefal a robot ETA Gratus Storio II.
 - Pračka a sušička jsou LG. Sušák je výsuvný a má dvě rozkládací křídla.
 - V chodbě ve 3. NP je věšáková stěna se sedákem, s pověšenými bundami.

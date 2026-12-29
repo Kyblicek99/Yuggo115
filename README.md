@@ -34,6 +34,7 @@ a otevři http://localhost:8000.
 | `modely/zahony.json` | rozmístění rostlin v trvalkových záhonech |
 | `modely/truhliky.json` | rostliny v okenních truhlících a slunce na nich |
 | `modely/interier.glb` | interiér a sklep |
+| `modely/osvetleni.json` | spočítaná osvětlenost a svítidla v místnostech |
 | `modely/pruhledy.json` | okna a dveře viditelné z jednotlivých místností, podle nich se uvnitř kreslí okolí |
 | `modely/svetlo.bin`, `modely/stiny.bin` | spočítané světlo uvnitř domu a jemné stíny ve 3. a 4. NP |
 | `modely/listi.webp`, `modely/kura.webp`, `modely/kvety.webp` | listí, kůra a jarní květy stromů podle druhů |
@@ -48,7 +49,8 @@ a otevři http://localhost:8000.
 | `sw.js`, `aplikace.webmanifest`, `ikony/` | instalace na plochu, rychlejší druhé otevření a provoz bez připojení |
 | `destovka.js`, `modely/destovka.json` | návrh nádrže na dešťovku a ceny závlahy, popis v [DESTOVKA.md](dokumentace/DESTOVKA.md) |
 | `pruhledy.js` | uvnitř domu kreslí okolí jen skrz okna a z domu jen potřebná patra |
-| `vypinace.js`, `rez.js`, `fasada.js` | rozsvěcení po místnostech kliknutím na lampu, řez po patrech, barvy a materiál fasády |
+| `osvetleni.js`, `stromecek.js` | přehled návrhu osvětlení (svítidla, osvětlenost, scény), vánoční stromeček místo lampy v obýváku |
+| `vypinace.js`, `rez.js`, `fasada.js` | rozsvěcení a scény po místnostech, kliknutí na lampu, řez po patrech, barvy a materiál fasády |
 | `parkovani.js` | vlastní auto přeparkuje ze stání před garáž nebo do garáže |
 | `kuchyn.js` | barvy a materiály kuchyně po plochách (pravé tlačítko na kuchyni) |
 | `topeni.js`, `modely/topeni.json` | návrh vytápění celého domu a okna nabídky Topení, popis v [TOPENI.md](dokumentace/TOPENI.md) |
@@ -99,7 +101,8 @@ Do té doby je doplnění vidět na kartě v tvém prohlížeči se stavem „č
 
 ## Nabídka
 Dole vpravo se volí Pohledy shora, nebo Chůze. Obě nabídky vyjedou po najetí myší. Dole vlevo je brouček pro hlášení, pravítko a reproduktor, který zapne zvuky okolí.
-Na počítači je hlavní nabídka vpravo nahoře stále vidět, na telefonu ji vysune tlačítko. Je v ní: denní doba, roční období, počasí, studie oslunění, zahrada, fotovoltaika, statická studie, topení, klimatizace, vrstvy a o modelu.
+Na počítači je hlavní nabídka vpravo nahoře stále vidět, na telefonu ji vysune tlačítko. Je v ní: denní doba, roční období, počasí, osvětlení, studie oslunění, zahrada, fotovoltaika, statická studie, topení, klimatizace, vrstvy a o modelu.
+V Osvětlení se volí scéna pro dům, patro nebo místnost, lampa v obýváku se tam přepne na vánoční stromeček a pod Návrhem svítidel je přehled. V chůzi přepíná místnost klávesa L.
 Studie a návrhy mají jeden hlavní vypínač. Když je studie zapnutá, objeví se u něj dvě ikonky: posuvníky otevřou úpravy (díly, varianty, okolí), „i“ podrobnosti.
 Když na položku najedeš myší (na telefonu klepneš), vysunou se z ní další. Vrstvy jsou ve čtyřech skupinách s přepínači. Kliknutím zůstanou otevřené. Okna mají jen věci, které ikonou nejdou, a vejdou se celá na obrazovku; delší obsah se listuje po stránkách.
 Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Tečka u položky znamená, že je její výsledek zobrazený ve scéně.
