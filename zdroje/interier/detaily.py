@@ -24,7 +24,7 @@ def steny(T, zaklad):
     s(R(150, 8400, -400, 9800, *p4), 'int_stena_k'); s(R(150, 8600, -400, 10100, *p3), 'int_stena_b'); s(R(150, 2180, -100, 3250, *p3) | R(150, 2180, -110, 4610, *p4) | R(2170, 6000, 3240, 4610, *p4) | R(150, 2180, -100, 3250, 11000, 11500), 'int_stena_s')
     b3 = R(150, 2180, 6090, 10010, *p3); s(b3, 'int_obklad_v'); s(b3 & (n[:, 2] > .7) & (z < 6400), 'int_zelene'); m[po & b3] = 'int_dlazba_v'
     wc = R(150, 2330, 5040, 5945, *p3); s(wc, 'int_stuk'); s(wc & (y < 9610), 'int_zelene'); m[po & wc] = 'int_dlazba_v'      # zelený obklad končí všude v rovině s kapotáží záchodu (#303)
-    b4 = R(2400, 4530, 690, 3100, *p4); s(b4, 'int_obklad_v'); s(b4 & (x < 3190) & (z > 2330), 'int_kremove'); m[po & b4] = 'int_dlazba_v'
+    b4 = R(2400, 4530, 690, 3100, *p4); s(b4, 'int_obklad_v'); s(b4 & ((x < 3190) & (z > 2330) | (n[:, 0] > .7) & (x < 2520) | (n[:, 2] < -.7) & (z > 2990)), 'int_kremove'); m[po & b4] = 'int_dlazba_v'      # malé obkladačky ze sprchy pokračují na stěnu s dveřmi a s umyvadlem (#319)
     s(R(2400, 3300, 515, 2005, -20, 2110) | R(330, 1300, 5010, 5120, -20, 2110) | R(330, 440, 5010, 6000, -20, 2110) | (R(3390, 4250, 2790, 2900, -20, 2110) & (n[:, 2] > .7)), 'int_obklad_s')
     return parapety(T, m)
 OKNA = []; PARAP = {}
@@ -62,6 +62,7 @@ def deleni(n, full, T):
     n = ''.join(c for c in n if c.isprintable())
     # [(materiál, trojúhelníky)] pro díly složené z více materiálů, None = platí obecná pravidla
     b = T.reshape(-1, 3); y0 = b[:, 1].min(); y1 = b[:, 1].max(); c = T.mean(1); N = nor(T); hor = y0 > 8500
+    if n.startswith('SUBWOOF'): return [('int_cerna', T + [10., 0, 75. - b[:, 2].min()])]      # do rohu u knihovní stěny a okna do ulice, za jídelní stůl: vyrovnanější basy podle akustika.py
     if n.startswith('PARAPET'): return []                                          # nahrazuje deska z masivu (#189)
     if n.startswith('Kopie SPODNLITA - SCHODIT4NP'): return []                     # druhá kopie panelů posunutá o 29 cm, překrývala se (#196)
     if n == 'DESKA' and y0 > 11000: return []                                    # stropní deska původních lamp nad stolem

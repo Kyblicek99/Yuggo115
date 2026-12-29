@@ -187,11 +187,12 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `kuchyn.otvor()` vyřízne do plného bloku skříňky dutinu a přidá stěny, záda a dno. Čelo nad koši (dřez) a pod varnou deskou (deska s odsáváním) jsou pevná.
 - Toaletní stolek v ložnici ve 3. NP (stolek, zásuvky, zrcadlo, taburet) staví `zdroje/interier/stolek.py`, svítidla vedle zrcadla přidává `lampy.py`, místo k sezení `sezeni.py`.
 - Díl, který se vozí v zásuvce, má `na` = pořadí zásuvky a `rameno` = [z, y, úhel, od, do] pro zvedání na rovnoběžných ramenech. Tak se pohybuje kráječ v ostrůvku (`vyklop` v `kuchyn.py`). Je i `za` svou zásuvkou, takže se před jejím zavřením sám složí.
-- Koupelnu ve 3. NP doplňuje `zdroje/interier/koupelna.py`: obezdívku vany (`obezdivka`), oblouky u okna, obsah skříněk a jejich dvířka (`skrin`). Vanu a okno na střed mezi stěny posouvá `sirka.py` (`VANA_X`, `VANA_M`), okno na fasádě o stejný kus `OKNO_V`. Po změně se musí přestavět i dům zvenku.
+- Koupelnu ve 3. NP doplňuje `zdroje/interier/koupelna.py`: obezdívku vany (`obezdivka`), její lomené čelo z celých obkladaček (`celo`), hrany na kamenický roh (`spara`), oblouky u okna, obsah skříněk a jejich dvířka (`skrin`). Vanu a okno na střed mezi stěny posouvá `sirka.py` (`VANA_X`, `VANA_M`), okno na fasádě o stejný kus `OKNO_V`. Po změně se musí přestavět i dům zvenku.
 - Velké dlaždice jsou materiály `int_obklad_v` (100 × 50 cm) a `int_dlazba_v` (60 × 60 cm), začátek spár podle místnosti určuje `stav.py`.
 - Poklopy a přihrádky v knihovně a Nintendo Switch 2 staví `zdroje/interier/knihovna.py`.
 - Voda se nabízí jen u kohoutku, který je z místa chodce opravdu vidět. Sprcha je za sklem, proto stačí stát ve stejné místnosti (`vodaVidi` v `index.html`).
 - Akustiku obýváku se soupravou Samsung HW-Q930D počítá `zdroje/scripts/akustika.py`, výsledek je v `AKUSTIKA.md`.
+- Tvar nájezdu do garáže posuzuje `zdroje/scripts/najezd.py`, výsledek je v `NAJEZD.md`.
 - Kráječ ritter AES 62 SL potřebuje 116–161 mm mezi dnem šuplíku a horní hranou desky. V modelu je to 188 mm, proto stojí na 30mm podložce. Varianta SL-H je na 165–210 mm a chce šuplík široký aspoň 392 mm.
 - Názvy sítí: `dv{i}~` se pohybuje, `dp{i}~` je pevná, `do{i}~` je obsah, který jede s dílem a kreslí se jen otevřený, `st{k}~` je varianta konferenčního stolku. Volby dveří: `za` = schované za jinými dvířky, `nebo` = nesmí být otevřené zároveň, `jen` = pevná část jen při otevření, šestý prvek `preklop` rovný `'x'` = otáčení kolem osy x.
 - Vybraný stolek si prohlížeč pamatuje v `jug115_stolek`.

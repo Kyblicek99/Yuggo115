@@ -2,6 +2,17 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.73 · 29. 12. 2026
+### Změněno
+- Čelo vany v koupelně ve 3. NP zase kopíruje tvar vany a u stěn ustupuje. Skládá se z celých obkladaček a láme se jen ve spárách (#318).
+- Hrany obkladu jsou na kamenický roh, bronzové lišty jsou pryč (#318).
+- Malé obkladačky ze sprchy ve 4. NP pokračují na stěnu s dveřmi a na stěnu s umyvadlem (#319).
+- Subwoofer stojí v rohu za jídelním stolem u okna do ulice, kde podle výpočtu vychází vyrovnanější basy.
+### Přidáno
+- Posouzení nájezdu do garáže: porovnání dnešního tvaru se dvěma lepšími v `dokumentace/NAJEZD.md` (#320).
+### Opraveno
+- V rohu u okna v koupelně ve 3. NP není na odkládací ploše u vany tmavá skvrna.
+
 ## 1.0.72 · 29. 12. 2026
 ### Přidáno
 - Skříňky v koupelně ve 3. NP se otevírají: nad žehlicím prknem jsou mycí prostředky a kbelík s mopem, pod ním robotický vysavač, nad sušákem kosmetika a líčení, pod sušákem klasický vysavač. Nahoře jsou ručníky (#302).

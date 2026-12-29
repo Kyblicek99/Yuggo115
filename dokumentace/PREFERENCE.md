@@ -173,5 +173,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Koupelny mají velkoformátový obklad a dlažbu s viditelnou spárou, na záchodě ve 3. NP je stejná dlažba. Zelený obklad na záchodě končí všude v jedné rovině, na horní hraně boxu s nádržkou.
 - Skříňky v koupelně jdou otevřít: nad žehlicím prknem mycí prostředky a kbelík, pod ním robotický vysavač, nad sušákem kosmetika, pod sušákem klasický vysavač.
 - Spodní část knihovny má poklopy, pod kterými jsou přihrádky. U televize stojí Nintendo Switch 2.
-- V obýváku je souprava Samsung HW-Q930D: soundbar pod televizí, satelity a subwoofer za pohovkou.
+- V obýváku je souprava Samsung HW-Q930D: soundbar pod televizí, satelity za pohovkou, subwoofer v rohu za jídelním stolem u okna do ulice.
 - Vlastní auto má při parkování do garáže absolutní přednost, ostatní auta zastaví dostatečně daleko.
+- Rohy a hrany obkladů jsou všude na kamenický roh, bez lišt.
+- Čelo vany kopíruje tvar vany a láme se po šířce obkladaček.
+- Ve 4. NP mají malé obkladačky sprcha, stěna s dveřmi i stěna s umyvadlem.

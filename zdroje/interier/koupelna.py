@@ -1,4 +1,4 @@
-"""Koupelna ve 3. NP: obezdívka vany a obložené okno s oblouky v rozích (#305, #306) a vnitřek skříně nad i pod žehlicím prknem a sušákem (#302). Souřadnice zdrojového modelu v mm."""
+"""Koupelna ve 3. NP: obezdívka vany a obložené okno s oblouky v rozích (#305, #306, #318) a vnitřek skříně nad i pod žehlicím prknem a sušákem (#302). Souřadnice zdrojového modelu v mm."""
 import numpy as np, trimesh, shapely.geometry as sg
 import detaily as D, dvere as DV, kuchyn as K, sirka
 N3 = 8600.; A3, B3 = np.array(sirka.VANA_X), np.array(sirka.VANA_M)      # x ve zdroji a ve scéně (m)
@@ -12,26 +12,40 @@ u_ = lambda x: (x - XA) / SL
 v_ = lambda y: (y - Y) / RA
 def _svisle(x0, z0, x1, z1, y0, y1, u0, u1): _pas([[x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0]], [u0, u1, u1, u0], [v_(y0), v_(y0), v_(y1), v_(y1)])
 def _lezato(x0, x1, y, z0, z1, u0, u1): _pas([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], [u0, u1, u1, u0], [(z0 - ZF) / RA] * 2 + [(z1 - ZF) / RA] * 2)
+UH = np.radians([6, 13, 20, 27, 34]); W = (X1 - X0) / 2 / (8 + np.cos(UH).sum() + 3)      # čelo vany: v půlce 8 rovných obkladaček, 5 natočených podle vany a 3 u stěny, všechny celé
+def celo():
+    """lomená čára čela od stěny ke stěně (x ve scéně, z): uprostřed vystupuje, ke stěnám ustupuje podle vany; každá obkladačka je rovná a láme se jen ve spáře (#318)"""
+    p = [((X0 + X1) / 2 + 8 * W, ZF)]
+    for a in [*UH, 0, 0, 0]: p.append((p[-1][0] + W * np.cos(a), p[-1][1] + W * np.sin(a)))
+    p[-1] = (X1, p[-1][1]); m = [((X0 + X1) / 2 + i * W, ZF) for i in range(-7, 8)]
+    return np.array([(X0 + X1 - x, z) for x, z in p[::-1]] + m + p)
+def spara(a, b, s=2.2):
+    """hrana na kamenický roh: obkladačky seříznuté na 45° se potkají v tenké spáře, bez lišty"""
+    a, b = np.array(a, float), np.array(b, float); l = np.linalg.norm(b - a); M = trimesh.geometry.align_vectors([0, 0, 1], (b - a) / l); M[:3, 3] = (a + b) / 2
+    T = np.array(trimesh.creation.box(extents=[s, s, l], transform=M).triangles); T[..., 0] = zpet(T[..., 0]); D.UVO.append(('int_zelene', T, np.zeros((len(T), 3, 2))))
 def obezdivka(vana):
-    """rovné čelo, odkládací plocha s výřezem podle vany, stěna u okna a dva stejné oblouky, které navazují tečně na boční stěny i na okno; sloupce obkladaček běží bez přerušení od podlahy ke stropu"""
-    H = 11099.; ZO = 9929.; YP, YN = 9238., 10796.
-    for a, b in ((X0, XA), (XA, XB), (XB, X1)): _svisle(a, ZF, b, ZF, N3, Y, u_(a), u_(b))
+    """čelo tvarované podle vany, odkládací plocha s výřezem, stěna u okna a dva stejné oblouky, které navazují tečně na boční stěny i na okno"""
+    H = 11099.; ZO = 9929.; YP, YN = 9238., 10796.; C = celo(); K0 = -3
+    for i, ((a, za), (b, zb)) in enumerate(zip(C, C[1:])): _svisle(a, za, b, zb, N3, Y, K0 + i, K0 + i + 1); spara((a, Y, za), (b, Y, zb))
     s = np.asarray(trimesh.intersections.mesh_plane(trimesh.Trimesh(vana.reshape(-1, 3), np.arange(len(vana) * 3).reshape(-1, 3), process=False), [0, 1, 0], [0, Y + 6, 0]))[:, :, [0, 2]].reshape(-1, 2); s = np.stack([ven(s[:, 0]), s[:, 1]], 1)
-    P = sg.box(X0, ZF, X1, ZB).difference(sg.MultiPoint(s).convex_hull.buffer(-6)); f = []
-    for a, b in ((X0, XA), (XA, XB), (XB, X1)):
-        q = P.intersection(sg.box(a, ZF, b, ZB))
-        for p in (q.geoms if hasattr(q, 'geoms') else [q]):
-            if p.area > 1: v, g = trimesh.creation.triangulate_polygon(p, engine='earcut'); f.append(v[g])
-    f = np.concatenate(f); p, q = f[:, 1] - f[:, 0], f[:, 2] - f[:, 0]; n = p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]; f[n > 0] = f[n > 0][:, ::-1]; D.UVO.append(('int_zelene', np.stack([zpet(f[..., 0]), np.full(f.shape[:2], Y), f[..., 1]], -1), np.stack([u_(f[..., 0]) / 12, (f[..., 1] - ZF) / RA / 3], -1)))
+    P = sg.Polygon([*map(tuple, C), (X1, ZB), (X0, ZB)]).difference(sg.MultiPoint(s).convex_hull.buffer(-6)); ZM = ZF + 3 * RA
+    def plocha(x, k0, z0, z1):                                           # sloupce desky: vpředu pokračují z čela, vzadu ze stěny u okna; mění se ve spáře v půlce vany
+        for k, (a, b) in enumerate(zip(x, x[1:])):
+            q = P.intersection(sg.box(a, z0, b, z1))
+            for p in (q.geoms if hasattr(q, 'geoms') else [q]):
+                if p.area < 1: continue
+                v, g = trimesh.creation.triangulate_polygon(p, engine='earcut'); f = v[g]; e, h = f[:, 1] - f[:, 0], f[:, 2] - f[:, 0]; o = e[:, 0] * h[:, 1] - e[:, 1] * h[:, 0]; f[o > 0] = f[o > 0][:, ::-1]
+                D.UVO.append(('int_zelene', np.stack([zpet(f[..., 0]), np.full(f.shape[:2], Y), f[..., 1]], -1), np.stack([(k0 + k + (f[..., 0] - a) / (b - a) * (1 if b - a > 50 or not k else (b - a) / SL)) / 12, (f[..., 1] - ZF) / RA / 3], -1)))
+    plocha(C[:, 0], K0, ZF - 1, ZM); g = XA + SL * np.arange(-2, 29); plocha(np.concatenate([[XA - 3 * SL], g, [XB + 3 * SL]]), -3, ZM, ZB)
     _svisle(XA, ZB, XB, ZB, Y, YP, 0, 26); _svisle(XA, ZB, XB, ZB, YN, H, 0, 26)
     w = np.linspace(0, np.pi / 2, 13)                                    # oblouk = 4 sloupce, každý ze tří plošek
     for i in range(12):
         (a, b), k = w[i:i + 2], i / 3; q = lambda t: (R - R * np.cos(t), ZB - R + R * np.sin(t)); (xa, za), (xb, zb) = q(a), q(b)
         _svisle(X0 + xa, za, X0 + xb, zb, Y, H, k - 4, k + 1 / 3 - 4); _svisle(X1 - xb, zb, X1 - xa, za, Y, H, 30 - k - 1 / 3, 30 - k)
+        spara((X0 + xa, Y, za), (X0 + xb, Y, zb)); spara((X1 - xb, Y, zb), (X1 - xa, Y, za))
     _svisle(XA, ZO, XA, ZB, YP, YN, -3, 0); _svisle(XB, ZB, XB, ZO, YP, YN, 26, 29); _lezato(XA, XB, YP, ZB, ZO, 0, 26); _lezato(XA, XB, YN, ZB, ZO, 0, 26)
-    L = lambda *q: D.add('int_med', (lambda t: np.stack([zpet(t[..., 0]), t[..., 1], t[..., 2]], -1))(trimesh.creation.box(bounds=[q[:3], q[3:]]).triangles))      # úzké bronzové lišty na hranách
-    L(X0, Y - 5, ZF - 2, X1, Y + 1.5, ZF + 4); L(XA, YP - 4, ZB - 2, XB, YP + 1.5, ZB + 4); L(XA - 3, YP, ZB - 2, XA + 2, YN, ZB + 3); L(XB - 2, YP, ZB - 2, XB + 3, YN, ZB + 3); L(XA, YN - 1.5, ZB - 2, XB, YN + 4, ZB + 4)
-    for a, b in ((X0 - 3, X0 + 2), (X1 - 2, X1 + 3)): L(a, Y, ZB - R - 6, b, H, ZB - R)
+    spara((XA, Y, ZB), (XB, Y, ZB)); spara((XA, YP, ZB), (XB, YP, ZB)); spara((XA, YN, ZB), (XB, YN, ZB)); [spara((x, YP, ZB), (x, YN, ZB)) for x in (XA, XB)]
+    for x in (X0, X1): spara((x, Y, ZB - R), (x, H, ZB - R)); spara((x, Y, C[0][1]), (x, Y, ZB - R)); spara((x, N3, C[0][1]), (x, Y, C[0][1]))
 def pevne_x(T):
     """díl na stěně u vany, který se šířkou domu nesmí zmáčknout"""
     T = T.copy(); T[..., 0] = np.where(T[..., 0] < A3[-1] * 1000, zpet(np.maximum(T[..., 0], 250)), T[..., 0]); return T

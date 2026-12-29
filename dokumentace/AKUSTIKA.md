@@ -1,11 +1,11 @@
 # Akustika obývacího pokoje bytu č. 3
 
-Výpočet pro soupravu Samsung HW-Q930D: soundbar pod televizí, satelity a subwoofer za pohovkou (#309). Je to odhad na zjednodušeném modelu, ne měření. Skript je `zdroje/scripts/akustika.py`.
+Výpočet pro soupravu Samsung HW-Q930D: soundbar pod televizí, satelity za pohovkou (#309). Subwoofer stál původně za pohovkou, podle výpočtu se přesunul. Je to odhad na zjednodušeném modelu, ne měření. Skript je `zdroje/scripts/akustika.py`.
 
 ## Závěr
 - Soundbar a satelity stojí dobře.
 - Místnost není ozvěnová, s kobercem, závěsy, pohovkou a knihovnou je příjemně tlumená.
-- **Subwoofer na dnešním místě vychází nejhůř.** U středu pohovky by kolem 44 Hz skoro nehrál a kolem 76 Hz by duněl. Lepší je roh u knihovny a jídelního stolu, druhá možnost je vedle televizní skříňky na opačné straně, než je knihovna.
+- **Subwoofer je v rohu za jídelním stolem u okna do ulice.** Je to stejná stěna jako u knihovny, asi o 2,5 m dál od pohovky. Na původním místě hned za pohovkou by na jejím středu kolem 44 Hz skoro nehrál a kolem 76 Hz by duněl. Druhá možnost je vedle televizní skříňky na opačné straně, než je knihovna.
 
 ## Rozmístění
 Místnost má 6,0 × 6,35 × 2,5 m. Posluchač sedí uprostřed pohovky, uši má 1,06 m nad podlahou.
@@ -36,15 +36,15 @@ Pro film v obývacím pokoji je příjemné zhruba 0,4 až 0,6 s. Panely proto n
 
 | Místo subwooferu | Rozdíl nejhlasitějšího a nejtiššího tónu 35 až 110 Hz | Nejhlubší díra |
 | --- | --- | --- |
-| dnes: za pohovkou u knihovny | 24 dB | 44 Hz |
-| **roh u knihovny a jídelního stolu** | 13 dB | 92 Hz |
+| původně: za pohovkou u knihovny | 24 dB | 44 Hz |
+| **teď: roh za jídelním stolem u okna do ulice** | 13 dB | 92 Hz |
 | vedle televizní skříňky, dál od knihovny | 16 dB | 43 Hz |
 | za středem pohovky | 24 dB | 36 Hz |
 
 - Místnost je skoro čtvercová. Podélné a příčné kmity (27 a 28,5 Hz, 54 a 57 Hz) se proto sčítají.
-- Pořadí rohu a dnešního místa se nezměnilo ani při 40 výpočtech s náhodně posunutými rozměry, posluchačem a dozvukem.
+- Pořadí rohu a původního místa se nezměnilo ani při 40 výpočtech s náhodně posunutými rozměry, posluchačem a dozvukem.
 - Roh vyjde celkově asi o 2 dB hlasitější, subwoofer jde ztlumit.
-- Subwoofer je bezdrátový, v rohu potřebuje jen zásuvku. Jestli se tam vedle židlí vejde, ukáže až místo.
+- Subwoofer je bezdrátový, v rohu potřebuje jen zásuvku. V modelu se vejde mezi židli a stěnu, závěs zůstává za ním. Skutečné rozměry je dobré přeměřit.
 
 ## Jak to ověřit doma
 1. Subwoofer dočasně položit na pohovku a pustit hudbu s výrazným basem.

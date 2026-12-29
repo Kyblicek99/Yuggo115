@@ -61,7 +61,8 @@ for a in range(0, nv, 20000):
     bk = np.zeros(len(p), bool); bk[h] = (Nn[p[h]] * dd[h]).sum(1) > 0; blizko = h & (t < .35); rub[s] = (bk & blizko).reshape(m, NR).mean(1); q = o + dd * np.where(h, t, 0)[:, None]; n = np.where(h[:, None], np.where(bk[:, None], -1, 1) * Nn[np.maximum(p, 0)], 0); HIT[s] = p.reshape(m, NR); CIL[s] = idx(q + n * .14).reshape(m, NR); DD[s] = d
     if a == 0: PLN = []
     PLN.append(n.astype('f4').reshape(m, NR, 3))
-NH = np.concatenate(PLN); del PLN; byt = lambda p: (p[:, 1] > 8.9) & ((p[:, 0] > 2.2) | (p[:, 2] > 3.2) & (p[:, 1] < 11.6) | (p[:, 2] > 4.5)); zdi = lambda p: (p[:, 0] < np.where(byt(p), .25, .18)) | (p[:, 0] > np.where(p[:, 1] > 8.9, 8.23, 8.30))      # dutina ve štítových zdech: svítilo do ní nebe a prosakovalo do rohů (#259, #261)
+oblouk = lambda p: (np.abs(p[:, 0] - 1.208) > .796) & (np.abs(p[:, 0] - 1.208) < 1.0) & (p[:, 2] > 9.287) & (p[:, 2] < 9.6) & (p[:, 1] > 8.9) & (p[:, 1] < 11.5) & (np.hypot(np.abs(p[:, 0] - 1.208) - .796, p[:, 2] - 9.287) > .15)      # dutiny za oblouky u okna v koupelně 3. NP: z nich lezla tma na desku kolem vany
+NH = np.concatenate(PLN); del PLN; byt = lambda p: (p[:, 1] > 8.9) & ((p[:, 0] > 2.2) | (p[:, 2] > 3.2) & (p[:, 1] < 11.6) | (p[:, 2] > 4.5)); zdi = lambda p: (p[:, 0] < np.where(byt(p), .25, .18)) | (p[:, 0] > np.where(p[:, 1] > 8.9, 8.23, 8.30)) | oblouk(p)      # dutina ve štítových zdech: svítilo do ní nebe a prosakovalo do rohů (#259, #261)
 ok = (rub < .22) & ~zdi(C); print('paprsky', round(time.time() - t0), 's, volných buněk', ok.mean().round(2))
 # ---- buňky ve zdech převezmou hodnotu nejbližší volné buňky
 near = distance_transform_edt(~ok.reshape(N), return_distances=False, return_indices=True).reshape(3, -1); NEAR = np.ravel_multi_index(near, N); CIL = NEAR[CIL]
