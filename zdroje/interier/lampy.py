@@ -75,7 +75,7 @@ def vse(B, schody):
     plise('C', 4.95, 8.75, 230, 2300); opal('C', 7.12, 7.9, 150, 1300); opal('C', 1.05, 7.0, 170, 1500, 'int_med'); opal('C', 1.05, 8.85, 130, 900, 'int_med'); opal('C', 1.2, 3.65, 140, 1100); opal('C', 1.1, 5.2, 110, 800, 'int_med')
     plise('D', 6.3, 1.75, 210, 2300); bod('D', 7.45, 3.1); bod('D', 7.45, 3.85); plise('D', 2.2, 6.6, 230, 2600); plise('D', 5.7, 6.6, 230, 2600); [stena('D', 0, -1, 7.9, z, 1250, 350) for z in (6.45, 8.8)]
     # koupelna 4. NP: u zrcadla je ke skříňce jen 9 cm, proto úzká svítidla; zeď za ním je štuk, který T_ jinak nezná
-    opal('D', 3.45, 1.9, 160, 3300, 'int_med'); T0, T_ = T_, np.concatenate([T_, *(t for t in B['int_stuk'] if len(t))]); [stena('D', 0, 1, 2.8, z, 1680, 470, 'koupelnove', kov='int_med', s=.65, sv=1.35) for z in (1.2945, 1.7835)]; T_ = T0; [opal('D', x, 3.6, 110, 800) for x in (1.6, 5.4)]; kaskada('D', 1.17, 1.55, 1500)
+    opal('D', 3.45, 1.9, 160, 3300, 'int_med'); T0, T_ = T_, np.concatenate([T_, *(t for q in ('int_stuk', 'int_obklad_v') for t in B[q] if len(t))]); [stena('D', 0, 1, 2.8, z, 1680, 470, 'koupelnove', kov='int_med', s=.65, sv=1.35) for z in (1.2945, 1.7835)]; T_ = T0; [opal('D', x, 3.6, 110, 800) for x in (1.6, 5.4)]; kaskada('D', 1.17, 1.55, 1500)
     # ---- byty v 1. a 2. NP: stejná řada, víc hlavního světla, náladové na stěnách
     for k in 'AB':
         plise(k, 6.3, 6.8, 230, 2600); [bod(k, x, 4.0) for x in (5.3, 6.3, 7.3)]; [stena(k, 0, 1, 4.8, z) for z in (5.75, 7.75)]

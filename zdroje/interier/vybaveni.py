@@ -113,7 +113,10 @@ def celo_skrine(T):
     o = []
     for k in komp(T):
         a, b = k.reshape(-1, 3).min(0), k.reshape(-1, 3).max(0); n = 'prkno' if abs(a[1] - 9411) < 4 and abs(b[1] - 9629) < 4 else 'susak' if abs(a[1] - 9491) < 4 and abs(b[1] - 9629) < 4 else None
+        import koupelna; p = 'robot' if len(k) == 76 else 'vysavac' if abs(a[1] - 8645) < 4 and a[0] > 600 else 'kosmetika' if abs(a[1] - 9631) < 4 and a[0] > 600 else None
         if n: CELA[n] = k
+        elif p: koupelna.CELA[p] = k
+        elif len(k) > 200: o.append(k[~((k[:, :, 0].min(1) > 665) & (k[:, :, 0].max(1) < 682) & (k.mean(1)[:, 2] > 6776))])      # pevná čela nad přihrádkami nahradila dvířka (#302)
         else: o.append(k)
     return np.concatenate(o)
 def prkno():
@@ -147,11 +150,11 @@ def vrstvy(T, x, z, Y, n=64):
 def voda(P, norm):
     """místa s vodou pro prohlížeč (metry scény): nádoby s obrysy hladin a výtoky"""
     d = lambda k: next(T.astype(float) for p, T in P if k in '/'.join(map(str, p[-2:])) and True); S = lambda x, y, z: [round(x / 1000, 3), round(y / 1000, 3), round(z / 1000 - .3, 3)]
-    N = []
+    import koupelna; N = []
     for jm, k, x, z, Y, cas in (('vana', 'NAUO186/', 1080, 9250, (8772, 8830, 8900, 8980, 9060, 9110), 38), ('umyvadlo', 'NAUO184/', 1850, 7850, (9450, 9460, 9472, 9482), 12), ('umyvadlo', 'NAUO201/', 1420, 5170, (9449, 9460, 9472, 9482), 7), ('umyvadlo', 'NAUO270/', 2730, 1870, (12247, 12258, 12270, 12282), 9)):
         N.append(dict(n=jm, o=S(x, 0, z), y=[round(v / 1000, 3) for v in Y], r=[[round(float(v) / 1000, 3) for v in q] for q in vrstvy(d(k), x, z, Y)], cas=cas))
     A = np.arange(64) * np.pi / 32; h = lambda a: min((230 - 6) / max(abs(np.cos(a)), 1e-6), (300 - 6) / max(abs(np.sin(a)), 1e-6)); q = [round(h(a) / 1000, 3) for a in A]; N.append(dict(n='dřez', o=S(2656, 0, 959), y=[9.344, 9.44], r=[q, q], cas=14))
-    V = [dict(n='vanu', druh='kohoutek', p=S(1950, 9300, 9232), do=0, dno=9.06), dict(n='vodu', druh='kohoutek', p=S(1962, 9642, 7568), do=1, dno=9.445), dict(n='vodu', druh='kohoutek', p=S(1962, 9642, 8138), do=1, dno=9.445),
+    V = [dict(n='vanu', druh='kohoutek', p=S(float(koupelna.zpet(1950)), 9300, 9232), do=0, dno=9.06), dict(n='vodu', druh='kohoutek', p=S(1962, 9642, 7568), do=1, dno=9.445), dict(n='vodu', druh='kohoutek', p=S(1962, 9642, 8138), do=1, dno=9.445),
          dict(n='vodu', druh='kohoutek', p=S(1489, 9612, 5170), do=2, dno=9.442), dict(n='vodu', druh='kohoutek', p=S(2620, 12442, 1839), do=3, dno=12.243), dict(n='sprchu', druh='sprcha', p=S(2801, 13138, 2726), r=.10, do=-1, dno=11.418), dict(n='vodu', druh='kohoutek', p=S(2582, 9723, 959), do=4, dno=9.341)]
     return dict(nadoby=N, vytoky=V)
-def vse(): skrine(); kuchyn(); prkno()
+def vse(): import koupelna, knihovna; skrine(); kuchyn(); prkno(); koupelna.skrin(); knihovna.vse()

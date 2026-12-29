@@ -26,7 +26,7 @@ R=[(re.compile(a,re.I),b) for a,b in R]
 M={'int_pracka':([.89,.89,.90],.22,0),'int_gumove':([.10,.10,.105],.7,0),'int_nerez':([.52,.51,.50],.32,.55),'int_lednice':([.90,.91,.92],.35,0),'int_kuchyn_v':([.70,.67,.61],.5,0),'int_sklo_n':([.86,.90,.91],.05,0),'int_robot':([.735,.640,.500],.22,0),'int_drevo_t':([.40,.24,.13],.7,0),
  'int_omitka':([.90,.885,.855],.95,0),'int_strop':([.93,.93,.92],.95,0),'int_sklep_z':([.90,.895,.88],.95,0),
  'int_podlaha':(None,.42,0),'int_dlazba':(None,.5,0),'int_beton':(None,.24,0),'int_beton_s':(None,.32,0),'int_teraco_t':(None,.22,0),'int_stul':(None,.42,0),'int_rohoz':(None,.9,0),'int_dub':(None,.45,0),
- 'int_obklad_s':(None,.35,0),'int_zelene':(None,.10,0),'int_kremove':(None,.10,0),'int_travertin':(None,.5,0),'int_stuk':(None,.75,0),'int_sokl':([.84,.83,.80],.5,0),'int_ocel':([.021,.022,.024],.58,.5),'int_bronz':([.33,.185,.085],.34,1),'int_bronz_s':([.40,.235,.115],.40,.45),'int_mosaz':([0.612,0.388,0.133],.28,1),
+ 'int_obklad_s':(None,.35,0),'int_zelene':(None,.10,0),'int_kremove':(None,.10,0),'int_travertin':(None,.5,0),'int_stuk':(None,.75,0),'int_obklad_v':(None,.55,0),'int_dlazba_v':(None,.42,0),'int_joy_m':([.055,.30,.46],.45,0),'int_joy_c':([.72,.13,.075],.45,0),'int_sokl':([.84,.83,.80],.5,0),'int_ocel':([.021,.022,.024],.58,.5),'int_bronz':([.33,.185,.085],.34,1),'int_bronz_s':([.40,.235,.115],.40,.45),'int_mosaz':([0.612,0.388,0.133],.28,1),
  'int_svetlo':([.98,.93,.84],.4,0),'int_zrcadlo':([.82,.85,.87],.04,1),'int_zelen':([0.148,0.190,0.082],.8,0),'int_keramika':([.66,.585,.485],.7,0),
  'int_zaves':([0.699,0.629,0.516],.95,0),'int_koberec':(None,1,0),'int_textil_s':([0.793,0.745,0.646],.95,0),'int_textil_b':([.80,.75,.67],.95,0),'int_textil_w':([.86,.85,.83],.95,0),'int_textil_t':([0.516,0.442,0.337],.9,0),
  'int_okno':([.024,.024,.027],.45,.2),'int_vrata':([.024,.024,.024],.55,.1),'int_svetlo_h':([.98,.93,.84],.4,0),'int_stinidlo_h':([.95,.89,.78],.9,0),'int_cerna':([.035,.035,.04],.5,.1),'int_bila':([.88,.88,.87],.35,0),'int_kov':([.55,.56,.58],.35,.8),'int_kov_b':([.74,.75,.76],.38,.35),'int_drevo':(None,.5,0),'int_kasmir':([0.736,0.681,0.579],.45,0),
@@ -178,7 +178,9 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
     T=np.concatenate(L+[np.zeros((0,3,3))])/1000.;T=T if '~' in k else np.concatenate([vysky.uvnitr(T),*[t/1000. for t in NOVE.pop(k,[])]]);a=area(T);T=T[a>1e-7];T[:,:,2]-=.30
     if k in('int_stena_s','dup_int_stena_s'): T,q=vysky.spolecne(T);NOVE['int_omitka'].append((q+[0,0,.3])*1000)   # společné schodiště je celé bílé, malba bytu začíná až nad ním
     for b in ([] if '~' in k else OT): c=T.mean(1);T=T[~((c>np.array(b[:3])).all(1)&(c<np.array(b[3:])).all(1))]
-    T=sirka.uvnitr(T)   # šířka podle pasportu
+    q=DV_.D[int(re.match(r'd[vo](\d+)~',k)[1])] if re.match(r'd[vo]\d+~',k) else None
+    if q and q['p'] and q['t0'] and len(T): p=[q['p'][0]/1000,float(T[...,1].mean()),q['p'][1]/1000-.3];T[...,0]+=sirka.bod(p)[0]-p[0]   # otevřené křídlo se posune celé, zmáčknutím do šířky by se zkrátilo a po zavření vznikla mezera (#310)
+    else: T=sirka.uvnitr(T)   # šířka podle pasportu
     if k.startswith('dup_') and len(T):   # ostění střešního okna: jedna čistá šachta místo stěn rozdělených na dva materiály (#243)
         T=T[~((T[:,:,1].min(1)>14.335)&(T[:,:,0].min(1)>2.86)&(T[:,:,0].max(1)<4.9)&(T[:,:,2].min(1)>3.3)&(T[:,:,2].max(1)<4.14))]
         if k=='dup_int_omitka':
@@ -191,6 +193,13 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
     if k in textury.VSE:
         E=[(sirka.uvnitr(t,False),u) for t,u in [(vysky.uvnitr(t/1000.,False)-[0,0,.3],u) for t,u in UV.get(k0,[])]+[(t/1000.-[0,0,.3],u) for t,u in UVN.get(k0,[])]];n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);ax=np.abs(n).argmax(1);me_=textury.MERITKO[textury.VSE[k][1]]
         uv=np.where((ax==1)[:,None,None],T[:,:,[0,2]],np.where((ax==0)[:,None,None],T[:,:,[2,1]],T[:,:,[0,1]]))/me_
+        if k in('int_obklad_v','int_dlazba_v','int_zelene') and '~' not in k0 and len(T):   # spáry vycházejí od podlahy a od osy místnosti (#303, #304)
+            c_=T.mean(1);o4=c_[:,1]>11.6;y0_=np.where(o4,11.84,8.98)[:,None];svis=ax!=1
+            if k=='int_obklad_v': uv[svis,:,1]=((T[:,:,1]-y0_)/me_)[svis];uv[ax==0,:,0]=((T[:,:,2]-np.where(o4,.65,9.291)[:,None])/me_)[ax==0];uv[ax==2,:,0]=((T[:,:,0]-np.where(o4,2.42,1.208)[:,None])/me_)[ax==2]
+            elif k=='int_dlazba_v': uv=np.stack([T[:,:,0]-np.where(o4,3.47,1.208)[:,None],T[:,:,2]-np.where(o4,.65,5.65)[:,None]],-1)/me_
+            else:
+                w_=(c_[:,0]<2.4)&(c_[:,2]>4.6)&(c_[:,2]<5.72)&~o4   # WC: čtyři celé řady k horní hraně kapotáže, sloupce od osy záchodu
+                uv[w_&svis,:,1]=((T[:,:,1]-8.98)/1.01*4/3)[w_&svis];uv[w_&(ax==0),:,0]=((T[:,:,2]-5.195)/me_)[w_&(ax==0)];uv[w_&~svis]=np.stack([T[:,:,2]-5.195,T[:,:,0]],-1)[w_&~svis]/me_
         if E: T=np.concatenate([T]+[t for t,_ in E]);uv=np.concatenate([uv]+[u for _,u in E])
         uv=uv-np.floor(uv.mean(1,keepdims=True)*0);uv[...,1]=1-uv[...,1]
     if '~' not in k0 or k0.startswith(('st0~','lv0~')): PEC.append((k0.split('~')[-1],T.astype('f4'),textury.prumer(k) if k in textury.VSE else np.array(c)))

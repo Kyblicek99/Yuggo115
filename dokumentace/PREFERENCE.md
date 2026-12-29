@@ -169,3 +169,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - V obýváku je z čeho vybírat konferenční stolek. U knihovny visí jen jeden obraz s lampičkou.
 - Auto před domem umí přeparkovat do garáže nebo před ni. Do garáže vždy couvá, ven jede předkem. V garáži stojí co nejtěsněji u volné stěny a blízko vrat, ne vzadu.
 - Nakreslená značka v hlášení zůstává vidět i při psaní popisu.
+- Koupelna ve 3. NP: vana a okno jsou na středu mezi stěnami a oblouky v rozích u okna jsou na obou stranách stejné a tečné.
+- Koupelny mají velkoformátový obklad a dlažbu s viditelnou spárou, na záchodě ve 3. NP je stejná dlažba. Zelený obklad na záchodě končí všude v jedné rovině, na horní hraně boxu s nádržkou.
+- Skříňky v koupelně jdou otevřít: nad žehlicím prknem mycí prostředky a kbelík, pod ním robotický vysavač, nad sušákem kosmetika, pod sušákem klasický vysavač.
+- Spodní část knihovny má poklopy, pod kterými jsou přihrádky. U televize stojí Nintendo Switch 2.
+- V obýváku je souprava Samsung HW-Q930D: soundbar pod televizí, satelity a subwoofer za pohovkou.
+- Vlastní auto má při parkování do garáže absolutní přednost, ostatní auta zastaví dostatečně daleko.

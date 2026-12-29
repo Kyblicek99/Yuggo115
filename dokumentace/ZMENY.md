@@ -2,6 +2,26 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.72 · 29. 12. 2026
+### Přidáno
+- Skříňky v koupelně ve 3. NP se otevírají: nad žehlicím prknem jsou mycí prostředky a kbelík s mopem, pod ním robotický vysavač, nad sušákem kosmetika a líčení, pod sušákem klasický vysavač. Nahoře jsou ručníky (#302).
+- Spodní část knihovny má čtyři poklopy, pod kterými jsou přihrádky na deky, hry, knihy s alby a ovladače (#307).
+- U televize stojí Nintendo Switch 2 v dokovací stanici (#308).
+- Výpočet akustiky obýváku se soupravou Samsung HW-Q930D: úhly reproduktorů, dozvuk a nejlepší místo pro subwoofer (#309). Je v AKUSTIKA.md.
+### Změněno
+- Koupelny ve 3. a 4. NP mají obklad 100 × 50 cm a dlažbu 60 × 60 cm s viditelnou spárou. Stejná dlažba je i na záchodě ve 3. NP (#304).
+- Zelený obklad na záchodě končí po celém obvodu v jedné výšce, na horní hraně boxu s nádržkou (#303).
+- Vlastní auto má při parkování přednost: ostatní auta zastaví před celým úsekem, který potřebuje (#314). Zajíždění je rychlejší, trvá asi 27 sekund (#315).
+- Přenášený panáček je menší a z tlačítka se zvedne plynule (#312).
+### Opraveno
+- Vana a okno v koupelně jsou na středu a oblouky v rozích u okna jsou stejné a tečné. Okno se posunulo o 4 cm i na fasádě (#306).
+- Obezdívka vany nemá díry a obklad na sebe navazuje (#305).
+- Držák ručníků u umyvadla není zdvojený (#300).
+- Voda se nenabízí přes zeď ani zavřené dveře (#301).
+- Křídlo dveří ve 4. NP sedí v zárubni bez mezery (#310).
+- Zábradlím balkonů se nedá projít a před balkonem nic nezastavuje (#311).
+- Venkovní lampy nesvítí skrz zeď do garáže (#313). Otevřenými vraty jde dovnitř denní světlo a auto v garáži není tmavé (#316, #317).
+
 ## 1.0.71 · 29. 12. 2026
 ### Přidáno
 - V rohu ložnice ve 3. NP je toaletní stolek s obloukovým zrcadlem, dvěma bronzovými svítidly a čalouněným taburetem. Zásuvky s líčením a fénem se dají vysunout, na taburet si jde sednout (#299).

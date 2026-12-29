@@ -16,15 +16,15 @@ def rez(T, osa, h):
     return np.concatenate(o)
 def steny(T, zaklad):
     """obklady, barvy stěn a podlahy podle toho, do které místnosti plocha kouká"""
-    for osa, h in ((1, 9800), (0, 1300), (2, 6000), (2, 2330), (0, 3190), (0, 4250), (2, 4600), (1, 11380)): T = rez(T, osa, h)
+    for osa, h in ((1, 9610), (0, 1300), (2, 6000), (2, 2330), (0, 3190), (0, 4250), (2, 4600), (1, 11380)): T = rez(T, osa, h)
     m = zaklad(T); n = nor(T); p = T.mean(1) + n * 70; x, y, z = p.T; st = np.isin(m, ['int_omitka', 'int_sklep_z']); po = np.isin(m, ['int_podlaha', 'int_dlazba'])
     R = lambda a, b, c, d, e, f: (x > a) & (x < b) & (z > c) & (z < d) & (y > e) & (y < f)
     p3, p4 = (N3 - 60, 11110), (N4 - 40, 14300)
     def s(k, mat): m[st & k] = mat
     s(R(150, 8400, -400, 9800, *p4), 'int_stena_k'); s(R(150, 8600, -400, 10100, *p3), 'int_stena_b'); s(R(150, 2180, -100, 3250, *p3) | R(150, 2180, -110, 4610, *p4) | R(2170, 6000, 3240, 4610, *p4) | R(150, 2180, -100, 3250, 11000, 11500), 'int_stena_s')
-    b3 = R(150, 2180, 6090, 10010, *p3); s(b3, 'int_stuk'); s(b3 & ((n[:, 2] > .7) & (z < 6400) | (z > 9640)), 'int_zelene'); m[po & b3] = 'int_travertin'
-    wc = R(150, 2330, 5040, 5945, *p3); s(wc, 'int_stuk'); s(wc & (y < 9800), 'int_zelene'); m[po & wc] = 'int_terazo'
-    b4 = R(2400, 4530, 690, 3100, *p4); s(b4, 'int_stuk'); s(b4 & (x < 3190) & (z > 2330), 'int_kremove'); m[po & b4] = 'int_travertin'
+    b3 = R(150, 2180, 6090, 10010, *p3); s(b3, 'int_obklad_v'); s(b3 & (n[:, 2] > .7) & (z < 6400), 'int_zelene'); m[po & b3] = 'int_dlazba_v'
+    wc = R(150, 2330, 5040, 5945, *p3); s(wc, 'int_stuk'); s(wc & (y < 9610), 'int_zelene'); m[po & wc] = 'int_dlazba_v'      # zelený obklad končí všude v rovině s kapotáží záchodu (#303)
+    b4 = R(2400, 4530, 690, 3100, *p4); s(b4, 'int_obklad_v'); s(b4 & (x < 3190) & (z > 2330), 'int_kremove'); m[po & b4] = 'int_dlazba_v'
     s(R(2400, 3300, 515, 2005, -20, 2110) | R(330, 1300, 5010, 5120, -20, 2110) | R(330, 440, 5010, 6000, -20, 2110) | (R(3390, 4250, 2790, 2900, -20, 2110) & (n[:, 2] > .7)), 'int_obklad_s')
     return parapety(T, m)
 OKNA = []; PARAP = {}
@@ -80,6 +80,7 @@ def deleni(n, full, T):
     if re.match(r'UMYVADLO - (NEW|ZHOD)', n):
         o = []
         for k in komp(T):
+            if len(k) > 3000: k = k[~((k[:, :, 1].min(1) > y0 + 750) & (k[:, :, 1].max(1) < y0 + 780) & ((k[:, :, 2].max(1) < 7235) | (k[:, :, 2].min(1) > 8471)))]      # dubové tyče po stranách nahrazuje bronzový držák ručníku (#300)
             q = k.reshape(-1, 3)
             if q[:, 1].max() - y0 < 910 and np.ptp(q[:, 1]) > 500: h = q[:, 1].max() - 120; s = k.mean(1)[:, 1] > h; o += [('int_keramika_b', k[s]), ('int_drevo', k[~s])]
             elif len(k) != 224: o.append(('int_med', k))                          # tyč s ručníkem dělá dekorace.py
@@ -91,18 +92,23 @@ def deleni(n, full, T):
             if pl[k].sum() > .45 * A: s |= k
         return [('int_zrcadlo', T[s]), ('int_med' if hor else 'int_cerna', T[~s])]
     if n.startswith('SPRCHOVA BATERIE') and y0 < 10000: return []                 # u vany hlavová sprcha není (#225)
+    if n.startswith('VANOV'): import koupelna; return [('int_med', koupelna.pevne_x(T))]
     if re.search('BATERIE|TOPNEBK|TOPN EBK', n): return [('int_med', T)]
     if n == 'VANA':
         s = (c[:, 1] > y0 + 640) | (np.abs(N[:, 1]) < .1) & (N[:, 2] < -.2) & (c[:, 2] < 8862) & (c[:, 1] < y0 + 560)      # i oblé rohy pod vanou (#192)
         s |= (N[:, 1] > .9) & (np.abs(c[:, 1] - y0 - 560) < 4)                                                             # odkládací plocha kolem vany je obložená (#226)
-        return [('int_zelene', T[s]), ('int_keramika_b', T[~s])]
+        import koupelna; koupelna.obezdivka(T[~s]); return [('int_keramika_b', T[~s])]      # obklad je kreslený znovu, v modelu byl vlnitý a s posunutými spárami (#305)
     if n.startswith('ZTA'): return []                                                   # u vany není zástěna ani sprcha, jen vanová baterie s ruční sprškou (#225)
     if n.startswith('SPRCHOVKOUT'): s = c[:, 1] > y0 + 90; return [('int_sklo', T[s]), ('int_keramika_b', T[~s])]
     if n.startswith('ZHOD') or n.startswith('ZACHOD'):
         zz = b[:, 2].min() + np.ptp(b[:, 2]) / 2; tl = (T[:, :, 1].min(1) > y0 + 766) & (T[:, :, 1].max(1) < y0 + 934) & (np.abs(T[:, :, 2] - zz).max(1) < 124); PL = T[tl]; T = T[~tl]; c = c[~tl]; N = N[~tl]      # splachovací tlačítko je z bronzu
-        s = (c[:, 1] < y0 + 1010); w = s & ((c[:, 0] > b[:, 0].min() + 300) | (np.abs(N[:, 0]) < .9) & (c[:, 0] > b[:, 0].min() + 200) & (c[:, 1] < y0 + 460)); return [('int_med', PL), ('int_keramika_b', T[w]), ('int_zelene' if n[1] == 'H' else 'int_stuk', T[s & ~w]), ('int_drevo', T[~s])]
+        s = (c[:, 1] < y0 + 1010); w = s & ((c[:, 0] > b[:, 0].min() + 300) | (np.abs(N[:, 0]) < .9) & (c[:, 0] > b[:, 0].min() + 200) & (c[:, 1] < y0 + 460)); return [('int_med', PL), ('int_keramika_b', T[w]), ('int_zelene' if n[1] == 'H' else 'int_obklad_v', T[s & ~w]), ('int_drevo', T[~s])]
     if n.startswith('SKIO KOUPELNA'):
-        import vybaveni; return [('int_drevo', vybaveni.celo_skrine(T) if b[:, 0].max() < 1100 else T)]
+        import vybaveni; 
+        if b[:, 0].max() < 1100: UVO.extend(('int_drevo', t, u) for t, u in podel(vybaveni.celo_skrine(T))); return []
+        return [('int_drevo', T)]
+    if n.startswith('VYSAV') and y0 > 9000: return []                                  # vysavač ve skříni dělá koupelna.py (#302)
+    if n.startswith('KNIHOVNA') and hor: import knihovna; UVO.extend(('int_drevo', t, u) for t, u in podel(knihovna.bez_poklopu(T))); return []      # poklopy přihrádek se otevírají (#307)
     if n.startswith('WASHTOWER'): return []                                            # pračku a sušičku LG dělá doplnky3.py (#282)
     if n.startswith('PAX - MODULAR'): import vybaveni; vybaveni.PAXY.append((b.min(0), b.max(0))); return []      # skříně, spotřebiče a prkno dělá vybaveni.py (#191, #195, #197)
     if n.startswith('TROUBA') or n.startswith('EHLPRKNO'): return []
@@ -249,10 +255,10 @@ def pohovka(m, x0, x1, z0, z1, y):
     for z in (z0 + d / 2, z1 - d / 2): polstar(m, (x0 + x1) / 2, y + 340, z, x1 - x0, 540, d, e=.3)
     p = (z1 - z0 - 2 * d) / 2
     for i in (0, 1): polstar(m, (x0 + d + x1) / 2 + 10, y + 390, z0 + d + p * (i + .5), x1 - x0 - d + 20, 190, p - 8, e=.35); polstar(m, x0 + d + 70, y + 620, z0 + d + p * (i + .5), 170, 420, p - 20, e=.45)
-POLICE = [(('k', 'v', 'k'), ('k', 'b', 'c', 'k'), ('k', 'l', 'k'), ('k', 'd', 'v')), (('k', 'r', 'k'), ('k', 'l', 'k'), ('k', 'p', 'v'), ('k', 'l', 'v')), (('k', 'v', 'k'), ('k', 'r', 'k'), ('p', 'r', 'k'), ('k', 'o', 'm')), (('k', 'c', 'k'), ('k', 'r', 'k'), ('k', 'v', 'd'), ('k', 'c', 'v')), (('k', 'o'), ('o', 'k'), ('k', 'o'), ('o', 'k'))]
+POLICE = [(('k', 'v', 'k'), ('k', 'b', 'c', 'k'), ('k', 'l', 'k'), ('k', 'd', 'v')), (('k', 'r', 'k'), ('k', 'l', 'k'), ('k', 'c', 'k'), ('k', 'l', 'v')), (('k', 'v', 'k'), ('k', 'r', 'k'), ('p', 'r', 'k'), ('k', 'o', 'm')), (('k', 'c', 'k'), ('k', 'r', 'k'), ('k', 'v', 'd'), ('k', 'c', 'v')), (('k', 'o'), ('o', 'k'), ('k', 'o'), ('o', 'k'))]
 def doplnky(casti):
     """casti: název → trojúhelníky původních dílů, o které se doplňky opírají"""
-    import dekorace as DK; CASTI_.update(casti)
+    import dekorace as DK, knihovna; CASTI_.update(casti)
     for i in range(2):                                                   # plochu prostředního křídla si mohla vzít sousední: převezme desku po nich, aby byl parapet v celé šířce (#255)
         for o in OKNA:
             v = [PARAP[q] for q in PARAP if q[2:] == o[2:] and min(abs(q[0] - o[1]), abs(q[1] - o[0])) < 5]
@@ -263,7 +269,7 @@ def doplnky(casti):
         if q and q[2:6] == [y, z0, z1, s] and abs(q[1] - x0) < 5: q[1] = x1; q[6] = min(q[6], a); q[7] = max(q[7], b); q[8] = max(q[8], yy)
         else: L.append([x0, x1, y, z0, z1, s, a, b, yy])
     for x0, x1, y, z0, z1, s, a, b, yy in L:
-        if y == 9230. and x0 < 2100 and z0 > 9000: box('int_zelene', x0 - 4, x1 + 4, yy - 4, yy + 8, a, z0 + 6); box('int_zelene', x0 - 4, x1 + 4, 9150, yy + 8, a - 6, a + 2); continue   # okno u vany: obložená špaleta místo parapetu (#225, #226)
+        if y == 9230. and x0 < 2100 and z0 > 9000: continue   # okno u vany má obloženou špaletu z koupelna.py (#225, #226, #306)
         deska('int_dub', x0 - 4, x1 + 4, yy, yy + 22, *((z1 - 6, b + 28) if s > 0 else (a - 28, z0 + 6)))
     box('int_stena_s', 185, 2160, 12488.5, 12550, -5, 38)                      # stěna nad oknem schodiště dotažená k liště rámu (#260)
     # ---- garáž: složené věci v průhledných boxech
@@ -283,13 +289,13 @@ def doplnky(casti):
     for i, u in enumerate(ur):
         h = (ur[i + 1] if i + 1 < len(ur) else 11060) - u
         if h < 180: continue
-        for j, (a, b) in enumerate(zip(pol[::2], pol[1::2])): DK.knihy2(8010, 8315, a, b, u, h, -1, co=POLICE[i % 5][j]); s_ = u + h - 20 if i + 1 < len(ur) else 11029.; box('int_svetlo', 8056, 8064, s_ - 3, s_ - .5, a + 12, b - 12); box('int_drevo', 8037, 8045, s_ - 12, s_ + .5, a, b)      # LED pásek zapuštěný za předním okrajem police (#258)
+        for j, (a, b) in enumerate(zip(pol[::2], pol[1::2])): knihovna.vzadu(j, a, b, u) if i == 0 else DK.knihy2(8010, 8315, a, b, u, h, -1, co=POLICE[i % 5][j]); s_ = u + h - 20 if i + 1 < len(ur) else 11029.; box('int_svetlo', 8056, 8064, s_ - 3, s_ - .5, a + 12, b - 12); box('int_drevo', 8037, 8045, s_ - 12, s_ + .5, a, b)      # LED pásek zapuštěný za předním okrajem police (#258)
     for i, zz in enumerate((1500,)): ram(0, 8312, zz, 10050, 560, 760, -1, 'int_drevo', i); tyc('int_mosaz', [8325, 10500, zz], [8200, 10520, zz], 6); tyc('int_mosaz', [8200, 10512, zz - 130], [8200, 10512, zz + 130], 14, 12); box('int_svetlo', 8190, 8210, 10492, 10497, zz - 110, zz + 110)
     box('int_kuchyn_z', 2317, 2327, 9517, 10281, 352, 2048); box('int_svetlo', 2560, 2580, 10270, 10278, 380, 2030)
     for u, i in ((806, 2), (1206, 0), (1606, 5)): ram(2, 5936, u, 10012, 300, 420, -1, 'int_drevo', i)
     # ---- koupelna a WC 3NP
     box('int_koberec', 900, 1550, N3 + 1, N3 + 16, 7350, 8350); vaza(2040, N3 + 905, 7820, 170, 55, 220, 6); [svitnik_k(0, w, u, y, sm) for w, u, y, sm in ((2166, 8433, 9935, -1), (2166, 7263, 9935, -1), (166, 9222, 10233, 1))]; svitnik_k(2, 5045, 1168, 10165, 1, 'int_med', 'int_sklo_z')
-    for a, b, c, d, y, sm in ((1800, 2140, 7172, 7172, 9385, -1), (1800, 2140, 8536, 8536, 9385, 1), (2440, 2790, 2224, 2224, 12185, 1)): tyc('int_med', [a, y, c], [b, y, d], 8, 12); [tyc('int_med', [q, y, c], [q, y, c - sm * 30], 7, 10) for q in (a + 8, b - 8)]; DK.rucnik('int_vafle', [a + 40, y + 8, c], [b - 45, y + 8, c], 330, 2, .85, sm)
+    for a, b, c, d, y, sm in ((1800, 2140, 7208, 7208, 9385, -1), (1800, 2140, 8498, 8498, 9385, 1), (2440, 2790, 2224, 2224, 12185, 1)): tyc('int_med', [a, y, c], [b, y, d], 8, 12); [tyc('int_med', [q, y, c], [q, y, c - sm * 46], 7, 10) for q in (a + 8, b - 8)]; DK.rucnik('int_vafle', [a + 40, y + 8, c], [b - 45, y + 8, c], 330, 2, .85, sm)
     vaza(420, 9238, 9860, 200, 75, 300, 8)
     # ---- 4NP: chodba
     box('int_koberec', 600, 5750, N4 + 1, N4 + 11, 3560, 4260)

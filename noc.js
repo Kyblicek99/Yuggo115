@@ -57,13 +57,14 @@ oR=max(oR*max(s.x,.35),max((1.-smoothstep(.02,.02+e.x,q.x))*s.x,(1.-smoothstep(.
   const V4=()=>Array.from({length:N},()=>new THREE.Vector4()),om=output.material,U=om.uniforms;Object.assign(U,{tHl:{value:null},uNoc:{value:0},uPoc:{value:0},uLP:{value:V4()},uLC:{value:V4()},uAmb:{value:new THREE.Color(.03,.04,.06)},uIPV:{value:new THREE.Matrix4()},uKam:{value:new THREE.Vector3()},uPxN:{value:new THREE.Vector2()},uMS:{value:new THREE.Vector3(0,1,0)},uMB:{value:new THREE.Color(0,0,0)},...stin});
   om.fragmentShader=om.fragmentShader.replace('varying vec2 vUv;',`varying vec2 vUv;uniform highp sampler2D tHl;uniform float uNoc;uniform int uPoc;uniform vec4 uLP[${N}],uLC[${N}];uniform vec3 uAmb,uKam;uniform mat4 uIPV;uniform vec2 uPxN;uniform vec3 uMS,uMB;
 float unpackRGBAToDepth(vec4 v){return dot(v,vec4(vec3(255./256.)/vec3(1.,256.,65536.),1./16777216.));}
-${STIN.replace('#include <packing>','')}vec3 nP(vec2 u,float d){vec4 v=uIPV*vec4(vec3(u,d)*2.-1.,1.);return v.xyz/v.w;}
+${STIN.replace('#include <packing>','')/* vDome: venkovní lampy nesvítí skrz zdi do domu, uvnitř je světlo spočítané (#313) */}vec3 nP(vec2 u,float d){vec4 v=uIPV*vec4(vec3(u,d)*2.-1.,1.);return v.xyz/v.w;}
+bool vDome(vec3 p){return p.x>.1&&p.x<8.42&&p.y>-.1&&p.y<14.8&&(p.y<8.7?p.z>(p.x<2.3?-.35:.17)&&p.z<8.6:p.y<11.6?p.z>-.4&&p.z<9.6:p.z>.5&&p.z<9.6);}
 vec3 lampy(vec3 c){float d=texture2D(tHl,vUv).x;vec3 P=nP(vUv,d),D=P-uKam;float L=length(D);D/=L;bool nebe=d>=.99999;vec3 n=vec3(0.,1.,0.),al=vec3(0.);float li=0.;
 if(!nebe){vec2 x=vec2(uPxN.x,0.),y=vec2(0.,uPxN.y);float a=texture2D(tHl,vUv+x).x,b=texture2D(tHl,vUv-x).x,e=texture2D(tHl,vUv+y).x,f=texture2D(tHl,vUv-y).x;
 vec3 Xa=nP(vUv+x,a),Xb=nP(vUv-x,b),Ya=nP(vUv+y,e),Yb=nP(vUv-y,f);float qx=length(Xa+Xb-2.*P)/(length(Xa-Xb)+1e-5),qy=length(Ya+Yb-2.*P)/(length(Ya-Yb)+1e-5);float mx=min(length(Xa-P),length(P-Xb))/(L*uPxN.x*2.),my=min(length(Ya-P),length(P-Yb))/(L*uPxN.y*2.);li=max(smoothstep(.15,.6,qx)*smoothstep(1.2,2.5,mx),smoothstep(.15,.6,qy)*smoothstep(1.2,2.5,my));
 vec3 X=abs(a-d)<abs(b-d)?Xa-P:P-Xb,Y=abs(e-d)<abs(f-d)?Ya-P:P-Yb;n=normalize(cross(X,Y));if(dot(n,D)>0.)n=-n;vec3 am=uAmb;if(uMB.b>0.)am+=uMB*max(dot(n,uMS),0.)*svetlo(P+n*.03);vec3 po=c/am;al=min(po,vec3(.95))*(1.-smoothstep(1.3,2.6,max(po.r,max(po.g,po.b))));al=mix(vec3(dot(al,vec3(.3,.6,.1))),al,.9);}
-vec3 s=vec3(0.),g=vec3(0.);for(int i=0;i<${N};i++){if(i>=uPoc)break;vec3 l=uLP[i].xyz-P;float R=uLP[i].w,q=dot(l,l),t=uLC[i].w;
-if(!nebe&&q<R*R){float r=sqrt(q);l/=r;float w=1.-q*q/(R*R*R*R);float k=w*w/(q+(t>1.5?.40:.12))*mix(max(dot(n,l)*.72+.28,0.),.55,li);if(t>1.5){if(P.y<uLP[i].y-.36)k*=1.-.75*smoothstep(.58,.82,l.y);}else if(t>.5)k*=smoothstep(-.12,.45,l.y);s+=uLC[i].rgb*k;}
+bool vd=!nebe&&vDome(P);vec3 s=vec3(0.),g=vec3(0.);for(int i=0;i<${N};i++){if(i>=uPoc)break;vec3 l=uLP[i].xyz-P;float R=uLP[i].w,q=dot(l,l),t=uLC[i].w;
+if(!nebe&&!vd&&q<R*R){float r=sqrt(q);l/=r;float w=1.-q*q/(R*R*R*R);float k=w*w/(q+(t>1.5?.40:.12))*mix(max(dot(n,l)*.72+.28,0.),.55,li);if(t>1.5){if(P.y<uLP[i].y-.36)k*=1.-.75*smoothstep(.58,.82,l.y);}else if(t>.5)k*=smoothstep(-.12,.45,l.y);s+=uLC[i].rgb*k;}
 vec3 o=uKam-uLP[i].xyz;float b=dot(o,D),h=sqrt(max(dot(o,o)-b*b,1e-4))+.03;if(h<R*.6)g+=uLC[i].rgb*(atan((b+L)/h)-atan(b/h))/h*(1.-h/(R*.6));}
 return c+(al*s+g*.0022)*uNoc;}`).replace('gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;','if(uNoc>.004)gl_FragColor.rgb=lampy(gl_FragColor.rgb);gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;');om.needsUpdate=true;
 

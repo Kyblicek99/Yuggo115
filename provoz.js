@@ -94,13 +94,17 @@ vec2 kC=vec2(position.x>0.?uKo.x:uKo.y,.33),kR=position.xy-kC;float kJe=step(len
   function vyjed(a,zac){const w=DR.map(d=>d.dum?3:1);for(let t=0;t<12;t++){let r=Math.random()*w.reduce((x,y)=>x+y,0),k=0;while((r-=w[k])>0&&k<DR.length-1)k++;const d=DR[k];if(!d)return;const s=zac?nah(8,d.L-8):3.2,b=bod(d.P,d.D,s),dc=Math.hypot(b[0]-KA.x,b[2]-KA.z);if(!zac&&dc<160&&vidi(b[0],b[1],b[2],4)&&dc<60)continue;if(AU.some(q=>q!==a&&q.jede&&Math.hypot(q.x-b[0],q.z-b[2])<11))continue;
       a.d=d;a.s=s;a.v=d.V[Math.floor(s)]*.8;a.jede=true;a.stani=0;pozice(a);return;}a.ceka=nah(2,6);}
   function pozice(a){const d=a.d,p=bod(d.P,d.D,a.s+1.38),q=bod(d.P,d.D,a.s-1.38);let hx=p[0]-q[0],hz=p[2]-q[2];const l=Math.hypot(hx,hz)||1;hx/=l;hz/=l;a.dx=hx;a.dz=hz;a.x=(p[0]+q[0])/2;a.z=(p[2]+q[2])/2;a.y=(p[1]+q[1])/2;const sk=Math.atan2(p[1]-q[1],l);a.o.position.set(a.x,a.y,a.z);a.o.rotation.set(0,Math.atan2(-hz,hx),sk,'YZX');a.n=(a.n||new V3()).set(-hx*Math.sin(sk),Math.cos(sk),-hz*Math.sin(sk));if(a.stin)a.stin.misto(a.x,a.y+.01,a.z,a.n);}
+  // Pás ulice zabraný přeparkováním: auto, které před ním stihne pohodlně zastavit, zastaví a počká; ostatní ho nejdřív projedou (#314)
+  let ZON=null;const usek=d=>{if(d.zo===undefined){let a=-1,b=-1;const [x0,x1,z0,z1]=ZON;for(let s=0;s<=d.L;s+=.5){const q=bod(d.P,d.D,s);if(q[0]>x0&&q[0]<x1&&q[2]>z0&&q[2]<z1){if(a<0)a=s;b=s;}}d.zo=a<0?null:[a,b];}return d.zo;};
+  function uZony(a,vc){const z=ZON&&usek(a.d);a.cekaZ=false;if(!z||a.s-2.5>z[1]){a.vZone=false;return vc;}const zb=z[0]-(a.s+2.5)-1.5;if(a.vZone)return vc;if(zb<-.6||a.v>.6&&zb<a.v*a.v/(2*3.4)){a.vZone=true;return vc;}
+    if(zb<a.v*a.v/4+8)a.cekaZ=true;return Math.min(vc,Math.sqrt(2*2*Math.max(0,zb-.1)));}
   let PREK=null;   // vlastní auto, když přeparkovává (parkovani.js)
   function krokA(a,dt,nav){const d=a.d;let vc=d.V[Math.min(d.V.length-1,Math.floor(a.s))]*a.tem;const dos=7+a.v*2.1;let mz=1e9;
     for(let q=2.5;q<dos&&mz>1e8;q+=1.4){const b=bod(d.P,d.D,a.s+1.38+q);if(a.s+1.38+q>d.L)break;
-      if(a.trp<=0)for(const o of AU){if(o===a||!o.jede)continue;const kde=o.dx*b[3]+o.dz*b[4];if(kde<-.6)continue;if(kde<.5&&o.stani>1&&o.i>a.i&&a.v<.2)continue;for(const k of [-1.5,0,1.5])if(Math.hypot(o.x+o.dx*k-b[0],o.z+o.dz*k-b[2])<1.75)mz=Math.min(mz,q-2.2);}
+      if(a.trp<=0)for(const o of AU){if(o===a||!o.jede)continue;const kde=o.dx*b[3]+o.dz*b[4];if(kde<-.6)continue;if(kde<.5&&o.stani>1&&o.i>a.i&&a.v<.2)continue;for(const k of [-1.5,0,1.5])if(Math.hypot(o.x+o.dx*k-b[0],o.z+o.dz*k-b[2])<1.75)mz=Math.min(mz,q-2.5);}
       for(const p of LI)if(p.vid&&(Math.hypot(p.x-b[0],p.z-b[2])<(CH[p.e].p?1.9:1.25)||p.pes&&Math.hypot(p.pes.x-b[0],p.pes.z-b[2])<1.3))mz=Math.min(mz,q-3.0);
       if(nav&&Math.hypot(nav[0]-b[0],nav[1]-b[2])<1.6)mz=Math.min(mz,q-3.0);if(PREK)for(const p of PREK)if(Math.hypot(p[0]-b[0],p[1]-b[2])<2.05)mz=Math.min(mz,q-3.2);}
-    if(mz<1e8)vc=Math.min(vc,Math.sqrt(2*2.6*Math.max(0,mz)));a.brzdi=vc<a.v-.25||vc<.1;a.v+=mez(vc-a.v,-6.5*dt,1.7*dt);if(a.v<.05){a.v=Math.max(0,a.v);a.stani+=dt;}else a.stani=0;a.trp=Math.max(0,a.trp-dt);if(a.stani>14&&!nav){a.trp=3;a.stani=0;}
+    vc=uZony(a,vc);if(mz<1e8)vc=Math.min(vc,Math.sqrt(2*2.6*Math.max(0,mz)));a.brzdi=vc<a.v-.25||vc<.1;a.v+=mez(vc-a.v,-6.5*dt,1.7*dt);if(a.v<.05){a.v=Math.max(0,a.v);a.stani+=dt;}else a.stani=0;a.trp=Math.max(0,a.trp-dt);if(a.stani>14&&!nav&&!ZON){a.trp=3;a.stani=0;}
     a.s+=a.v*dt;a.tw.value=(a.tw.value+a.v*dt/.33)%(Math.PI*2);if(a.s>d.L-3){a.jede=false;a.o.visible=false;a.ceka=nah(2,mobil?14:9);return;}pozice(a);}
 
   // ---- obsazení ulice ----
@@ -110,7 +114,7 @@ vec2 kC=vec2(position.x>0.?uKo.x:uKo.y,.33),kR=position.xy-kC;float kJe=step(len
   let zac=false;const st={chodci:LI,auta:AU,trasy:DR,site:CH};
   return {grp,...st,
     // den = síla slunce, noc = 0–1 rozsvícená světla, hyb = smí se hýbat, nav = [x,z] návštěvníka na zemi nebo null
-    tick(dt,{den,noc,cam,hyb,zima,nav,cas,auto:pk}){PREK=pk||null;KA.copy(cam.position);F.setFromProjectionMatrix(PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));if(!zac){zac=true;for(const p of LI)umistiCh(p,true);for(const a of AU)vyjed(a,true);}
+    tick(dt,{den,noc,cam,hyb,zima,nav,cas,auto:pk,zona}){PREK=pk||null;if(!zona&&ZON)for(const a of AU)a.vZone=false;ZON=zona||null;KA.copy(cam.position);F.setFromProjectionMatrix(PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));if(!zac){zac=true;for(const p of LI)umistiCh(p,true);for(const a of AU)vyjed(a,true);}
       dt=Math.min(dt,.1);const jde=hyb&&!klid,T=performance.now()/1000,pozde=cas>=22||cas<5.5;let n=0;
       for(const p of LI){const chce=(!zima||p.teple)&&!(pozde&&++n>2);const d=Math.hypot(p.x-KA.x,p.z-KA.z);if(chce&&jde&&(d>175||Math.hypot(p.x-4,p.z)>185)){if(!vidi(p.x,p.y,p.z,1.5)||d>150)umistiCh(p);}
         const vid=chce&&d<150&&Math.hypot(d,KA.y-p.y)<170;const zab=vid&&(d<4||vidi(p.x,p.y,p.z,noc>.5?1.6:4.5));p.vid=vid;p.o.visible=zab;if(zab&&lod){const n=lod.podleDalky(d);if(n!==p.lod){p.lod=n;for(const q of p.telo)lod.nastav(q,n);for(const q of p.stiny)lod.nastav(q.o,Math.max(1,n));}}if(p.pes)p.pes.o.visible=zab&&d<90;if(p.pes&&VOD)VOD.visible=zab&&d<30;if(!chce)continue;if(jde)for(let k=0,m=Math.ceil(dt/.05);k<m;k++)krokCh(p,dt/m,nav);if(zab)kresliCh(p,jde?dt:0,den,noc,d);if(p.pes){if(!vid||d>=90)kPanovi(p);else psiTick(p,jde?dt:1e-4,den,d,T);}}

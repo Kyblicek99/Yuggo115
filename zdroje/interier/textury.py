@@ -2,7 +2,7 @@
 import io, numpy as np
 from PIL import Image, ImageFilter
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
-MERITKO = dict(kvh=1.2, beton=1.0, teraco_t=.6, rohoz=.12, parkety=1.2 * 2 ** .5, sklep=1.2, obklad_s=1.2, zelene=.75, kremove=.75, stul=1.2, travertin=1.6, stuk=1.8, dub=1.2, koberec=.5, vzor=1, koberec_p=.8, terazo=.8, osb=.8, dub_s=1.2, obrazy=1)
+MERITKO = dict(kvh=1.2, beton=1.0, teraco_t=.6, rohoz=.12, parkety=1.2 * 2 ** .5, sklep=1.2, obklad_s=1.2, zelene=.75, kremove=.75, stul=1.2, travertin=1.6, stuk=1.8, dub=1.2, koberec=.5, vzor=1, koberec_p=.8, terazo=.8, obklad_v=2.0, dlazba_v=2.4, osb=.8, dub_s=1.2, obrazy=1)
 def sum_(n, f, sd, ax=(1, 1)):                                        # dlaždicový šum, f = počet vln na šířku
     r = np.random.default_rng(sd); q = np.fft.fftfreq(n) * n; k = np.hypot(q[:, None] / ax[0], q[None] / ax[1]); a = np.fft.ifft2(np.fft.fft2(r.normal(size=(n, n))) * np.exp(-((k - f) / (f * .45)) ** 2)).real; return a / a.std()
 def frak(n, sd, f0=2, okt=6, p=.55, ax=(1, 1)): return sum(sum_(n, f0 * 2 ** i, sd + i, ax) * p ** i for i in range(okt)) / 1.6
@@ -67,6 +67,15 @@ def travertin(n=1024):
     w = frak(n, 3, 1.5, 4) * 26; a = warp(frak(n, 31, 3, 6, .6, (4.5, 1)), w * .3, w); b = warp(frak(n, 51, 14, 4, .6, (3, 1)), w * .3, w); o = mix([.735, .675, .585], [.83, .775, .69], .5 + .24 * a); o = mix(o, [.64, .56, .46], (b - 1.6) * .6); return obr(o + frak(n, 71, 60, 2)[..., None] * .008)
 def stuk(n=1024):                                                     # hlazená vápenná omítka: měkké mraky a drobné stopy hladítka, bez žil
     a = frak(n, 131, 2.5, 5, .55); b = warp(frak(n, 151, 16, 4, .6, (1.6, 1)), a * 14, a * 14); o = mix([.775, .705, .605], [.850, .795, .705], .5 + .20 * a + .10 * b); return obr(o * (1 - .055 * np.clip(b - 1.3, 0, 1.2) + .010 * frak(n, 171, 70, 2))[..., None], 86)
+def _desky(n, M, a, b, sir, sd):                                       # velké dlaždice a x b m na rastr: číslo dlaždice a krytí spáry (0–1) i na šířku menší než pixel
+    y, x = np.mgrid[0:n, 0:n] / n * M; i, j = np.floor(x / a).astype(int), np.floor(y / b).astype(int); d = np.minimum(np.minimum(x % a, a - x % a), np.minimum(y % b, b - y % b)); r = np.random.default_rng(sd); g = (int(round(M / b)), int(round(M / a))); p = M / n
+    return i, j, d, np.clip((sir / 2 + p / 2 - d) / p, 0, 1), r.random(g)[j, i], (np.arange(n)[:, None] + r.integers(0, n, g)[j, i]) % n, (np.arange(n)[None] + r.integers(0, n, g)[j, i]) % n
+def obklad_v(n=1024):                                                  # velkoformátový béžový obklad 100 x 50 cm, spára 3 mm (#304)
+    i, j, d, s, t, yy, xx = _desky(n, 2.0, 1.0, .5, .0035, 41); a = frak(n, 131, 2.5, 5, .55)[yy, xx]; b = frak(n, 151, 14, 4, .6, (1.6, 1))[yy, xx]; o = mix([.775, .705, .605], [.850, .795, .705], .5 + .18 * a + .09 * b) * (1 + .045 * (t - .5) - .05 * np.exp(-d / .004))[..., None]
+    return obr(mix(o, [.60, .545, .465], s * .95), 90)
+def dlazba_v(n=1024):                                                  # velkoformátová dlažba 60 x 60 cm s kresbou travertinu, spára 3 mm (#304)
+    i, j, d, s, t, yy, xx = _desky(n, 2.4, .6, .6, .0035, 43); w = frak(n, 3, 2.2, 4) * 20; a = warp(frak(n, 31, 4.5, 6, .6, (4.5, 1)), w * .3, w)[yy, xx]; b = warp(frak(n, 51, 20, 4, .6, (3, 1)), w * .3, w)[yy, xx]
+    o = mix([.735, .675, .585], [.83, .775, .69], .5 + .24 * a); o = mix(o, [.64, .56, .46], (b - 1.6) * .6) * (1 + .06 * (t - .5) - .05 * np.exp(-d / .004))[..., None]; return obr(mix(o, [.53, .48, .41], s * .95), 90)
 def koberec(n=256):
     y, x = np.mgrid[0:n, 0:n] / n; a = .5 + .5 * np.sin(x * 2 * np.pi * 40) * np.sin(y * 2 * np.pi * 20 + np.pi * np.floor(x * 40)); r = np.random.default_rng(4).normal(size=(n, n)); o = np.array([.875, .815, .720]) * (.84 + .16 * a + .05 * gaussian_filter(r, .8, mode='wrap') * 2)[..., None]; return obr(o)
 def terazo(n=512):
@@ -124,7 +133,7 @@ def obrazy(n=384):                                                    # dvanáct
     return obr(o, 90)
 def kvh(): return fosny(1024, 1.2, [20, 20, 20, 20, 20, 20], ([.835, .700, .505], [.890, .770, .585]), 33, [.075, .115, .16])           # smrkové hranoly KVH: světlé dřevo s jemnou kresbou (#277)
 VSE = dict(int_kvh=(kvh, 'kvh'), int_vzor=(vzor, 'vzor'), int_koberec_p=(koberec_p, 'koberec_p'), int_terazo=(terazo, 'terazo'), int_osb=(osb, 'osb'), int_dub_s=(dub_s, 'dub_s'), int_obraz=(obrazy, 'obrazy'), int_beton=(beton, 'beton'), int_beton_s=(beton, 'beton'), int_teraco_t=(teraco_t, 'teraco_t'), int_rohoz=(rohoz, 'rohoz'), int_podlaha=(rybina, 'parkety'), int_dub=(dub, 'dub'), int_drevo=(dub, 'dub'), int_dlazba=(sklep, 'sklep'), int_obklad_s=(obklad_s, 'obklad_s'),
-    int_zelene=(lambda: ZEL()[0], 'zelene'), int_kremove=(lambda: KRE()[0], 'kremove'), int_stul=(stul, 'stul'), int_travertin=(travertin, 'travertin'), int_stuk=(stuk, 'stuk'), int_koberec=(koberec, 'koberec'),
+    int_zelene=(lambda: ZEL()[0], 'zelene'), int_kremove=(lambda: KRE()[0], 'kremove'), int_stul=(stul, 'stul'), int_travertin=(travertin, 'travertin'), int_stuk=(stuk, 'stuk'), int_obklad_v=(obklad_v, 'obklad_v'), int_dlazba_v=(dlazba_v, 'dlazba_v'), int_koberec=(koberec, 'koberec'),
     int_kuchyn_p=(stul, 'stul'), int_kuchyn_q=(stul, 'stul'), int_kuchyn_n=(dub, 'dub'), int_kuchyn_z=(travertin, 'travertin'))      # plochy kuchyně, které jde v aplikaci přebarvit (#256)
 def tex(k, _c={}):
     f, m = VSE[k]

@@ -41,26 +41,30 @@ export function vytvorParkovani(THREE,{HERO,zem,vrata,auta,lide,clovek,pohyb,uvo
   function poloha(){const K=kola,L=K.p-K.z,p=stav(I.s),c=Math.cos(p.f),q=Math.sin(p.f),sk=Math.atan2(p.yp-p.yz,L);I.dx=c;I.dz=q;const st=-K.z*Math.cos(sk);I.x=p.x+c*st;I.z=p.z+q*st;I.y=p.yz-K.z*Math.sin(sk);
     for(const g of urovne()){g.position.set(I.x,I.y,I.z);g.rotation.set(0,Math.atan2(-q,c),sk,'YZX');for(const w of g.userData.kola||[]){w.n.rotation.y=w.predni?-Math.atan(Math.tan(I.volant)*L/(L-Math.tan(I.volant)*.77*w.z)):0;w.t.rotation.z=-I.otoceni;}g.updateMatrixWorld(true);}}
   // odrazy: od stání už neplatí sonda zachycená na místě, auto odráží oblohu a v garáži světlé stěny se stropními světly
-  I.odrazy=(env,sila)=>{if(!I.volne)return;const t=hl((I.z+.4)/2.2),uvn=t>.55;let k=sila*(1-.6*t);if(uvn){env=garaz.env();k=garaz.sviti()?.62:.05;}for(const m of I.volne){if(m.envMap!==env){if(!m.envMap||!env)m.needsUpdate=true;m.envMap=env;}m.envMapIntensity=k;}};
-  I.priprav=()=>{if(T)return true;const g=HERO.hi||HERO.lo;if(!g||!(kola=rozmery(g)))return false;trasa();return true;};
+  I.odrazy=(env,sila)=>{if(!I.volne)return;const t=hl((I.z+.4)/2.2),uvn=t>.55;let k=sila*(1-.6*t);if(uvn){env=garaz.env();k=garaz.jas(I.x,I.z);}for(const m of I.volne){if(m.envMap!==env){if(!m.envMap||!env)m.needsUpdate=true;m.envMap=env;}m.envMapIntensity=k;}};
+  I.priprav=()=>{if(T)return true;const g=HERO.hi||HERO.lo;if(!g||!(kola=rozmery(g)))return false;trasa();pas();return true;};
   I.uroven=()=>{if(!T||I.kde==='stani'&&!I.jede)return;const g=urovne();if(g.every(q=>q.userData.kola))return;for(const q of g)if(!q.userData.kola){uvolni(q);rozdel(q);}mater();poloha();};   // podrobný model se dočetl až po přejezdu
-  I.jed=kam=>{if(!I.priprav()||kam===I.cil)return false;for(const g of urovne()){uvolni(g);rozdel(g);}mater();I.cil=kam;I.jede=true;I.ceka=klid?0:.5;I.v=0;zmena();return true;};
+  I.jed=kam=>{if(!I.priprav()||kam===I.cil)return false;for(const g of urovne()){uvolni(g);rozdel(g);}mater();I.cil=kam;I.jede=true;I.ceka=klid?0:.4;I.v=0;zmena();return true;};
   const cilS=()=>I.cil==='stani'?0:T[I.cil==='pred'?'pred':'garaz'];
   // obrys auta: kruhy po délce, kolem nich se zastavují ostatní auta i chodci
   I.kruhy=()=>[-1.75,-.6,.6,1.75].map(k=>[I.x+I.dx*k,I.z+I.dz*k]);
   const vzd=(x,z,p)=>{const L=-kola.z,c=Math.cos(p.f),q=Math.sin(p.f),mx=p.x+c*L,mz=p.z+q*L,u=(x-mx)*c+(z-mz)*q,w=-(x-mx)*q+(z-mz)*c;return Math.hypot(Math.max(0,Math.abs(u)-2.46),Math.max(0,Math.abs(w)-.98));};
   function prekazka(sm){const n=stav(I.s+sm*1.1),m=stav(I.s+sm*.35),c=clovek();if(c&&Math.min(vzd(c[0],c[1],n),vzd(c[0],c[1],m))<.45)return 'clovek';for(const l of lide())if(l.vid&&Math.min(vzd(l.x,l.z,n),vzd(l.x,l.z,m))<.45)return 'chodec';
-    if(I.ceka2<14)for(const a of auta())if(a.jede&&a.v>.3){const v=n.z<-6.5&&stav(I.s).z>-10.6;if(v&&Math.abs(a.x-6)<18||vzd(a.x,a.z,n)<2.2)return 'auto';}return '';}
+    if(I.ceka2<14){const [u0,u1]=T.ulice,dal=sm>0?u0-I.s:I.s-u1;   // do ulice až po autech, která už nestihla zastavit; pak má volno
+      for(const a of auta())if(a.jede&&(dal>0&&dal<1.6&&a.vZone||a.v>.3&&vzd(a.x,a.z,n)<2.2))return 'auto';}return '';}
+  // pás ulice, který auto při manévru potřebuje: dokud ho má před sebou nebo v něm je, ostatní auta zastaví před ním (#314)
+  function pas(){const L=kola.p-kola.z;let a=1e9,b=-1,x0=1e9,x1=-1e9;for(const p of T.P){const c=Math.cos(p.f),q=Math.sin(p.f);let v=false;for(const [u,w] of [[L+1.0,.98],[L+1.0,-.98],[-1.0,.98],[-1.0,-.98]]){const x=p.x+c*u-q*w,z=p.z+q*u+c*w;if(z<-7.4){v=true;x0=Math.min(x0,x);x1=Math.max(x1,x);}}if(v){a=Math.min(a,p.s);b=Math.max(b,p.s);}}T.ulice=[a,b];T.zona=[x0-1,x1+1,-20,-7];}
+  I.zona=()=>{if(!I.jede||!T)return null;const [a,b]=T.ulice,sm=cilS()>I.s;return (sm?I.s<b:I.s>a)?T.zona:null;};
   I.ceka2=0;
   I.tick=dt=>{if(!I.jede)return false;dt=Math.min(dt,.08);const c=cilS(),sm=Math.sign(c-I.s)||1,D=vrata();
     // vrata: otevřou se včas, auto na ně počká a zavřou se, až je mimo jejich dráhu
     const zp=I.z+I.dz*2.5,zz=I.z-I.dz*2.5,skrz=I.cil==='garaz'?I.kde!=='garaz'||I.z<GZ-.05:I.z>-2.2;if(D){const blizko=T.garaz-I.s<13;if(skrz&&blizko&&!D.cil){D.cil=1;vrOtevrel=true;}}
-    let vm=stav(I.s).d*sm>0?2.1:1.4;if(I.z>-1&&I.x>5)vm=1.05;let zb=Math.abs(c-I.s),Z=null;for(const q of T.zlom){const zl=(q-I.s)*sm;if(zl>1e-3&&zl<zb){zb=zl;Z=q;}}
+    let vm=stav(I.s).d*sm>0?3.2:2.2;if(I.z>-1&&I.x>5)vm=1.45;let zb=Math.abs(c-I.s),Z=null;for(const q of T.zlom){const zl=(q-I.s)*sm;if(zl>1e-3&&zl<zb){zb=zl;Z=q;}}
     if(D&&D.t<.985){const kr=T.vrata;if(I.z>-2.8&&I.z<GZ-.1)D.cil=1;if(sm>0&&I.cil==='garaz'&&I.s<=kr)zb=Math.min(zb,kr-I.s);else if(sm<0&&I.z>GZ-.05||sm>0&&I.cil==='garaz'&&I.z<GZ-.1)zb=0;}
     I.stoji=prekazka(sm);if(I.stoji){vm=0;I.ceka2+=dt;}else I.ceka2=Math.max(0,I.ceka2-dt*.2);
-    const k=stav(mez(I.s+sm*.02,0,T.garaz)).k,vol=Math.atan(k*(kola.p-kola.z));if(I.ceka>0){I.ceka-=dt;const p=stav(mez(I.s+sm*.4,0,T.garaz));I.volant+=mez(Math.atan(p.k*(kola.p-kola.z))-I.volant,-dt*.9,dt*.9);poloha();pohyb();return true;}
-    const vc=Math.min(vm,Math.sqrt(2*.75*Math.max(0,zb))+.03);I.v+=mez(vc-I.v,-3*dt,.75*dt);let ds=Math.min(I.v*dt,zb);I.s+=ds*sm;const d=stav(I.s-sm*.01).d*sm;I.otoceni=(I.otoceni+ds*d/kola.y)%(Math.PI*2);I.volant+=mez(vol-I.volant,-dt*1.1,dt*1.1);
-    if(Z!==null&&Math.abs(Z-I.s)<2e-3){I.s=Z+sm*.004;I.v=0;I.ceka=.9;}
+    const k=stav(mez(I.s+sm*.02,0,T.garaz)).k,vol=Math.atan(k*(kola.p-kola.z));if(I.ceka>0){I.ceka-=dt;const p=stav(mez(I.s+sm*.4,0,T.garaz));I.volant+=mez(Math.atan(p.k*(kola.p-kola.z))-I.volant,-dt*1.6,dt*1.6);poloha();pohyb();return true;}
+    const vc=Math.min(vm,Math.sqrt(2*1.1*Math.max(0,zb))+.03);I.v+=mez(vc-I.v,-3*dt,1.2*dt);let ds=Math.min(I.v*dt,zb);I.s+=ds*sm;const d=stav(I.s-sm*.01).d*sm;I.otoceni=(I.otoceni+ds*d/kola.y)%(Math.PI*2);I.volant+=mez(vol-I.volant,-dt*1.7,dt*1.7);
+    if(Z!==null&&Math.abs(Z-I.s)<2e-3){I.s=Z+sm*.004;I.v=0;I.ceka=.45;}
     if(Math.abs(c-I.s)<2e-3){I.s=c;I.v=0;I.volant=I.cil==='stani'?0:I.volant;I.kde=I.cil;I.jede=false;I.stoji='';if(D&&vrOtevrel){D.cil=0;vrOtevrel=false;}zmena();}
     if(D&&vrOtevrel&&D.cil&&I.cil==='stani'&&I.z<-3.3){D.cil=0;vrOtevrel=false;}
     poloha();pohyb();return true;};

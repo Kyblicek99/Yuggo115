@@ -5,16 +5,20 @@ import numpy as np
 from vysky import rozrez
 L = 8.48
 BD, BK = 8.23, .25                                        # vnitřní líc bytu ve 3. a 4. NP
+VANA_X, VANA_M = (.166, .366, 1.966, 2.166), (.250, .408, 2.008, 2.166)      # koupelna ve 3. NP u vany: okno je uprostřed místnosti a po stranách zbývá 158 mm na stejné oblouky (#306)
+OKNO_V = .042                                             # o tolik se posouvá okno koupelny k jihu, zvenku i zevnitř
 def _d(x, xs, ds): return x + np.interp(x, xs, ds)
 def venku(V):
     """vnější model: body N×3, z zdrojového modelu"""
     V = np.array(V, float); V[..., 0] = _d(V[..., 0], (-.08, .22, 8.0, 8.58), (.08, 0, 0, -.10))
+    k = (V[..., 2] > 9.4) & (V[..., 1] > 9.485) & (V[..., 1] < 11.36); V[..., 0][k] += OKNO_V * np.interp(V[..., 0][k], (.10, .22, 2.12, 2.30), (0, 1, 1, 0))      # okno koupelny
     b = (V[..., 2] > 9.3) & (V[..., 1] < 8.05) & (V[..., 1] > 2.1) & (V[..., 0] > L); V[..., 0][b] = L; return V      # balkony na zahradě nepřesahují k č. 113
 def _bod(x, y, z, byt, sch, nad):
     """byt: levý bok bytu ve 3. a 4. NP; sch: schodiště; nad: patro od 3. NP výš. U oken se posouvá jen proužek u stěny, jinde se rozdíl rozloží na 2 m."""
     ok = (z > 9.36) | (z < np.where(y > 11.7, .72, -.2))
     l = np.where(byt, np.where(ok, _d(x, (.17, .35), (BK - .17, 0)), _d(x, (.17, 2.1), (BK - .17, 0))), np.where(sch, _d(x, (.17, 2.1), (.01, 0)), _d(x, (.17, .45), (.01, 0))))
     r = np.where(nad, np.where(ok, _d(x, (7.7, 8.33), (0, BD - 8.33)), _d(x, (6.0, 8.33), (0, BD - 8.33))), _d(x, (8.1, 8.33), (0, -.03)))
+    l = np.where((z > 8.446) & (x > .12) & (x < 2.2) & (y > 8.9) & (y < 11.6), np.where(x < .166, x + .084, np.interp(x, VANA_X, VANA_M)), l)
     v = np.where(x < 4, l, r); v = np.where(x < .1, np.maximum(x + .08, 0), v); return np.where(x > 8.4, np.minimum(x - .10, L), v)
 def uvnitr(T, rez=True):
     """interiér: trojúhelníky v konečných výškách, z ve scéně"""
