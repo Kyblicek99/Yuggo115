@@ -1,4 +1,4 @@
-// Okna nabídky Statika: skladby podlah, nosníky, sloupy a základy, zdivo a co ověřit.
+// Okna nabídky Statická studie: skladby podlah, nosníky, sloupy a základy, zdivo a co ověřit.
 // Aplikace je veřejná, proto jsou tu jen rozměry a popis. Síly, posudky a výpočet sem nepatří.
 import {DILY} from './konstrukce.js';
 const B=k=>DILY[k].b,INK='var(--ink)',MUT='var(--mute)',p=h=>`<p>${h}</p>`;

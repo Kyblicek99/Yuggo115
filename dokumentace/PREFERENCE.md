@@ -13,9 +13,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Zdrojové modely a skripty se ukládají do složky `zdroje/`.
 
 ## Vzhled a ovládání
-- Ikony a okna ve stylu iOS.
+- Nabídka, okna a tlačítka mají stejný styl jako načítací obrazovka: krémový podklad, hnědé písmo a linky, patkové nadpisy.
 - Na počítači je nabídka ikon stále vidět, na telefonu se vysouvá tlačítkem. Okna jsou na začátku zavřená a ve scéně nejsou zbytečné popisky.
-- Hlavní nabídka jsou samostatné ikony s malými okny, stejně jako u panáčka. Žádný velký boční panel.
+- Hlavní nabídka je krátký seznam ikon s názvy. Žádný velký boční panel.
 - Najetím na ikonu hlavní nabídky se vysunou další ikony jako podmenu, všude, kde to dává smysl. Na telefonu klepnutím.
 - Interiér a sklep jsou součástí veřejného modelu a načtou se každému.
 - V nabídkách se neposouvá. Okna se vejdou celá, dlouhé seznamy mají stránky.
@@ -29,6 +29,11 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Doplnění údajů k rostlině je hlášení. Zapracuje se pořádně: ověřený druh, navazující údaje i úprava modelu, ne jen text na kartě.
 - Brouček má tři karty: kreslení tužkou, napsat, testování. Vše k řešení hlášení je na kartě testování.
 - Boční menu na počítači: ikony pod sebou s názvy, stejně i jejich položky.
+- Počasí i roční období mají vlastní nabídku. Zvuky okolí jsou úplně bokem jako ikona reproduktoru.
+- Každá studie a návrh má jeden hlavní vypínač. Upravit jde až zapnutá, a to přes malou ikonku úprav, nabídka úprav se sama nevysouvá. Podrobnosti jsou schované pod ikonkou „i“, také jen u zapnuté studie.
+- Topení má u hlavního vypínače volbu kotel, nebo čerpadlo.
+- Pohledy patří jen do nabídky Pohledy, ne do Zahrady.
+- Vrstvy a O modelu zůstávají, jak jsou.
 - Vše k chůzi patří k ikoně panáčka, ne do hlavního menu. Patří tam i místnosti uvnitř domu.
 - Dole jsou vedle sebe dvě možnosti: Pohledy shora, nebo Chůze.
 - Chůze zapne rovnou myš jako ve hře.
@@ -40,8 +45,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Výchozí výška postavy 175 cm. Výchozí objektiv je 24 mm venku a 21 mm v domě, přepne se sám. Interiér ani okolí nesmí působit malé.
 - Obraz při chůzi se nesmí ohýbat ani jinak deformovat, majiteli je z toho špatně. Pocit velikosti řešit jinak.
 - Chodí se skutečnou rychlostí 1,5 m/s, rychleji s klávesou Shift.
-- Nabídka chůze je na počítači vysunutá pořád.
-- Všechny dveře, vchod i garážová vrata se otevírají levým tlačítkem. Nabídka interakce (dveře, skříně, sezení, voda, vypínače) se ukáže, jen když chodec na předmět opravdu míří. Záře kolem dveří je jen decentní.
+- Nabídka chůze je při chůzi na počítači vysunutá pořád. Mimo chůzi vyjede po najetí na tlačítko Chůze, stejně jako u Pohledů.
+- Všechny dveře, vchod i garážová vrata se otevírají levým tlačítkem. Nabídka interakce (dveře, skříně, sezení, voda, vypínače) se ukáže, jen když chodec na předmět opravdu míří, u gaučů a všech míst k sezení přímo na sedák, opěradlo nebo lůžko. Záře kolem dveří je jen decentní.
 - Při chůzi jde skákat.
 - Klik na panáčka postaví chodce kolmo pod kameru, ne tam, kam se kamera dívá.
 - Přechod do chůze a zpět je plynulý pohyb kamery dolů a nahoru.
@@ -100,7 +105,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Nástavba zůstane cihlová. Využít únosnost stávajících zdí, nosníky co nejmenší, betonové sloupy jsou možné, do sklepa se nezasahuje. Strop nad 2. NP zůstává, byt pod ním je opravený (zásah jen v krajním případě).
 - Podlahy a stropy nástavby mají v modelu odpovídat skutečným skladbám. Světlá výška 3. a 4. NP je 2,50 m, bez dotazu ji neměnit.
 - Domovní schodiště ústí do bytu ve 3. NP na původním místě, stupně navíc se řeší točením.
-- Statika má vlastní nabídku s podrobnostmi.
+- Statická studie má vlastní nabídku s podrobnostmi.
 - Za domem není souvislý betonový pás, sloupy mají samostatné patky. Základy opěrných zídek jsou všechny ve stejné rovině, 40 cm široké a 80 cm hluboké.
 - Společné schodiště: stejná dlažba jako ve sklepě (dekor dubu 15 × 60 cm) na stupních, podstupnicích, podestách i soklech, bez hranových lišt. Teraco bylo dřívější volba. Zábradlí kovářská černá. U okna zábradlí nebude.
 - Garážová vrata jsou až uvnitř za zdí, aby se vešla konstrukce. Výklenek před nimi má omítku říms. Jsou sekční: díly zůstávají rovné a lámou se jen ve spárách, co nejméně.

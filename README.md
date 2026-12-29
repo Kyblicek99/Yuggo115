@@ -42,7 +42,7 @@ a otevři http://localhost:8000.
 | `menu.js` | podmenu ikon, okna a stránkování |
 | `zavlaha.js` | zobrazení návrhu závlahy |
 | `konstrukce.js` | představa nosné konstrukce nástavby |
-| `statika.js` | okna nabídky Statika: skladby podlah, nosníky, sloupy a základy, zdivo, co ověřit |
+| `statika.js` | okna nabídky Statická studie: skladby podlah, nosníky, sloupy a základy, zdivo, co ověřit |
 | `pohled.js` | srovnání dnešního domu s nástavbou, přehrání dne, průlet i do videa, odkaz na přesný pohled |
 | `sw.js`, `aplikace.webmanifest`, `ikony/` | instalace na plochu, rychlejší druhé otevření a provoz bez připojení |
 | `destovka.js`, `modely/destovka.json` | návrh nádrže na dešťovku a ceny závlahy, popis v [DESTOVKA.md](dokumentace/DESTOVKA.md) |
@@ -95,37 +95,38 @@ stejné jako z broučka: přijde do Issues i se snímkem a současnými údaji r
 Do té doby je doplnění vidět na kartě v tvém prohlížeči se stavem „čeká na zapracování“. Hlášení je v seznamu na kartě Testování.
 
 ## Nabídka
-Dole vpravo se volí Pohledy shora, nebo Chůze. Dole vlevo je brouček pro hlášení a pravítko.
-Na počítači je hlavní nabídka vpravo nahoře stále vidět, na telefonu ji vysune tlačítko. Je v ní: denní doba, stín nástavby, zahrada, fotovoltaika, vrstvy a o modelu.
+Dole vpravo se volí Pohledy shora, nebo Chůze. Obě nabídky vyjedou po najetí myší. Dole vlevo je brouček pro hlášení, pravítko a reproduktor, který zapne zvuky okolí.
+Na počítači je hlavní nabídka vpravo nahoře stále vidět, na telefonu ji vysune tlačítko. Je v ní: denní doba, roční období, počasí, studie oslunění, zahrada, fotovoltaika, statická studie, topení, klimatizace, vrstvy a o modelu.
+Studie a návrhy mají jeden hlavní vypínač. Když je studie zapnutá, objeví se u něj dvě ikonky: posuvníky otevřou úpravy (díly, varianty, okolí), „i“ podrobnosti.
 Když na položku najedeš myší (na telefonu klepneš), vysunou se z ní další. Vrstvy jsou ve čtyřech skupinách s přepínači. Kliknutím zůstanou otevřené. Okna mají jen věci, které ikonou nejdou, a vejdou se celá na obrazovku; delší obsah se listuje po stránkách.
-Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Oranžová tečka u ikony znamená, že je její výsledek zobrazený ve scéně.
+Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Tečka u položky znamená, že je její výsledek zobrazený ve scéně.
 
 ## Roční období
-Vybírá se v Denní době tlačítky Jaro, Léto, Podzim a Zima nebo vlastním datem. Od prosince do února leží všude sníh a sněží, stromy jsou holé, jen jehličnany zůstávají zelené. Od poloviny září listí postupně žloutne a červená, v říjnu a listopadu padá, leží na zemi a poletuje ve vzduchu. Na jaře kvetou cibuloviny i stromy a mladé listí je světlejší. Sníh a listí jde vypnout ve Vrstvách.
+Vybírá se v nabídce Roční období tlačítky Jaro, Léto, Podzim a Zima, vlastní datum je v Denní době. Od prosince do února leží všude sníh a sněží, stromy jsou holé, jen jehličnany zůstávají zelené. Od poloviny září listí postupně žloutne a červená, v říjnu a listopadu padá, leží na zemi a poletuje ve vzduchu. Na jaře kvetou cibuloviny i stromy a mladé listí je světlejší. Sníh a listí jde vypnout ve Vrstvách.
 
-Déšť a bouřka se zapínají také v Denní době. Dlažba a cesty ztmavnou, dělají se kaluže a po dešti pomalu oschnou. Tamtéž jde pustit zvuky okolí.
+Déšť a bouřka mají vlastní nabídku Počasí. Dlažba a cesty ztmavnou, dělají se kaluže a po dešti pomalu oschnou. Zvuky okolí pustí reproduktor vlevo dole.
 
 ## Uvnitř domu
 Interiér a sklep se načtou samy chvíli po hlavním modelu. Položka Interiér v nabídce chůze přenese do jednotlivých místností a na schodiště, po schodech se dá projít celým domem.
 Dveře, vchod i garážová vrata se při chůzi otevírají: přijdi blíž a klikni levým tlačítkem (na telefonu klepni, na klávesnici E). Dveře, které se otevřou, mají po obvodu jemnou bílou záři. Přes zavřené dveře se nedá na nic klikat. Všechny najednou jde otevřít nebo zavřít v nabídce, i při pohledu zvenku.
-Na gauč, křesla, židle a lavičky v domě i na zahradě se dá sednout a na postele lehnout: podívej se na ně zblízka a klikni. Krokem, mezerníkem nebo dalším kliknutím zase vstaneš.
+Na gauč, křesla, židle a lavičky v domě i na zahradě se dá sednout a na postele lehnout: zamiř přímo na sedák nebo lůžko a klikni. Krokem, mezerníkem nebo dalším kliknutím zase vstaneš.
 Gauč v pracovně ve 4. NP se dá rozložit na spaní: při chůzi klikni dole na jeho čelo, nebo použij tlačítko v nabídce interiéru. Na rozložený se dá lehnout.
 Světlo v místnostech je spočítané z oken a svítidel. Ve sklepě a v místnostech bez oken se svítí pořád, jinde večer.
 
 ## Trávník a závlaha
-Kliknutím na trávník se ukáže jeho plocha, druh směsi, kolik má slunce a návrh závlahy. Celý návrh zapne ikona kapky v nabídce zahrady: postřikovače s výsečemi, kapkové hadice jako souvislé tahy se směrem, potrubí a množství vody barvou. Čísla a délky jsou v [ZAVLAHA.md](dokumentace/ZAVLAHA.md), plán k vytištění v [PDF](dokumentace/zavlaha-plan.pdf).
+Kliknutím na trávník se ukáže jeho plocha, druh směsi, kolik má slunce a návrh závlahy. Celý návrh zapne položka Návrh závlahy v nabídce Zahrada: postřikovače s výsečemi, kapkové hadice jako souvislé tahy se směrem, potrubí a množství vody barvou. Čísla a délky jsou v [ZAVLAHA.md](dokumentace/ZAVLAHA.md), plán k vytištění v [PDF](dokumentace/zavlaha-plan.pdf).
 
 ## Růst stromů
-Ikona stromu v nabídce zahrady otevře posuvník 0 až 20 let od výsadby. Porostou tři břízy, třešeň, švestka, muchovník a ořech, změní se i stíny a výpočet slunce pro rostliny. Výšky jsou odhad.
+Položka Růst stromů v nabídce Zahrada otevře posuvník 0 až 20 let od výsadby. Porostou tři břízy, třešeň, švestka, muchovník a ořech, změní se i stíny a výpočet slunce pro rostliny. Výšky jsou odhad.
 
 ## Pravítko
 Má vlastní tlačítko vlevo dole vedle broučka, funguje při chůzi i v pohledech shora. Zapne ho i klávesa M. Dvě kliknutí změří vzdálenost, vodorovnou vzdálenost, převýšení a sklon. Bod se přichytí k blízkému rohu.
 
 ## Nosná konstrukce
-Nabídka Statika ukáže předběžnou představu, jak by cihlovou nástavbu nesly boční zdi domu, ocelové nosníky a sloupy bez zásahu do sklepa. Díly schované v domě a pod zemí prosvítají, kliknutím se ukáže popis. Přepínač Jen konstrukce schová dům i okolí a nechá jen konstrukci se základy a náznakem terénu, jednotlivé díly jdou vypnout. V části Podrobně jsou skladby podlah, rozměry nosníků, sloupů a základů, zdivo a co ověřit. Není to projekt.
+Nabídka Statická studie ukáže předběžnou představu, jak by cihlovou nástavbu nesly boční zdi domu, ocelové nosníky a sloupy bez zásahu do sklepa. Díly schované v domě a pod zemí prosvítají, kliknutím se ukáže popis. V úpravách přepínač Skrýt dům a okolí nechá jen konstrukci se základy a náznakem terénu, jednotlivé díly jdou vypnout. Pod ikonkou „i“ jsou skladby podlah, rozměry nosníků, sloupů a základů, zdivo a co ověřit. Není to projekt.
 
 ## Fotovoltaika
-Položka Fotovoltaika v nabídce ukáže návrh ve třech variantách: počet panelů, výkon v kWp a výrobu po měsících. Vybraná varianta se nakreslí na střechu. Výroba je odhad asi ±10 %.
+Nabídka Fotovoltaika zapne a vypne panely na střeše. V úpravách se vybírá ze tří variant s počtem panelů, výkonem v kWp a výrobou po měsících. Výroba je odhad asi ±10 %.
 
 ## Chůze
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.

@@ -62,6 +62,8 @@ export const IK={
   dest:S('<path d="M7 14.500a4 4 0 0 1 .3-8 5.500 5.500 0 0 1 10.500 1.300A3.500 3.500 0 0 1 17 14.500z"/><path d="M8.500 17.500l-1 3M12.500 17.500l-1 3M16.500 17.500l-1 3"/>'),
   bourka:S('<path d="M7 13.500a4 4 0 0 1 .3-8 5.500 5.500 0 0 1 10.500 1.300A3.500 3.500 0 0 1 17 13.500"/><path d="M13 11.500l-3 4.500h4l-3 4.500"/>'),
   zvuk:S('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>'),
+  bezZvuku:S('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="m15.500 9.500 5 5M20.500 9.500l-5 5"/>'),
+  jasno:S('<circle cx="9" cy="8.500" r="3"/><path d="M9 2.500V3.500M3 8.500h1M4.800 4.300l.7.7M13.200 4.300l-.7.7M4.800 12.700l.7-.7"/><path d="M10.500 19.500a3.300 3.300 0 0 1-.4-6.550 4.500 4.500 0 0 1 8.600-1A3.800 3.800 0 0 1 18.500 19.500Z"/>'),
   snih:S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>'),
   zarovka:S('<path d="M9 17h6M10 20h4M8.500 14a5.500 5.500 0 1 1 7 0c-.7.6-1 1.500-1 3h-5c0-1.500-.3-2.400-1-3z"/>'),
   tma:S('<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>'),
@@ -76,7 +78,7 @@ export const IK={
   soubor:S('<path d="M3.500 18.500V6h6l2 2.500h9v10z"/><path d="M12 16v-4.500M10 13.300l2-2 2 2"/>'),
   prvky:S('<path d="M4 20.500h16"/><path d="M4 13.500h16v4H4z"/><path d="M7 13.500v-7M17 13.500v-7" stroke-dasharray="1.600 2.200"/>')
 };
-const T=t=>`<span class="num">${t}</span>`;
+const T=t=>`<span class="num${t.length>3?' d':''}">${t}</span>`;
 
 // rozdělí děti prvku na stránky, které se vejdou do výšky H; přidá listování
 export function strankuj(el,H,strana=0){
@@ -89,19 +91,45 @@ export function strankuj(el,H,strana=0){
   const ukaz=k=>{k=Math.max(0,Math.min(p,k));el.dataset.pg=k;D.forEach((d,i)=>skryj(d,P[i]!==k));nav.children[1].textContent=`${k+1} / ${p+1}`;nav.firstChild.disabled=!k;nav.lastChild.disabled=k===p;};
   nav._u=ukaz;nav.hidden=!p;ukaz(strana);return p+1;}
 
-export function vytvorMenu({menuEl,panelBtn,cards,SUB,priOtevreni,rusit,dole=[],predDole}){
+// Obsah nabídky: SUB[k] je seznam skupin (pole s vlastností n = nadpis). Položka: t název, s krátký název pro telefon, i ikona, n text místo ikony,
+// on() stav, f() akce, card okno, vol výběr jedné možnosti (fajfka místo přepínače), dis() nedostupné, vid() vidět jen někdy, zavri na telefonu nabídku zavře,
+// seg přepínač několika možností vedle sebe. Studie a návrhy mají jeden hlavní vypínač a po zapnutí dvě ikonky:
+// uprav (název okna, pole skupin nebo funkce) a info (název okna nebo pole oken).
+export function vytvorMenu({menuEl,panelBtn,cards,SUB,AKT={},priOtevreni,rusit,dole=[],predDole}){
   const PCM=matchMedia('(hover:hover) and (pointer:fine)'),RADA=matchMedia('(max-width:760px),(max-height:460px)');
   const sub=document.createElement('div');sub.id='sub';sub.setAttribute('role','toolbar');menuEl.after(sub);
-  let kde=null,karta=null,drzi=false,zavri=0;const hl=[...menuEl.querySelectorAll('button')],najdi=k=>hl.find(b=>b.dataset.m===k)||dole.find(b=>b.dataset.m===k);
-  hl.forEach((b,i)=>b.style.transitionDelay=i*22+'ms');
-  const sync=()=>{sub.querySelectorAll('button').forEach(b=>{const x=SUB[kde][+b.dataset.r][+b.dataset.i];if(x.on)b.setAttribute('aria-pressed',String(!!x.on()));if(x.dis)b.disabled=!!x.dis();if(x.card)b.setAttribute('aria-expanded',String(karta===x.card));});};
-  const stav=()=>{document.body.classList.toggle('subdole',dole.some(b=>b.dataset.m===kde));[...hl,...dole].forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.m===kde)));document.body.classList.toggle('mopen',!!karta||(!!kde&&RADA.matches));};
-  function podmenu(k){if(k===kde)return;kde=k;const R=k&&SUB[k];
-    if(!R){sub.classList.remove('on');sub.innerHTML='';stav();return;}
-    let n=0;const sk=!!R[0].n,D=dole.find(b=>b.dataset.m===k);sub.classList.toggle('skup',sk);sub.classList.toggle('dole',!!D);sub.style.cssText='';   // skupiny s nadpisem; nabídky od spodních tlačítek se otevírají nahoru
-    sub.innerHTML=R.map((r,j)=>`<div class="${sk?'sk glass':'sr'}">${sk?`<b>${r.n}</b>`:''}${r.map((x,i)=>`<button type="button" class="${sk?'':'glass'}" data-r="${j}" data-i="${i}" data-t="${x.t}" aria-label="${x.t}" style="transition-delay:${(r.length-1-i)*20}ms">${x.i||T(x.n)}<small>${x.s||x.t}</small><em>${x.t}</em>${sk&&x.on?'<i></i>':''}</button>`).join('')}</div>`).join('');
-    const b=najdi(k).getBoundingClientRect();if(D){if(!RADA.matches){const w=document.getElementById('wkMenu').getBoundingClientRect();sub.style.bottom='74px';sub.style.right=(k!=='pohled'?innerWidth-w.left+10:14)+'px';}}else if(sk&&!RADA.matches){sub.style.right=innerWidth-b.left+'px';sub.style.top=Math.max(12,Math.min(b.top,innerHeight-sub.offsetHeight-4))+'px';}else if(RADA.matches){sub.style.top=b.bottom+10+'px';sub.style.right='';}else{n=R.reduce((a,r)=>a+r.length,0);const v=Math.max(3,Math.min(n,Math.floor((innerHeight-24)/42)));sub.style.setProperty('--n',v);sub.style.top=Math.max(12,Math.min(b.top,innerHeight-v*42-12))+'px';sub.style.right=innerWidth-b.left+'px';}
-    sub.classList.toggle('nad',!sk&&!RADA.matches&&b.top>40);sub.classList.remove('on');sub.offsetWidth;sub.classList.add('on');sync();stav();}
+  let kde=null,karta=null,drzi=false,zavri=0,vnor=null,cur=[],posl='';const hl=[...menuEl.querySelectorAll('button')],najdi=k=>hl.find(b=>b.dataset.m===k)||dole.find(b=>b.dataset.m===k);
+  hl.forEach((b,i)=>b.style.transitionDelay=i*18+'ms');
+  const nazev=k=>najdi(k).querySelector('em').textContent,jeDole=k=>dole.some(b=>b.dataset.m===k),seznam=v=>typeof v==='function'?v():v;
+  // jeden řádek nabídky; ikonky úprav a podrobností jsou vidět jen u zapnuté studie
+  const radek=(x,j,i,kr)=>{if(x.vid&&!x.vid())return '';const a=`data-r="${j}" data-i="${i}"`,t=kr&&x.s||x.t;
+    if(x.seg)return `<div class="seg" role="radiogroup" aria-label="${x.t}">${x.seg.map((y,q)=>`<button type="button" role="radio" ${a} data-q="${q}" aria-label="${y.t}" title="${y.t}">${y.s||y.t}</button>`).join('')}</div>`;
+    const z=!!x.on&&!!x.on(),m=z?(x.uprav?1:0)+(x.info?1:0):0;
+    return `<div class="rad" style="--m:${m}"><button type="button" ${a} aria-label="${x.t}">${x.i||T(x.n)}<em>${t}</em>${x.vol?'<u></u>':x.on?'<i></i>':x.card?'<s></s>':''}</button>${m?`<span>${x.uprav?`<button type="button" ${a} data-a="uprav" aria-label="Upravit: ${x.t}" title="Upravit">${IK.posuv}</button>`:''}${x.info?`<button type="button" ${a} data-a="info" aria-label="Podrobně: ${x.t}" title="Podrobně">${IK.info}</button>`:''}</span>`:''}</div>`;};
+  function kresli(){let zpet='';
+    if(vnor){const x=SUB[kde][vnor.r]?.[vnor.i];if(!x||x.on&&!x.on()){vnor=null;return kresli();}
+      zpet=nazev(kde);const L=seznam(x[vnor.a]);cur=vnor.a==='info'?[Object.assign([...L],{n:'Podrobně'})]:L;}
+    else{cur=SUB[kde];if(RADA.matches&&!jeDole(kde))zpet='Nabídka';}
+    const kr=RADA.matches&&cur.length>2,h=(zpet?`<button type="button" class="zpet glass" data-z aria-label="Zpět: ${zpet}"><b>‹</b>${zpet}</button>`:'')+cur.map((r,j)=>`<div class="sk glass${r.length>8?' dva':''}">${r.n?`<b>${r.n}</b>`:''}${r.map((x,i)=>radek(x,j,i,kr)).join('')}</div>`).join('');
+    if(h===posl)return false;const f=sub.contains(document.activeElement)&&document.activeElement.outerHTML.match(/data-[riqa]="[^"]*"/g);posl=h;sub.innerHTML=h;
+    if(f)sub.querySelector('button'+f.map(q=>`[${q}]`).join('')+(f.some(q=>q.startsWith('data-a'))?'':':not([data-a])'))?.focus({preventScroll:true});return true;}
+  const pol=b=>{const x=cur[+b.dataset.r]?.[+b.dataset.i];return x&&b.dataset.q?x.seg[+b.dataset.q]:x;};
+  const tecky=()=>hl.forEach(b=>b.classList.toggle('act',!!AKT[b.dataset.m]?.()));
+  const sync=()=>{if(kresli())usad();sub.querySelectorAll('button[data-r]').forEach(b=>{const x=pol(b);if(!x)return;
+    if(b.dataset.a){b.setAttribute('aria-expanded',String(typeof x[b.dataset.a]==='string'&&karta===x[b.dataset.a]));return;}
+    if(x.on)b.setAttribute(b.dataset.q?'aria-checked':'aria-pressed',String(!!x.on()));if(x.dis)b.disabled=!!x.dis();if(x.card)b.setAttribute('aria-expanded',String(karta===x.card));});};
+  const stav=()=>{document.body.classList.toggle('subdole',!!kde&&jeDole(kde));[...hl,...dole].forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.m===kde)));document.body.classList.toggle('mopen',RADA.matches&&(!!karta||!!kde)||!!karta);tecky();};
+  // místo a počet sloupců: přibírají se, dokud se nabídka nevejde na výšku
+  function usad(){if(!kde||!SUB[kde])return;const D=jeDole(kde),R=RADA.matches,b=najdi(kde).getBoundingClientRect();sub.classList.toggle('dole',D);sub.style.cssText='';
+    const max=innerHeight-(R?D?142:74:D?88:24),mc=R?(innerHeight<=460?4:2):5;let c=Math.min(mc,cur.length,D?R?2:3:cur.length>2?2:1);sub.style.setProperty('--c',c);
+    while(sub.offsetHeight>max&&c<Math.min(mc,cur.length))sub.style.setProperty('--c',++c);
+    if(sub.offsetHeight>max){sub.style.maxHeight=max+'px';sub.style.overflowY='auto';}
+    if(R)return;
+    if(D){const w=document.getElementById('wkMenu').getBoundingClientRect();sub.style.bottom='74px';sub.style.right=(kde!=='pohled'?innerWidth-w.left+10:14)+'px';}
+    else{sub.style.right=innerWidth-menuEl.getBoundingClientRect().left+'px';sub.style.top=Math.max(12,Math.min(b.top-6,innerHeight-sub.offsetHeight-12))+'px';}}
+  function podmenu(k){if(k===kde&&!vnor)return;kde=k;vnor=null;posl='';
+    if(!k||!SUB[k]){sub.classList.remove('on');sub.innerHTML='';stav();return;}
+    kresli();stav();usad();sub.classList.remove('on');sub.offsetWidth;sub.classList.add('on');sync();}
   // okno: vždy celé na obrazovce, bez posuvníku
   function misto(){if(!karta)return;cards.style.cssText='';const c=cards.querySelector(`[data-c="${karta}"]`),L=c.querySelector('.pg');
     if(L){strankuj(L,1e6);const max=innerHeight-(RADA.matches?(innerHeight<=460?66:80):28),h=cards.getBoundingClientRect().height,l=L.getBoundingClientRect().height;strankuj(L,Math.max(90,max-(h-l)));}
@@ -110,24 +138,28 @@ export function vytvorMenu({menuEl,panelBtn,cards,SUB,priOtevreni,rusit,dole=[],
     const s=sub.getBoundingClientRect(),vedle=z&&s.left-r.width>8;sub.classList.toggle('skryt',!!z&&!vedle);cards.style.right=innerWidth-(vedle?s.left-2:m.left-10)+'px';   // vedle seznamu, na úzkém okně místo něj
     cards.style.top=Math.max(14,Math.min(z?s.top:najdi(kde)?.getBoundingClientRect().top??14,innerHeight-14-r.height))+'px';}
   function menuCard(k){karta=k||null;cards.hidden=!k;cards.querySelectorAll('[data-c]').forEach(c=>c.hidden=c.dataset.c!==k);
-    if(k){priOtevreni();sub.classList.toggle('skryt',RADA.matches);cards.dataset.k=k;misto();cards.dispatchEvent(new CustomEvent('okno',{detail:k}));misto();}else{sub.classList.remove('skryt');if(!drzi)podmenu(null);}
+    if(k){priOtevreni(kde);sub.classList.toggle('skryt',RADA.matches);cards.dataset.k=k;misto();cards.dispatchEvent(new CustomEvent('okno',{detail:k}));misto();}else{sub.classList.remove('skryt');if(!drzi)podmenu(null);}
     if(kde&&SUB[kde])sync();stav();}
-  function menuOpen(on){if(PCM.matches){if(!on){drzi=false;menuCard(null);podmenu(null);}on=true;}menuEl.classList.toggle('on',on);panelBtn.setAttribute('aria-expanded',String(on));if(!on){drzi=false;menuCard(null);podmenu(null);}}
-  PCM.addEventListener('change',()=>menuOpen(PCM.matches));if(PCM.matches)menuOpen(true);
+  function menuOpen(on){if(PCM.matches&&!RADA.matches){if(!on){drzi=false;menuCard(null);podmenu(null);}on=true;}menuEl.classList.toggle('on',on);panelBtn.setAttribute('aria-expanded',String(on));if(!on){drzi=false;menuCard(null);podmenu(null);}}
+  for(const q of [PCM,RADA])q.addEventListener('change',()=>menuOpen(PCM.matches&&!RADA.matches));if(PCM.matches&&!RADA.matches)menuOpen(true);
   panelBtn.addEventListener('click',()=>menuOpen(!menuEl.classList.contains('on')));
   const klik=k=>{clearTimeout(zavri);if(!SUB[k]){const on=karta===k;drzi=false;podmenu(null);if(on)menuCard(null);else{kde=k;menuCard(k);}return;}
-    if(kde===k&&drzi){drzi=false;if(karta)menuCard(null);podmenu(null);return;}drzi=true;if(karta)menuCard(null);priOtevreni();podmenu(k);};
+    if(kde===k&&drzi){drzi=false;if(karta)menuCard(null);podmenu(null);return;}drzi=true;if(karta)menuCard(null);priOtevreni(k);podmenu(k);};
   menuEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)klik(b.dataset.m);});
   dole.forEach(b=>b.addEventListener('click',()=>{predDole?.(b.dataset.m);klik(b.dataset.m);}));
-  sub.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=SUB[kde][+b.dataset.r][+b.dataset.i];
-    if(x.card){drzi=true;menuCard(karta===x.card?null:x.card);return;}x.f();sync();setTimeout(()=>kde&&SUB[kde]&&sync(),350);if(RADA.matches&&x.zavri){drzi=false;podmenu(null);}});
+  sub.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if('z' in b.dataset){if(karta)menuCard(null);if(vnor){drzi=true;vnor=null;sync();}else{drzi=false;podmenu(null);}return;}
+    const x=pol(b);if(!x)return;const a=b.dataset.a;
+    if(a){drzi=true;const v=x[a];if(typeof v==='string')menuCard(karta===v?null:v);else{if(karta)menuCard(null);vnor={r:+b.dataset.r,i:+b.dataset.i,a};sync();}return;}
+    if(x.card){drzi=true;menuCard(karta===x.card?null:x.card);return;}
+    x.f();sync();tecky();setTimeout(()=>{if(kde&&SUB[kde])sync();tecky();},350);if(RADA.matches&&x.zavri)menuOpen(false);});
   // najetí myší: přechod z ikony na podmenu má malou rezervu, aby se nezavřelo pod rukou
   const mys=e=>e.pointerType==='mouse';
-  for(const b of [...hl,...dole])b.addEventListener('pointerenter',e=>{if(!mys(e)||karta||e.buttons||(b.dataset.m==='pohled'&&document.body.classList.contains('walking')))return;clearTimeout(zavri);if(!SUB[b.dataset.m]){if(!drzi)podmenu(null);return;}if(kde!==b.dataset.m){const jdi=()=>{drzi=false;podmenu(b.dataset.m);};if(kde)zavri=setTimeout(jdi,110);else jdi();}});
+  for(const b of [...hl,...dole])b.addEventListener('pointerenter',e=>{if(!mys(e)||RADA.matches||karta||e.buttons||(b.dataset.m==='pohled'&&document.body.classList.contains('walking')))return;clearTimeout(zavri);if(!SUB[b.dataset.m]){if(!drzi)podmenu(null);return;}if(kde!==b.dataset.m){const jdi=()=>{drzi=false;podmenu(b.dataset.m);};if(kde)zavri=setTimeout(jdi,110);else jdi();}});
   for(const el of [menuEl,sub,...dole]){el.addEventListener('pointerleave',e=>{if(!mys(e)||karta||drzi)return;clearTimeout(zavri);zavri=setTimeout(()=>{if(!karta&&!drzi)podmenu(null);},320);});}
   sub.addEventListener('pointerenter',()=>clearTimeout(zavri));
-  cards.addEventListener('click',e=>{if(karta&&e.target.closest('.pgn'))poloha();if(e.target.closest('.mx')){drzi=false;menuCard(null);}const g=e.target.closest('[data-okno]');if(g)menuCard(g.dataset.okno);});
-  document.getElementById('view').addEventListener('pointerdown',e=>{if(e.target.tagName==='CANVAS'&&kde&&!karta){drzi=false;podmenu(null);}});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&(karta||kde)&&!rusit()){drzi=false;menuCard(null);podmenu(null);e.stopImmediatePropagation();}},true);
-  let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const k=kde,c=karta;if(!k)return;kde=null;podmenu(SUB[k]?k:null);kde=k;if(c)menuCard(c);},120);});
-  return {menuCard,menuOpen,sync:()=>{if(kde&&SUB[kde])sync();},misto,podmenu,zavriSub:k=>{if(kde===k){drzi=false;menuCard(null);podmenu(null);}}};}
+  cards.addEventListener('click',e=>{if(karta&&e.target.closest('.pgn'))poloha();if(e.target.closest('.mx'))menuCard(null);const g=e.target.closest('[data-okno]');if(g)menuCard(g.dataset.okno);});
+  document.getElementById('view').addEventListener('pointerdown',e=>{if(e.target.tagName!=='CANVAS')return;if(RADA.matches&&!karta&&menuEl.classList.contains('on'))menuOpen(false);else if(kde&&!karta){drzi=false;podmenu(null);}});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&(karta||kde)&&!rusit()){if(!karta&&vnor){vnor=null;sync();}else{drzi=false;menuCard(null);podmenu(null);}e.stopImmediatePropagation();}},true);
+  let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const k=kde,c=karta;if(!k)return;if(SUB[k]){posl='';sync();}if(c)menuCard(c);},120);});
+  return {menuCard,menuOpen,sync:()=>{if(kde&&SUB[kde])sync();tecky();},misto,podmenu,zavriSub:k=>{if(kde===k){drzi=false;menuCard(null);podmenu(null);}},get drzi(){return drzi||!!karta;}};}

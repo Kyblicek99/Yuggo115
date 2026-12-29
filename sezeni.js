@@ -1,20 +1,20 @@
 // Sezení a ležení v chůzi (#227): židle, pohovky, postele a lavičky. Místa v domě jsou v modely/interier.glb (zdroje/interier/sezeni.py), venkovní níž.
 // Místo: název ve 4. pádě, sed/leh, bod na sedáku, směr pohledu; vleže navíc [oči, kyčle, sklon trupu, výška pat], ať hlava leží na polštáři a ne v něm.
 const VENKU=[['lavici u ohniště','sed',[5.35,2.59,38.62],[0,-1]],['lavici u ohniště','sed',[6.0,2.59,38.62],[0,-1]],['kládovou lavičku','sed',[1.77,1.78,18.95],[1,0]],['kládovou lavičku','sed',[1.77,1.78,19.75],[1,0]]];
-const DOSAH=2.9,SED=.76,LEH=.30;   // výška očí nad sedákem u člověka 175 cm, vleže s hlavou na polštáři
+const DOSAH=2.2,SED=.76,LEH=.30;   // výška očí nad sedákem u člověka 175 cm, vleže s hlavou na polštáři
 export function vytvorSezeni(THREE){
   const I={M:[],ted:null,na:null};const w=new THREE.Vector3();
   const misto=(q,vDome)=>({n:q[0],druh:q[1],tv:vDome&&q[0]==='pohovku'&&q[2][1]>8.9&&q[2][1]<10.5,p:new THREE.Vector3(...q[2]),yaw:Math.atan2(-q[3][0],-q[3][1]),dir:new THREE.Vector3(q[3][0],0,q[3][1]).normalize(),vDome,leh:q[4]?{oko:new THREE.Vector3(...q[4][0]),kyc:new THREE.Vector3(...q[4][1]),beta:q[4][2],pata:q[4][3]}:null});
   I.M=VENKU.map(q=>misto(q,false));
   I.nastav=L=>{I.M=I.M.filter(m=>!m.vDome).concat((L||[]).filter(q=>Array.isArray(q)&&(q.length===4||q.length===5)).map(q=>misto(q,true)));};
-  // místo, na které člověk opravdu míří: paprsek pohledu protíná sedák s opěradlem nebo lůžko, ve stejném patře a ne za zdí
-  const ry=new THREE.Ray(),kv=new THREE.Box3(),za=new THREE.Vector3(),nah=new THREE.Vector3(0,1,0);
-  I.pred=(p,s,noha,dum,vidi)=>{let best=null,bs=-1;for(const m of I.M){if(m.vDome&&!dum||m.n==='rozložený gauč'&&!(I.gauc&&I.gauc())||Math.abs(m.p.y-noha-.5)>.7)continue;const L=m.druh==='leh';
-    w.copy(p).sub(m.p);if(w.lengthSq()>25)continue;const a=-m.yaw-Math.PI;ry.origin.copy(w).applyAxisAngle(nah,a);ry.direction.copy(s).applyAxisAngle(nah,a);                  // do souřadnic místa: z ve směru sezení
-    if(L){kv.min.set(-.45,-.4,-.2);kv.max.set(.45,.25,1.95);}else{kv.min.set(-.32,-.42,-.42);kv.max.set(.32,.45,.36);}
-    if(kv.containsPoint(ry.origin)||!ry.intersectBox(kv,za)||za.distanceTo(ry.origin)>DOSAH)continue;
-    let k=-1;for(const t of L?[.1,.6,1.1,1.6]:[0]){w.copy(m.p).addScaledVector(m.dir,t).sub(p);k=Math.max(k,w.dot(s)/(w.length()||1));}
-    if(k>bs&&vidi(p,m.p.x,m.p.y+.3,m.p.z)){bs=k;best=m;}}return I.ted=best;};
+  // místo, na které člověk opravdu míří: první plocha, kterou protne paprsek pohledu, musí být sám sedák, opěradlo nebo lůžko. Stůl, zeď ani podlaha před ním nestačí.
+  const nah=new THREE.Vector3(0,1,0),z=new THREE.Vector3();
+  I.pred=(p,s,noha,dum,prvni)=>{I.ted=null;if(!I.M.some(m=>(!m.vDome||dum)&&w.copy(p).sub(m.p).lengthSq()<9))return null;const h=prvni(p,s,DOSAH);if(!h)return null;let best=null,bd=1e9;
+    for(const m of I.M){if(m.vDome&&!dum||m.n==='rozložený gauč'&&!(I.gauc&&I.gauc())||Math.abs(m.p.y-noha-.5)>.7)continue;const L=m.druh==='leh',a=-m.yaw-Math.PI;
+      z.copy(p).sub(m.p).applyAxisAngle(nah,a);if(!L&&z.z<-.5)continue;                                             // zezadu přes opěradlo se nesedá
+      w.copy(h).sub(m.p).applyAxisAngle(nah,a);if(Math.abs(w.x)>(L?.45:.36)||w.y<(L?-.32:-.40)||w.y>.5||w.z<(L?-.25:-.45)||w.z>(L?1.95:.42))continue;   // do souřadnic místa: z ve směru sezení
+      const d=L?Math.abs(w.x)+.3:Math.hypot(w.x,w.z);if(d<bd){bd=d;best=m;}}
+    return I.ted=best;};
   I.oko=(m,vyska)=>m.leh?w.copy(m.leh.oko):w.set(m.p.x,m.p.y+(m.druh==='leh'?LEH:SED*vyska/175),m.p.z);
   I.sklon=m=>m.druh==='leh'?-.10:-.10;
   I.popis=m=>m.druh==='leh'?`Lehnout si na ${m.n}`:`Sednout si na ${m.n}`;

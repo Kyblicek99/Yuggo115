@@ -56,6 +56,6 @@ export function vytvorDvere(THREE,{uni,priZmene}){
   I.pred=(p,s,vidi)=>{_mr0.origin.copy(p);_mr0.direction.copy(s);return I.ted=I.podKurzorem(_mr0,vidi);};
   // čelo gauče pod sedákem, u rozloženého konec lůžka: tam se kliknutím rozkládá a skládá (#246)
   I.gauc=(p,s,noha,vidi)=>{const o=D.find(o=>o.gauc&&o.sl);if(!o||Math.abs(o.b[1]-noha)>.9)return null;const b=o.b,k=o.cil?o.posun[0]:0,h=o.cil?.20:0;_rc.ray.origin.copy(p);_rc.ray.direction.copy(s);_b.min.set(b[3]+k-(o.cil?.45:.06),b[1]-.05,b[2]);_b.max.set(b[3]+k+.06,b[4]+h,b[5]);
-    if(!_rc.ray.intersectBox(_b,_h)||_h.distanceTo(p)>3.2||!vidi(p,_h.x+.08,_h.y+.03,_h.z))return null;return I.ted=o;};I.gaucOn=()=>D.some(o=>o.gauc&&o.cil>0);I.gaucPrepni=()=>{const o=D.find(o=>o.gauc&&o.sl);if(o)I.prepni(o);};
+    if(!_rc.ray.intersectBox(_b,_h)||_h.distanceTo(p)>2.2||!vidi(p,_h.x+.08,_h.y+.03,_h.z))return null;return I.ted=o;};I.gaucOn=()=>D.some(o=>o.gauc&&o.cil>0);I.gaucPrepni=()=>{const o=D.find(o=>o.gauc&&o.sl);if(o)I.prepni(o);};
   I.popis=o=>((o.sl||['Otevřít','Zavřít'])[o.cil?1:0]+' ')+(o.n==='Dveře'?'dveře':o.n.charAt(0).toLowerCase()+o.n.slice(1));
   return I;}

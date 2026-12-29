@@ -2,6 +2,22 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.65 · 29. 12. 2026
+### Změněno
+- Nabídka má stejný styl jako načítací obrazovka: krémový podklad, hnědé písmo a linky, patkové nadpisy.
+- Denní doba, Roční období a Počasí jsou tři samostatné nabídky. Zvuky okolí zapíná reproduktor vlevo dole.
+- Stín nástavby se jmenuje Studie oslunění, Statika se jmenuje Statická studie.
+- Studie a návrhy mají jeden hlavní vypínač. Až po zapnutí se u něj objeví ikonka úprav a ikonka „i“ s podrobnostmi. Platí pro oslunění, slunce na zahradě, závlahu, dešťovku, fotovoltaiku, statiku, topení i klimatizaci.
+- Topení má u vypínače volbu Kotel, nebo Čerpadlo. Dřívější Jen topení a Jen konstrukce je v úpravách jako Skrýt dům a okolí.
+- Klimatizace má u vypínače volbu patra. Co ukázat a kde budou jednotky je v úpravách, vždy jen pro zobrazený byt.
+- Zahrada už nemá pohled shora, pohledy jsou jen v nabídce Pohledy.
+- Na telefonu je hlavní nabídka seznam s názvy a z každé položky vede zpět tlačítko.
+- Sednutí a lehnutí se nabídne, jen když pohled dopadne přímo na sedák, opěradlo nebo lůžko, nejdál 2,2 m od očí. S volnou myší rozhoduje kurzor, ne střed obrazu, i u dveří, vody a vypínačů.
+
+### Přidáno
+- Nabídka chůze vyjede po najetí na tlačítko Chůze, stejně jako u Pohledů.
+- Panely fotovoltaiky na střeše jdou vypnout.
+
 ## 1.0.64 · 29. 12. 2026
 ### Změněno
 - Klimatizace bytu č. 3: zvolené jsou malé nástěnné jednotky v pracovně, obou pokojích a ložnici, aplikace je ukazuje jako první. Jednotka ve skříních zůstává jako druhá možnost.

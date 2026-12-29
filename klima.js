@@ -5,7 +5,7 @@ const STUPNE=[[22,'#174bb5'],[24,'#3f8ce6'],[25.5,'#9fcdf6'],[27,'#f7ecd2'],[29,
 export const VARIANTY={
   '3_skrin':{t:'Ve skříních mezi pokoji',s:'Ve skříních',i:'klVetev',d:'Kanálová jednotka je schovaná nahoře ve skříních ve 4. NP. Fouká do obou pokojů a trubkou ve skříni dolů do ložnice. V pracovně je malá nástěnná.'},
   '3_steny':{t:'Nástěnná v každém pokoji',s:'V každém pokoji',i:'klStena',d:'Malá nástěnná jednotka v pracovně, v obou pokojích i v ložnici. Každá místnost se chladí sama. Stropy zůstávají 2,50 m. Zvolené řešení.'},
-  '3_steny_z':{t:'Nástěnná v každém pokoji, zavřené dveře',s:'Zavřené dveře',i:'dvere',d:'Stejné malé jednotky, všechny dveře zavřené.'},
+  '3_steny_z':{t:'Nástěnná v každém pokoji, zavřené dveře',s:'Totéž, zavřené dveře',i:'dvere',d:'Stejné malé jednotky, všechny dveře zavřené.'},
   '3_chodba':{t:'Nástěnná na chodbě',s:'Na chodbě',i:'klStena',d:'Druhá nástěnná jednotka visí na chodbě ve 4. NP a do pokojů chladí jen otevřenými dveřmi.'},
   '3_pracovna':{t:'Nástěnná v pracovně',s:'V pracovně',i:'klStena',d:'Druhá nástěnná jednotka visí v pracovně ve 4. NP.'},
   '3_pokoj':{t:'Nástěnná v pokoji u schodiště',s:'V pokoji',i:'klStena',d:'Druhá nástěnná jednotka visí v pokoji u schodiště ve 4. NP.'},

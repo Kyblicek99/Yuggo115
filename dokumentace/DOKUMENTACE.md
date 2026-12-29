@@ -33,7 +33,7 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | načítání dlaždic a textur podle záběru | `LODM`, `lodTick` |
 | kreslení v dávkách, stíny, rozlišení | `BT` a `bt*`, `shadowTick`, `aoTick`, `QL` a `ql*` |
 | úvodní načítání | blok `// ---- start ----`; `LODM.start` = běží úvodní obrazovka, `LODM.wait` = kolik detailů zbývá |
-| hlavní nabídka, podmenu a okna | `menu.js` (`vytvorMenu`, ikony `IK`), v `index.html` obsah podmenu `SUB`, `#cards`; samotné přepínače jsou ve skrytém `#ovl` a ikony je jen ovládají |
+| hlavní nabídka, podmenu a okna | `menu.js` (`vytvorMenu`, ikony `IK`), v `index.html` obsah podmenu `SUB`, `#cards`; skupiny dělá `sk(nadpis, položky)`, popis polí položky je v `menu.js` nad `vytvorMenu`; tečky u zapnutých studií řídí `AKT`; samotné přepínače jsou ve skrytém `#ovl` a ikony je jen ovládají |
 | stránky místo posouvání | `strankuj` v `menu.js`, prvky s třídou `pg` |
 | bubliny s vysvětlením barev | `#legB` |
 | připravené pohledy | pole `views` (poslední položka `1` = pohled chodce) |
@@ -42,7 +42,9 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | přelet kamery mezi pohledem a chůzí | `fly`, `flyStep`, `walkTo`, `viewTo` |
 | volné místo na zemi pod kamerou | `walkDown`, `groundUnder`, `freeGround` |
 | volba dole: Pohledy, nebo Chůze | `#rezim`, `#phBtn` (podmenu `SUB.pohled`), `#svBtn`; tlačítka mimo hlavní nabídku dostane `vytvorMenu` v poli `dole` |
-| nabídka chůze | `#wkMenu`, `wkOpen`, místnosti `#wkIn` (podmenu `SUB.uvnitr`) |
+| zvuky okolí | `#zvuBtn`, `zvuUI` |
+| kam člověk míří | `mir()`: střed obrazu, s volnou myší kurzor (`KUR`) |
+| nabídka chůze | `#wkMenu`, `wkOpen`, najetí myší u `svBtn`, místnosti `#wkIn` (podmenu `SUB.uvnitr`) |
 | herní myš | `zamkni()` se volá přímo z kliknutí, prohlížeč to jinak nedovolí |
 | pravítko | `#merBtn` |
 | Vrstvy ve skupinách | `sk(název, položky)` v `SUB.vrstvy`, vzhled `#sub.skup` |
@@ -171,7 +173,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `tv.js`: televize v obývacím pokoji. Zapne se, když si chodec sedne nebo lehne na pohovku, po vstání zhasne. Obraz je vlastní, počítaný, a svítí do místnosti (`uTvP`, `uTvB`).
 - `kamen.js`: vodní kámen v záhonu u ohniště (#237). Tvar, mokrý povrch i voda jsou počítané, v zimě voda neteče. Když se posune, změní se stejné místo i v `zdroje/scripts/zahony_prekazky.py`, aby se mu rostliny vyhnuly.
 - Místa k sezení mají pět prvků, u ležení je pátý `[oči, boky, sklon trupu, výška pat]`. Počítá je `sezeni.doloz` z tvaru lůžka a polštářů, aby hlava ani tělo neprocházely polštářem. Místo, které protne paprsek ze středu obrazu, obkreslí `SEZ.znak`. Voda a vypínače se nabídnou, když paprsek projde do 20 a 12 cm od nich, sprcha do 35 cm.
-- `sezeni.js`: místa k sezení a ležení. Venkovní jsou v `VENKU`, vnitřní počítá `zdroje/interier/sezeni.py` do extras `sezeni`. Pohled sjede do výšky očí nad sedákem (`sedTick`), krok, skok nebo kliknutí vrátí chodce na původní místo.
+- `sezeni.js`: místa k sezení a ležení. Venkovní jsou v `VENKU`, vnitřní počítá `zdroje/interier/sezeni.py` do extras `sezeni`. Nabídne se jen místo, na jehož sedák, opěradlo nebo lůžko dopadne paprsek pohledu jako na první plochu (`prvniBod`), nejdál 2,2 m od očí. Pohled sjede do výšky očí nad sedákem (`sedTick`), krok, skok nebo kliknutí vrátí chodce na původní místo.
 - Parapety dělá `detaily.parapety` podle oken v modelu: uvnitř deska z masivu, venku `int_rimsa`.
 
 ## Roční období
@@ -186,7 +188,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 
 ## Počasí a zvuky
 - `pocasi.js` kreslí kapky, dopady a blesky na grafické kartě, mokré povrchy a kaluže dělá `sezona.js` přes uniformu `uDst`. Kam neprší, určuje stejná výšková mapa jako u sněhu.
-- Volba je v Denní době (`pocNastav`). Při dešti nejsou lidé v zahradě. Při omezeném pohybu v systému jsou povrchy jen mokré.
+- Volba je v nabídce Počasí (`pocNastav`). Při dešti nejsou lidé v zahradě. Při omezeném pohybu v systému jsou povrchy jen mokré.
 - `zvuky.js` skládá zvuky přímo v prohlížeči, žádné nahrávky. Ptáci se řídí denní dobou a ročním obdobím, cvrčci letním večerem.
 - Květy stromů na jaře vyrábí `zdroje/scripts/kvety_stromu.py` do `modely/kvety.webp`.
 
@@ -249,8 +251,8 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 
 ## Nosná konstrukce
 - `konstrukce.js` kreslí nosníky, věnec pod štíty na bočních zdech, sloupy, nosníky balkonů, nové základy, základy opěrných zídek (`ZID`) a uliční čáru. Polohy sloupů jsou v `ULICE` a `ZAHRADA`, barvy a popisy v `DILY`.
-- Jen konstrukce: `konSam()` přepne kameru na vrstvu 6, ve které je jen konstrukce, světla a náznak terénu. Vrstvy nabídky se tím nemění.
-- Nabídka Statika má obsah v `statika.js`. Aplikace je veřejná, patří tam rozměry a popis, ne síly a posudky. Přepínače dílů používají `videt()` a `ukaz()` v `konstrukce.js`, tlačítko Podrobně u dílu bere okno z `KARTA`.
+- Skrýt dům a okolí: `konSam()` přepne kameru na vrstvu 6, ve které je jen konstrukce, světla a náznak terénu. Vrstvy nabídky se tím nemění.
+- Nabídka Statická studie má obsah v `statika.js`. Aplikace je veřejná, patří tam rozměry a popis, ne síly a posudky. Přepínače dílů používají `videt()` a `ukaz()` v `konstrukce.js`, tlačítko Podrobně u dílu bere okno z `KARTA`.
 - Úrovně nástavby jsou v `zdroje/scripts/vysky.py`: podlaha 3. NP +6,580, strop +9,080, podlaha 4. NP +9,440, strop +11,940, střecha +12,530. Světlá výška obou podlaží je 2,50 m. V modelu se přičítá 2,40 m.
 - Skladba 3. NP zdola: dnešní strop bez mazaniny a násypu, mezera 3 cm, nosníky 40 cm, deska na plechu 10 cm, vata, anhydrit a podlaha 10 cm. Skladba 4. NP: omítka 1 cm, železobeton 25 cm, stejná podlaha 10 cm. Strop 4. NP a dřevěná střecha 59 cm: podhled 7, trámy 24, záklop 2,5, izolace se spádem 25 až 8, fólie 0,5; skladba je v `statika.js`, v modelu je střecha rovná.
 - `vysky.py` posouvá původní geometrii po úsecích. `dum()` používá `build_house_v6.py`, `uvnitr()` a `bod()` interiér, `schody.py` má výšky vlastní. Po změně úrovní se musí znovu spočítat interiér, `svetlo.py`, `truhliky.py`, `fotovoltaika.py` a zkontrolovat výšky v `interier.js` (`uvnitr`), `dvere.js` (`PROSTOR`), `fotovoltaika.js` (`ST`), `konstrukce.js` a hranice domu v `index.html`.
