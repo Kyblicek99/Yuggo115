@@ -2,6 +2,15 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.67 · 29. 12. 2026
+### Změněno
+- Auto v garáži parkuje blíž k vratům, předkem asi 25 cm od nich.
+
+### Opraveno
+- Chůze se už nezasekne při vstupu do bytů. Průchod vstupními dveřmi bytu zastavil celý obraz.
+- Auto při couvání do garáže neposkakuje, přes hranu mezi rampou a garáží jede plynule.
+- Přední kola se při zatáčení natáčejí kolem vlastního středu a nezajíždějí do karoserie.
+
 ## 1.0.66 · 29. 12. 2026
 ### Přidáno
 - Kuchyň ve 3. NP jde používat: vestavná lednice, mrazák se třemi šuplíky pod troubou, myčka se dvěma koši, výsuvná spíž, výsuvy na koření a plechy, koše na tříděný odpad, horní skříňky, trouba, mikrovlnka a šuplíky v ostrůvku. Všechno se otevírá kliknutím a má obsah.

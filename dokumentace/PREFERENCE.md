@@ -161,5 +161,5 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Pračka a sušička jsou LG. Sušák je výsuvný a má dvě rozkládací křídla.
 - V chodbě ve 3. NP je věšáková stěna se sedákem, s pověšenými bundami.
 - V obýváku je z čeho vybírat konferenční stolek. U knihovny visí jen jeden obraz s lampičkou.
-- Auto před domem umí přeparkovat do garáže nebo před ni. Do garáže vždy couvá, ven jede předkem. V garáži stojí co nejtěsněji u volné stěny.
+- Auto před domem umí přeparkovat do garáže nebo před ni. Do garáže vždy couvá, ven jede předkem. V garáži stojí co nejtěsněji u volné stěny a blízko vrat, ne vzadu.
 - Nakreslená značka v hlášení zůstává vidět i při psaní popisu.

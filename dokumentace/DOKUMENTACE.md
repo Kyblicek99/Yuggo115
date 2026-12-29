@@ -184,7 +184,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Vybraný stolek si prohlížeč pamatuje v `jug115_stolek`.
 
 ### Přeparkování auta (`parkovani.js`)
-- Trasa je jedna dráha středu zadní nápravy: vycouvání ze stání do ulice, popojetí za vjezd a zacouvání po rampě před vrata nebo do garáže. Ven jede předkem stejnou trasou opačně. Místa, kde se mění směr, jsou v `T.zlom`. V garáži se během couvání posune o 28 cm ke stěně: zrcátko je od ní 5 cm (`STENA`), regál za autem začíná necelých 30 cm za nárazníkem. Poloměr otáčení 4,2 m odpovídá Superbu, výšky pod nápravami se berou z terénu.
+- Trasa je jedna dráha středu zadní nápravy: vycouvání ze stání do ulice, popojetí za vjezd a zacouvání po rampě před vrata nebo do garáže. Ven jede předkem stejnou trasou opačně. Místa, kde se mění směr, jsou v `T.zlom`. V garáži se během couvání posune o 28 cm ke stěně: zrcátko je od ní 5 cm (`STENA`), předek je asi 25 cm od zavřených vrat (`GZ`), za autem zbývá kolem 60 cm k regálu. Poloměr otáčení 4,2 m odpovídá Superbu, výšky pod nápravami se berou z terénu, vyhladí se a kde terén chybí (škvíra před vraty), doplní se z okolí. Přední kola se natáčejí kolem vlastního středu.
 - Vrata se otevřou, když se auto blíží, a zavřou za ním. Auto zastaví před chodcem, projíždějícím autem i návštěvníkem, ostatní auta a chodci s ním počítají (`PREK` v `provoz.js`).
 - Při první jízdě se auto vyjme ze sloučených sítí a kola se oddělí jako samostatné díly nad stejnými vrcholy. Materiály auta mají `userData.vzdy`, takže je neořezávají otvory dveří ani prostor interiéru.
 
