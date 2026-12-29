@@ -27,7 +27,7 @@ export function vytvorVodu(THREE,{osvit}){
       else{const r=.0062*v.k*(1+.05*Math.sin(T*31));v.mesh.scale.set(r,L,r*(1+.06*Math.sin(T*23)));}
       const R=v.druh==='sprcha'?v.r*1.5:.012,c=v.cak.count;for(let i=0;i<c;i++){const f=(i*.618+T*3.1)%1,a=i*2.4+Math.floor(i*.618+T*3.1)*1.9,r0=v.druh==='sprcha'?R*Math.sqrt((i*.37)%1):R,r=r0+f*.035;M.makeTranslation(v.p[0]+Math.cos(a)*r,y+.004+.05*f*(1-f)*4*(.4+(i*.71)%1*.6),v.p[2]+Math.sin(a)*r);v.cak.setMatrixAt(i,M);}v.cak.instanceMatrix.needsUpdate=true;}};
   // kohoutek, na který se chodec dívá; vrací i to, jak přesně
-  const w=new THREE.Vector3();I.pred=(p,s,volno)=>{let best=null,bs=.93;for(const v of I.V){w.copy(v.stred);if(v.druh==='sprcha')w.y-=Math.min(.9,Math.max(0,w.y-p.y));w.sub(p);const l=w.length();if(l>1.9)continue;const k=w.dot(s)/(l||1);if(k>bs&&(!volno||volno(p,v.stred.x,v.stred.y,v.stred.z))){bs=k;best=v;}}I.mira=bs;return I.ted=best;};
+  const w=new THREE.Vector3();I.pred=(p,s,volno)=>{let best=null,bs=-1;for(const v of I.V){w.copy(v.stred);if(v.druh==='sprcha')w.y-=Math.min(.9,Math.max(0,w.y-p.y));w.sub(p);const l=w.length();if(l>1.9)continue;const k=w.dot(s)/(l||1);if(k>bs&&k>0&&l*Math.sqrt(1-Math.min(1,k*k))<(v.druh==='sprcha'?.35:.2)&&(!volno||volno(p,v.stred.x,v.stred.y,v.stred.z))){bs=k;best=v;}}I.mira=bs;return I.ted=best;};
   const nad=v=>v.do>=0?I.N[v.do]:null,plna=v=>{const N=nad(v);return !!N&&!v.on&&N.t>.03&&!N.vypust;};
   I.popis=v=>v.on?'Zavřít vodu':plna(v)?'Vypustit '+({vana:'vanu','umyvadlo':'umyvadlo','dřez':'dřez'})[nad(v).n]:v.druh==='sprcha'?'Pustit sprchu':v.do===0?'Napustit vanu':'Pustit vodu';
   I.prepni=v=>{if(v.on)v.on=false;else if(plna(v))nad(v).vypust=true;else v.on=true;};

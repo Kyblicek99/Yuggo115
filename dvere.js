@@ -39,19 +39,21 @@ export function vytvorDvere(THREE,{uni,priZmene}){
   // jemná bílá záře po obvodu dveří, které kliknutí otevře; je součástí křídla, takže se otáčí a posouvá s ním
   const zm=new THREE.ShaderMaterial({name:'dvere_zare',transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,uniforms:{s:{value:0},t:{value:0},r:{value:new THREE.Vector2(1,2)}},
     vertexShader:'varying vec2 q;uniform vec2 r;void main(){q=(uv-.5)*r;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'varying vec2 q;uniform vec2 r;uniform float s,t;void main(){vec2 d=abs(q)-r*.5+.05;float e=length(max(d,0.))+min(max(d.x,d.y),0.);float a=e>0.?exp(-e*55.)*smoothstep(.05,.03,e):exp(e*16.);gl_FragColor=vec4(vec3(1.),s*(.045+a*(.36+.05*sin(t*2.6)))*(e>.049?0.:1.));}'});
+    fragmentShader:'varying vec2 q;uniform vec2 r;uniform float s,t;void main(){vec2 d=abs(q)-r*.5+.05;float e=length(max(d,0.))+min(max(d.x,d.y),0.);float a=e>0.?exp(-e*55.)*smoothstep(.05,.03,e):exp(e*16.);gl_FragColor=vec4(vec3(1.),s*.2*(.045+a*(.36+.05*sin(t*2.6)))*(e>.049?0.:1.));}'});
   const zg=new THREE.PlaneGeometry(1,1),Z=[0,1].map(()=>{const m=new THREE.Mesh(zg,zm);m.name='dvere_zare';m.renderOrder=6;m.raycast=()=>{};m.castShadow=m.receiveShadow=false;m.visible=false;return m;});let zk=null;
   I.zare=Z;I.zareTick=(dt,o)=>{const u=zm.uniforms,cil=o&&!o.gauc&&(!zk||zk===o)?1:0;u.t.value+=dt;u.s.value+=(cil-u.s.value)*(1-Math.exp(-dt*(cil?11:14)));const vid=u.s.value>.015;if(!vid&&zk&&zk!==o)zk=null;for(const m of Z)m.visible=vid;if(!o||o.gauc||zk)return;zk=o;
     _mb.makeEmpty();if(o.typ==='vrata'){_mb.min.fromArray(o.b);_mb.max.fromArray(o.b,3);}else for(const m of o.g.children){const q=m.geometry&&m.geometry.boundingBox;if(q&&!Z.includes(m)&&q.max.y-q.min.y>(o.b[4]-o.b[1])*.6)_mb.union(q);}if(_mb.isEmpty())return;   // jen křídlo bez kliky
     const c=_mb.getCenter(_m0),r=_mb.getSize(_mh),X=r.x<r.z,w=(X?r.z:r.x)+.1,h=r.y+.1,th=(X?r.x:r.z)/2+.006;u.r.value.set(w,h);
     Z.forEach((m,i)=>{(o.typ==='vrata'?grp:o.g).add(m);m.position.copy(c);m.position[X?'x':'z']+=i?-th:th;m.rotation.set(0,X?Math.PI/2:0,0);m.scale.set(w,h,1);});};
-  // nejbližší dveře, na které se chodec dívá
-  I.pred=(p,s,noha,vidi)=>{let best=null,bs=0;const l=Math.hypot(s.x,s.z)||1;for(const o of D){if(o.skryt||Math.abs(o.b[1]-noha)>.9)continue;const x=Math.max(o.b[0],Math.min(o.b[3],p.x))-p.x,z=Math.max(o.b[2],Math.min(o.b[5],p.z))-p.z,d=Math.hypot(x,z),m=o.typ==='vrata'?3.2:2.1;if(d>m)continue;const cx=o.stred.x-p.x,cz=o.stred.z-p.z,k=(cx*s.x+cz*s.z)/((Math.hypot(cx,cz)||1)*l);const q=d<.35?.6:k;if(q<.45)continue;const sk=q-d*.18;if((!best||sk>bs)&&vidi(p,p.x+x+(cx-x)*.3,Math.min(p.y,o.b[4]-.1),p.z+z+(cz-z)*.3)&&!I.mezi(p,p.x+x+(cx-x)*.3,Math.min(p.y,o.b[4]-.1),p.z+z+(cz-z)*.3,o)){best=o;bs=sk;}}return I.ted=best;};
-  // dveře pod kurzorem: zavřené podle otvoru, otevřené podle křídla (#217)
-  const _b=new THREE.Box3(),_h=new THREE.Vector3(),_rc=new THREE.Raycaster();
-  I.podKurzorem=(ray,vidi)=>{let best=null,bd=3.6;for(const o of D){if(o.skryt)continue;let d=null;const b=o.b;_b.min.set(b[0]-.04,b[1],b[2]-.04);_b.max.set(b[3]+.04,b[4],b[5]+.04);
-      if(o.t<.5&&ray.intersectBox(_b,_h))d=_h.distanceTo(ray.origin);else if(o.t>=.5){_rc.ray.copy(ray);_rc.far=bd;for(const m of o.g.children){const h=[];THREE.Mesh.prototype.raycast.call(m,_rc,h);for(const q of h)if(d==null||q.distance<d){d=q.distance;_h.copy(q.point);}}}
-      if(d!=null&&d<bd&&vidi(ray.origin,_h.x,_h.y,_h.z)&&!I.mezi(ray.origin,_h.x,_h.y,_h.z,o)){bd=d;best=o;}}return best;};
+  // dveře, na které paprsek opravdu míří (střed obrazu nebo kurzor): zavřené podle otvoru, otevřené podle křídla (#217)
+  const _mr0=new THREE.Ray(),_b=new THREE.Box3(),_h=new THREE.Vector3(),_rc=new THREE.Raycaster();
+  I.podKurzorem=(ray,vidi)=>{let best=null,bd=9;for(const o of D){if(o.skryt||!o.g.visible&&!o.ven)continue;let d=null;const b=o.b,far=o.typ==='vrata'?3.8:2.6;
+      if(o.t<.5){_b.min.set(b[0]-.04,b[1],b[2]-.04);_b.max.set(b[3]+.04,b[4],b[5]+.04);if(ray.intersectBox(_b,_h))d=_h.distanceTo(ray.origin);}
+      else if(o.typ==='vrata'){_b.min.set(b[0],b[4]-.05,b[2]-.6);_b.max.set(b[3],b[4]+.32,b[2]+2.3);if(ray.intersectBox(_b,_h))d=_h.distanceTo(ray.origin);}       // vyjetá vrata: pás nad otvorem a křídlo pod stropem
+      else if(o.typ==='posuv'&&!o.maly){const e=[0,2].map(k=>o.posun[k]?.03:.12);_b.min.set(b[0]+o.posun[0]-e[0],b[1],b[2]+o.posun[2]-e[1]);_b.max.set(b[3]+o.posun[0]+e[0],b[4],b[5]+o.posun[2]+e[1]);if(ray.intersectBox(_b,_h))d=_h.distanceTo(ray.origin);}   // zasunuté dveře
+      else{_rc.ray.copy(ray);_rc.far=far;for(const m of o.g.children){if(Z.includes(m))continue;const h=[];THREE.Mesh.prototype.raycast.call(m,_rc,h);for(const q of h)if(d==null||q.distance<d){d=q.distance;_h.copy(q.point);}}}
+      if(d!=null&&d<far&&d<bd&&vidi(ray.origin,_h.x,_h.y,_h.z)&&!I.mezi(ray.origin,_h.x,_h.y,_h.z,o)){bd=d;best=o;}}return best;};
+  I.pred=(p,s,vidi)=>{_mr0.origin.copy(p);_mr0.direction.copy(s);return I.ted=I.podKurzorem(_mr0,vidi);};
   // čelo gauče pod sedákem, u rozloženého konec lůžka: tam se kliknutím rozkládá a skládá (#246)
   I.gauc=(p,s,noha,vidi)=>{const o=D.find(o=>o.gauc&&o.sl);if(!o||Math.abs(o.b[1]-noha)>.9)return null;const b=o.b,k=o.cil?o.posun[0]:0,h=o.cil?.20:0;_rc.ray.origin.copy(p);_rc.ray.direction.copy(s);_b.min.set(b[3]+k-(o.cil?.45:.06),b[1]-.05,b[2]);_b.max.set(b[3]+k+.06,b[4]+h,b[5]);
     if(!_rc.ray.intersectBox(_b,_h)||_h.distanceTo(p)>3.2||!vidi(p,_h.x+.08,_h.y+.03,_h.z))return null;return I.ted=o;};I.gaucOn=()=>D.some(o=>o.gauc&&o.cil>0);I.gaucPrepni=()=>{const o=D.find(o=>o.gauc&&o.sl);if(o)I.prepni(o);};

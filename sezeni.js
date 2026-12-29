@@ -7,9 +7,13 @@ export function vytvorSezeni(THREE){
   const misto=(q,vDome)=>({n:q[0],druh:q[1],tv:vDome&&q[0]==='pohovku'&&q[2][1]>8.9&&q[2][1]<10.5,p:new THREE.Vector3(...q[2]),yaw:Math.atan2(-q[3][0],-q[3][1]),dir:new THREE.Vector3(q[3][0],0,q[3][1]).normalize(),vDome,leh:q[4]?{oko:new THREE.Vector3(...q[4][0]),kyc:new THREE.Vector3(...q[4][1]),beta:q[4][2],pata:q[4][3]}:null});
   I.M=VENKU.map(q=>misto(q,false));
   I.nastav=L=>{I.M=I.M.filter(m=>!m.vDome).concat((L||[]).filter(q=>Array.isArray(q)&&(q.length===4||q.length===5)).map(q=>misto(q,true)));};
-  // místo, na které se člověk dívá: na dosah, ve stejném patře a není za zdí
-  I.pred=(p,s,noha,dum,vidi)=>{let best=null,bs=.90;for(const m of I.M){if(m.vDome&&!dum||m.n==='rozložený gauč'&&!(I.gauc&&I.gauc())||Math.abs(m.p.y-noha-.5)>.7)continue;let k=-1,bl=9;
-    for(const t of m.druh==='leh'?[.1,.6,1.1,1.6]:[0]){w.copy(m.p).addScaledVector(m.dir,t).sub(p);const l=w.length(),c=w.dot(s)/(l||1);bl=Math.min(bl,l);if(c>k)k=c;}if(bl>DOSAH)continue;
+  // místo, na které člověk opravdu míří: paprsek pohledu protíná sedák s opěradlem nebo lůžko, ve stejném patře a ne za zdí
+  const ry=new THREE.Ray(),kv=new THREE.Box3(),za=new THREE.Vector3(),nah=new THREE.Vector3(0,1,0);
+  I.pred=(p,s,noha,dum,vidi)=>{let best=null,bs=-1;for(const m of I.M){if(m.vDome&&!dum||m.n==='rozložený gauč'&&!(I.gauc&&I.gauc())||Math.abs(m.p.y-noha-.5)>.7)continue;const L=m.druh==='leh';
+    w.copy(p).sub(m.p);if(w.lengthSq()>25)continue;const a=-m.yaw-Math.PI;ry.origin.copy(w).applyAxisAngle(nah,a);ry.direction.copy(s).applyAxisAngle(nah,a);                  // do souřadnic místa: z ve směru sezení
+    if(L){kv.min.set(-.45,-.4,-.2);kv.max.set(.45,.25,1.95);}else{kv.min.set(-.32,-.42,-.42);kv.max.set(.32,.45,.36);}
+    if(kv.containsPoint(ry.origin)||!ry.intersectBox(kv,za)||za.distanceTo(ry.origin)>DOSAH)continue;
+    let k=-1;for(const t of L?[.1,.6,1.1,1.6]:[0]){w.copy(m.p).addScaledVector(m.dir,t).sub(p);k=Math.max(k,w.dot(s)/(w.length()||1));}
     if(k>bs&&vidi(p,m.p.x,m.p.y+.3,m.p.z)){bs=k;best=m;}}return I.ted=best;};
   I.oko=(m,vyska)=>m.leh?w.copy(m.leh.oko):w.set(m.p.x,m.p.y+(m.druh==='leh'?LEH:SED*vyska/175),m.p.z);
   I.sklon=m=>m.druh==='leh'?-.10:-.10;

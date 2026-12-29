@@ -34,6 +34,6 @@ export function vytvorVypinace(THREE,{I,data,osvit,zmena}){
   // malé místnosti bez místa u dveří mají vypínač zvenku
   for(const m of M)if(!V.some(w=>w.m===m))for(const d of dvere)if(d.a===m&&d.c&&osad(d,m,1,d.c,.27)||d.c===m&&d.a&&osad(d,m,-1,d.a,.27)||(d.a===m||d.c===m)&&(osad(d,m,d.a===m?1:-1,d.a===m?d.c:d.a,.17)))break;
   W.grp.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.receiveShadow=true;}});I.obj.add(W.grp);prepocti();
-  const w=new THREE.Vector3();W.pred=(p,s,vidi)=>{let best=null,bs=.986;for(const e of V){w.copy(e.p).sub(p);const l=w.length();if(l>2||w.dot(e.n)>0)continue;const k=w.dot(s)/(l||1);if(k>bs&&vidi(p,e.p.x+e.n.x*.03,e.p.y,e.p.z+e.n.z*.03)){bs=k;best=e;}}return W.ted=best;};
+  const w=new THREE.Vector3();W.pred=(p,s,vidi)=>{let best=null,bs=0;for(const e of V){w.copy(e.p).sub(p);const l=w.length();if(l>2||w.dot(e.n)>0)continue;const k=w.dot(s)/(l||1);if(k>bs&&l*Math.sqrt(1-Math.min(1,k*k))<.12&&vidi(p,e.p.x+e.n.x*.03,e.p.y,e.p.z+e.n.z*.03)){bs=k;best=e;}}return W.ted=best;};
   W.popis=e=>(sviti(e.m)?'Zhasnout':'Rozsvítit')+' ('+e.m.n.charAt(0).toLowerCase()+e.m.n.slice(1)+')';W.klic=e=>V.indexOf(e)+(sviti(e.m)?'a':'b');
   return W;}

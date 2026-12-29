@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.64 · 29. 12. 2026
+### Změněno
+- Klimatizace bytu č. 3: zvolené jsou malé nástěnné jednotky v pracovně, obou pokojích a ložnici, aplikace je ukazuje jako první. Jednotka ve skříních zůstává jako druhá možnost.
+- Varianta se zavřenými dveřmi je nově spočítaná pro malé nástěnné jednotky.
+- Trasy trubek od venkovní jednotky se kreslí podle vybrané varianty, do ložnice vedou šachtou a koupelnou.
+- Záře kolem dveří, na které se míří, má pětinovou sílu.
+- Nabídka u dveří, skříní, sezení, vody a vypínačů se ukáže, jen když na ně míří střed obrazu. Otevřené dveře se zavírají zamířením na křídlo, vyjetá vrata na horní okraj otvoru.
+### Přidáno
+- V režimu chůze je uprostřed obrazu malá tečka pro míření.
+
 ## 1.0.63 · 29. 12. 2026
 ### Přidáno
 - Koupelna ve 3. NP: skládací žehlicí prkno 80 × 29,5 cm. Kliknutím se sklopí čelo přihrádky, prkno vyjede a rozloží se, dalším kliknutím se složí zpátky.

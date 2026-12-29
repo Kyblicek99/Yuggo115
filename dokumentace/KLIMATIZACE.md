@@ -5,14 +5,15 @@ Studie, ne projekt. V aplikaci je v nabídce Klimatizace. Výkony, hluk a umíst
 ## Doporučení
 | Byt | Vnitřní jednotky | Venkovní jednotka |
 | --- | --- | --- |
-| č. 3 (3. a 4. NP) | nástěnná v obývacím pokoji asi 3,5 kW (už je v modelu), kanálová asi 3,5 až 4,5 kW nahoře ve skříních mezi pokoji ve 4. NP s trubkou dolů do ložnice ve 3. NP a malá nástěnná asi 2 kW v pracovně | plochá střecha u šachty, asi 7 kW |
+| č. 3 (3. a 4. NP) | nástěnná v obývacím pokoji asi 3,5 kW (už je v modelu), malé nástěnné asi 1,5 až 2 kW v pracovně, v obou pokojích ve 4. NP a v ložnici ve 3. NP | plochá střecha u šachty, asi 8 až 9 kW s pěti výstupy, nebo dvě menší |
 | č. 2 | nástěnná asi 3,5 kW v obývacím pokoji, později případně dvě malé v ložnicích | balkon ve 2. NP u č. 113 |
 | č. 1 | stejně jako č. 2 | kačírek v zahradě |
 
+- Malé nástěnné jednotky do bytu č. 3 vybral majitel (29. 12. 2026). Druhá možnost byla kanálová jednotka ve skříních.
 - Stropy zůstávají 2,50 m. Kanálovou jednotku ve sníženém stropu chodby majitel zamítl (28. 12. 2026).
 - Vyhláška č. 146/2024 Sb. v § 38 chce nejmenší světlou výšku 2,5 m u obytných místností, pro chodbu v bytě číslo neuvádí. Snížená chodba by tedy sama o sobě kolaudaci nebránila, zvolené řešení ale žádnou výjimku ani výklad nepotřebuje.
 - Jedna nástěnná jednotka navíc vychladí jen místnost, ve které visí.
-- Přihrádka ve skříních je vysoká asi 37 cm a hluboká asi 58 cm. Nízké kanálové jednotky mají výšku 19 až 20 cm, hloubka musí být nejvýš asi 46 až 50 cm, vyrábějí se.
+- Jednotka ve skříních: přihrádka je vysoká asi 37 cm a hluboká asi 58 cm. Nízké kanálové jednotky mají výšku 19 až 20 cm, hloubka musí být nejvýš asi 46 až 50 cm, vyrábějí se.
 - Venkovní žaluzie sníží zátěž asi o třetinu.
 
 ## Zátěž teplem
@@ -35,9 +36,9 @@ Do výšky 1,8 m, ve °C, dveře otevřené, není-li napsáno jinak. V obývac�
 | nástěnná v pracovně | 25,4 | 27,1 | 24,3 | 29,4 | 29,5 |
 | nástěnná v pokoji u schodiště | 25,5 | 27,1 | 28,9 | 25,2 | 29,4 |
 | nástěnná na chodbě | 25,4 | 27,0 | 26,9 | 27,5 | 27,4 |
-| malé nástěnné v každém pokoji | 25,0 | 24,9 | 23,9 | 24,8 | 24,6 |
-| ve skříních a v pracovně (doporučené) | 24,8 | 24,6 | 23,9 | 23,9 | 23,8 |
-| ve skříních a v pracovně, zavřené dveře | 25,1 | 24,6 | 23,8 | 23,9 | 23,8 |
+| ve skříních a v pracovně | 24,8 | 24,6 | 23,9 | 23,9 | 23,8 |
+| malé nástěnné v každém pokoji (zvolené) | 25,0 | 24,9 | 23,9 | 24,8 | 24,6 |
+| malé nástěnné v každém pokoji, zavřené dveře | 25,2 | 25,3 | 23,8 | 24,8 | 24,5 |
 
 ## Byt č. 2 (č. 1 má stejný půdorys)
 | Jednotka | obývací pokoj | pokoj do zahrady | ložnice do ulice |
@@ -56,11 +57,11 @@ Se zavřenými dveřmi a jednou jednotkou v obývacím pokoji vyjde v ložnicíc
 Místnosti za zavřenými dveřmi bez výústě se za tu dobu neustálí, proto mají teplotu z prvního výpočtu.
 
 ## Čím si výpočet jistý není
-- Varianta se zavřenými dveřmi počítá s volným otvorem dole ve dveřích (kvůli mřížce výpočtu asi 15 cm vysokým). Ve skutečnosti ho nahradí mřížka: ložnice asi 400 cm² volné plochy (240 m³/h), oba pokoje asi 200 cm². Pouhá mezera 1 cm nestačí.
+- Varianta se zavřenými dveřmi počítá s volným otvorem dole ve dveřích (kvůli mřížce výpočtu asi 15 cm vysokým). Každá místnost má vlastní jednotku, na výsledek v ní to má malý vliv. Jednotka ve skříních by naopak potřebovala mřížky ve dveřích, u ložnice asi 400 cm² volné plochy, u pokojů asi 200 cm².
 - Výkony a průtoky jednotek jsou předpoklad (nástěnná 560 až 660 m³/h, ve skříních 700 m³/h, malé 400 až 450 m³/h).
 - Skladby zdí a oken jsou odhad podle modelu. Rozdíl jednoho až dvou stupňů proti skutečnosti je běžný.
 - Vlhkost, lidé v místnosti ani přesný tvar výústek v proudění nejsou.
 - Hluk venkovních jednotek počítaný není. V noci smí být u oken sousedů nejvýš 40 dB.
 
 ## Co ověřit
-Hlukový posudek, souhlas spoluvlastníků a stavebního úřadu, přesné rozměry jednotky do skříní a přístup k ní, prostup příčkou a otvor pro trubku do ložnice, prostupy střechou, odvod vody z jednotek a jištění.
+Hlukový posudek, souhlas spoluvlastníků a stavebního úřadu, místa jednotek proti postelím, prostupy střechou a drážky, odvod vody z jednotek a jištění.

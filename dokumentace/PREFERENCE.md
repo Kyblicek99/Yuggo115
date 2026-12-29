@@ -41,7 +41,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Obraz při chůzi se nesmí ohýbat ani jinak deformovat, majiteli je z toho špatně. Pocit velikosti řešit jinak.
 - Chodí se skutečnou rychlostí 1,5 m/s, rychleji s klávesou Shift.
 - Nabídka chůze je na počítači vysunutá pořád.
-- Všechny dveře, vchod i garážová vrata se otevírají levým tlačítkem. Nabídka se ukáže, když chodec přijde blíž.
+- Všechny dveře, vchod i garážová vrata se otevírají levým tlačítkem. Nabídka interakce (dveře, skříně, sezení, voda, vypínače) se ukáže, jen když chodec na předmět opravdu míří. Záře kolem dveří je jen decentní.
 - Při chůzi jde skákat.
 - Klik na panáčka postaví chodce kolmo pod kameru, ne tam, kam se kamera dívá.
 - Přechod do chůze a zpět je plynulý pohyb kamery dolů a nahoru.
@@ -150,3 +150,4 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Kanalizační šachta je v mulči u zdi rampy (scéna x 5,60, z 10,23).
 - Klimatizace: v obývacím pokoji bytu č. 3 zůstává jednotka, která už je v modelu. Cílem je vychladit celý byt, ne jen jednu místnost.
 - Strop chodby ve 4. NP se kvůli klimatizaci nesnižuje, zůstává 2,50 m. Klimatizace nesmí ohrozit kolaudaci.
+- Byt č. 3 bude mít malé nástěnné jednotky v každém pokoji, ne jednotku ve skříních.

@@ -46,7 +46,7 @@ def zpracuj(var):
         d = np.array(d); n = max(5, int(len(d) * .06 / .16)); i = np.round(np.linspace(0, len(d) - 1, n)).astype(int); d = d[i]; q = np.c_[np.round(d[:, :3] * 100), np.round(d[:, 3] * 10), np.round(d[:, 4] * 10)].astype(int); L.append(q.ravel().tolist())
     o["l"] = L; return o, dict(o=[float(lo[0]), float(lo[2])], n=[nx, nz], h=H)
 V_, M_ = {}, {}
-POUZITE = ['3_skrin', '3_skrin_z', '3_steny', '3_chodba', '3_pracovna', '3_pokoj', '3_bez', '2_steny', '2_obyvak', '2_nad']   # varianty se sníženým stropem chodby (3_kanal*, 2_kanal) majitel zamítl
+POUZITE = ['3_steny', '3_steny_z', '3_skrin', '3_chodba', '3_pracovna', '3_pokoj', '3_bez', '2_steny', '2_obyvak', '2_nad']   # varianty se sníženým stropem chodby (3_kanal*, 2_kanal) majitel zamítl
 for var in POUZITE:
     if os.path.exists(f"{sl}/{var}.out") and os.path.getmtime(f"{sl}/{var}.out") > os.path.getmtime(f"{sl}/{var}.in"): V_[var], M_[var[0]] = zpracuj(var); print(var, V_[var]["W"], {k: v[0] for k, v in V_[var]["m"].items()}, len(V_[var]["l"]), "drah")
 # místnosti za zavřenými dveřmi bez výústě se v proudění za pár minut neustálí, platí pro ně výpočet po hodinách
@@ -65,8 +65,12 @@ for b, Z, P, Q, j in (("3", Z3, P3, S3, {"C1": 3000, "D1": 2000, "D3": dict(W=35
     for n, st in (("zav", .65), ("zal", .2)): K, o = model(Z, P, Q, {k: 9e3 for k in Z}, stineni=st); c[n] = int(round(o[:, :, 2].sum(1).max(), -2)); K, o = model(Z, P, Q, j, stineni=st); c["den_" + n] = round(float(o[:, :, 2].sum()) / 60000)
     for n, noc in (("bez", 0), ("noc", 3)): K, o = model(Z, P, Q, {}, noc=noc); m = [v[0] for k, v in souhrn(K, o).items() if Z[k][0] > 9]; c[n] = [round(float(min(m))), round(float(max(m)))]
     print(b, c)
-# venkovní jednotky a trasy potrubí (návrh umístění)
-VEN = [dict(b="3", kv=[.95, 15.03, 3.3, 1.85, 15.73, 3.62], n="z", l=[[[1.4, 15.05, 3.6], [1.4, 15.05, 4.2], [.43, 15.05, 4.2], [.43, 11.6, 4.2], [2.24, 11.3, 4.2], [2.24, 11.3, 3.75]], [[1.6, 15.05, 3.6], [1.6, 15.05, 4.3], [4.6, 15.05, 4.3], [4.6, 15.05, 6.4], [4.6, 14.2, 6.4], [4.6, 14.2, 6.55]], [[4.6, 15.05, 4.3], [8.12, 15.05, 4.3], [8.12, 15.05, 3.5], [8.12, 14.28, 3.5]]]),
+# venkovní jednotky a trasy potrubí (návrh umístění): l kreslí se vždycky, lv jen u zvolené varianty
+PRAC, JIH = [[1.6, 15.05, 3.6], [1.6, 15.05, 3.85], [8.12, 15.05, 3.85], [8.12, 15.05, 3.5], [8.12, 14.28, 3.5]], [[8.12, 15.05, 3.85], [8.12, 15.05, 5.6], [8.12, 14.28, 5.6]]
+SCH = [[1.4, 15.05, 4.2], [.36, 15.05, 4.2], [.36, 15.05, 7.3], [.36, 14.28, 7.3]]
+LOZ = [[.43, 11.6, 4.2], [.43, 11.38, 4.2], [2.08, 11.38, 4.2], [2.08, 11.38, 8.3], [2.08, 11.2, 8.3], [2.36, 11.2, 8.3]]      # šachtou a pod stropem záchodu a koupelny, do ložnice skrz příčku
+SKR = [[1.6, 15.05, 3.6], [1.6, 15.05, 4.3], [4.6, 15.05, 4.3], [4.6, 15.05, 6.4], [4.6, 14.2, 6.4], [4.6, 14.2, 6.55]]
+VEN = [dict(b="3", kv=[.95, 15.03, 3.3, 1.85, 15.73, 3.62], n="z", l=[[[1.4, 15.05, 3.6], [1.4, 15.05, 4.2], [.43, 15.05, 4.2], [.43, 11.6, 4.2], [2.24, 11.3, 4.2], [2.24, 11.3, 3.75]]], lv={'3_steny': [PRAC, JIH, SCH, LOZ], '3_steny_z': [PRAC, JIH, SCH, LOZ], '3_skrin': [SKR, PRAC], '3_pracovna': [PRAC], '3_pokoj': [SCH], '3_chodba': [[[1.4, 15.05, 3.6], [.36, 15.05, 3.62], [.36, 14.28, 3.62]]]}),
        dict(b="2", kv=[7.55, 5.56, 9.06, 8.33, 6.11, 9.34], n="z", l=[[[8.2, 5.7, 9.1], [8.2, 5.7, 8.78], [8.2, 7.95, 8.78], [8.2, 7.95, 4.45]]]),
        dict(b="1", kv=[3.65, 1.42, 8.95, 4.43, 1.97, 9.23], n="z", l=[[[4.4, 1.7, 9.0], [4.45, 1.7, 8.78], [4.45, 4.88, 8.78], [4.45, 4.88, 8.2], [8.2, 4.88, 8.2], [8.2, 4.88, 4.45]]])]
 J = {}

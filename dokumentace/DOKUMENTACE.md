@@ -151,7 +151,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `dekorace.py` staví dekorace podle vizualizací majitele: vázy, knihy, rostliny, deky, prošívané přikrývky, hračky. Tvary jsou vlastní, z vizualizací nic převzaté není.
 - Z extras scény se bere `dvere`, `pohledy`, `sezeni`, `vnitrek` a `tv` (obdélník obrazovky [x0, y0, x1, y1, z]).
 - Jestli je kamera uvnitř, určuje `INT.uvnitr` podle obvodových zdí. Balkony, stříšky a zahrada u domu jsou venku.
-- `dvere.js` dveře otevírá: `pred` najde dveře na dosah, na které se chodec dívá, `prepni` je otevře nebo zavře, `naraz` zastaví chůzi o zavřené křídlo. Nabídku a kliknutí má na starosti `dvTick` a `dvKlik` v `index.html`. Kliknutí u dveří má přednost před popisem místa.
+- `dvere.js` dveře otevírá: `pred` najde dveře na dosah, které protne paprsek ze středu obrazu (stejně jako `podKurzorem` u volné myši): zavřené podle otvoru, otevřené podle křídla, vyjetá vrata podle pásu nad otvorem, `prepni` je otevře nebo zavře, `naraz` zastaví chůzi o zavřené křídlo. Nabídku a kliknutí má na starosti `dvTick` a `dvKlik` v `index.html`. Kliknutí u dveří má přednost před popisem místa.
 - V otvoru otevřených dveří ven se dům nekreslí (`uOtA`, `uOtB`, až 12 kvádrů) a do překážek se nepočítá. Při pohledu zvenku totéž platí pro vnitřní stěny místnosti za dveřmi (`PROSTOR`). Ze stejných kvádrů se zvenku kreslí i interiér, všude jinde se zahodí, aby jeho stěny neležely přes fasádu (`uMiA`, `uMiB`).
 - Výřezy `PROSTOR` musí končit pod šikmou střechou, jinak zmizí její plech.
 - `mezi` najde zavřené dveře mezi okem a cílem; sezení, voda, vypínače i další dveře za nimi se pak nenabízejí (`dvVidiD`). Bílou záři na křídle kreslí `zareTick`, cílem je `dvKurz` (dveře pod uvolněnou myší), jinak `DVE.ted`.
@@ -170,7 +170,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `telo.js`: vlastní tělo při chůzi, sezení a ležení. Vrstva 1 je tělo bez hlavy pro kameru chodce, vrstva 2 celá postava pro zrcadla a skla. Tělo jen následuje kameru, nikdy s ní nehýbe.
 - `tv.js`: televize v obývacím pokoji. Zapne se, když si chodec sedne nebo lehne na pohovku, po vstání zhasne. Obraz je vlastní, počítaný, a svítí do místnosti (`uTvP`, `uTvB`).
 - `kamen.js`: vodní kámen v záhonu u ohniště (#237). Tvar, mokrý povrch i voda jsou počítané, v zimě voda neteče. Když se posune, změní se stejné místo i v `zdroje/scripts/zahony_prekazky.py`, aby se mu rostliny vyhnuly.
-- Místa k sezení mají pět prvků, u ležení je pátý `[oči, boky, sklon trupu, výška pat]`. Počítá je `sezeni.doloz` z tvaru lůžka a polštářů, aby hlava ani tělo neprocházely polštářem. Místo, na které se chodec dívá, obkreslí `SEZ.znak`.
+- Místa k sezení mají pět prvků, u ležení je pátý `[oči, boky, sklon trupu, výška pat]`. Počítá je `sezeni.doloz` z tvaru lůžka a polštářů, aby hlava ani tělo neprocházely polštářem. Místo, které protne paprsek ze středu obrazu, obkreslí `SEZ.znak`. Voda a vypínače se nabídnou, když paprsek projde do 20 a 12 cm od nich, sprcha do 35 cm.
 - `sezeni.js`: místa k sezení a ležení. Venkovní jsou v `VENKU`, vnitřní počítá `zdroje/interier/sezeni.py` do extras `sezeni`. Pohled sjede do výšky očí nad sedákem (`sedTick`), krok, skok nebo kliknutí vrátí chodce na původní místo.
 - Parapety dělá `detaily.parapety` podle oken v modelu: uvnitř deska z masivu, venku `int_rimsa`.
 
