@@ -193,6 +193,8 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Voda se nabízí jen u kohoutku, který je z místa chodce opravdu vidět. Sprcha je za sklem, proto stačí stát ve stejné místnosti (`vodaVidi` v `index.html`).
 - Akustiku obýváku se soupravou Samsung HW-Q930D počítá `zdroje/scripts/akustika.py`, výsledek je v `AKUSTIKA.md`.
 - Tvar nájezdu do garáže posuzuje `zdroje/scripts/najezd.py`, výsledek je v `NAJEZD.md`.
+- Místo pro kameru před domem hledá `zdroje/scripts/kamera.py`, výsledek je v `KAMERA.md`.
+- Stěny pod 1. NP u schodiště srovnává `srovnej` v `zdroje/interier/stav.py`, aby lícovaly se stěnou nad nimi a se schodnicí.
 - Kráječ ritter AES 62 SL potřebuje 116–161 mm mezi dnem šuplíku a horní hranou desky. V modelu je to 188 mm, proto stojí na 30mm podložce. Varianta SL-H je na 165–210 mm a chce šuplík široký aspoň 392 mm.
 - Názvy sítí: `dv{i}~` se pohybuje, `dp{i}~` je pevná, `do{i}~` je obsah, který jede s dílem a kreslí se jen otevřený, `st{k}~` je varianta konferenčního stolku. Volby dveří: `za` = schované za jinými dvířky, `nebo` = nesmí být otevřené zároveň, `jen` = pevná část jen při otevření, šestý prvek `preklop` rovný `'x'` = otáčení kolem osy x.
 - Vybraný stolek si prohlížeč pamatuje v `jug115_stolek`.

@@ -31,13 +31,14 @@ def facade(T, n, c):
     m[s & (az > 0.9) & (z < -0.215) & (y > 4.6) & (y < 5.4)] = "rimsa"          # front of the cornice band between the floors (#88); facade frame: wall plane at z -0.20
     m[s & (az > 0.9) & (z < -0.21) & (y > 1.17) & (y < 1.747)] = "rimsa"           # panel between the two bands of the plinth has the texture of the bands (#167)
     m[s & (y < 1.18) & (z < 0.02) & (m == "omitka")] = "rimsa"                       # wall below the plinth panel, next to the garage (#229)
-    gar = (az > 0.97) & (x > 5.39) & (x < 7.98) & (y < 1.85) & (z > -0.35) & (z < 0.05)
+    gar = (az > 0.97) & (x > 5.39) & (x < 7.98) & (y < 1.85) & (z > -0.15) & (z < 0.05)      # not the scraps of the wall in the corners of the opening, they are plaster (#321)
     m[gar] = "vrata"
     t = street & tower
     m[t] = "rimsa"
     m[t & (az > 0.97) & (z < -0.45) & (z > -0.512)] = "cihla"
     m[t & (ax > 0.97) & ((x > 2.5) | (x < -0.2))] = "cihla"
     m[t & (y < 1.72) & (y > 1.1) & (x > 1.9) & (T[:, :, 2].min(1) < -0.505)] = "rimsa"
+    m[t & (ax > 0.97) & (x > 2.6) & (y < 1.76)] = "rimsa"                             # side of the pillar next to the garage: bands and plinth all the way round (#322)
     m[tower & (ax > 0.97) & (x > 2.5) & (y > 11.3) & (y < 12.15) & (z < 1.2)] = "cihla"     # tower side above the balcony (#64)
     # rear / elsewhere
     r = ~street
@@ -230,6 +231,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
     "brzda": (None, [0.35, 0.34, 0.33], 0.9, 0.45), "trmen": (None, [0.08, 0.08, 0.09], 0.3, 0.5), "sklo_zrcatko": (None, [0.6, 0.62, 0.65], 1.0, 0.02),
     "svetlo_oranz": (None, [0.9, 0.42, 0.05], 0.1, 0.15), "klempir": (None, [0.42, 0.44, 0.46], 0.7, 0.35),
     "spz": ("spz", [1, 1, 1], 0, 0.5),
+    "kamera": (None, [0.84, 0.84, 0.83], 0, 0.45),
     "zelen": (None, [0.2, 0.33, 0.14], 0, 0.9), "sloup_zb": ("beton_sloup", [1, 1, 1], 0, 0.8), "mlat": ("mlat_zahrada", [1, 1, 1], 0, 0.95), "kacirek": ("kacirek", [1, 1, 1], 0, 0.8), "kacirek1": (None, [0.62, 0.59, 0.54], 0, 0.75), "kacirek2": (None, [0.45, 0.43, 0.41], 0, 0.75), "kacirek3": (None, [0.72, 0.68, 0.60], 0, 0.75), "mulc": ("mulc", [1, 1, 1], 0, 0.97), "zidka": ("cihla", [1, 1, 1], 0, 0.92), "trvalky1": (None, [0.17, 0.25, 0.11], 0, 0.95), "trvalky2": (None, [0.28, 0.31, 0.16], 0, 0.95), "trvalky3": (None, [0.33, 0.29, 0.34], 0, 0.95), "trvalky4": (None, [0.50, 0.44, 0.28], 0, 0.95), "dlazba_balkon": ("dlazba_user", [1, 1, 1], 0, 0.88), "clovek": (None, [0.6, 0.6, 0.6], 0, 0.9), "ostatni": (None, [0.86, 0.85, 0.82], 0, 0.9),
 }
 
@@ -595,7 +597,8 @@ def _fadd(k, m): _fc.setdefault(k, []).append(m)
 for k in range(4): extra.append(("vrata", box(5.43, 7.945, .465 * k, .465 * (k + 1) - .012, .462, .492)))
 extra.append(("vrata_spara", box(5.43, 7.945, 0, 1.86, .492, .50)))     # dark backing visible in the panel joints
 _nk = lambda x0, x1, y1, z0, z1: [box(x0 - .01, x0, -.02, y1, z0, z1), box(x1, x1 + .01, -.02, y1, z0, z1), box(x0 - .01, x1 + .01, y1, y1 + .01, z0, z1)]
-for _b in _nk(5.35, 8.05, 1.85, -.20, .0) + _nk(5.492, 7.882, 1.789, .0, .452) + [box(5.35, 5.492, -.02, 1.86, -.004, .0), box(7.882, 8.05, -.02, 1.86, -.004, .0), box(5.35, 8.05, 1.789, 1.86, -.004, .0)]: extra.append(("rimsa", _b))      # same render as the bands (#229)
+for _a, _b in ((5.335, 5.395), (7.978, 8.055)): extra.append(("omitka", box(_a, _b, 1.745, 1.865, -.1985, -.190)))      # plaster behind the frame, a sliver of the old wall was missing there (#321)
+for _b in _nk(5.35, 8.05, 1.85, -.19, .0) + _nk(5.492, 7.882, 1.789, .0, .452) + [box(5.35, 5.492, -.02, 1.86, -.004, .0), box(7.882, 8.05, -.02, 1.86, -.004, .0), box(5.35, 8.05, 1.789, 1.86, -.004, .0)]: extra.append(("rimsa", _b))      # same render as the bands (#229)
 extra.append(("dlazba", box(5.35, 8.05, -.06, .005, -.36, .47)))     # paving runs to the door
 # ---- curtains / blinds behind the glass (glass is semi-transparent in the viewer) ----
 rgw = np.random.default_rng(115)
@@ -651,6 +654,10 @@ def _svod(P, r=.035, obj=()):
     for p in P[1:-1]: m = trimesh.creation.icosphere(subdivisions=2, radius=r); m.apply_translation(p); _hot(m)
     for x, yo, z in obj: _hot(cyl([x, yo - .012, z], [x, yo + .012, z], r + .005, 18))
 _vpust = lambda x, y, z, r: _hot(cyl([x, y - r + .003, z], [x, y - r + .006, z], .030, 18), "kov_cerny")              # outlet in the bottom of the gutter
+# outdoor pan-and-tilt camera on the pillar next to the canopy, the place comes from scripts/kamera.py (#326)
+_kx, _ky, _kz = 2.45, 3.60, -.782
+_hot(box(_kx - .045, _kx + .045, _ky - .02, _ky + .07, _kz - .022, _kz), "kamera"); _hot(cyl([_kx, _ky + .045, _kz - .015], [_kx, _ky + .045, _kz - .10], .022, 20), "kamera"); _hot(cyl([_kx, _ky + .015, _kz - .10], [_kx, _ky + .062, _kz - .10], .046, 28), "kamera")
+_km = trimesh.creation.icosphere(subdivisions=3, radius=.052); _km.apply_translation([_kx, _ky - .012, _kz - .10]); _hot(_km, "kamera"); _hot(cyl([_kx, _ky - .024, _kz - .135], [_kx, _ky - .030, _kz - .158], .026, 24), "kov_cerny")
 _zlab(2.645, 8.67, 11.830, -.872, .080); _vpust(8.42, 11.830, -.872, .080); _svod([[8.42, 11.755, -.868], [8.42, 11.700, -.862], [8.42, 11.600, -.770], [8.42, 11.40, -.700]])       # terrace: the pipe goes down inside the insulation
 _zlab(-.19, 2.612, 12.781, -.965, .060); _vpust(2.555, 12.781, -.965, .060)                       # brick bay, its water runs into the gutter of the terrace
 _svod([[2.555, 12.725, -.965], [2.555, 12.640, -.965], [2.700, 12.420, -.872], [2.700, 11.800, -.872]], obj=[(2.700, 12.36, -.872), (2.700, 11.95, -.872)])
@@ -682,7 +689,7 @@ def rezy(T):          # final scene coordinates
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n = np.abs(n[:, 1]) / (np.linalg.norm(n, axis=1) + 1e-12)
     return (n > .99) & (np.abs(T[:, :, 1].mean(1)[:, None] - _REZY).min(1) < .006) & (T[:, :, 2].min(1) > .05) & (T[:, :, 2].max(1) < 9.75) & (T[:, :, 0].min(1) > -.02) & (T[:, :, 0].max(1) < 8.5)
 SIMPL = {"kov_pozink": 0.6, "clovek": 0.7, "mulc": 0.5, "zidka": 0.5}
-sc = trimesh.Scene(); stats = {}
+sc = trimesh.Scene(); stats = {}; buckets.setdefault("kamera", [])
 for name, parts in buckets.items():
     texname, col, met, rou = MAT[name]
     if name != "spz": parts = [dokonc(name, *zvedni(V, F)) for V, F in parts] + [(V, F) for q, V, F in HOT if q == name]      # storey heights from the floor design (vysky.py)

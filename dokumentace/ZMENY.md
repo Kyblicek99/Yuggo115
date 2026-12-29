@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.74 · 30. 12. 2026
+### Přidáno
+- Kamera před domem na místě s nejlepším výhledem a srovnání dalších míst v `dokumentace/KAMERA.md` (#326).
+### Opraveno
+- V rohu garážových vrat není černý kus staré zdi (#321).
+- Bok pilíře u vchodu má dole povrch soklu a pod horní římsou neprosvítá cihla (#322).
+- V ostění vedle otevřených vchodových dveří není díra (#323).
+- Zeď mezi schody do sklepa a schody nahoru lícuje se schodnicí (#324).
+- Stěna schodiště u vchodu je pod stropem i nad ním v jedné rovině (#325).
+
 ## 1.0.73 · 29. 12. 2026
 ### Změněno
 - Čelo vany v koupelně ve 3. NP zase kopíruje tvar vany a u stěn ustupuje. Skládá se z celých obkladaček a láme se jen ve spárách (#318).

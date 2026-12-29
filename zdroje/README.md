@@ -67,6 +67,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `../interier/doplnky3.py` | pračka se sušičkou, sušák, věšáková stěna, varianty konferenčního stolku |
 | `../interier/koupelna.py` | koupelna 3. NP: obezdívka vany, oblouky u okna, skříňky s obsahem |
 | `../interier/knihovna.py` | poklopy a přihrádky v knihovně, Nintendo Switch 2 |
+| `kamera.py` | jakou část předprostoru vidí kamera z různých míst fasády; čte `viz/house_v6.glb` |
 | `najezd.py` | světlá výška pod autem na nájezdu do garáže pro dnešní a lepší tvary; parametr je cesta ke grafu |
 | `akustika.py` | akustika obýváku: úhly reproduktorů, dozvuk a basy podle místa subwooferu; parametr je cesta ke grafu |
 | `../interier/stolek.py` | toaletní stolek se zrcadlem a taburetem v ložnici ve 3. NP |

@@ -125,8 +125,18 @@ for k,L in D_.OUT.items(): B[k]+=L
 for t,u in D_.OBR: UV['int_obraz'].append((t,u))
 for m_,t,u in D_.UVO: UV[m_].append((t,u))
 for m_,t,u in D_.NOVE_UV: UVN[m_].append((t,u))
+def srovnej(T):
+    """stěny schodiště pod 1. NP v jedné rovině s tím, co je nad nimi: jižní stěna pokračuje pod stropem dál do šachty (#325), zeď mezi schody do sklepa a do 1. NP lícuje se schodnicí (#324)"""
+    T=np.array(T,float);x,y,z=T[...,0].copy(),T[...,1],T[...,2]
+    j=(abs(x-2237)<4)&(y<2106)&(z<3020)&(z>-5);T[...,0][j]=2166
+    s=(y<2425)&(z>1000)&(z<3260)&((abs(x-1200.3)<2.5)|(abs(x-1080.4)<2.5));T[...,0][s]-=35.6;return T
+for k in('int_sklep_z','int_omitka','int_dlazba'):
+    B[k]=[srovnej(t) if len(t) else t for t in B[k]]
+    if k in NOVE: NOVE[k]=[srovnej(t) if len(t) else t for t in NOVE[k]]
+    for D in(UV,UVN):
+        if k in D: D[k]=[(srovnej(t),u) for t,u in D[k]]
 B['int_dlazba'].append(D_.sokl_sklep(np.concatenate(B['int_sklep_z'])))
-OT=[[.54,1.08,-.75,1.84,3.12,-.2],[5.50,.03,-.70,7.875,1.785,.14],[6.20,.03,8.60,7.63,1.95,9.22]]
+OT=[[.54,1.08,-.75,1.83,3.12,-.2],[5.50,.03,-.70,7.875,1.785,.14],[6.20,.03,8.60,7.63,1.95,9.22]]
 UZ,DVL,ZAV=DV_.hotovo()
 sc=trimesh.Scene();cel=0;PEC=[]
 S_=B.pop('int_svetlo')   # dvě skupiny světel: stropní panely ve sklepě patří k hlavnímu světlu, ostatní původní svítidla k náladovému (lampy.py)
