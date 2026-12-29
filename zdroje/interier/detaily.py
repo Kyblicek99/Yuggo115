@@ -103,10 +103,10 @@ def deleni(n, full, T):
         s = (c[:, 1] < y0 + 1010); w = s & ((c[:, 0] > b[:, 0].min() + 300) | (np.abs(N[:, 0]) < .9) & (c[:, 0] > b[:, 0].min() + 200) & (c[:, 1] < y0 + 460)); return [('int_med', PL), ('int_keramika_b', T[w]), ('int_zelene' if n[1] == 'H' else 'int_stuk', T[s & ~w]), ('int_drevo', T[~s])]
     if n.startswith('SKIO KOUPELNA'):
         import vybaveni; return [('int_drevo', vybaveni.celo_skrine(T) if b[:, 0].max() < 1100 else T)]
-    if n.startswith('WASHTOWER'): return [('int_cerna' if np.ptp(k.reshape(-1, 3)[:, 1]) < 600 else 'int_antracit', k) for k in komp(T)]
+    if n.startswith('WASHTOWER'): return []                                            # pračku a sušičku LG dělá doplnky3.py (#282)
     if n.startswith('PAX - MODULAR'): import vybaveni; vybaveni.PAXY.append((b.min(0), b.max(0))); return []      # skříně, spotřebiče a prkno dělá vybaveni.py (#191, #195, #197)
     if n.startswith('TROUBA') or n.startswith('EHLPRKNO'): return []
-    if n.startswith('KUCHY-'): return [(kde_kuchyn(c.mean(0)), T)]
+    if n.startswith('KUCHY-'): import kuchyn; kuchyn.CELA.append(T); return []      # čela se otevírají, rozdělí je kuchyn.py
     if n == 'KUCHY':
         o = []
         for k in komp(T):
@@ -114,7 +114,7 @@ def deleni(n, full, T):
             if linka:                                                    # skříň linky je jeden kus: rozřízne se na spodní, vysoké a horní skříňky (#256)
                 for osa, h in ((2, 350.), (2, 2050.), (1, y0 + 1300.)): k = rez(k, osa, h)
             t = k.mean(1)[:, 1] - y0; d = (t > 874) & (t < 925); s = drez(k); o += [('int_kuchyn_p' if linka else 'int_kuchyn_q', k[d]), ('int_kuchyn_s', k[~d & s])]
-            z = np.array([kde_kuchyn(q) for q in k.mean(1)], object); o += [(m, k[~d & ~s & (z == m)]) for m in ('int_kuchyn_d', 'int_kuchyn_h', 'int_kuchyn_o')]
+            z = np.array([kde_kuchyn(q) for q in k.mean(1)], object); import kuchyn; [kuchyn.BLOK.append((m, k[~d & ~s & (z == m)])) for m in ('int_kuchyn_d', 'int_kuchyn_h', 'int_kuchyn_o')]
         return o
     if n.startswith('CHAIR'): s = c[:, 1] > y0 + 330; return [('int_textil_t', T[s]), ('int_drevo', T[~s])]
     if n.startswith('BAROVA'): return [('int_kuchyn_n' if len(k) > 2500 else 'int_kuchyn_k', k) for k in komp(T)]
@@ -274,7 +274,6 @@ def doplnky(casti):
     x, z = 7280., 1510.; tyc('int_bila', [x, 11100, z], [x, 10420, z], 4); soust('int_bila', x, z, [(0, 0), (60, 0), (60, 22), (0, 24)], 24, 11076)
     for P in ([(28, 330), (150, 318), (175, 285), (150, 292), (30, 318)], [(35, 262), (205, 236), (238, 196), (205, 210), (40, 246)], [(40, 180), (270, 130), (310, 74), (270, 98), (45, 164)], [(40, 60), (125, 40), (150, 4), (125, 20), (45, 48)]): soust('int_bila', x, z, P, 40, 10100)
     soust('int_svetlo', x, z, [(0, 60), (26, 62), (26, 310), (0, 312)], 16, 10100)
-    x, z = 5520., 4900.; soust('int_travertin', x, z, [(0, 0), (360, 0), (360, 30), (385, 34), (385, 372), (376, 385), (0, 385)], 48, N3 + 10); vaza(x - 90, N3 + 395, z - 40, 170, 70, 260, 7)
     box('int_koberec', 4600, 7650, N3 + 1, N3 + 12, 4150, 5880)
     vaza(7300 + 150, 9370, 1500, 240, 100, 420, 10); vaza(4450, 9517, 450, 230, 90, 420, 9)
     K = casti['KNIHOVNA']; n = nor(K); c = K.mean(1); k = (n[:, 1] > .9) & (c[:, 0] > 8000) & (plo(K) > 2000); ur = sorted(set((c[k, 1] / 4).round() * 4)); ur = [u for u in ur if u > N3 + 380]; ur = [u for i, u in enumerate(ur) if i == 0 or u - ur[i - 1] > 120]; print('police', ur)
@@ -283,7 +282,7 @@ def doplnky(casti):
         h = (ur[i + 1] if i + 1 < len(ur) else 11060) - u
         if h < 180: continue
         for j, (a, b) in enumerate(zip(pol[::2], pol[1::2])): DK.knihy2(8010, 8315, a, b, u, h, -1, co=POLICE[i % 5][j]); s_ = u + h - 20 if i + 1 < len(ur) else 11029.; box('int_svetlo', 8056, 8064, s_ - 3, s_ - .5, a + 12, b - 12); box('int_drevo', 8037, 8045, s_ - 12, s_ + .5, a, b)      # LED pásek zapuštěný za předním okrajem police (#258)
-    for i, zz in enumerate((1500, 2550)): ram(0, 8312, zz, 10050, 560, 760, -1, 'int_drevo', i); tyc('int_mosaz', [8325, 10500, zz], [8200, 10520, zz], 6); tyc('int_mosaz', [8200, 10512, zz - 130], [8200, 10512, zz + 130], 14, 12); box('int_svetlo', 8190, 8210, 10492, 10497, zz - 110, zz + 110)
+    for i, zz in enumerate((1500,)): ram(0, 8312, zz, 10050, 560, 760, -1, 'int_drevo', i); tyc('int_mosaz', [8325, 10500, zz], [8200, 10520, zz], 6); tyc('int_mosaz', [8200, 10512, zz - 130], [8200, 10512, zz + 130], 14, 12); box('int_svetlo', 8190, 8210, 10492, 10497, zz - 110, zz + 110)
     box('int_kuchyn_z', 2317, 2327, 9517, 10281, 352, 2048); box('int_svetlo', 2560, 2580, 10270, 10278, 380, 2030)
     for u, i in ((806, 2), (1206, 0), (1606, 5)): ram(2, 5936, u, 10012, 300, 420, -1, 'int_drevo', i)
     # ---- koupelna a WC 3NP

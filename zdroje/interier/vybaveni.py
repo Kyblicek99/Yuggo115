@@ -91,15 +91,7 @@ def skrine():
         else: pax(0, x0, 1, z0, z1, y0, y1, 'police' if z1 - z0 < 700 else poradi[(i + 2) % 6], -1); i += 1
     print('PAX', len(PAXY))
 def kuchyn():
-    c = 2942.; b = lambda m, d0, d1, y0, y1, z0, z1: D.box(m, c + d0, c + d1, y0, y1, z0, z1)              # čelo vysoké skříně
-    # vestavěná trouba 60 cm
-    b('int_cerna', -24, 0, 9298, 10279, 2052, 2648); b('int_sklo_c', 0, 14, 9306, 9770, 2055, 2645); b('int_sklo_c', 0, 12, 9776, 9884, 2055, 2645); b('int_sklo_t', 14, 14.8, 9375, 9660, 2130, 2570)
-    b('int_kov', 14, 40, 9716, 9726, 2125, 2137); b('int_kov', 14, 40, 9716, 9726, 2563, 2575); D.tyc('int_kov', [c + 44, 9721, 2100], [c + 44, 9721, 2600], 8, 14); b('int_displej', 12, 12.8, 9812, 9846, 2305, 2395)
-    for z in (2150, 2550): D.tyc('int_kov', [c + 12, 9830, z], [c + 34, 9830, z], 21, 24); D.tyc('int_cerna', [c + 34, 9832, z], [c + 35, 9846, z], 2, 5)
-    # mikrovlnná trouba nad ní
-    b('int_sklo_c', 0, 14, 9894, 10274, 2055, 2500); b('int_sklo_c', 0, 13, 9894, 10274, 2504, 2645); b('int_sklo_t', 14, 14.8, 9950, 10215, 2100, 2440); b('int_displej', 13, 13.8, 10190, 10222, 2535, 2615); b('int_kov', 14, 34, 9925, 10243, 2468, 2478)
-    for i in range(4):
-        for j in range(3): b('int_kov', 13, 13.6, 9960 + i * 46, 9982 + i * 46, 2532 + j * 32, 2554 + j * 32)
+    import kuchyn as K; K.vse()                                           # čela, spotřebiče a obsah skříněk (#287–#295)
     # indukční deska v ostrůvku s digestoří uprostřed: pára se odsává dolů mřížkou mezi zónami (#256)
     x0, x1, z0, z1, y = 4070., 4590., 1035., 1865., 9517.; D.box('int_sklo_c', x0, x1, y - 2, y + 5, z0, z1)
     def kruh(x, z, r): a = np.linspace(0, 2 * np.pi, 41); q = lambda r_: np.stack([x + r_ * np.cos(a), np.full(41, y + 5.4), z + r_ * np.sin(a)], 1); A, B = q(r), q(r - 2.2); D.add('int_popis', np.concatenate([np.stack([A[:-1], B[:-1], B[1:]], 1), np.stack([A[:-1], B[1:], A[1:]], 1)]))
@@ -126,7 +118,7 @@ def celo_skrine(T):
     return np.concatenate(o)
 def prkno():
     """skládací žehlicí prkno 80 x 29,5 cm v přihrádce skříně v koupelně 3. NP: čelo se sklopí dolů, složené prkno vyjede a přední půlka se překlopí dopředu.
-    Vedle je v nízké přihrádce výsuvný sušák. Díly jsou nakreslené zavřené; preklop = osa otáčení (x, y) a úhel, faze = část pohybu, ve které se díl posouvá a překlápí."""
+    Sušák ve vedlejší přihrádce dělá doplnky3.py. Díly jsou nakreslené zavřené; preklop = osa otáčení (x, y) a úhel, faze = část pohybu, ve které se díl posouvá a překlápí."""
     bx = lambda x0, x1, y0, y1, z0, z1: trimesh.creation.box(bounds=[[x0, y0, z0], [x1, y1, z1]]).triangles
     m, r, L, xz, yk = 7025., 147.5, 400., 636., 9495.; hr = 9471.           # osa prkna, půl šířky, půl délky, závěs mezi půlkami, spodek zadní půlky
     def deska(o, y0, h):                                                 # plechový rošt a polstrovaný potah se zaobleným okrajem
@@ -142,10 +134,6 @@ def prkno():
     v = [.46, 0, 0]; i = len(DV.D); L_ = ['Rozložit', 'Složit']; n = 'Žehlicí prkno'
     for c, u, k in (({'int_drevo': CELA['prkno']}, [0, 0, 0], dict(preklop=[.681, 9.411, -np.pi / 2, 0, .24])), (A, v, {}), (P, v, dict(preklop=[xz / 1000, yk / 1000, -np.pi, .55, 1]))):
         d = DV.pridej(n, None, None, None, 0, c, posun=u); d.update(sl=L_, maly=1, cas=2.6, faze=[.18, .58], par=[j for j in range(i, i + 3) if j != len(DV.D) - 1], **k)
-    z0, z1 = 7284., 7916.; ty = lambda p, q, r: trimesh.creation.cylinder(radius=r, segment=[p, q], sections=10).triangles
-    S = {'int_drevo': CELA['susak'], 'int_kov': np.concatenate([bx(186, 660, 9524, 9552, z, z + 12) for z in (z0, z1 - 12)] + [bx(648, 660, 9524, 9552, z0, z1)] + [ty([x, 9546, z0 + 6], [x, 9546, z1 - 6], 4.5) for x in np.arange(196, 640, 40.)])}
-    D.add('int_kov', np.concatenate([bx(180, 650, 9512, 9522, z, z + 14) for z in (z0 - 6, z1 - 8)]))
-    d = DV.pridej('Sušák', None, None, None, 0, S, posun=[.44, 0, 0]); d.update(sl=['Vysunout', 'Zasunout'], maly=1)
 # ---------------------------------------------------------------- voda
 def vrstvy(T, x, z, Y, n=64):
     """obrys nádoby v několika výškách: vzdálenost stěny od osy (x, z) v n směrech"""

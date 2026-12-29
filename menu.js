@@ -63,7 +63,8 @@ export const IK={
   bourka:S('<path d="M7 13.500a4 4 0 0 1 .3-8 5.500 5.500 0 0 1 10.500 1.300A3.500 3.500 0 0 1 17 13.500"/><path d="M13 11.500l-3 4.500h4l-3 4.500"/>'),
   zvuk:S('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>'),
   bezZvuku:S('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="m15.500 9.500 5 5M20.500 9.500l-5 5"/>'),
-  jasno:S('<circle cx="9" cy="8.500" r="3"/><path d="M9 2.500V3.500M3 8.500h1M4.800 4.300l.7.7M13.200 4.300l-.7.7M4.800 12.700l.7-.7"/><path d="M10.500 19.500a3.300 3.300 0 0 1-.4-6.550 4.500 4.500 0 0 1 8.600-1A3.800 3.800 0 0 1 18.500 19.500Z"/>'),
+auto:'<path d="M3 16.500v-3.200c0-.8.500-1.400 1.300-1.600L6.500 11l2.300-3.400c.4-.6 1-.9 1.700-.9h4.100c.6 0 1.200.3 1.600.8L18.800 11l1.300.3c.8.200 1.400.9 1.400 1.700v3.500h-2M9 16.500h6M3 16.500h1.500"/><circle cx="6.800" cy="16.700" r="2.100"/><circle cx="17.200" cy="16.700" r="2.100"/>',
+  stolek:'<ellipse cx="12" cy="8" rx="9" ry="3"/><path d="M5 10v9M19 10v9M12 11v9"/>',  jasno:S('<circle cx="9" cy="8.500" r="3"/><path d="M9 2.500V3.500M3 8.500h1M4.800 4.300l.7.7M13.200 4.300l-.7.7M4.800 12.700l.7-.7"/><path d="M10.500 19.500a3.300 3.300 0 0 1-.4-6.550 4.500 4.500 0 0 1 8.600-1A3.800 3.800 0 0 1 18.500 19.500Z"/>'),
   snih:S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>'),
   zarovka:S('<path d="M9 17h6M10 20h4M8.500 14a5.500 5.500 0 1 1 7 0c-.7.6-1 1.500-1 3h-5c0-1.500-.3-2.400-1-3z"/>'),
   tma:S('<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>'),
@@ -94,7 +95,7 @@ export function strankuj(el,H,strana=0){
 // Obsah nabídky: SUB[k] je seznam skupin (pole s vlastností n = nadpis). Položka: t název, s krátký název pro telefon, i ikona, n text místo ikony,
 // on() stav, f() akce, card okno, vol výběr jedné možnosti (fajfka místo přepínače), dis() nedostupné, vid() vidět jen někdy, zavri na telefonu nabídku zavře,
 // seg přepínač několika možností vedle sebe. Studie a návrhy mají jeden hlavní vypínač a po zapnutí dvě ikonky:
-// uprav (název okna, pole skupin nebo funkce) a info (název okna nebo pole oken).
+// uprav (název okna, pole skupin nebo funkce) a info (název okna nebo pole oken). dal = funkce se skupinami, které se otevřou místo seznamu.
 export function vytvorMenu({menuEl,panelBtn,cards,SUB,AKT={},priOtevreni,rusit,dole=[],predDole}){
   const PCM=matchMedia('(hover:hover) and (pointer:fine)'),RADA=matchMedia('(max-width:760px),(max-height:460px)');
   const sub=document.createElement('div');sub.id='sub';sub.setAttribute('role','toolbar');menuEl.after(sub);
@@ -105,7 +106,7 @@ export function vytvorMenu({menuEl,panelBtn,cards,SUB,AKT={},priOtevreni,rusit,d
   const radek=(x,j,i,kr)=>{if(x.vid&&!x.vid())return '';const a=`data-r="${j}" data-i="${i}"`,t=kr&&x.s||x.t;
     if(x.seg)return `<div class="seg" role="radiogroup" aria-label="${x.t}">${x.seg.map((y,q)=>`<button type="button" role="radio" ${a} data-q="${q}" aria-label="${y.t}" title="${y.t}">${y.s||y.t}</button>`).join('')}</div>`;
     const z=!!x.on&&!!x.on(),m=z?(x.uprav?1:0)+(x.info?1:0):0;
-    return `<div class="rad" style="--m:${m}"><button type="button" ${a} aria-label="${x.t}">${x.i||T(x.n)}<em>${t}</em>${x.vol?'<u></u>':x.on?'<i></i>':x.card?'<s></s>':''}</button>${m?`<span>${x.uprav?`<button type="button" ${a} data-a="uprav" aria-label="Upravit: ${x.t}" title="Upravit">${IK.posuv}</button>`:''}${x.info?`<button type="button" ${a} data-a="info" aria-label="Podrobně: ${x.t}" title="Podrobně">${IK.info}</button>`:''}</span>`:''}</div>`;};
+    return `<div class="rad" style="--m:${m}"><button type="button" ${a} aria-label="${x.t}">${x.i||T(x.n)}<em>${t}</em>${x.vol?'<u></u>':x.on?'<i></i>':x.card||x.dal?'<s></s>':''}</button>${m?`<span>${x.uprav?`<button type="button" ${a} data-a="uprav" aria-label="Upravit: ${x.t}" title="Upravit">${IK.posuv}</button>`:''}${x.info?`<button type="button" ${a} data-a="info" aria-label="Podrobně: ${x.t}" title="Podrobně">${IK.info}</button>`:''}</span>`:''}</div>`;};
   function kresli(){let zpet='';
     if(vnor){const x=SUB[kde][vnor.r]?.[vnor.i];if(!x||x.on&&!x.on()){vnor=null;return kresli();}
       zpet=nazev(kde);const L=seznam(x[vnor.a]);cur=vnor.a==='info'?[Object.assign([...L],{n:'Podrobně'})]:L;}
@@ -151,6 +152,7 @@ export function vytvorMenu({menuEl,panelBtn,cards,SUB,AKT={},priOtevreni,rusit,d
     if('z' in b.dataset){if(karta)menuCard(null);if(vnor){drzi=true;vnor=null;sync();}else{drzi=false;podmenu(null);}return;}
     const x=pol(b);if(!x)return;const a=b.dataset.a;
     if(a){drzi=true;const v=x[a];if(typeof v==='string')menuCard(karta===v?null:v);else{if(karta)menuCard(null);vnor={r:+b.dataset.r,i:+b.dataset.i,a};sync();}return;}
+    if(x.dal){drzi=true;if(karta)menuCard(null);vnor={r:+b.dataset.r,i:+b.dataset.i,a:'dal'};sync();return;}
     if(x.card){drzi=true;menuCard(karta===x.card?null:x.card);return;}
     x.f();sync();tecky();setTimeout(()=>{if(kde&&SUB[kde])sync();tecky();},350);if(RADA.matches&&x.zavri)menuOpen(false);});
   // najetí myší: přechod z ikony na podmenu má malou rezervu, aby se nezavřelo pod rukou

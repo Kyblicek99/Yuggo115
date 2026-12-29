@@ -64,6 +64,7 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | `jug115_posuny` | přesuny květin, stromů a předmětů, které čekají na zapracování |
 | `jug115_chodec` | výška chodce, objektiv venku (`mm`) a v domě (`mmIn`) |
 | `jug115_tuzka` | poslední barva a tloušťka tužky |
+| `jug115_stolek` | vybraný konferenční stolek v obýváku |
 
 Hlášení a doplnění rostlin se odesílají do Issues, ostatní zůstává jen v daném prohlížeči.
 
@@ -97,7 +98,7 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 - Podklad pro stíny v koutech kreslí `podkladAO`: vlastní kamera s dohledem 95 m, bez malých, průhledných a vzdálených věcí. Co do něj nepatří, dostane `userData.bezAO`.
 - Postavy, kočky, pes, zábradlí a velké vybavení mají jednodušší úrovně (`vytvorLod`). Jsou to jen kratší seznamy trojúhelníků nad stejnými vrcholy v `modely/postavy_lod.bin` a `modely/dum_lod.bin`, k síti se přiřadí podle otisku. **Po každé změně domu, interiéru nebo postav spusť `zdroje/scripts/lod_postavy.mjs`,** jinak se síť kreslí pořád celá.
 - Římsy, stěny a podlahy úrovně nemají, zjednodušení na nich bylo vidět.
-- Zvenku se nekreslí vypínače a od 9 m ani vnitřní dveře, vybavení má jednodušší tvar (`intStav`).
+- Od 9 m se zvenku nekreslí ani vnitřní dveře, vybavení má jednodušší tvar (`intStav`).
 - Matice se počítají jednou za snímek (`jednouZaSnimek`), skryté části vůbec (`spiSkryte`).
 - `opravSloucene` obchází chybu three.js r170, kvůli které se u dávek stále znovu skládal klíč programu.
 
@@ -156,7 +157,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `dvere.js` dveře otevírá: `pred` najde dveře na dosah, které protne paprsek ze středu obrazu (stejně jako `podKurzorem` u volné myši): zavřené podle otvoru, otevřené podle křídla, vyjetá vrata podle pásu nad otvorem, `prepni` je otevře nebo zavře, `naraz` zastaví chůzi o zavřené křídlo. Nabídku a kliknutí má na starosti `dvTick` a `dvKlik` v `index.html`. Kliknutí u dveří má přednost před popisem místa.
 - V otvoru otevřených dveří ven se dům nekreslí (`uOtA`, `uOtB`, až 12 kvádrů) a do překážek se nepočítá. Při pohledu zvenku totéž platí pro vnitřní stěny místnosti za dveřmi (`PROSTOR`). Ze stejných kvádrů se zvenku kreslí i interiér, všude jinde se zahodí, aby jeho stěny neležely přes fasádu (`uMiA`, `uMiB`).
 - Výřezy `PROSTOR` musí končit pod šikmou střechou, jinak zmizí její plech.
-- `mezi` najde zavřené dveře mezi okem a cílem; sezení, voda, vypínače i další dveře za nimi se pak nenabízejí (`dvVidiD`). Bílou záři na křídle kreslí `zareTick`, cílem je `dvKurz` (dveře pod uvolněnou myší), jinak `DVE.ted`.
+- `mezi` najde zavřené dveře mezi okem a cílem; sezení, voda, lampy i další dveře za nimi se pak nenabízejí (`dvVidiD`). Bílou záři na křídle kreslí `zareTick`, cílem je `dvKurz` (dveře pod uvolněnou myší), jinak `DVE.ted`.
 - S uvolněnou myší hledá dveře `podKurzorem`: zavřené podle otvoru, otevřené podle křídla. Sklo v křídlech dveří ven má materiál `DVE.sklo` s hodnotami okenního skla.
 - `intStav`: když jsou dveře ven zavřené a kamera je venku, vnitřek se nekreslí a nic nestojí.
 - Když je kamera uvnitř, venkovní model domu se v kvádru `vnitrek` nekreslí a nahradí ho stejné stěny z interiéru (materiály `dup_*`). Pod 3. NP končí dům dřív, mez je v `dole` [výška, z]; za ní se kreslí zahrada.
@@ -172,9 +173,20 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - `telo.js`: vlastní tělo při chůzi, sezení a ležení. Vrstva 1 je tělo bez hlavy pro kameru chodce, vrstva 2 celá postava pro zrcadla a skla. Tělo jen následuje kameru, nikdy s ní nehýbe.
 - `tv.js`: televize v obývacím pokoji. Zapne se, když si chodec sedne nebo lehne na pohovku, po vstání zhasne. Obraz je vlastní, počítaný, a svítí do místnosti (`uTvP`, `uTvB`).
 - `kamen.js`: vodní kámen v záhonu u ohniště (#237). Tvar, mokrý povrch i voda jsou počítané, v zimě voda neteče. Když se posune, změní se stejné místo i v `zdroje/scripts/zahony_prekazky.py`, aby se mu rostliny vyhnuly.
-- Místa k sezení mají pět prvků, u ležení je pátý `[oči, boky, sklon trupu, výška pat]`. Počítá je `sezeni.doloz` z tvaru lůžka a polštářů, aby hlava ani tělo neprocházely polštářem. Místo, které protne paprsek ze středu obrazu, obkreslí `SEZ.znak`. Voda a vypínače se nabídnou, když paprsek projde do 20 a 12 cm od nich, sprcha do 35 cm.
+- Místa k sezení mají pět prvků, u ležení je pátý `[oči, boky, sklon trupu, výška pat]`. Počítá je `sezeni.doloz` z tvaru lůžka a polštářů, aby hlava ani tělo neprocházely polštářem. Místo, které protne paprsek ze středu obrazu, obkreslí `SEZ.znak`. Voda se nabídne, když paprsek projde do 20 cm od baterie, sprcha do 35 cm, lampa při zásahu jejího obrysu.
 - `sezeni.js`: místa k sezení a ležení. Venkovní jsou v `VENKU`, vnitřní počítá `zdroje/interier/sezeni.py` do extras `sezeni`. Nabídne se jen místo, na jehož sedák, opěradlo nebo lůžko dopadne paprsek pohledu jako na první plochu (`prvniBod`), nejdál 2,2 m od očí. Pohled sjede do výšky očí nad sedákem (`sedTick`), krok, skok nebo kliknutí vrátí chodce na původní místo.
 - Parapety dělá `detaily.parapety` podle oken v modelu: uvnitř deska z masivu, venku `int_rimsa`.
+
+### Kuchyně, koupelna a chodba ve 3. NP
+- Vybavení, které se otevírá, staví `zdroje/interier/kuchyn.py` (lednice, mrazák, myčka, spíž, šuplíky, koše, trouba, mikrovlnka, horní skříňky, mixér a robot) a `doplnky3.py` (pračka se sušičkou, sušák s křídly, věšáková stěna, varianty stolku). `lampy.py` doplňuje stropní svítidla do místností, které v modelu žádné neměly.
+- `kuchyn.otvor()` vyřízne do plného bloku skříňky dutinu a přidá stěny, záda a dno. Čelo nad koši (dřez) a pod varnou deskou (deska s odsáváním) jsou pevná.
+- Názvy sítí: `dv{i}~` se pohybuje, `dp{i}~` je pevná, `do{i}~` je obsah, který jede s dílem a kreslí se jen otevřený, `st{k}~` je varianta konferenčního stolku. Volby dveří: `za` = schované za jinými dvířky, `nebo` = nesmí být otevřené zároveň, `jen` = pevná část jen při otevření, šestý prvek `preklop` rovný `'x'` = otáčení kolem osy x.
+- Vybraný stolek si prohlížeč pamatuje v `jug115_stolek`.
+
+### Přeparkování auta (`parkovani.js`)
+- Trasa je jedna dráha středu zadní nápravy: vycouvání ze stání do ulice, popojetí za vjezd a zacouvání po rampě před vrata nebo do garáže. Ven jede předkem stejnou trasou opačně. Místa, kde se mění směr, jsou v `T.zlom`. V garáži se během couvání posune o 28 cm ke stěně: zrcátko je od ní 5 cm (`STENA`), regál za autem začíná necelých 30 cm za nárazníkem. Poloměr otáčení 4,2 m odpovídá Superbu, výšky pod nápravami se berou z terénu.
+- Vrata se otevřou, když se auto blíží, a zavřou za ním. Auto zastaví před chodcem, projíždějícím autem i návštěvníkem, ostatní auta a chodci s ním počítají (`PREK` v `provoz.js`).
+- Při první jízdě se auto vyjme ze sloučených sítí a kola se oddělí jako samostatné díly nad stejnými vrcholy. Materiály auta mají `userData.vzdy`, takže je neořezávají otvory dveří ani prostor interiéru.
 
 ## Roční období
 - `sezona.js`, funkce `obdobi(datum)` určí sníh, barvu listí, množství na zemi a podíl opadaných korun. Hodnoty jsou v `uSz` (x sníh, y listí na zemi, z barva, w opad) a mění se plynule.
@@ -225,8 +237,8 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Přehrání dne posouvá posuvník hodin a na konci vrátí původní čas. Průlet jede po bodech `TRASA`, video se nahrává přímo v prohlížeči.
 - Odkaz: `#pohled=x,y,z,cíl x,y,z,chůze,objektiv,datum,hodina`. Po otevření se z adresy odstraní.
 
-## Vypínače, řez po patrech a barvy fasády
-- Vypínače: `vypinace.js`. Světlo lamp je v `svetlo.bin` spočítané dohromady, místnost se proto zhasíná maskou `uVy` ve stejné mřížce. Místnosti bere z `modely/topeni.json`, sklep a průchody bez dveří má v konstantách. Zhasnutá místnost dostane trochu světla dveřmi ze sousední.
+## Osvětlení, řez po patrech a barvy fasády
+- Osvětlení: `vypinace.js`. Na zdech vypínače nejsou. Svítidla se najdou v modelu interiéru rozdělením materiálů `int_svetlo`, `int_svetlo_s` a `int_stinidlo` na souvislé kusy (`L`), kliknutí na lampu přepne její místnost. Stejné přepínání je v nabídce Osvětlení. Světlo lamp je v `svetlo.bin` spočítané dohromady, místnost se proto zhasíná maskou `uVy` ve stejné mřížce. Místnosti bere z `modely/topeni.json`, sklep a průchody bez dveří má v konstantách. Zhasnutá místnost dostane trochu světla dveřmi ze sousední.
 - Řez: `rez.js` nastaví `uRez`, shadery domu (`PRED`) i interiéru nad touto výškou nic nekreslí, stíny zůstávají jako u celého domu. Řezané zdivo je maska `modely/rez.png`, po změně stěn ji přepočítej (`zdroje/interier/rez.mjs` a `rez.py`).
 - Fasáda: `fasada.js` mění barvu omítky, říms a plechu v shaderu, cihla a plech na nástavbě se kreslí podle polohy. Volba se pamatuje v prohlížeči. Porovnání používá stejnou čáru jako Dnes a nástavba.
 - Kuchyň: `kuchyn.js`. Každá plocha má v interiéru vlastní materiál `int_kuchyn_` a písmeno: `d` spodní skříňky, `h` horní a vysoké, `o` ostrůvek, `p` deska linky, `q` deska ostrůvku, `z` obklad, `s` dřez, `b` baterie, `k` sedáky a `n` nohy barových židlí. Rozděluje je `deleni` v `detaily.py`. Barva a vzor se mění v shaderu, vzory dřeva a kamene se berou z textur interiéru a kladou se podle polohy v metrech, mramor a žulu kreslí modul. Pravé tlačítko obsluhuje `kuPrav` v `index.html`: funguje v domě a v řezu po patrech, na telefonu podržením prstu na místě (550 ms). Volba se pamatuje v prohlížeči.

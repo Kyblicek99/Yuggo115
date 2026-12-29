@@ -92,13 +92,14 @@ def hotovo():
     for y0, T, s in PEV: d = next(d for d in D if d.get('sy') == y0 and d['ven']); d['pevne'] = {'int_okno': T, 'int_sklo': s}
     U, L, zav = [], [], []
     for i, d in enumerate(D):
-        for q in (d['m'], d['pevne']):
+        for q in (d['m'], d['pevne'], d.get('obsah', {})):
             for k in q: q[k] = vysky.uvnitr(q[k] / 1000) * 1000
         a, b = zavrene(d); a[2] -= 300; b[2] -= 300
         if d['ven'] and d['ven'][1] > 11: d['ven'] = [round(vysky.bod(d['ven'][0], v, .4), 3) if j % 3 == 1 else v for j, v in enumerate(d['ven'])]
-        if d.get('preklop'): q = d['preklop']; d['preklop'] = [q[0], round(vysky.bod(q[0], q[1], b[2] / 1000), 4), *q[2:]]
+        if d.get('preklop'): q = d['preklop']; d['preklop'] = [q[0], round(vysky.bod(.4 if 'x' in q else q[0], q[1], b[2] / 1000), 4), *q[2:]]
         for k, t in d['m'].items(): U.append((f'dv{i}~{k}', k, t))
         for k, t in d['pevne'].items(): U.append((f'dp{i}~{k}', k, t))
-        L.append(dict(n=d['n'], typ=d.get('typ') or ('posuv' if d['posun'] else 'kridlo'), p=[d['p'][0] / 1000, d['p'][1] / 1000 - .3] if d['p'] else None, a=round(d['a'], 4), t0=d['t0'], posun=d['posun'], b=[round(float(v) / 1000, 3) for v in (*a, *b)], ven=d['ven'], **{k: d[k] for k in ('par', 'skryt', 'sl', 'maly', 'gauc', 'faze', 'preklop', 'cas') if k in d}))
+        for k, t in d.get('obsah', {}).items(): U.append((f'do{i}~{k}', k, t))                # vidět jen při otevření
+        L.append(dict(n=d['n'], typ=d.get('typ') or ('posuv' if d['posun'] else 'kridlo'), p=[d['p'][0] / 1000, d['p'][1] / 1000 - .3] if d['p'] else None, a=round(d['a'], 4), t0=d['t0'], posun=d['posun'], b=[round(float(v) / 1000, 3) for v in (*a, *b)], ven=d['ven'], **{k: d[k] for k in ('par', 'skryt', 'sl', 'maly', 'gauc', 'faze', 'preklop', 'cas', 'za', 'jen', 'nebo') if k in d}))
         if d['ven']: zav += [t for k, t in [*d['m'].items(), *d['pevne'].items()] if k != 'int_sklo']
     print('dveře', len(D), 'z modelu', len(POUZITO), 'ven', sum(1 for d in D if d['ven'])); return U, L, zav

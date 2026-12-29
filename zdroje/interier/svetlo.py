@@ -6,7 +6,7 @@ from scipy.ndimage import distance_transform_edt
 from komp import komp
 K = .2; A0 = np.array([0., -.1, -.5]); N = np.array([44, 75, 53]); NR = 240; ODRAZY = 5
 t0 = time.time(); P = pickle.load(open('pec.pkl', 'rb')); T, al, sv = [], [], []
-VYN = ('int_svetlo', 'int_svetlo_s', 'int_sklo', 'int_sklo_r', 'int_stinidlo', 'int_zelen', 'int_kura', 'int_med', 'int_mosaz', 'int_kuchyn_b', 'int_box_p')
+VYN = ('int_svetlo', 'int_svetlo_s', 'int_sklo', 'int_sklo_r', 'int_stinidlo', 'int_zelen', 'int_kura', 'int_med', 'int_mosaz', 'int_kuchyn_b', 'int_box_p', 'int_sklo_n')
 for k, t, c in P['dily']:
     if k in ('int_svetlo', 'int_svetlo_s', 'int_stinidlo'): sv.append((k, t))
     if k in VYN or k.startswith('dup_int_okno') and False: continue

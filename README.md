@@ -46,13 +46,14 @@ a otevři http://localhost:8000.
 | `pohled.js` | srovnání dnešního domu s nástavbou, přehrání dne, průlet i do videa, odkaz na přesný pohled |
 | `sw.js`, `aplikace.webmanifest`, `ikony/` | instalace na plochu, rychlejší druhé otevření a provoz bez připojení |
 | `destovka.js`, `modely/destovka.json` | návrh nádrže na dešťovku a ceny závlahy, popis v [DESTOVKA.md](dokumentace/DESTOVKA.md) |
-| `vypinace.js`, `rez.js`, `fasada.js` | vypínače v místnostech, řez po patrech, barvy a materiál fasády |
+| `vypinace.js`, `rez.js`, `fasada.js` | rozsvěcení po místnostech kliknutím na lampu, řez po patrech, barvy a materiál fasády |
+| `parkovani.js` | vlastní auto přeparkuje ze stání před garáž nebo do garáže |
 | `kuchyn.js` | barvy a materiály kuchyně po plochách (pravé tlačítko na kuchyni) |
 | `topeni.js`, `modely/topeni.json` | návrh vytápění celého domu a okna nabídky Topení, popis v [TOPENI.md](dokumentace/TOPENI.md) |
 | `klima.js`, `modely/klima.json` | studie klimatizace bytů: teploty, proudění vzduchu a okna nabídky Klimatizace, popis v [KLIMATIZACE.md](dokumentace/KLIMATIZACE.md) |
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |
-| `dvere.js` | otevírání dveří, vrat, skříní a žehlicího prkna |
+| `dvere.js` | otevírání dveří, vrat, skříní, šuplíků a spotřebičů, žehlicího prkna a sušáku |
 | `pocasi.js` | déšť a bouřka: kapky, dopady, blesky |
 | `zvuky.js` | zvuky okolí skládané v prohlížeči: vítr, déšť, hrom, ptáci, cvrčci, oheň |
 | `vykon.js`, `modely/postavy_lod.bin`, `modely/dum_lod.bin` | úspory při kreslení a jednodušší úrovně postav, koček, zábradlí a vybavení |

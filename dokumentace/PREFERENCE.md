@@ -46,7 +46,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Obraz při chůzi se nesmí ohýbat ani jinak deformovat, majiteli je z toho špatně. Pocit velikosti řešit jinak.
 - Chodí se skutečnou rychlostí 1,5 m/s, rychleji s klávesou Shift.
 - Nabídka chůze je při chůzi na počítači vysunutá pořád. Mimo chůzi vyjede po najetí na tlačítko Chůze, stejně jako u Pohledů.
-- Všechny dveře, vchod i garážová vrata se otevírají levým tlačítkem. Nabídka interakce (dveře, skříně, sezení, voda, vypínače) se ukáže, jen když chodec na předmět opravdu míří, u gaučů a všech míst k sezení přímo na sedák, opěradlo nebo lůžko. Záře kolem dveří je jen decentní.
+- Všechny dveře, vchod i garážová vrata se otevírají levým tlačítkem. Nabídka interakce (dveře, skříně, sezení, voda, lampy) se ukáže, jen když chodec na předmět opravdu míří, u gaučů a všech míst k sezení přímo na sedák, opěradlo nebo lůžko. Záře kolem dveří je jen decentní.
 - Při chůzi jde skákat.
 - Klik na panáčka postaví chodce kolmo pod kameru, ne tam, kam se kamera dívá.
 - Přechod do chůze a zpět je plynulý pohyb kamery dolů a nahoru.
@@ -156,3 +156,10 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Klimatizace: v obývacím pokoji bytu č. 3 zůstává jednotka, která už je v modelu. Cílem je vychladit celý byt, ne jen jednu místnost.
 - Strop chodby ve 4. NP se kvůli klimatizaci nesnižuje, zůstává 2,50 m. Klimatizace nesmí ohrozit kolaudaci.
 - Byt č. 3 bude mít malé nástěnné jednotky v každém pokoji, ne jednotku ve skříních.
+- Vypínače na zdech nejsou. Světlo se ovládá kliknutím přímo na lampu nebo v nabídce Osvětlení, v nabídce chůze osvětlení není.
+- Kuchyň má jít opravdu používat: vestavná lednice bez mrazáku, mrazák pod troubou, myčka, výsuvná spíž, koše na odpad pod dřezem a v ostrůvku šuplíky na hrnce, náčiní a spotřebiče. Na lince stojí mixér Tefal a robot ETA Gratus Storio II.
+- Pračka a sušička jsou LG. Sušák je výsuvný a má dvě rozkládací křídla.
+- V chodbě ve 3. NP je věšáková stěna se sedákem, s pověšenými bundami.
+- V obýváku je z čeho vybírat konferenční stolek. U knihovny visí jen jeden obraz s lampičkou.
+- Auto před domem umí přeparkovat do garáže nebo před ni. Do garáže vždy couvá, ven jede předkem. V garáži stojí co nejtěsněji u volné stěny.
+- Nakreslená značka v hlášení zůstává vidět i při psaní popisu.

@@ -2,6 +2,23 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.66 · 29. 12. 2026
+### Přidáno
+- Kuchyň ve 3. NP jde používat: vestavná lednice, mrazák se třemi šuplíky pod troubou, myčka se dvěma koši, výsuvná spíž, výsuvy na koření a plechy, koše na tříděný odpad, horní skříňky, trouba, mikrovlnka a šuplíky v ostrůvku. Všechno se otevírá kliknutím a má obsah.
+- Na lince stojí mixér Tefal a kuchyňský robot ETA Gratus Storio II.
+- Koupelna ve 3. NP: podrobná pračka a sušička LG s otevíracími dvířky, sušák má dvě rozkládací křídla.
+- Chodba ve 3. NP: věšáková stěna se sedákem, policí a pověšenými bundami.
+- Šest variant konferenčního stolku v nabídce Uvnitř domu > Dveře a vybavení.
+- Auto před domem přeparkuje před garáž nebo do garáže a zpátky. Do garáže couvá a staví těsně u volné stěny. Spustí se kliknutím na auto při chůzi nebo v nabídce Pohledy > Auto. Vrata se otevřou a zavřou sama, auto zastaví před chodcem i projíždějícím autem.
+- Nabídka Osvětlení: celý dům nebo jednotlivé místnosti po patrech.
+- Stropní svítidla v místnostech, které žádné neměly.
+### Změněno
+- Vypínače na zdech jsou pryč. Světlo v místnosti přepne kliknutí přímo na lampu. Osvětlení už není v nabídce chůze.
+- Trouba s mikrovlnkou jsou kvůli mrazáku o 17,6 cm výš.
+- Pravý obraz s lampičkou u knihovny je odstraněný.
+### Opraveno
+- Kresba v hlášení zůstává vidět i při psaní popisu, formulář se otevře vedle ní a ke kresbě se jde vrátit.
+
 ## 1.0.65 · 29. 12. 2026
 ### Změněno
 - Nabídka má stejný styl jako načítací obrazovka: krémový podklad, hnědé písmo a linky, patkové nadpisy.

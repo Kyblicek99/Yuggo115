@@ -31,7 +31,7 @@ Teď nic, další krok je v oddílu Čeká na tebe nebo v broučkovi.
 | Kuchyň | přebarvování ploch, vzorník včetně neoklasických barev | 1.0.59 |
 | Topení | studie tepelného čerpadla, kotelna a otopná soustava celého domu | 1.0.58 |
 | Dešťovka | nádrž podle výtěžnosti střechy, šachty v záhonech | do 1.0.58 |
-| Interiér | byt podle vizualizací, vypínače, televize, měkké stíny, sezení a ležení, vlastní tělo | do 1.0.58 |
+| Interiér | byt podle vizualizací, rozsvěcení lamp, funkční kuchyň, televize, měkké stíny, sezení a ležení, vlastní tělo | do 1.0.58 |
 | Ulice | chodci, chodec se psem, projíždějící auta | do 1.0.58 |
 | Roční období a počasí | jaro, podzim s padajícím listím, zima se sněhem, déšť, ptáci a zvuky | do 1.0.58 |
 | Prohlížení | stav před nástavbou a po ní, řez po patrech, barvy fasády, přehrání dne, filmový průlet, odkaz na pohled, instalace na plochu | do 1.0.58 |

@@ -23,7 +23,8 @@ R=[ # (vzor, materiál)
  (r'STEP|stp|Pillar|Rueda|Motor|HOLDER|JAW|SCREW|BEAM|COLUMN|GUIDE|roulement|PNEU|MCJQ|compressor|Predet','int_stroj'),
  (r'LAMPA|Z.SUVKA|VYP|ZASUV','int_kov')]
 R=[(re.compile(a,re.I),b) for a,b in R]
-M={'int_omitka':([.90,.885,.855],.95,0),'int_strop':([.93,.93,.92],.95,0),'int_sklep_z':([.90,.895,.88],.95,0),
+M={'int_pracka':([.89,.89,.90],.22,0),'int_gumove':([.10,.10,.105],.7,0),'int_nerez':([.52,.51,.50],.32,.55),'int_lednice':([.90,.91,.92],.35,0),'int_kuchyn_v':([.70,.67,.61],.5,0),'int_sklo_n':([.86,.90,.91],.05,0),'int_robot':([.735,.640,.500],.22,0),'int_drevo_t':([.40,.24,.13],.7,0),
+ 'int_omitka':([.90,.885,.855],.95,0),'int_strop':([.93,.93,.92],.95,0),'int_sklep_z':([.90,.895,.88],.95,0),
  'int_podlaha':(None,.42,0),'int_dlazba':(None,.5,0),'int_beton':(None,.24,0),'int_beton_s':(None,.32,0),'int_teraco_t':(None,.22,0),'int_stul':(None,.42,0),'int_rohoz':(None,.9,0),'int_dub':(None,.45,0),
  'int_obklad_s':(None,.35,0),'int_zelene':(None,.10,0),'int_kremove':(None,.10,0),'int_travertin':(None,.5,0),'int_stuk':(None,.75,0),'int_sokl':([.84,.83,.80],.5,0),'int_ocel':([.021,.022,.024],.58,.5),'int_bronz':([.33,.185,.085],.34,1),'int_bronz_s':([.40,.235,.115],.40,.45),'int_mosaz':([0.612,0.388,0.133],.28,1),
  'int_svetlo':([.98,.93,.84],.4,0),'int_zrcadlo':([.82,.85,.87],.04,1),'int_zelen':([0.148,0.190,0.082],.8,0),'int_keramika':([.66,.585,.485],.7,0),
@@ -107,8 +108,8 @@ for f in (schody.dum,schody.horni):
             if uv is None: NOVE[k].append(T)
             else: UVN[k].append((T,uv))
 D_.doplnky(CASTI)
-import vybaveni;vybaveni.vse();import kotelna;kotelna.vse()
-import dekorace;dekorace.vse(B,UV);import gauc;gauc.vse()
+import vybaveni;vybaveni.vse();import kotelna;kotelna.vse();import lampy;lampy.vse(B)
+import dekorace;dekorace.vse(B,UV);import doplnky3;doplnky3.vse();import gauc;gauc.vse()
 NIKA=lambda T:(T[:,:,0].min(1)>5338)&(T[:,:,0].max(1)<8066)&(T[:,:,1].max(1)<1870)&(T[:,:,2].max(1)<452)   # výklenek před garážovými vraty kreslí model domu (#222)
 vyrad(NIKA)
 PRAH=lambda T:(np.abs(T[:,:,1]-11400)<4).all(1)&(T[:,:,0].min(1)>2300)   # podlaha 4. NP končí u oken na balkon, dál je dlažba (#216, #218)
@@ -133,6 +134,8 @@ for t in S_:
     for q in D_.komp(t):
         x,y,z=q.reshape(-1,3).mean(0);B['int_svetlo_s' if D_.vzdy(x,y,z) else 'int_svetlo'].append(q)
 for u,k,t in UZ: B[u]=[t]
+for i,q in doplnky3.VAR.items():
+    for k,t in q.items(): B[f'st{i}~{k}']=[vysky.uvnitr(t/1000)*1000]      # varianty konferenčního stolku (#283)
 for u,k,t in UZ:
     if k=='int_drevo' and DVL[int(u[2:].split('~')[0])]['n'] in('Žehlicí prkno','Sušák'): B[u]=[];UVN[u]+=D_.podel(t)      # čela přihrádek mají kresbu dřeva stejně jako skříň
 for k in (*UV,*UVN,*NOVE): B.setdefault(k,[])
@@ -189,13 +192,13 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
         uv=np.where((ax==1)[:,None,None],T[:,:,[0,2]],np.where((ax==0)[:,None,None],T[:,:,[2,1]],T[:,:,[0,1]]))/me_
         if E: T=np.concatenate([T]+[t for t,_ in E]);uv=np.concatenate([uv]+[u for _,u in E])
         uv=uv-np.floor(uv.mean(1,keepdims=True)*0);uv[...,1]=1-uv[...,1]
-    if '~' not in k0: PEC.append((k0,T.astype('f4'),textury.prumer(k) if k in textury.VSE else np.array(c)))
+    if '~' not in k0 or k0.startswith('st0~'): PEC.append((k0.split('~')[-1],T.astype('f4'),textury.prumer(k) if k in textury.VSE else np.array(c)))
     if ROVNE: m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False,vertex_normals=hladke(T) if k=='int_vzor' else None)
     else:
         m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False);m.merge_vertices(digits_vertex=5);m.update_faces(m.nondegenerate_faces());m=trimesh.graph.smooth_shade(m,angle=np.radians(32))
     n=np.asarray(m.vertex_normals)
     if uv is not None: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(uv=uv.reshape(-1,2),material=PBRMaterial(name=kn,baseColorTexture=textury.tex(k),roughnessFactor=r,metallicFactor=0,**(dict(normalTexture=textury.NORM[k]()) if k in textury.NORM else {}))),process=False)
-    else: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(material=PBRMaterial(name=kn,baseColorFactor=[int(255*v) for v in c]+[{'int_sklo':45,'int_box_p':70}.get(k,255)],roughnessFactor=r,metallicFactor=me,**(dict(alphaMode='BLEND') if k in ('int_sklo','int_box_p') else {}))),process=False)
+    else: m=trimesh.Trimesh(m.vertices,m.faces,vertex_normals=n,visual=TextureVisuals(material=PBRMaterial(name=kn,baseColorFactor=[int(255*v) for v in c]+[{'int_sklo':45,'int_box_p':70,'int_sklo_n':60}.get(k,255)],roughnessFactor=r,metallicFactor=me,**(dict(alphaMode='BLEND') if k in ('int_sklo','int_box_p','int_sklo_n') else {}))),process=False)
     cel+=len(m.faces);sc.add_geometry(m,node_name=k0,geom_name=k0)
 print('trojúhelníků',cel,{k:sum(map(len,v)) for k,v in B.items()},'vynecháno',drop)
 extra={'jug115_interier':1,'vnitrek':[.10,-.02,-.535,8.42,14.74,9.70],'dole':[8.3,8.92],'balkon':[11.78,2.3,.405],'nika':[5.34,8.06,1.86,.152],
@@ -211,7 +214,7 @@ for q in extra['voda']['vytoky']: q['dno']=round(vysky.bod(q['p'][0],q['dno'],q[
 for d in DVL:
     for k in ('b','ven'):
         if d.get(k): b=d[k];m=[(b[i]+b[i+3])/2 for i in range(3)];q=sirka.uvnitr(np.array([[[b[0],m[1],m[2]],[b[3],m[1],m[2]],m]]),False)[0];b[0],b[3]=round(float(q[0,0]),4),round(float(q[1,0]),4)
-    if d.get('preklop'): b=d['b'];d['preklop'][0]=round(float(sirka.bod([d['preklop'][0],d['preklop'][1],(b[2]+b[5])/2])[0]),4)
+    if d.get('preklop') and 'x' not in d['preklop']: b=d['b'];d['preklop'][0]=round(float(sirka.bod([d['preklop'][0],d['preklop'][1],(b[2]+b[5])/2])[0]),4)
     if d.get('p'): b=d['b'];q=sirka.uvnitr(np.array([[[d['p'][0],(b[1]+b[4])/2,d['p'][1]],[b[0],(b[1]+b[4])/2,b[2]],[b[3],(b[1]+b[4])/2,b[5]]]]),False)[0];d['p'][0]=round(float(q[0,0]),4)
 extra['pohledy']=[[n,sirka.bod(a),sirka.bod(b)] for n,a,b in extra['pohledy']];extra['svetla']=[sirka.bod(p) for p in extra['svetla']]
 for q in extra['voda']['nadoby']: q['o']=sirka.bod([q['o'][0],q['y'][0],q['o'][2]])[:1]+q['o'][1:]
