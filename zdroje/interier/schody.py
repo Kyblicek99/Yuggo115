@@ -146,6 +146,7 @@ def dum():
         P = shapely.box(LI, ZP, XR, ZD); podesta(P, y); hor('int_strop', P, y - 300, False); zed('int_omitka', (LI, ZP), (LI, ZD), y - 300, y - 35, y - 300, y - 35, (-1, 0)); zed('int_omitka', (LI, ZP), (XR, ZP), y - 300, y, y - 300, y, (0, -1))
         sokl((LI, ZD), (XR, ZD), np.array([0, -1.]), y, y + SH); hranol('int_omitka', shapely.box(LI - 5, ZP - 40, RI + PAS, ZP + 45), y - 300, y + 14)
     P = shapely.box(XL, Z3, LI, ZK); podesta(P, N3); hor('int_strop', P, 8300, False); zed('int_omitka', (XL, Z3), (LI, Z3), 8300, N3 - 180, 8300, N3 - 180, (0, -1)); zed('int_omitka', (LI, Z3), (LI, ZK), 8300, N3 + 12, 8300, N3 + 12, (1, 0)); sokl((XL, Z3), (XL, ZK), np.array([1., 0]), N3, N3 + SH)
+    hranol('int_omitka', shapely.box(LI + 2, 3063, XR, 3213), 8295, 8640)      # stěna u bytu č. 2 dotažená až pod schody do 3. NP (#279)
     for x, v in ((537, 1), (1842, -1)): zed('int_omitka', (x, -215), (x, ZU), 1050, 3152, 1050, 3152, (v, 0))      # ostění vchodu mezi rámem dveří a zdí (#221)
     hor('int_omitka', shapely.box(537, -215, 1842, ZU), 3152, False)
     # vstupní podesta s rohoží v rámu a rameno do sklepa (5 výšek, v modelu už je)

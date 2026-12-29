@@ -11,7 +11,9 @@ export function vytvorDvere(THREE,{uni,priZmene}){
   // sekční vrata (#273): čtyři tuhé díly spojené panty. Panty jedou po svislé dráze nahoru, obloukem 50 cm pod strop a dál dovnitř, horní kladka má vlastní dráhu od překladu.
   function draha(s,H,R){const L=R*Math.PI/2;if(s<H)return [s,0];if(s<H+L){const a=(s-H)/R;return [H+R*Math.sin(a),R-R*Math.cos(a)];}return [H+R,R+s-H-L];}
   function panty(s){const J=[draha(s,1.47,.50)];for(let k=1;k<5;k++){const f=q=>k<4?draha(q,1.47,.50):draha(q,1.86,.11),p=J[k-1];let a=s,b=s+DIL*1.8;for(let i=0;i<26;i++){const m=(a+b)/2,q=f(m);if(Math.hypot(q[0]-p[0],q[1]-p[1])<DIL)a=m;else b=m;}J.push(f(b));s=b;}return J;}
-  function poloha(o){const t=o.t,e=t*t*(3-2*t);if(o.typ==='kridlo')o.g.rotation.y=(e-o.t0)*o.a;else if(o.typ==='posuv')o.g.position.set(o.posun[0]*e,o.posun[1]*e,o.posun[2]*e);
+  function poloha(o){const t=o.t,e=t*t*(3-2*t);if(o.typ==='kridlo')o.g.rotation.y=(e-o.t0)*o.a;else if(o.typ==='posuv'){const f=(a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u);},k=o.faze?f(...o.faze):e,q=o.preklop;let x=0,y=0;
+      if(q){const w=q[2]*f(q[3],q[4]),c=Math.cos(w),s=Math.sin(w);o.g.rotation.z=w;x=q[0]-c*q[0]+s*q[1];y=q[1]-s*q[0]-c*q[1];}   // překlopení kolem vodorovné osy: čelo přihrádky a přední půlka žehlicího prkna
+      o.g.position.set(o.posun[0]*k+x,o.posun[1]*k+y,o.posun[2]*k);}
     else{const J=panty(e*2.03),z0=o.b[2]+.015;for(const [G,P,K] of o.vr){const A=G.attributes.position,a=A.array;for(let i=0;i<a.length;i+=3){const k=K[i/3],p=J[k],q=J[k+1],u=(q[0]-p[0])/DIL,w=(q[1]-p[1])/DIL,s=P[i+1]-k*DIL,d=P[i+2]-z0;a[i+1]=p[0]+u*s-w*d;a[i+2]=z0+p[1]+w*s+u*d;}A.needsUpdate=true;G.computeVertexNormals();}}}
   const aktivni=o=>o.t>0||I.uvnitr;
   // Při pohledu zvenku otevřenými dveřmi se v místnosti za nimi nekreslí vnitřní stěny z modelu domu, nahradí je stěny interiéru (dup_*).
@@ -26,7 +28,7 @@ export function vytvorDvere(THREE,{uni,priZmene}){
   I.venOtevreno=()=>D.some(o=>o.ven&&(o.t>0||o.cil>0));
   I.otevreno=()=>D.some(o=>o.cil>0&&!o.maly);
   I.prepni=o=>{o.cil=o.cil?0:1;for(const i of [].concat(o.par??[]))if(D[i])D[i].cil=o.cil;};I.vse=on=>D.forEach(o=>{if(!o.maly)o.cil=on?1:0;});I.hned=on=>{I.vse(on);D.forEach(o=>{o.t=o.cil;poloha(o);});otvory();};
-  I.tick=dt=>{let z=false,ven=false;for(const o of D){if(o.t===o.cil)continue;const s=dt/(o.typ==='vrata'?3.2:.95);o.t=o.cil>o.t?Math.min(o.cil,o.t+s):Math.max(o.cil,o.t-s);poloha(o);z=true;if(o.t===o.cil&&o.ven)ven=true;}if(z){otvory();if(ven)priZmene();}return z;};
+  I.tick=dt=>{let z=false,ven=false;for(const o of D){if(o.t===o.cil)continue;const s=dt/(o.cas||(o.typ==='vrata'?3.2:.95));o.t=o.cil>o.t?Math.min(o.cil,o.t+s):Math.max(o.cil,o.t-s);poloha(o);z=true;if(o.t===o.cil&&o.ven)ven=true;}if(z){otvory();if(ven)priZmene();}return z;};
   // zavřené křídlo a pevný světlík vedle něj zastaví chůzi
   I.naraz=(x,y,z,dx,dz,len)=>{const luzko=o=>{const X=o.b[3]+o.posun[0],zkus=(t,n)=>{if(t>=0&&t<=len&&(!best||t<best.distance))best={distance:t,face:{normal:new THREE.Vector3(n[0],0,n[1])}};};   // rozložený gauč: dovnitř lůžka se nedá vejít, ven ano
       if(dx<-1e-6){const t=(X-x)/dx,c=z+dz*t;if(c>o.b[2]&&c<o.b[5])zkus(t,[1,0]);}for(const [w,s] of [[o.b[2],1],[o.b[5],-1]])if(dz*s>1e-6){const t=(w-z)/dz,c=x+dx*t;if(c>o.b[0]&&c<X)zkus(t,[0,-s]);}};let best=null;for(const o of D){if(o.gauc){if(o.sl&&o.t>.5&&y>o.b[1]-.3&&y<o.b[1]+.8)luzko(o);continue;}if(y>o.b[4]||y<o.b[1]-.3)continue;const p=o.osa===0?x:z,q=o.osa===0?z:x,dp=o.osa===0?dx:dz,dq=o.osa===0?dz:dx,w=(o.osa===0?o.b[0]+o.b[3]:o.b[2]+o.b[5])/2;if(Math.abs(dp)<1e-6)continue;const t=(w-p)/dp;if(t<0||t>len)continue;const c=q+dq*t,i=o.osa===0?2:0,vk=c>o.b[i]-.05&&c<o.b[i+3]+.05,vp=o.f.children.length&&c>o.ven[i]&&c<o.ven[i+3];

@@ -1,6 +1,6 @@
 # Roadmapa a stav věcí
 
-Stav k verzi 1.0.62 (28. 12. 2026). Podrobnosti k hotovým věcem jsou v [seznamu změn](ZMENY.md).
+Stav k verzi 1.0.63 (28. 12. 2026). Podrobnosti k hotovým věcem jsou v [seznamu změn](ZMENY.md).
 
 ## Rozpracované
 Teď nic, další krok je v oddílu Čeká na tebe nebo v broučkovi.
@@ -8,7 +8,7 @@ Teď nic, další krok je v oddílu Čeká na tebe nebo v broučkovi.
 ## Čeká na tebe
 | Co | Co je potřeba |
 |---|---|
-| Klimatizace: výběr řešení | rozhodnout, jestli snížit strop chodby a vést větev do ložnice, pak oslovit dodavatele |
+| Klimatizace: výběr řešení | vybrat, jestli jednotku do skříní, nebo malé nástěnné do každého pokoje, pak oslovit dodavatele |
 | Statika nástavby: přepočet patek a sloupů | rozměry šachty a výsledky kopaných sond a průzkumu zeminy |
 | Kontrola na skutečném telefonu | otevřít aplikaci na mobilu a napsat, jestli se načte a jak je plynulá; zatím je ověřená jen na počítači bez grafické karty |
 | Přesnější sousední domy | zaměření nebo ostřejší snímky fasád, teď jsou zčásti odhadnuté |
@@ -22,7 +22,7 @@ Teď nic, další krok je v oddílu Čeká na tebe nebo v broučkovi.
 ## Hotové
 | Oblast | Co je hotové | Verze |
 |---|---|---|
-| Klimatizace | studie pro byty č. 1, 2 a 3: zátěž, 10 variant proudění vzduchu, umístění jednotek | 1.0.62 |
+| Klimatizace | studie pro byty č. 1, 2 a 3: zátěž, 10 variant proudění vzduchu, umístění jednotek bez snížení stropů | 1.0.63 |
 | Hlášení z broučka | všechna do #277 | 1.0.61 |
 | Společné schodiště | stejná dlažba jako ve sklepě místo teraca | 1.0.61 |
 | Střecha do ulice | okapy na vikýřích a mezi nimi, svody na terasu a do zateplení | 1.0.61 |

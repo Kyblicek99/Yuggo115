@@ -123,6 +123,7 @@ for k in list(B):
 for k,L in D_.OUT.items(): B[k]+=L
 for t,u in D_.OBR: UV['int_obraz'].append((t,u))
 for m_,t,u in D_.UVO: UV[m_].append((t,u))
+for m_,t,u in D_.NOVE_UV: UVN[m_].append((t,u))
 B['int_dlazba'].append(D_.sokl_sklep(np.concatenate(B['int_sklep_z'])))
 OT=[[.54,1.08,-.75,1.84,3.12,-.2],[5.50,.03,-.70,7.875,1.785,.14],[6.20,.03,8.60,7.63,1.95,9.22]]
 UZ,DVL,ZAV=DV_.hotovo()
@@ -132,6 +133,8 @@ for t in S_:
     for q in D_.komp(t):
         x,y,z=q.reshape(-1,3).mean(0);B['int_svetlo_s' if D_.vzdy(x,y,z) else 'int_svetlo'].append(q)
 for u,k,t in UZ: B[u]=[t]
+for u,k,t in UZ:
+    if k=='int_drevo' and DVL[int(u[2:].split('~')[0])]['n'] in('Žehlicí prkno','Sušák'): B[u]=[];UVN[u]+=D_.podel(t)      # čela přihrádek mají kresbu dřeva stejně jako skříň
 for k in (*UV,*UVN,*NOVE): B.setdefault(k,[])
 def hladke(T):
     """normály vyhlazené přes sousední trojúhelníky, aniž by se změnilo jejich pořadí (kvůli uv)"""
@@ -208,6 +211,7 @@ for q in extra['voda']['vytoky']: q['dno']=round(vysky.bod(q['p'][0],q['dno'],q[
 for d in DVL:
     for k in ('b','ven'):
         if d.get(k): b=d[k];m=[(b[i]+b[i+3])/2 for i in range(3)];q=sirka.uvnitr(np.array([[[b[0],m[1],m[2]],[b[3],m[1],m[2]],m]]),False)[0];b[0],b[3]=round(float(q[0,0]),4),round(float(q[1,0]),4)
+    if d.get('preklop'): b=d['b'];d['preklop'][0]=round(float(sirka.bod([d['preklop'][0],d['preklop'][1],(b[2]+b[5])/2])[0]),4)
     if d.get('p'): b=d['b'];q=sirka.uvnitr(np.array([[[d['p'][0],(b[1]+b[4])/2,d['p'][1]],[b[0],(b[1]+b[4])/2,b[2]],[b[3],(b[1]+b[4])/2,b[5]]]]),False)[0];d['p'][0]=round(float(q[0,0]),4)
 extra['pohledy']=[[n,sirka.bod(a),sirka.bod(b)] for n,a,b in extra['pohledy']];extra['svetla']=[sirka.bod(p) for p in extra['svetla']]
 for q in extra['voda']['nadoby']: q['o']=sirka.bod([q['o'][0],q['y'][0],q['o'][2]])[:1]+q['o'][1:]

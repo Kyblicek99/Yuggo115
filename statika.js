@@ -10,7 +10,7 @@ const VR={pod:'#b98a55',anh:'#d9d4c8',vat:'#f2d774',bet:'#a9adb0',str:'#c9c9c4',
 function skladba(L,k,popis){
   let y=8,o='',last=-20;
   for(const [mm,c,txt,nos] of L){const h=mm*k;o+=`<rect x="1" y="${y}" width="112" height="${h}" fill="${VR[c]}" stroke="#77777a" stroke-width=".7"${c==='mez'?' stroke-dasharray="4 3"':''}/>`;
-    if(nos)for(const x of [28,84])o+=`<path d="M${x-15} ${y}h30v5h-12.500v${h-10}h12.500v5h-30v-5h12.500v-${h-10}h-12.500z" fill="${B('rost')}"/>`;
+    if(nos===2)for(const x of [20,56,92])o+=`<rect x="${x-5}" y="${y}" width="10" height="${h}" fill="${VR.pod}"/>`;else if(nos)for(const x of [28,84])o+=`<path d="M${x-15} ${y}h30v5h-12.500v${h-10}h12.500v5h-30v-5h12.500v-${h-10}h-12.500z" fill="${B('rost')}"/>`;
     const c0=y+h/2,ty=Math.max(c0+4,last+14);last=ty;o+=`<path d="M114 ${c0} 126 ${ty-4}" stroke="${MUT}" stroke-width=".8" fill="none"/>`+t(130,ty,txt);y+=h;}
   return `<svg viewBox="0 0 328 ${Math.ceil(Math.max(y,last)+8)}" width="100%" role="img" aria-label="${popis}">${o}</svg>`;}
 const VRCH=[[15,'pod','podlaha 15 mm'],[50,'anh','anhydrit s topením 50 mm'],[35,'vat','vata proti kroku 35 mm']];
@@ -39,13 +39,16 @@ function patky(){const s=36,X=x=>10+x*s,Y=z=>30+(z-8.2)*s,R=(x0,x1,z0,z1,f,e='')
   return `<svg viewBox="0 0 328 186" width="100%" role="img" aria-label="Patky na zahradě shora">${t(10,20,'č. 117')}${t(X(4.24),20,'dnešní základ domu','text-anchor="middle"')}${t(316,20,'č. 113','text-anchor="end"')}${o}${t(X(6.9),Y(10.6),'rampa','text-anchor="middle"')}${t(X(1.72),Y(9.7),'dvorek','text-anchor="middle"')}${t(X(4.6),Y(10.85),'zahrada','text-anchor="middle"')}</svg>`;}
 
 export const OKNA={
-  stSkl:['Skladby podlah',()=>[
+  stSkl:['Podlahy a střecha',()=>[
     `<div><h3>Podlaha 3. NP, 63 cm</h3>${skladba([...VRCH,[100,'bet','beton na trapézovém plechu 100 mm'],[400,'vat','nosníky 400 mm, mezi nimi vata',1],[30,'mez','mezera 30 mm'],[260,'str','dnešní strop, asi 260 mm']],.3,'Řez podlahou 3. NP')}</div>`,
     `<div><h3>Strop 3. NP a podlaha 4. NP, 36 cm</h3>${skladba([...VRCH,[250,'bet','železobeton 250 mm'],[10,'om','omítka 10 mm']],.42,'Řez podlahou 4. NP')}</div>`,
+    `<div><h3>Strop 4. NP a střecha, 59 cm</h3>${skladba([[5,'om','střešní fólie 5 mm'],[250,'vat','izolace se spádem, u ulice 250 mm'],[25,'pod','dřevěný záklop 25 mm'],[240,'vat','dřevěné trámy 240 mm, mezi nimi vata',2],[70,'om','rošt a dva sádrokartony, 70 mm']],.3,'Řez střechou u ulice')}</div>`,
+    p('<b>Střecha</b> klesá k zahradě asi o 2 %, izolace se spádem se tam zeslabí na 80 mm. Výška platí jen pro dřevěnou střechu bez zeleně. Okraj střechy je v modelu jen 5 cm nad fólií, projekt ho může chtít asi o 10 cm vyšší.'),
     `<div><h3>Výšky nad ±0,000</h3>${tab([['Horní líc střechy','+12,530'],['Strop 4. NP','+11,940'],['Podlaha 4. NP','+9,440'],['Strop 3. NP','+9,080'],['Podlaha 3. NP','+6,580'],['Dnešní podlaha půdy','+6,100']])}</div>`,
     p('<b>Světlá výška</b> je v obou patrech 2,50 m.'),
     p('<b>Dnešní strop nad 2. NP</b> zůstává a nová podlaha se ho nikde nedotýká. Z půdy se odebere mazanina a násyp, počítá se s 15 cm. Když to nepůjde, bude všechno o 15 cm výš.'),
     p('<b>Hluk:</b> vata pod anhydritem musí být oddělená i od stěn. Mezeru pod nosníky nesmí nic přemostit.'),
+    p('<b>Rezerva v podlaze:</b> 10 cm vyjde těsně. Trubky topení se do 50 mm anhydritu vejdou, elektrika a voda ale musí vést ve stěnách, jinak podlaha naroste o 3 až 5 cm.'),
     p('<b>Koupelny:</b> dlažba s lepidlem a hydroizolací má podobnou tloušťku jako podlaha v pokojích. Odpady 3. NP se vejdou mezi nosníky, odpad ze 4. NP potřebuje šachtu nebo podhled.'),
     p('<b>Schody</b> do 3. NP mají 20 stupňů po 17,4 cm, mezi 3. a 4. NP je 17 stupňů po 16,8 cm.')]],
   stNos:['Nosníky',()=>[

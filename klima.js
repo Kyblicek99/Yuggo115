@@ -3,20 +3,20 @@
 const cz=(v,d=0)=>v.toFixed(d).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' '),PATRO={A:'1. NP',B:'2. NP',C:'3. NP',D:'4. NP'};
 const STUPNE=[[22,'#174bb5'],[24,'#3f8ce6'],[25.5,'#9fcdf6'],[27,'#f7ecd2'],[29,'#f2935c'],[33,'#b0261c']];
 export const VARIANTY={
-  '3_kanal_c2':{t:'Kanálová s větví do ložnice',s:'I do ložnice',i:'klVetev',d:'Kanálová jednotka ve sníženém stropu chodby ve 4. NP fouká do pracovny, obou pokojů a jednou větví dolů do ložnice ve 3. NP. Doporučené řešení.'},
-  '3_kanal':{t:'Kanálová bez ložnice',s:'Bez ložnice',i:'klVyust',d:'Obývací pokoj chladí nástěnná jednotka. Ve sníženém stropu chodby ve 4. NP je kanálová jednotka s výústí do pracovny a obou pokojů.'},
-  '3_kanal_z':{t:'Kanálová, zavřené dveře',s:'Zavřené dveře',i:'dvere',d:'Kanálová jednotka bez větve do ložnice, všechny dveře zavřené.'},
+  '3_skrin':{t:'Ve skříních mezi pokoji',s:'Ve skříních',i:'klVetev',d:'Kanálová jednotka je schovaná nahoře ve skříních ve 4. NP. Fouká do obou pokojů a trubkou ve skříni dolů do ložnice. V pracovně je malá nástěnná. Stropy zůstávají 2,50 m. Doporučené řešení.'},
+  '3_skrin_z':{t:'Ve skříních, zavřené dveře',s:'Zavřené dveře',i:'dvere',d:'Stejné jednotky ve skříních a v pracovně, všechny dveře zavřené.'},
+  '3_steny':{t:'Nástěnná v každém pokoji',s:'V každém pokoji',i:'klStena',d:'Malá nástěnná jednotka v pracovně, v obou pokojích i v ložnici.'},
   '3_chodba':{t:'Nástěnná na chodbě',s:'Na chodbě',i:'klStena',d:'Druhá nástěnná jednotka visí na chodbě ve 4. NP a do pokojů chladí jen otevřenými dveřmi.'},
   '3_pracovna':{t:'Nástěnná v pracovně',s:'V pracovně',i:'klStena',d:'Druhá nástěnná jednotka visí v pracovně ve 4. NP.'},
   '3_pokoj':{t:'Nástěnná v pokoji u schodiště',s:'V pokoji',i:'klStena',d:'Druhá nástěnná jednotka visí v pokoji u schodiště ve 4. NP.'},
   '3_bez':{t:'Jen jednotka v obývacím pokoji',s:'Jen obývák',i:'klNic',d:'Ve 4. NP žádná jednotka není.'},
-  '2_kanal':{t:'Kanálová nad chodbou',s:'Kanálová',i:'klVyust',d:'Jedna kanálová jednotka ve sníženém stropu chodby fouká do obývacího pokoje i do obou ložnic.'},
+  '2_steny':{t:'Nástěnná v každé místnosti',s:'V každé místnosti',i:'klStena',d:'Nástěnná jednotka v obývacím pokoji a dvě malé v ložnicích.'},
   '2_obyvak':{t:'Nástěnná u č. 113',s:'U č. 113',i:'klStena',d:'Jedna nástěnná jednotka v obývacím pokoji na stěně u č. 113, fouká ke dveřím na chodbu.'},
   '2_nad':{t:'Nástěnná u chodby',s:'U chodby',i:'klStena',d:'Jedna nástěnná jednotka v obývacím pokoji na stěně u chodby, fouká od ní.'}};
 export function vytvorKlima(THREE,D){
   const grp=new THREE.Group();grp.name='klima';const vid={teploty:true,proudeni:true,jednotky:true},col=c=>new THREE.Color(c),RAMPA=STUPNE.map(([t,c])=>[t,col(c)]),pom=new THREE.Color();
   const barva=t=>{for(let i=1;i<RAMPA.length;i++)if(t<=RAMPA[i][0]||i===RAMPA.length-1){const [a,c]=RAMPA[i-1],[b,d]=RAMPA[i];return pom.copy(c).lerp(d,Math.min(1,Math.max(0,(t-a)/(b-a))));}};
-  let V={3:'3_kanal_c2',2:'2_kanal'},patro=null;const HOT={};for(const b of [3,2])if(!D.varianty[V[b]])V[b]=Object.keys(D.varianty).find(k=>+k[0]===b);
+  let V={3:'3_skrin',2:'2_steny'},patro=null;const HOT={};for(const b of [3,2])if(!D.varianty[V[b]])V[b]=Object.keys(D.varianty).find(k=>+k[0]===b);
   const uT={value:0},uMax={value:99},uMin={value:-99};
   // proudění: tenké trubičky, po kterých běží světlejší vlna rychlostí vzduchu
   const CARA=new THREE.ShaderMaterial({name:'klima_proud',transparent:true,depthWrite:false,uniforms:{uT,uMax,uMin},vertexShader:'attribute vec3 barva,bok;attribute vec2 cas;varying vec3 vB;varying vec2 vC;varying float vY;void main(){vB=barva;vC=cas;vec4 w=modelMatrix*vec4(position,1.);vY=w.y;w.xyz+=bok*clamp(distance(w.xyz,cameraPosition)*.0016,.004,.026);gl_Position=projectionMatrix*viewMatrix*w;}',
@@ -37,11 +37,11 @@ export function vytvorKlima(THREE,D){
   const kv=(x0,y0,z0,x1,y1,z1,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return o;};
   function jednotky(k,dy){const g=new THREE.Group();for(const q of D.jednotky[k]){
       if(q.t==='s'){const [x,y,z]=q.p,[a,s]=q.s,h=q.sir/2;y;const o=kv(x,y+dy,z-h,x+s*.21,y+dy+.3,z+h,BILA);g.add(o,kv(x+s*.06,y+dy-.006,z-h+.05,x+s*.2,y+dy+.012,z+h-.05,MODRA),kv(x+s*.205,y+dy+.03,z-h+.02,x+s*.214,y+dy+.036,z+h-.02,TMAVA));continue;}
-      const [x0,z0,x1,z1,y]=q.sani,Y=y+dy,cx=(x0+x1)/2,czz=(z0+z1)/2;g.add(kv(x0,Y+.03,z0,x1,Y+.25,z1,BILA),kv(x0+.12,Y,z0+.1,x1-.12,Y+.03,z1-.1,TMAVA));
-      for(const [a,s,rov,st,sir,,yv] of q.kam){const r=.09,yy=Y+.15,X=a?st:rov,Z=a?rov:st;
-        if(yv<y-1){const zk=rov-.1;g.add(kv(cx,yy-r,czz-r,X+r,yy+r,czz+r,KANAL),kv(X-r,yy-r,czz,X+r,yy+r,zk,KANAL),kv(X-r,yv+dy+.05,zk-r,X+r,yy,zk+r,KANAL),kv(X-sir/2,yv+dy,zk-.07,X+sir/2,yv+dy+.16,zk+.1,MODRA));continue;}
-        if(a)g.add(kv(cx,yy-r,czz-r,X+(X>cx?r:-r),yy+r,czz+r,KANAL),kv(X-r,yy-r,czz,X+r,yy+r,Z,KANAL),kv(X-sir/2,yv+dy+.02,Z-.02*s,X+sir/2,yv+dy+.17,Z+.03*s,MODRA));
-        else g.add(kv(cx,yy-r,Z-r,X,yy+r,Z+r,KANAL),kv(cx-r,yy-r,czz,cx+r,yy+r,Z,KANAL),kv(X-.02*s,yv+dy+.02,Z-sir/2,X+.03*s,yv+dy+.17,Z+sir/2,MODRA));}}
+      const [x0,z0,x1,z1,y]=q.box,Y=y+dy,cx=(x0+x1)/2;g.add(kv(x0,Y+.02,z0,x1,Y+.24,z1,BILA));
+      for(const [,s,rov,st,sir,,yv] of q.san)g.add(kv(rov-.012*s,yv+dy-.05,st-sir/2,rov+.03*s,yv+dy+.12,st+sir/2,TMAVA));   // mřížky sání v čele skříní
+      for(const [,s,rov,st,sir,,yv] of q.kam){const r=.08,yy=Y+.13;
+        if(yv<y-1){const a=x0+r,b=z1+(st-z1);g.add(kv(cx-r,yy-r,z1,cx+r,yy+r,b,KANAL),kv(cx-r,yv+dy+.05,b-r,cx+r,yy,b+r,KANAL),kv(rov,yv+dy+.02,b-r,cx,yv+dy+.17,b+r,KANAL),kv(rov-.03,yv+dy,b-sir/2,rov+.02,yv+dy+.16,b+sir/2,MODRA));continue;}
+        g.add(kv(cx-r,yy-r,st,cx+r,yy+r,z0,KANAL),kv(cx,yy-r,st-r,rov,yy+r,st+r,KANAL),kv(rov-.012*s,yv+dy-.05,st-sir/2,rov+.03*s,yv+dy+.12,st+sir/2,MODRA));}}
     return g;}
   const trubka=L=>{const g=new THREE.Group(),h=new THREE.Vector3(0,1,0);for(let i=1;i<L.length;i++){const a=new THREE.Vector3(...L[i-1]),b=new THREE.Vector3(...L[i]),l=a.distanceTo(b),o=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,l+.03,8),MED);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(h,b.sub(a).normalize());g.add(o);}return g;};
   const VEN={};for(const v of D.venkovni){const g=new THREE.Group(),[x0,y0,z0,x1,y1,z1]=v.kv,f=new THREE.Mesh(new THREE.CircleGeometry((y1-y0)*.42,36),TMAVA);f.position.set(x0+(x1-x0)*.38,(y0+y1)/2,z1+.004);g.add(kv(x0,y0,z0,x1,y1,z1,BILA),f,kv(x0+.1,y0-.1,z0,x0+.16,y0,z1,TMAVA),kv(x1-.16,y0-.1,z0,x1-.1,y0,z1,TMAVA));for(const r of [.35,.65,.95]){const t=new THREE.Mesh(new THREE.TorusGeometry((y1-y0)*.42*r,.006,6,36),BILA);t.position.copy(f.position);t.position.z+=.006;g.add(t);}for(const l of v.l)g.add(trubka(l));VEN[v.b]=g;grp.add(g);}
@@ -68,28 +68,28 @@ export const okna=D=>{const C=D.cisla,W=D.varianty,kW=w=>cz(w/1000,1)+' kW',t=(k
   const srov=(L,R)=>`<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums"><tr><th></th>${L.map(([,n])=>`<th style="text-align:right;font-weight:600;padding:3px 0 5px 7px;vertical-align:bottom">${n}</th>`).join('')}</tr>${R.map(r=>`<tr style="border-top:.5px solid var(--line,rgba(128,128,128,.3))"><td style="padding:4px 0">${N[r]}</td>${L.map(([k])=>`<td style="text-align:right;padding:4px 0 4px 7px">${t(k,r)}</td>`).join('')}</tr>`).join('')}</table></div>`;
   return {
   klVys:[KL_K.klVys,[
-    p('<b>Byt č. 3:</b> jedna další jednotka ve 4. NP stačí, ale ne na stěně v jednom pokoji. Nejlíp vyšla <b>kanálová jednotka ve sníženém stropu chodby</b> s výústí do pracovny, obou pokojů a jednou větví dolů do ložnice ve 3. NP. Ve všech pokojích je pak nejvýš asi 25 °C a dveře do těchto místností můžou zůstat zavřené.'),
-    srov([['3_pracovna','v pracovně'],['3_chodba','na chodbě'],['3_kanal','kanálová'],['3_kanal_c2','kanálová s ložnicí']],['C1','C2','D1','D2','D3']),
-    p('Teploty ve °C pro horký den v 18 hodin s otevřenými dveřmi. Sloupce říkají, kde je druhá jednotka. V obývacím pokoji běží vždy ta, která už je v modelu. Bez druhé jednotky by bylo ve 4. NP kolem '+t('3_bez','D2')+' °C.'),
-    p('<b>Byty č. 1 a 2:</b> každému stačí jedna jednotka. Rovnoměrně chladí kanálová nad chodbou, nástěnná v obývacím pokoji nechá ložnice o pár stupňů teplejší.'),
-    p('<b>Venkovní žaluzie</b> uberou asi třetinu zátěže. Vyplatí se řešit je dřív než silnější klimatizaci.'),
-    p('Je to studie. Výkony a umístění musí potvrdit projektant nebo dodavatel klimatizace.')]],
+    p('<b>Stropy zůstávají 2,50 m.</b> Jednotka ve sníženém stropu chodby je zamítnutá.'),
+    p('<b>Byt č. 3:</b> nejlíp vyšla <b>kanálová jednotka schovaná nahoře ve skříních</b> mezi pokoji ve 4. NP. Fouká do obou pokojů a trubkou uvnitř skříně dolů do ložnice. Pracovna dostane malou nástěnnou. V obývacím pokoji zůstává jednotka z modelu.'),
+    srov([['3_chodba','na chodbě'],['3_pracovna','v pracovně'],['3_steny','v každém pokoji'],['3_skrin','ve skříních']],['C1','C2','D1','D2','D3']),
+    p('Teploty ve °C pro horký den v 18 hodin s otevřenými dveřmi. Bez další jednotky by bylo ve 4. NP kolem '+t('3_bez','D2')+' °C.'),
+    p('<b>Byty č. 1 a 2:</b> jedna nástěnná jednotka vychladí obývací pokoj, ložnice jen otevřenými dveřmi. Kdo spí se zavřenými, potřebuje malou i v ložnici.'),
+    p('<b>Venkovní žaluzie</b> uberou asi třetinu zátěže. Je to studie, výkony a umístění musí potvrdit dodavatel.')]],
   kl3:[KL_K.kl3,[
-    p('<b>Obývací pokoj:</b> zůstává nástěnná jednotka nad průchodem do haly, výkon asi 3,5 kW. Proud vzduchu dojde přes jídelnu až ke kuchyni.'),
-    p('<b>4. NP:</b> kanálová jednotka asi 3,5 kW, s větví do ložnice asi 5 kW, vysoká 20 až 25 cm. Strop chodby se sníží z 2,50 na asi 2,20 m, světlo a střešní okno se musí obejít. Vzduch se vrací pode dveřmi nebo mřížkou zpět na chodbu.'),
+    p('<b>Obývací pokoj:</b> nástěnná jednotka nad průchodem do haly, asi 3,5 kW.'),
+    p('<b>Oba pokoje a ložnice:</b> jedna kanálová jednotka asi 3,5 až 4,5 kW v horní přihrádce skříní. Ta je vysoká asi 37 cm, nízké jednotky mají 19 až 20 cm. Skříně jsou hluboké asi 58 cm, takže hloubka jednotky může být nejvýš kolem 46 až 50 cm. Výústky a mřížky sání jsou v čele skříní.'),
+    p('<b>Trubka do ložnice</b> průměru asi 16 cm vede ve skříni svisle dolů a skrz strop, vyústí pod stropem u nohou postele. Zabere kus skříně v pokoji na jih.'),
+    p('<b>Pracovna:</b> malá nástěnná jednotka asi 2 kW na stěně u č. 113.'),
     '<h3>Otevřené a zavřené dveře</h3>',
-    srov([['3_kanal','otevřené'],['3_kanal_z','zavřené'],['3_kanal_c2','otevřené, větev do ložnice']],['C1','C2','D1','D2','D3']),
-    p('<b>Slabé místo je ložnice ve 3. NP.</b> Bez vlastní výústky v ní s otevřenými dveřmi zůstane asi '+t('3_kanal','C2')+' °C a se zavřenými se během horkých dnů ohřeje přes 30 °C.'),
-    W['3_kanal_c2']?p('<b>Doporučuju proto větev</b> z kanálové jednotky dolů do ložnice: potom je v ní asi '+t('3_kanal_c2','C2')+' °C. Trubka 16 až 20 cm by vedla pod stropem 4. NP kolem příčky mezi pokoji a v jejich rohu skrz strop dolů, musela by se zakrýt.'):'',
-    '<h3>Proč ne nástěnná jednotka</h3>',
-    p('V pracovně nebo v jednom z pokojů vychladí jen tu jednu místnost, ostatní zůstanou kolem 29 °C. Na chodbě vyjde rovnoměrněji, ale jen s otevřenými dveřmi a o 3 až 4 °C tepleji než kanálová.'),
-    p('Bez jednotky ve 4. NP studený vzduch zůstane dole a nahoře je kolem '+t('3_bez','D2')+' °C.')]],
+    srov([['3_skrin','otevřené'],['3_skrin_z','zavřené']],['C1','C2','D1','D2','D3']),
+    p('Do ložnice proudí asi 240 m³ vzduchu za hodinu a musí se vrátit nahoru. Obyčejná mezera pode dveřmi na to nestačí: dveře ložnice potřebují mřížku s volnou plochou asi 400 cm², dveře obou pokojů asi 200 cm². Bez mřížek chladí ložnice naplno jen s otevřenými dveřmi. Mřížka ale propouští i zvuk.'),
+    '<h3>Jednodušší možnost</h3>',
+    p('Čtyři malé nástěnné jednotky chladí stejně dobře a neberou místo ve skříních. Jsou ale vidět v každém pokoji a každá potřebuje trubky a odvod vody.')]],
   kl12:[KL_K.kl12,[
-    p('Oba byty mají stejný půdorys, spočítaný je č. 2. Stačí jedna jednotka asi 3,5 kW, v noci poběží na nejnižší výkon.'),
-    srov([['2_nad','stěna u chodby'],['2_obyvak','stěna u č. 113'],['2_kanal','kanálová']],['B05','B04','B06']),
+    p('Oba byty mají stejný půdorys, spočítaný je č. 2.'),
+    srov([['2_nad','jedna, stěna u chodby'],['2_obyvak','jedna, stěna u č. 113'],['2_steny','v každé místnosti']],['B05','B04','B06']),
     p('Teploty ve °C v 18 hodin s otevřenými dveřmi.'),
-    p('<b>Kanálová jednotka</b> nad chodbou fouká do obývacího pokoje i do obou ložnic a chladí je i se zavřenými dveřmi. Potřebuje snížený strop v chodbě asi o 30 cm. Ve 2. NP je byt hotový, takže by se strop chodby otevíral.'),
-    p('<b>Nástěnná jednotka</b> v obývacím pokoji je levnější a skoro bez bourání. Ložnice ale chladí jen přes otevřené dveře, se zavřenými by v nich bylo přes 30 °C. Do ložnice, kde se spí se zavřenými dveřmi, by musela druhá malá jednotka.')]],
+    p('<b>Jedna jednotka</b> asi 3,5 kW v obývacím pokoji je nejlevnější a skoro bez bourání. Se zavřenými dveřmi by ale v ložnicích bylo kolem 32 °C.'),
+    p('<b>Doporučení:</b> začít jednotkou v obývacím pokoji a rovnou vzít venkovní jednotku, ke které jdou později připojit dvě malé do ložnic.')]],
   klZat:[KL_K.klZat,[
     p('Největší teplo, které musí klimatizace v jednu chvíli odvést:'),
     tab([['Byt č. 3',kW(C[3].zav)],['Byt č. 2',kW(C[2].zav)],['Byt č. 1',kW(C[1].zav)]]),
@@ -101,18 +101,19 @@ export const okna=D=>{const C=D.cisla,W=D.varianty,kW=w=>cz(w/1000,1)+' kW',t=(k
   klVen:[KL_K.klVen,[
     p('Každý byt má vlastní venkovní jednotku, aby šla spotřeba rozdělit a porucha se netýkala ostatních.'),
     tab([['Byt č. 3','plochá střecha, u šachty'],['Byt č. 2','balkon ve 2. NP, u č. 113'],['Byt č. 1','kačírek v zahradě']]),
-    p('<b>Byt č. 3:</b> jedna venkovní jednotka asi 7 kW pro obě vnitřní. Trubky vedou střechou do šachty v rohu u č. 117. Stojí mimo solární panely, na podložkách proti chvění.'),
-    p('<b>Byt č. 2:</b> trubky vystoupají po fasádě pod strop, projdou zdí do obývacího pokoje a vedou v liště podél stěny u č. 113. Pro kanálovou jednotku by pokračovaly na chodbu.'),
+    p('<b>Byt č. 3:</b> jedna venkovní jednotka asi 7 kW pro všechny tři vnitřní. Trubky vedou po střeše a shora do skříní a do pracovny, do obývacího pokoje šachtou u č. 117. Každý prostup střechou se musí utěsnit. Stojí mimo solární panely, na podložkách proti chvění.'),
+    p('<b>Byt č. 2:</b> trubky vystoupají po fasádě pod strop, projdou zdí do obývacího pokoje a vedou v liště podél stěny u č. 113. K jednotkám v ložnicích by pokračovaly v liště pod stropem.'),
     p('<b>Byt č. 1:</b> jednotka stojí vedle místa, kde studie topení počítá s tepelným čerpadlem. Je blízko okna pokoje, proto vybrat tichou.'),
-    p('<b>Voda z jednotek</b> musí odtékat trubkou se spádem do odpadu přes zápachový uzávěr. Kanálová jednotka má čerpadlo na vodu, šachta stoupaček je blízko.'),
+    p('<b>Voda z jednotek</b> musí odtékat trubkou se spádem do odpadu přes zápachový uzávěr. Jednotka ve skříních potřebuje čerpadlo na vodu, odtok může jít skříní dolů nebo do šachty stoupaček.'),
     p('Trasy v modelu jsou jen naznačené.')]],
   klOver:[KL_K.klOver,[
     p('<b>1. Hluk.</b> V noci smí být u oken sousedů nejvýš 40 dB. Pro tři jednotky v řadové zástavbě je potřeba hlukový posudek.'),
     p('<b>2. Souhlas.</b> Zeptat se stavebního úřadu, jestli jednotky na střeše a balkonu patří do projektu nástavby. Podílové spoluvlastníky se vyplatí mít domluvené písemně.'),
-    p('<b>3. Strop chodby.</b> Ověřit, co je nad podhledem ve 4. NP: světlík, nosníky a místo pro jednotku i s přístupem na čištění.'),
-    p('<b>4. Příčky a strop.</b> Prostupy do pokojů a případnou větev do ložnice odsouhlasí statik.'),
-    p('<b>5. Hluk uvnitř.</b> Kanálová jednotka potřebuje tlumič, hlavně kvůli pokojům na spaní.'),
+    p('<b>3. Skříně.</b> Vybrat jednotku, která se vejde do hloubky skříní, a nechat k ní přístup na čištění filtru.'),
+    p('<b>4. Příčka a strop.</b> Prostup mezi skříněmi a otvor pro trubku do ložnice odsouhlasí statik, trubka nesmí vyjít na nosník.'),
+    p('<b>5. Hluk uvnitř.</b> Jednotka ve skříních je u ložnic, potřebuje pružné uložení, tlumič a noční režim.'),
     p('<b>6. Elektřina.</b> Samostatný jistič pro každý byt.'),
-    p('<b>7. Výpočet.</b> Dodavatel přepočítá zátěž podle skutečných oken a stínění.'),
+    p('<b>7. Výšky místností.</b> Obytná místnost musí mít aspoň 2,5 m (vyhláška č. 146/2024 Sb., § 38). Tohle řešení stropy nesnižuje, kvůli výškám by tedy při kolaudaci problém být neměl.'),
+    p('<b>8. Výpočet.</b> Dodavatel přepočítá zátěž podle skutečných oken a stínění.'),
     '<h3>Jak přesná je studie</h3>',
     p('Proudění je spočítané v kostkách 10 cm s nábytkem z modelu, průměr za poslední dvě minuty z pěti a půl. Teplota stěn je z výpočtu celého dne. Lidé, vlhkost ani přesný tvar výústek v něm nejsou. Rozdíl jednoho až dvou stupňů proti skutečnosti je běžný.')]]};};

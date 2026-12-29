@@ -69,7 +69,7 @@ def deleni(n, full, T):
     if n.startswith('OBRAZ'): return [('int_papir', T)]
     if n.startswith('TALUZA') and hor: return []
     if re.search(r'KOUPELNOV', n): return []                                       # svítidla v koupelnách dělá doplnky()
-    if n.startswith('OBLOKY'): return [('int_drevo', T)]
+    if n.startswith('OBLOKY'): return [] if b[:, 0].max() < 1200 and b[:, 2].max() < 4200 and 8500 < y0 < 8700 else [('int_drevo', T)]      # vchod do bytu č. 3 má hranatou zárubeň z byt_zaruben (#278)
     if n.startswith('DVE_'):
         o = []
         for k in komp(T): o.append(('int_bronz' if np.ptp(k.reshape(-1, 3), axis=0).max() < 220 else 'int_drevo', k))
@@ -101,7 +101,8 @@ def deleni(n, full, T):
     if n.startswith('ZHOD') or n.startswith('ZACHOD'):
         zz = b[:, 2].min() + np.ptp(b[:, 2]) / 2; tl = (T[:, :, 1].min(1) > y0 + 766) & (T[:, :, 1].max(1) < y0 + 934) & (np.abs(T[:, :, 2] - zz).max(1) < 124); PL = T[tl]; T = T[~tl]; c = c[~tl]; N = N[~tl]      # splachovací tlačítko je z bronzu
         s = (c[:, 1] < y0 + 1010); w = s & ((c[:, 0] > b[:, 0].min() + 300) | (np.abs(N[:, 0]) < .9) & (c[:, 0] > b[:, 0].min() + 200) & (c[:, 1] < y0 + 460)); return [('int_med', PL), ('int_keramika_b', T[w]), ('int_zelene' if n[1] == 'H' else 'int_stuk', T[s & ~w]), ('int_drevo', T[~s])]
-    if n.startswith('SKIO KOUPELNA'): return [('int_drevo', T)]
+    if n.startswith('SKIO KOUPELNA'):
+        import vybaveni; return [('int_drevo', vybaveni.celo_skrine(T) if b[:, 0].max() < 1100 else T)]
     if n.startswith('WASHTOWER'): return [('int_cerna' if np.ptp(k.reshape(-1, 3)[:, 1]) < 600 else 'int_antracit', k) for k in komp(T)]
     if n.startswith('PAX - MODULAR'): import vybaveni; vybaveni.PAXY.append((b.min(0), b.max(0))); return []      # skříně, spotřebiče a prkno dělá vybaveni.py (#191, #195, #197)
     if n.startswith('TROUBA') or n.startswith('EHLPRKNO'): return []
@@ -218,11 +219,18 @@ def deka(m, S, x0, x1, z0, z1, dole, tr=10):
     from scipy.ndimage import maximum_filter, gaussian_filter
     H = np.maximum(H, gaussian_filter(maximum_filter(H, 3), .5)) + tr; H += np.array([[6 * np.sin(x * .045 + z * .01) for z in Z] for x in X]); P = np.stack(np.meshgrid(X, Z, indexing='ij') + [H], -1)[..., [0, 2, 1]] if False else np.stack([np.repeat(X[:, None], len(Z), 1), H, np.repeat(Z[None], len(X), 0)], -1)
     A, B, C, D = P[:-1, :-1], P[1:, :-1], P[1:, 1:], P[:-1, 1:]; add(m, np.concatenate([np.stack([A, C, B], 2).reshape(-1, 3, 3), np.stack([A, D, C], 2).reshape(-1, 3, 3)]))
+NOVE_UV = []                                                           # totéž pro díly, které už jsou v nových výškách (vysky.py je neposouvá)
+def byt_zaruben(osa, w0, w1, u0, u1, y0, y1, s=90, d=20, nove=False):
+    """hranatá dubová zárubeň vchodu do bytu (#278): světlost u0–u1 a y0–y1, obložka široká s a vystouplá d před zeď"""
+    for a, b, c, e in ((u0 - s, u0, y0, y1), (u1, u1 + s, y0, y1), (u0 - s, u1 + s, y1, y1 + s)):
+        p, q = ([w0 - d, c, a], [w1 + d, e, b]) if osa == 0 else ([a, c, w0 - d], [b, e, w1 + d]); (NOVE_UV if nove else UVO).extend(('int_drevo', t, u) for t, u in podel(trimesh.creation.box(bounds=[p, q]).triangles))
 def dvere(osa, w0, w1, u0, u1, y0, v, mat, ramm, strana, smer, kov='int_bronz', uhel=88):
     """zárubeň v otvoru a otevřené křídlo; osa kolmá na zeď, w0–w1 tloušťka zdi, u0–u1 otvor, strana = hrana se závěsy (0/1), smer = kam se otevírá"""
     kv = lambda m, a0, a1, b0, b1, c0, c1: box(m, *((a0, a1) if osa == 0 else (c0, c1)), b0, b1, *((c0, c1) if osa == 0 else (a0, a1)))
-    for a, b in ((u0 - 45, u0 + 28), (u1 - 28, u1 + 45)): kv(ramm, w0 - 8, w1 + 8, y0, y0 + v + 45, a, b)
-    kv(ramm, w0 - 8, w1 + 8, y0 + v - 28, y0 + v + 45, u0 - 45, u1 + 45); s = u1 - u0 - 62; h = w1 + 8 if smer > 0 else w0 - 8; u = u1 - 30 if strana else u0 + 30; e = 1 if strana else -1; A = sorted((h, h + smer * s)); C = sorted((u, u - e * 42)); kv(mat, *A, y0 + 6, y0 + v - 30, *C)
+    for a, b in ((u0 - 45, u0 + 28), (u1 - 28, u1 + 45)) if ramm else (): kv(ramm, w0 - 8, w1 + 8, y0, y0 + v + 45, a, b)
+    if ramm: kv(ramm, w0 - 8, w1 + 8, y0 + v - 28, y0 + v + 45, u0 - 45, u1 + 45)
+    else: byt_zaruben(osa, w0, w1, u0 + 28, u1 - 28, y0, y0 + v - 28)
+    s = u1 - u0 - 62; h = w1 + 8 if smer > 0 else w0 - 8; u = u1 - 30 if strana else u0 + 30; e = 1 if strana else -1; A = sorted((h, h + smer * s)); C = sorted((u, u - e * 42)); kv(mat, *A, y0 + 6, y0 + v - 30, *C)
     k = h + smer * (s - 60); zp = len(OUT[kov])
     for d in (C[0] - 50, C[1] + 50): q = lambda a, uu: np.array([a, y0 + 1030, uu] if osa == 0 else [uu, y0 + 1030, a]); m_ = sum(C) / 2; tyc(kov, q(k, m_), q(k, d), 9); tyc(kov, q(k, d), q(k - smer * 125, d), 9)
     kl = np.concatenate(OUT[kov][zp:]); del OUT[kov][zp:]; kr = OUT[mat].pop(); v2 = lambda a, b: (a, b) if osa == 0 else (b, a); DV_.pridej('Dveře', v2(h, u), v2(0, -1 if strana else 1), v2(smer, 0), 1, {mat: kr, kov: kl})
@@ -299,7 +307,8 @@ def doplnky(casti):
     # ---- ložnice
     box('int_koberec', 3650, 6450, N3 + 1, N3 + 12, 7700, 9300)
     # ---- domovní schodiště: dveře bytů, elektroměry, parapety s květináči
-    dvere(0, 2166, 2316, 2230, 3010, 2400, 1980, 'int_bila', 'int_bila', 0, 1); dvere(0, 2166, 2316, 2230, 3010, 5500, 1980, 'int_hneda', 'int_bila', 0, 1)
+    byt_zaruben(2, 3197, 3347, 241, 1041, 8980, 10980, nove=True)                      # vchody do všech tří bytů jsou stejné: hranatá dubová zárubeň, rovné křídlo a černá klika (#278)
+    for y in (2400, 5500): dvere(0, 2166, 2316, 2230, 3010, y, 1980, 'int_drevo', None, 0, 1, 'int_cerna'); box('int_omitka', 2166, 2316, y + 1990, y + 2202, 2205, 3015)      # otvor ve zdi je o 15 cm vyšší než dveře, nad zárubní se zazdí
     box('int_bila', 170, 192, 2000, 2850, 230, 880); box('int_sokl', 192, 195, 2020, 2830, 250, 552); box('int_sokl', 192, 195, 2020, 2830, 558, 860); box('int_cerna', 2157, 2167, 2150, 2230, 1100, 1180)
     for y in (4500, 7520):
         box('int_bila', 500, 1870, y - 26, y + 2, -205, 75)

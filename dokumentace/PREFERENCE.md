@@ -117,7 +117,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Skříně jsou IKEA PAX, jdou otevřít a uvnitř je oblečení.
 - Kuchyň má troubu, baterii nad dřezem a varnou desku v ostrůvku. Digestoř je zabudovaná uprostřed indukční desky, jiná v kuchyni není.
 - Pravé tlačítko na kuchyni otevře výběr materiálů a barev jednotlivých ploch. Vzorník má mít hodně barev, hlavně ty vhodné do neoklasicistního stylu.
-- Voda jde pustit a umyvadlo, dřez i vana napustit. Žehlicí prkno je vyjížděcí.
+- Voda jde pustit a umyvadlo, dřez i vana napustit. Žehlicí prkno v koupelně 3. NP je skládací, 80 × 29,5 × 12 cm složené v přihrádce skříně, vedle něj je sušák.
 - Sklep a společné schodiště: stěny jemný štuk a Primalex Plus.
 - Garáž a sklep: dlažba v tmavě hnědém dekoru dubu, obklad středně šedý beton 2 : 1.
 - V garáži: střešní box Thule leskle černý, čtyři pneumatiky, regál z hranolů KVH a průhledné boxy IKEA. Deska na stěně vedle nich tam nepatří.
@@ -137,7 +137,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Stoupačky topení vedou šachtou v rohu u č. 117, která dnes končí ve 3. NP. Pro 4. NP se prodlouží.
 - Šachty nádrže na dešťovku nejsou v trávníku, jen v záhonech, a v modelu mají revizní poklop.
 - Skříně PAX v šatně ve 3. NP nemají dveře, lavička v šatně je čalouněná.
-- Kování všech dveří je bronzové, jen vchodové dveře ho mají tmavé.
+- Kování všech dveří je bronzové, jen vchodové dveře ho mají tmavé. Vchody do všech tří bytů jsou stejné: hranaté dubové dveře s hranatou zárubní.
 - Pracovní stoly ve 4. NP mají dřevěnou desku a bílé nohy.
 - Gauč v pracovně ve 4. NP jde rozložit na spaní.
 - Scéna se nesmí trhat: nové modely mají mít jednodušší úrovně a co není vidět, se nekreslí.
@@ -149,3 +149,4 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Topení má kromě plynového kotle i studii tepelného čerpadla v kačírku u zahradní fasády, mezi sloupem a zídkou rampy.
 - Kanalizační šachta je v mulči u zdi rampy (scéna x 5,60, z 10,23).
 - Klimatizace: v obývacím pokoji bytu č. 3 zůstává jednotka, která už je v modelu. Cílem je vychladit celý byt, ne jen jednu místnost.
+- Strop chodby ve 4. NP se kvůli klimatizaci nesnižuje, zůstává 2,50 m. Klimatizace nesmí ohrozit kolaudaci.

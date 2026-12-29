@@ -1,4 +1,4 @@
-"""Vybavení, které v modelu ze SolidWorks chybí nebo je jen naznačené: skříně PAX s oblečením, spotřebiče v kuchyni, vyjížděcí žehlicí prkno a voda v koupelnách.
+"""Vybavení, které v modelu ze SolidWorks chybí nebo je jen naznačené: skříně PAX s oblečením, spotřebiče v kuchyni, skládací žehlicí prkno, výsuvný sušák a voda v koupelnách.
 Rozměry v mm v souřadnicích modelu (z = z scény + 300)."""
 import numpy as np, trimesh
 import detaily as D, dvere as DV
@@ -114,13 +114,38 @@ def kuchyn():
     x, z, y = 2372., 959., 9520.; D.soust('int_kuchyn_b', x, z, [(0, 0), (27, 0), (27, 8), (20, 12), (18, 60), (0, 60)], 24, y); a = np.linspace(np.pi, 0, 13); L = [[x, y + 50, z], [x, y + 300, z]] + [[x + 105 + 105 * np.cos(t), y + 300 + 105 * np.sin(t), z] for t in a[1:]] + [[x + 210, y + 215, z]]
     for p, q in zip(L[:-1], L[1:]): D.tyc('int_kuchyn_b', p, q, 12, 14)
     D.tyc('int_kuchyn_b', [x + 210, y + 250, z], [x + 210, y + 205, z], 15, 16); D.tyc('int_kuchyn_b', [x, y + 40, z + 15], [x, y + 40, z + 42], 9, 10); D.tyc('int_kuchyn_b', [x, y + 40, z + 38], [x + 20, y + 112, z + 52], 5, 8)
+CELA = {}                                                              # čela dvou nízkých přihrádek vyříznutá ze skříně v koupelně: prkno, susak
+def celo_skrine(T):
+    """skříň v koupelně 3. NP: čela přihrádek pro prkno a sušák se oddělí, protože se otevírají"""
+    from komp import komp
+    o = []
+    for k in komp(T):
+        a, b = k.reshape(-1, 3).min(0), k.reshape(-1, 3).max(0); n = 'prkno' if abs(a[1] - 9411) < 4 and abs(b[1] - 9629) < 4 else 'susak' if abs(a[1] - 9491) < 4 and abs(b[1] - 9629) < 4 else None
+        if n: CELA[n] = k
+        else: o.append(k)
+    return np.concatenate(o)
 def prkno():
-    """žehlicí prkno: vyjíždí ze skříně v koupelně 3. NP na dvoustupňovém pojezdu"""
-    z0, z1 = 6884., 7172.; m = (z0 + z1) / 2; a = np.linspace(-np.pi / 2, np.pi / 2, 13); o = np.array([[190, z0], [700, z0]] + [[700 + 255 * np.cos(t), m + (z1 - z0) / 2 * np.sin(t)] for t in a[1:-1]] + [[700, z1], [190, z1]])
-    k = lambda y, v=0: np.stack([o[:, 0], np.full(len(o), y), m + (o[:, 1] - m) * (1 - v)], 1); P = np.array([k(9470, .02), k(9474), k(9486), k(9492, .03)]); T = plast(P, (True, True)); bx = lambda x0, x1, y0, y1, z0, z1: trimesh.creation.box(bounds=[[x0, y0, z0], [x1, y1, z1]]).triangles
-    A = DV.pridej('Žehlicí prkno', None, None, None, 0, {'int_textil_g': T, 'int_drevo': bx(983, 1001, 9378, 9506, z0 - 14, z1 + 14), 'int_kov': np.concatenate([bx(195, 983, 9462, 9470, z0 + 30, z0 + 48), bx(195, 983, 9462, 9470, z1 - 48, z1 - 30), bx(1001, 1026, 9436, 9446, m - 70, m + 70)])}, posun=[.80, 0, 0])
-    B = DV.pridej('Žehlicí prkno', None, None, None, 0, {'int_kov': np.concatenate([bx(195, 965, 9444, 9461, z, z + 14) for z in (z0 + 32, z1 - 46)] + [bx(930, 950, 9446, 9459, z0 + 40, z1 - 40)])}, posun=[.40, 0, 0])
-    i = len(DV.D); A['par'], B['par'], B['skryt'] = i - 1, i - 2, 1; A['sl'] = ['Vysunout', 'Zasunout']; A['maly'] = B['maly'] = 1
+    """skládací žehlicí prkno 80 x 29,5 cm v přihrádce skříně v koupelně 3. NP: čelo se sklopí dolů, složené prkno vyjede a přední půlka se překlopí dopředu.
+    Vedle je v nízké přihrádce výsuvný sušák. Díly jsou nakreslené zavřené; preklop = osa otáčení (x, y) a úhel, faze = část pohybu, ve které se díl posouvá a překlápí."""
+    bx = lambda x0, x1, y0, y1, z0, z1: trimesh.creation.box(bounds=[[x0, y0, z0], [x1, y1, z1]]).triangles
+    m, r, L, xz, yk = 7025., 147.5, 400., 636., 9495.; hr = 9471.           # osa prkna, půl šířky, půl délky, závěs mezi půlkami, spodek zadní půlky
+    def deska(o, y0, h):                                                 # plechový rošt a polstrovaný potah se zaobleným okrajem
+        k = lambda y, v: np.stack([o[:, 0].mean() + (o[:, 0] - o[:, 0].mean()) * (1 - v), np.full(len(o), y), m + (o[:, 1] - m) * (1 - v)], 1)
+        return {'int_textil_g': plast(np.array([k(y0 + 6, .015), k(y0 + 9, 0), k(y0 + h - 5, 0), k(y0 + h - 1, .012), k(y0 + h, .03)]), (True, True)), 'int_kov': plast(np.array([k(y0, .05), k(y0 + 6, .05)]), (True, True))}
+    a = np.linspace(-np.pi / 2, np.pi / 2, 15); q = np.linspace(np.pi / 2, np.pi, 6); s = 2.
+    zad = np.array([[xz - s, m - r], [xz - s, m + r]] + [[xz - L + 40 - 40 * np.sin(t - np.pi / 2), m + r - 40 + 40 * np.cos(t - np.pi / 2)] for t in q] + [[xz - L + 40 - 40 * np.cos(t - np.pi / 2), m - r + 40 - 40 * np.sin(t - np.pi / 2)] for t in q])
+    pred = np.array([[xz + s, m - r]] + [[xz + L - 230 + 230 * np.cos(t), m + r * np.sin(t)] for t in a] + [[xz + s, m + r]])
+    A = deska(zad, hr, 23); A['int_kov'] = np.concatenate([A['int_kov'], bx(xz - L + 4, xz - 6, 9431, 9439, m - 130, m + 130), trimesh.creation.cylinder(radius=62, segment=[[xz - 200, 9439, m], [xz - 200, hr, m]], sections=28).triangles] + [bx(xz - L - 8, xz - 12, 9431, 9451, z, z + 12) for z in (m - 158, m + 146)])
+    P = deska(pred, hr, 23); P['int_kov'] = np.concatenate([P['int_kov']] + [trimesh.creation.cylinder(radius=5, segment=[[xz, yk - 4, z - 22], [xz, yk - 4, z + 22]], sections=12).triangles for z in (m - 95, m + 95)])
+    P = {k: (np.stack([2 * xz - t[..., 0], 2 * yk - t[..., 1], t[..., 2]], -1)) for k, t in P.items()}      # složená poloha: půl otáčky kolem závěsu
+    D.add('int_kov', np.concatenate([bx(190, 660, 9421, 9451, z, z + 10) for z in (m - 172, m + 162)]))  # pevné kolejnice
+    v = [.46, 0, 0]; i = len(DV.D); L_ = ['Rozložit', 'Složit']; n = 'Žehlicí prkno'
+    for c, u, k in (({'int_drevo': CELA['prkno']}, [0, 0, 0], dict(preklop=[.681, 9.411, -np.pi / 2, 0, .24])), (A, v, {}), (P, v, dict(preklop=[xz / 1000, yk / 1000, -np.pi, .55, 1]))):
+        d = DV.pridej(n, None, None, None, 0, c, posun=u); d.update(sl=L_, maly=1, cas=2.6, faze=[.18, .58], par=[j for j in range(i, i + 3) if j != len(DV.D) - 1], **k)
+    z0, z1 = 7284., 7916.; ty = lambda p, q, r: trimesh.creation.cylinder(radius=r, segment=[p, q], sections=10).triangles
+    S = {'int_drevo': CELA['susak'], 'int_kov': np.concatenate([bx(186, 660, 9524, 9552, z, z + 12) for z in (z0, z1 - 12)] + [bx(648, 660, 9524, 9552, z0, z1)] + [ty([x, 9546, z0 + 6], [x, 9546, z1 - 6], 4.5) for x in np.arange(196, 640, 40.)])}
+    D.add('int_kov', np.concatenate([bx(180, 650, 9512, 9522, z, z + 14) for z in (z0 - 6, z1 - 8)]))
+    d = DV.pridej('Sušák', None, None, None, 0, S, posun=[.44, 0, 0]); d.update(sl=['Vysunout', 'Zasunout'], maly=1)
 # ---------------------------------------------------------------- voda
 def vrstvy(T, x, z, Y, n=64):
     """obrys nádoby v několika výškách: vzdálenost stěny od osy (x, z) v n směrech"""

@@ -2,6 +2,22 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.63 · 29. 12. 2026
+### Přidáno
+- Koupelna ve 3. NP: skládací žehlicí prkno 80 × 29,5 cm. Kliknutím se sklopí čelo přihrádky, prkno vyjede a rozloží se, dalším kliknutím se složí zpátky.
+- Vedle prkna je výsuvný sušák v nízké přihrádce skříně.
+- Statika > Podrobně > Podlahy a střecha: řez střechou nad 4. NP, celkem 59 cm, a rezervy ve výškách.
+### Změněno
+- Klimatizace bez snížení stropů: ve 3. a 4. NP zůstává 2,50 m. V bytě č. 3 je nově kanálová jednotka nahoře ve skříních mezi pokoji ve 4. NP s trubkou dolů do ložnice a malá nástěnná v pracovně. Pro byty č. 1 a 2 přibyla varianta s jednotkou v každé místnosti.
+- Proudění a teploty jsou pro nová řešení znovu spočítané, varianty se sníženým stropem chodby z aplikace zmizely.
+- Okna nabídky Klimatizace vysvětlují nové umístění a požadavek na výšku obytných místností.
+- Karta bytu č. 3 upozorňuje, že při zavřených dveřích je potřeba mřížka ve dveřích ložnice i pokojů.
+- Vchody do všech tří bytů jsou stejné: hranaté dubové dveře s hranatou zárubní a černou klikou (#278).
+### Opraveno
+- Dveře ze sklepa do zahrady se otevírají dovnitř, venku křídlo zajíždělo do cihlové zídky (#280).
+- Stěna u bytu č. 2 je dotažená až pod schody do 3. NP, nad vchody do bytů č. 1 a 2 už není díra ve zdi (#279).
+- Žehlicí prkno zavřené ve skříni už z ní nevyčnívá.
+
 ## 1.0.62 · 28. 12. 2026
 ### Přidáno
 - Nabídka Klimatizace: studie pro byty č. 1, 2 a 3. V řezu po patrech ukazuje teploty v místnostech, dráhy proudění vzduchu a umístění vnitřních i venkovních jednotek.

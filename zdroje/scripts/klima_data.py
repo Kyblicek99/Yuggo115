@@ -28,9 +28,9 @@ def zpracuj(var):
     for un in VAR[var]["j"]:
         if un["t"] == "s":
             (x, y, z), (a, s) = un["p"], un["s"]; S += [((x + s * .32, y + .06, z + q * un["sir"] / 2), 9.) for q in np.linspace(-.85, .85, 9)]
-        else:
+        else:                                                     # kanálová: nahoře ve skříních
             for a, s, rov, stred, sir, pod, y in un["kam"]:
-                for q in np.linspace(-.8, .8, 6 if len(un["kam"]) < 4 else 5):
+                for q in np.linspace(-.8, .8, 6):
                     P = [0, y + .05, 0]; P[a] = rov + s * .15; P[2 - a] = stred + q * sir / 2
                     while not volno(P) and abs(P[a] - rov) < 1: P[a] += s * .05
                     S.append((tuple(P), 7.))
@@ -46,7 +46,8 @@ def zpracuj(var):
         d = np.array(d); n = max(5, int(len(d) * .06 / .16)); i = np.round(np.linspace(0, len(d) - 1, n)).astype(int); d = d[i]; q = np.c_[np.round(d[:, :3] * 100), np.round(d[:, 3] * 10), np.round(d[:, 4] * 10)].astype(int); L.append(q.ravel().tolist())
     o["l"] = L; return o, dict(o=[float(lo[0]), float(lo[2])], n=[nx, nz], h=H)
 V_, M_ = {}, {}
-for var in VAR:
+POUZITE = ['3_skrin', '3_skrin_z', '3_steny', '3_chodba', '3_pracovna', '3_pokoj', '3_bez', '2_steny', '2_obyvak', '2_nad']   # varianty se sníženým stropem chodby (3_kanal*, 2_kanal) majitel zamítl
+for var in POUZITE:
     if os.path.exists(f"{sl}/{var}.out") and os.path.getmtime(f"{sl}/{var}.out") > os.path.getmtime(f"{sl}/{var}.in"): V_[var], M_[var[0]] = zpracuj(var); print(var, V_[var]["W"], {k: v[0] for k, v in V_[var]["m"].items()}, len(V_[var]["l"]), "drah")
 # místnosti za zavřenými dveřmi bez výústě se v proudění za pár minut neustálí, platí pro ně výpočet po hodinách
 for var, o in V_.items():
@@ -59,18 +60,18 @@ for var, o in V_.items():
         i = lambda q, e: int(round((q - lo[e]) / H)); a[i(z0, 2):i(z1, 2), i(x0, 0):i(x1, 0)] = teplo(np.array(N_[j])); o["p"][k[0]] = base64.b64encode(a.tobytes()).decode()
 # zátěž, teploty bez chlazení a chlad za velmi horký den
 C = {}
-for b, Z, P, Q, j in (("3", Z3, P3, S3, {"C1": 3000, "D5": dict(W=2500, Q=560, kam=dict(D1=.34, D2=.33, D3=.33))}), ("2", zb("B"), pb("B"), sb("B"), {"B05": 3000}), ("1", zb("A"), pb("A"), sb("A"), {"A05": 3000})):
+for b, Z, P, Q, j in (("3", Z3, P3, S3, {"C1": 3000, "D1": 2000, "D3": dict(W=3500, Q=700, kam=dict(D2=.33, D3=.33, C2=.34))}), ("2", zb("B"), pb("B"), sb("B"), {"B05": 3000}), ("1", zb("A"), pb("A"), sb("A"), {"A05": 3000})):
     c = C[b] = {}
     for n, st in (("zav", .65), ("zal", .2)): K, o = model(Z, P, Q, {k: 9e3 for k in Z}, stineni=st); c[n] = int(round(o[:, :, 2].sum(1).max(), -2)); K, o = model(Z, P, Q, j, stineni=st); c["den_" + n] = round(float(o[:, :, 2].sum()) / 60000)
     for n, noc in (("bez", 0), ("noc", 3)): K, o = model(Z, P, Q, {}, noc=noc); m = [v[0] for k, v in souhrn(K, o).items() if Z[k][0] > 9]; c[n] = [round(float(min(m))), round(float(max(m)))]
     print(b, c)
 # venkovní jednotky a trasy potrubí (návrh umístění)
-VEN = [dict(b="3", kv=[.95, 15.03, 3.3, 1.85, 15.73, 3.62], n="z", l=[[[1.4, 15.05, 3.6], [1.4, 15.05, 4.2], [.43, 15.05, 4.2], [.43, 14.15, 4.2], [2.0, 14.12, 3.9], [2.7, 14.12, 3.7]], [[.43, 14.15, 4.2], [.43, 11.6, 4.2], [2.24, 11.3, 4.2], [2.24, 11.3, 3.75]]]),
+VEN = [dict(b="3", kv=[.95, 15.03, 3.3, 1.85, 15.73, 3.62], n="z", l=[[[1.4, 15.05, 3.6], [1.4, 15.05, 4.2], [.43, 15.05, 4.2], [.43, 11.6, 4.2], [2.24, 11.3, 4.2], [2.24, 11.3, 3.75]], [[1.6, 15.05, 3.6], [1.6, 15.05, 4.3], [4.6, 15.05, 4.3], [4.6, 15.05, 6.4], [4.6, 14.2, 6.4], [4.6, 14.2, 6.55]], [[4.6, 15.05, 4.3], [8.12, 15.05, 4.3], [8.12, 15.05, 3.5], [8.12, 14.28, 3.5]]]),
        dict(b="2", kv=[7.55, 5.56, 9.06, 8.33, 6.11, 9.34], n="z", l=[[[8.2, 5.7, 9.1], [8.2, 5.7, 8.78], [8.2, 7.95, 8.78], [8.2, 7.95, 4.45]]]),
        dict(b="1", kv=[3.65, 1.42, 8.95, 4.43, 1.97, 9.23], n="z", l=[[[4.4, 1.7, 9.0], [4.45, 1.7, 8.78], [4.45, 4.88, 8.78], [4.45, 4.88, 8.2], [8.2, 4.88, 8.2], [8.2, 4.88, 4.45]]])]
 J = {}
 for v, c in VAR.items():
-    if v in V_: J[v] = [dict(t="s", p=q["p"], s=q["s"], sir=q["sir"]) if q["t"] == "s" else dict(t="k", sani=q["sani"], kam=[list(k) for k in q["kam"]]) for q in c["j"]]
+    if v in V_: J[v] = [dict(t="s", p=q["p"], s=q["s"], sir=q["sir"]) if q["t"] == "s" else dict(t="r", box=q["box"], kam=[list(k) for k in q["kam"]], san=[list(k) for k in q["san"]]) for q in c["j"]]
 nz_ = lambda Zd: {k: dict(n=v[4], S=v[0]) for k, v in Zd.items()}
 R = {**{k: v for k, v in R3.items()}, **rb("A"), **rb("B")}
 json.dump(dict(T0=T0, dT=DT, Y=Y, sit=M_, mistnosti={k: dict(v, r=[max(R[k], key=lambda q: (q[2] - q[0]) * (q[3] - q[1]))]) for k, v in {**nz_(Z3), **nz_(zb("A")), **nz_(zb("B"))}.items()}, jednotky=J, venkovni=VEN, cisla=C, varianty=V_), open(ven, "w"), ensure_ascii=False, separators=(",", ":")); print(os.path.getsize(ven) // 1024, "kB")

@@ -9,7 +9,7 @@ MODEL = [('Dveře', 8600, (641, 3321), (1041, 3336), mX, Z, 0), ('Dveře', 8600,
          ('Dveře', 8600, (2531, 7534), (2516, 7184), X, Z, 1), ('Dveře', 11400, (6460, 4256), (6110, 4271), mZ, X, 1), ('Dveře', 11400, (5086, 5184), (5071, 4834), X, Z, 1),
          ('Dveře', 11400, (2736, 5234), (2721, 4834), X, Z, 1), ('Dveře', 11400, (3616, 3123), (3316, 3108), X, mZ, 0), ('posuv', 8600, (6623, 9349), None, None, None, 0)]
 # prosklené dveře ven: podlaha, střed, závěs, c, o, otvor v domě (scéna, m)
-VEN = [('Vchodové dveře', 1050, (987, -264), (537, -229), X, Z, [.54, 1.06, -.75, 1.838, 3.152, -.2]), ('Dveře na zahradu', 0, (7163, 9189), (7613, 9224), mX, Z, [6.20, .01, 8.60, 7.63, 1.95, 9.22]),
+VEN = [('Vchodové dveře', 1050, (987, -264), (537, -229), X, Z, [.54, 1.06, -.75, 1.838, 3.152, -.2]), ('Dveře na zahradu', 0, (7163, 9189), (7613, 9154), mX, mZ, [6.20, .01, 8.60, 7.63, 1.95, 9.22]),
        ('Balkonové dveře', 2400, (7080, 8839), (7510, 8804), mX, mZ, [6.652, 2.402, 8.40, 7.508, 4.752, 8.66]), ('Balkonové dveře', 5500, (7080, 8839), (7510, 8804), mX, mZ, [6.652, 5.502, 8.40, 7.508, 7.852, 8.66]),
        ('Balkonové dveře', 11400, (6425, 732), (6025, 767), X, Z, [6.027, 11.402, .33, 6.823, 13.598, .56]),
        ('Okno v koupelně', 11400, (3516, 732), (3918, 767), mX, Z, [3.118, 11.402, .33, 3.914, 13.598, .56])]
@@ -50,7 +50,8 @@ def z_modelu(T, casti):
             POUZITO.add(i); m = collections.defaultdict(list)
             for k, t in casti: m[k].append(t)
             m = {k: np.concatenate(v) for k, v in m.items()}
-            if i == 0: m = {('int_cerna' if k == 'int_bronz' else k): v for k, v in m.items()}      # vchod do bytu má tmavé kování, ostatní dveře bronzové (#241)
+            if i == 0:
+                m = {('int_cerna' if k == 'int_bronz' else k): v for k, v in m.items()}; q = m['int_drevo'].reshape(-1, 3); m['int_drevo'] = trimesh.creation.box(bounds=[q.min(0) + [2, 4, 0], q.max(0) - [2, 2, 0]]).triangles      # vchod do bytu má tmavé kování, ostatní dveře bronzové (#241)
             if i in OPACNE: (m, p, c), t0 = opacne(m, p, c, o, t0), 0
             if i in FUTRA: m, p = do_futer(m, p, c, o, t0, *FUTRA[i])
             pridej('Dveře', p, c, o, t0, m, posun=[0, 0, -.56] if n == 'posuv' else None); return
@@ -95,8 +96,9 @@ def hotovo():
             for k in q: q[k] = vysky.uvnitr(q[k] / 1000) * 1000
         a, b = zavrene(d); a[2] -= 300; b[2] -= 300
         if d['ven'] and d['ven'][1] > 11: d['ven'] = [round(vysky.bod(d['ven'][0], v, .4), 3) if j % 3 == 1 else v for j, v in enumerate(d['ven'])]
+        if d.get('preklop'): q = d['preklop']; d['preklop'] = [q[0], round(vysky.bod(q[0], q[1], b[2] / 1000), 4), *q[2:]]
         for k, t in d['m'].items(): U.append((f'dv{i}~{k}', k, t))
         for k, t in d['pevne'].items(): U.append((f'dp{i}~{k}', k, t))
-        L.append(dict(n=d['n'], typ=d.get('typ') or ('posuv' if d['posun'] else 'kridlo'), p=[d['p'][0] / 1000, d['p'][1] / 1000 - .3] if d['p'] else None, a=round(d['a'], 4), t0=d['t0'], posun=d['posun'], b=[round(float(v) / 1000, 3) for v in (*a, *b)], ven=d['ven'], **{k: d[k] for k in ('par', 'skryt', 'sl', 'maly', 'gauc') if k in d}))
+        L.append(dict(n=d['n'], typ=d.get('typ') or ('posuv' if d['posun'] else 'kridlo'), p=[d['p'][0] / 1000, d['p'][1] / 1000 - .3] if d['p'] else None, a=round(d['a'], 4), t0=d['t0'], posun=d['posun'], b=[round(float(v) / 1000, 3) for v in (*a, *b)], ven=d['ven'], **{k: d[k] for k in ('par', 'skryt', 'sl', 'maly', 'gauc', 'faze', 'preklop', 'cas') if k in d}))
         if d['ven']: zav += [t for k, t in [*d['m'].items(), *d['pevne'].items()] if k != 'int_sklo']
     print('dveře', len(D), 'z modelu', len(POUZITO), 'ven', sum(1 for d in D if d['ven'])); return U, L, zav
