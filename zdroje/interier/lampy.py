@@ -71,6 +71,7 @@ def vse(B, schody):
     T_ = np.concatenate([q] + [t for k, L in B.items() if any(s in k for s in ('strop', 'omitka', 'stena', 'sklep_z', 'obklad', 'zelene', 'kremove', 'travertin', 'dlazba', 'podlaha')) for t in L if len(t)])
     # ---- byt ve 3. a 4. NP
     lustr('C', 5.55, 4.45, 2600); [bod('C', x, z) for x, z in ((4.45, .25), (4.45, 1.15), (4.45, 2.0), (3.35, .5), (3.35, 1.6), (3.35, 2.7), (3.05, 3.8), (3.05, 5.0), (2.85, 6.2))]; stena('C', 0, 1, 2.8, 4.53)
+    [stena('C', 0, 1, 2.8, z, 1430, 350, 'koupelnove', kov='int_med', s=.65, sv=1.35) for z in (8.53, 9.25)]                    # u toaletního stolku (stolek.py)
     plise('C', 4.95, 8.75, 230, 2300); opal('C', 7.12, 7.9, 150, 1300); opal('C', 1.05, 7.0, 170, 1500, 'int_med'); opal('C', 1.05, 8.85, 130, 900, 'int_med'); opal('C', 1.2, 3.65, 140, 1100); opal('C', 1.1, 5.2, 110, 800, 'int_med')
     plise('D', 6.3, 1.75, 210, 2300); bod('D', 7.45, 3.1); bod('D', 7.45, 3.85); plise('D', 2.2, 6.6, 230, 2600); plise('D', 5.7, 6.6, 230, 2600); [stena('D', 0, -1, 7.9, z, 1250, 350) for z in (6.45, 8.8)]
     # koupelna 4. NP: u zrcadla je ke skříňce jen 9 cm, proto úzká svítidla; zeď za ním je štuk, který T_ jinak nezná

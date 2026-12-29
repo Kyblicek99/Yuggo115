@@ -118,6 +118,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Stěny a stropy v bytech: sádrová omítka a Primalex Plus, hladké a bez fleků.
 - Kovy v koupelně jsou broušený bronz s odlesky.
 - U zrcadla v koupelně ve 4. NP jsou po stranách dvě úzká bronzová svítidla s rýhovaným sklem.
+- V rohu ložnice ve 3. NP mezi závěsem a stěnou ke koupelně je toaletní stolek se zrcadlem.
 - V horním šuplíku ostrůvku je vestavný kráječ ritter AES 62 SL, vedle něj příbory.
 - Vnitřní parapety z masivu, venkovní z materiálu římsy.
 - Zrcadla mají zrcadlit.

@@ -9,7 +9,7 @@ export const TYPY={
   opal:['Opálové svítidlo s kovovým prstencem','Přisazené, průměr 20 až 34 cm. Chodby, WC a šatna, do koupelny s krytím IP44.',v=>v>1700?'3× E27':v>1000?'2× E27':'1× E27'],
   bod:['Válcová bodovka','Přisazená, mosaz, průměr 7,5 cm. Zdroj je zapuštěný, svítí jen dolů. Nad linkou, ostrůvkem a pracovním stolem.',()=>'1× GU10'],
   nastenne:['Nástěnné s bílým žebrovaným sklem','Rodina, která už je v bytě u vstupu a na schodišti. Rozptýlené světlo do stran.',()=>'1× E14, na schodišti E27'],
-  koupelnove:['Nástěnné k zrcadlu','Bronz a sklo, krytí IP44.',()=>'1× E14'],
+  koupelnove:['Nástěnné k zrcadlu','Bronz a sklo. Koupelny (krytí IP44), WC a toaletní stolek v ložnici.',()=>'1× E14'],
   kaskada:['Kaskáda tří koulí na schodišti','Závěsy 33, 57 a 81 cm v zrcadle schodiště ve 4. NP. Koule jsou stranou od chůze.',()=>'3× E27'],
   pas:['LED pásek v profilu s mléčným krytem','Pod horními skříňkami, v knihovně a v nikách. Zdroj není vidět.',()=>'chytrý pásek 24 V'],
   jidelna:['Závěsné nad jídelním stolem','Bílé lamelové svítidlo z vizualizací.',()=>'1× E27'],stojaci:['Stojací lampa u televize','Trojnožka z dubu a plátno. Místo ní se dá přepnout vánoční stromeček.',()=>'1× E27'],

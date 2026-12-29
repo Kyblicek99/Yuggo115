@@ -109,7 +109,7 @@ for f in (schody.dum,schody.horni):
             else: UVN[k].append((T,uv))
 D_.doplnky(CASTI)
 import vybaveni;vybaveni.vse();import kotelna;kotelna.vse();import lampy;lampy.vse(B,[t for L in NOVE.values() for t in L]+[t for L in UVN.values() for t,_ in L])
-import dekorace;dekorace.vse(B,UV);import doplnky3;doplnky3.vse();import gauc;gauc.vse()
+import dekorace;dekorace.vse(B,UV);import doplnky3;doplnky3.vse();import stolek;stolek.vse();import gauc;gauc.vse()
 NIKA=lambda T:(T[:,:,0].min(1)>5338)&(T[:,:,0].max(1)<8066)&(T[:,:,1].max(1)<1870)&(T[:,:,2].max(1)<452)   # výklenek před garážovými vraty kreslí model domu (#222)
 vyrad(NIKA)
 PRAH=lambda T:(np.abs(T[:,:,1]-11400)<4).all(1)&(T[:,:,0].min(1)>2300)   # podlaha 4. NP končí u oken na balkon, dál je dlažba (#216, #218)

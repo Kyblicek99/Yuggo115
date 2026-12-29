@@ -25,6 +25,7 @@ def seznam(P, norm):
     dej('postel', 'leh', 560, y4 + 540, 7990, 1, 0); dej('postel', 'leh', 7930, y4 + 540, 7920, -1, 0)
     dej('rozložený gauč', 'leh', 5580, y4 + 475, 2070, 1, 0)
     dej('lavici', 'sed', 6889, y3 + 450, 8254, 1, 0)
+    dej('taburet', 'sed', 3020, y3 + 462, 9190, -1, 0)                 # u toaletního stolku (stolek.py)
     V = []
     for n, druh, p, s in R:
         x, y, z = p[0] / 1000, p[1] / 1000, p[2] / 1000 - .3; y = vysky.bod(x, y, z); q = sirka.bod([x, y, z]); s = np.array(s, float); s /= np.linalg.norm(s)

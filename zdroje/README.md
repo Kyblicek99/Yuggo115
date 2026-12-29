@@ -65,6 +65,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `../interier/gauc.py` | rozkládací gauč v pracovně 4. NP |
 | `../interier/kuchyn.py` | kuchyň 3. NP: skříňky s dutinou, spotřebiče, šuplíky a jejich obsah, mixér a robot |
 | `../interier/doplnky3.py` | pračka se sušičkou, sušák, věšáková stěna, varianty konferenčního stolku |
+| `../interier/stolek.py` | toaletní stolek se zrcadlem a taburetem v ložnici ve 3. NP |
 | `../interier/lampy.py` | stropní svítidla do místností, které je v modelu nemají |
 | `../interier/lampy.py` | návrh svítidel: typy, místa, světelný tok a skupina; skládá se do interiéru a čte ho `svetlo.py`, které zapíše i `modely/osvetleni.json` |
 | `../interier/pruhledy.py` | které otvory jsou vidět ze které místnosti (`mistnosti.json`) do `modely/pruhledy.json`; spustit po změně oken, příček a dveří |

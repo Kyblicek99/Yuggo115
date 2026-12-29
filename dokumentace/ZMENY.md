@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.71 · 29. 12. 2026
+### Přidáno
+- V rohu ložnice ve 3. NP je toaletní stolek s obloukovým zrcadlem, dvěma bronzovými svítidly a čalouněným taburetem. Zásuvky s líčením a fénem se dají vysunout, na taburet si jde sednout (#299).
+
 ## 1.0.70 · 29. 12. 2026
 ### Přidáno
 - V horním šuplíku ostrůvku je vestavný kráječ ritter AES 62 SL. Po vysunutí šuplíku se kliknutím vyklopí nad desku a dalším kliknutím složí, před zavřením šuplíku se složí sám. Vedle něj zůstala přihrádka na příbory (#298).
