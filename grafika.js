@@ -93,7 +93,7 @@ gl_FragColor=vec4(c,1.);}`});
 // ---- rovinné odrazy v oknech domu ----
 // Scéna se zrcadlí přes rovinu skla, které je právě nejvíc vidět, do obrázku s polovičním rozlišením. Ostatní skla odráží oblohu.
 // zrcadlo = zrcadla uvnitř domu: menší plochy, bez zvlnění, plný odraz a větší rozlišení (#190)
-export function vytvorOdrazy(THREE,{renderer,scene,cam,skryj,zrcadlo=false}){
+export function vytvorOdrazy(THREE,{renderer,scene,cam,skryj,zrcadlo=false,videt=null}){
   const U={tZr:{value:null},uZrM:{value:new THREE.Matrix4()},uZrP:{value:new THREE.Vector4(0,0,1,0)},uZrS:{value:0}},rt=new THREE.WebGLRenderTarget(8,8,{type:THREE.HalfFloatType,samples:2});U.tZr.value=rt.texture;
   const R=[],zk=new THREE.PerspectiveCamera(),F=new THREE.Frustum(),m4=new THREE.Matrix4(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),sp=new THREE.Sphere(),rov=new THREE.Plane(),q4=new THREE.Vector4(),kp=new THREE.Vector4();
   let akt=null,i=0,posl=new THREE.Matrix4();
@@ -103,7 +103,7 @@ export function vytvorOdrazy(THREE,{renderer,scene,cam,skryj,zrcadlo=false}){
         for(const s of [1,-1]){const nn=n.clone().multiplyScalar(s),d=-nn.dot(a);let r=R.find(r=>r.n.dot(nn)>.995&&Math.abs(r.d/r.S-d)<(zrcadlo?.015:.4));if(!r)R.push(r={n:nn,d:0,S:0,b:new THREE.Box3()});r.d+=d*S;r.S+=S;v(a,0);r.b.expandByPoint(a);r.b.expandByPoint(b.add(a));r.b.expandByPoint(c.add(a));b.sub(a);c.sub(a);}}},
     hotovo(){for(let k=R.length-1;k>=0;k--){const r=R[k];if(r.S<(zrcadlo?.12:1.2)){R.splice(k,1);continue;}r.d/=r.S;r.S1=r.S;r.S=1;r.s=r.b.getBoundingSphere(new THREE.Sphere());}},
     tick(on){i++;const u=U.uZrS;if(!on||!R.length){u.value=0;akt=null;return;}
-      if(i%8===1||!akt){F.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));let best=null,bs=0;for(const r of R){const h=r.n.dot(cam.position)+r.d;if(h<(zrcadlo?.03:.15)||zrcadlo&&Math.abs(r.s.center.y-cam.position.y)>1.9||!F.intersectsSphere(r.s))continue;const l=r.s.center.distanceTo(cam.position),s=(zrcadlo?1/(l*l+.3):r.S1*h/l/(l*l+20))*(r===akt?1.25:1);if(l<(zrcadlo?9:45)&&s>bs){bs=s;best=r;}}if(best!==akt){akt=best;u.value=0;posl.identity();}}
+      if(i%8===1||!akt){F.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));let best=null,bs=0;for(const r of R){const h=r.n.dot(cam.position)+r.d;if(h<(zrcadlo?.03:.15)||zrcadlo&&Math.abs(r.s.center.y-cam.position.y)>1.9||!F.intersectsSphere(r.s))continue;const l=r.s.center.distanceTo(cam.position),s=(zrcadlo?1/(l*l+.3):r.S1*h/l/(l*l+20))*(r===akt?1.25:1);if(l<(zrcadlo?9:45)&&s>bs&&(!videt||videt(r))){bs=s;best=r;}}if(best!==akt){akt=best;u.value=0;posl.identity();}}
       if(!akt){u.value=0;return;}
       cam.updateMatrixWorld();const hyb=!posl.equals(cam.matrixWorld);if(!(hyb?i%2===0||u.value===0:i%6===0))  {u.value=Math.min(1,u.value+.12);return;}posl.copy(cam.matrixWorld);
       const w=Math.round(zrcadlo?Math.min(1600,renderer.domElement.width*.8):Math.min(960,renderer.domElement.width*.5)),hh=Math.round(w*renderer.domElement.height/renderer.domElement.width);if(rt.width!==w||rt.height!==hh)rt.setSize(w,hh);

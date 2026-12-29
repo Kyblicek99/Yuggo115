@@ -2,6 +2,17 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.68 · 29. 12. 2026
+### Změněno
+- Uvnitř domu se okolí kreslí jen skrz okna, která jsou z místnosti vidět. Dřív se zahrada a ulice kreslily i za zdmi.
+- Z domu a zařízení se uvnitř kreslí jen patro, kde člověk je, schodiště a viditelné strany domu.
+- Zrcadlo v koupelně se překresluje, jen když je opravdu vidět.
+- Květiny na zahradě se při chůzi po bytě přepočítávají méně často.
+- Stíny v koutech se v chůzi samy vypnou, když počítač nestíhá.
+
+### Opraveno
+- Příprava srážek pro chůzi už nezastaví obraz na několik sekund. Skládá se po kouskách mezi snímky.
+
 ## 1.0.67 · 29. 12. 2026
 ### Změněno
 - Auto v garáži parkuje blíž k vratům, předkem asi 25 cm od nich.

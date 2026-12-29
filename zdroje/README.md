@@ -66,6 +66,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `../interier/kuchyn.py` | kuchyň 3. NP: skříňky s dutinou, spotřebiče, šuplíky a jejich obsah, mixér a robot |
 | `../interier/doplnky3.py` | pračka se sušičkou, sušák, věšáková stěna, varianty konferenčního stolku |
 | `../interier/lampy.py` | stropní svítidla do místností, které je v modelu nemají |
+| `../interier/pruhledy.py` | které otvory jsou vidět ze které místnosti (`mistnosti.json`) do `modely/pruhledy.json`; spustit po změně oken, příček a dveří |
 | `../interier/rez.mjs`, `../interier/rez.py` | plocha stěn v řezu každým patrem do `modely/rez.png` |
 | `destovka.py` | velikost nádrže na dešťovku podle srážek a potřeby závlahy, trasa svodu a potrubí do `modely/destovka.json` |
 | `topeni.py` | ztráty tepla, radiátory, podlahové smyčky a trasy do `modely/topeni.json` |

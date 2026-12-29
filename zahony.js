@@ -7,7 +7,7 @@ export {DRUHY};
 export const cibule=k=>DRUHY[k].w<=.2;
 export const MES=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
 export const kveteni=k=>{const v=DRUHY[k].kv;return v?(v[0]===v[1]?MES[v[0]-1]:MES[v[0]-1]+'–'+MES[v[1]-1]):'nekvete, ozdobné listy';};
-export function vytvorZahony(THREE,data,{near=5,stred=17,mobil=false,vitr=null,jmeno='zahony',ven=null}={}){
+export function vytvorZahony(THREE,data,{near:N0=5,stred:S0=17,mobil=false,vitr=null,jmeno='zahony',ven=null}={}){
   const grp=new THREE.Group();grp.name=jmeno;const beds=data.zahony,S={};
   let sd=20;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.72,metalness:0,envMapIntensity:.8});mat.name='zahon_rostliny';
@@ -24,8 +24,9 @@ export function vytvorZahony(THREE,data,{near=5,stred=17,mobil=false,vitr=null,j
   Z.setMesic=m=>{Z.mesic=m;for(const s of Object.values(S))for(const q of ['hi','md','lo'])if(s[q])season(s,s[q].geometry);px=1e9;};
   // rozdělí rostliny na blízké a vzdálené; podrobné modely se vyrábějí postupně, aby se obraz nesekal
   // kam (telefon): rostliny mimo záběr se nekreslí, zbyde tak výkon na podrobnější květy; přepočet po otočení o 9°
-  Z.tick=(p,all,kam)=>{let uh=-1;if(kam){kam.getWorldDirection(fw);const t=Math.tan(kam.fov*Math.PI/360);uh=Math.cos(Math.min(3,Math.atan(t*Math.hypot(1,kam.aspect))+.3));}
-    const mv=Math.hypot(p.x-px,p.y-py,p.z-pz);if(mv<.5&&Z.ready&&!all&&(!kam||fw.dot(fp)>.9877))return;fp.copy(fw);let made=0,wait=false;
+  // z domu (Z.dal) stačí přepočet po dvou metrech a podrobné modely jen poblíž okna
+  Z.tick=(p,all,kam)=>{const near=Z.dal?N0*.55:N0,stred=Z.dal?S0*.55:S0;let uh=-1;if(kam){kam.getWorldDirection(fw);const t=Math.tan(kam.fov*Math.PI/360);uh=Math.cos(Math.min(3,Math.atan(t*Math.hypot(1,kam.aspect))+.3));}
+    const mv=Math.hypot(p.x-px,p.y-py,p.z-pz);if(mv<(Z.dal?2:.5)&&Z.ready&&!all&&(!kam||fw.dot(fp)>.9877))return;fp.copy(fw);let made=0,wait=false;
     for(const s of Object.values(S)){if(!s.lo)s.lo=mk(s,0);const nI=[],mI=[],fI=[];const far2=dosah(s.k)**2;if(s.vid)for(const i of s.I){const dx=i.x-p.x,dy=i.y+.3-p.y,dz=i.z-p.z,d2=dx*dx+dy*dy+dz*dz;if(uh>-1&&d2>6&&dx*fw.x+dy*fw.y+dz*fw.z<uh*Math.sqrt(d2))continue;if(d2<near*near)nI.push(i);else if(d2<stred*stred)mI.push(i);else if(d2<far2)fI.push(i);}
       if(nI.length&&!s.hi){if(made<2||all){s.hi=mk(s,1);made++;}else{wait=true;mI.push(...nI.splice(0));}}
       if(mI.length&&!s.md){if(made<4||all){s.md=mk(s,.5);made++;}else{wait=true;fI.push(...mI.splice(0));}}

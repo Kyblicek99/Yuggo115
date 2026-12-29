@@ -100,6 +100,11 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 - Římsy, stěny a podlahy úrovně nemají, zjednodušení na nich bylo vidět.
 - Od 9 m se zvenku nekreslí ani vnitřní dveře, vybavení má jednodušší tvar (`intStav`).
 - Matice se počítají jednou za snímek (`jednouZaSnimek`), skryté části vůbec (`spiSkryte`).
+- Uvnitř domu kreslí `pruhledy.js` okolí jen skrz okna. `modely/pruhledy.json` říká, které otvory jsou z které místnosti vidět, zvlášť pro zavřené a otevřené dveře. Věc venku se kreslí, jen když zasahuje do jehlanu z oka některým z těch otvorů. Když žádný otvor v záběru není, okolí se vynechá celé. Ve dveřích, na schodišti a v příčkách platí všechny otvory. Data počítá `zdroje/interier/pruhledy.py` z interiéru, **po změně oken, příček nebo dveří ho spusť znovu.**
+- Velké sítě domu a interiéru mají uvnitř dočasně jen trojúhelníky z patra, kde člověk je, ze schodiště a z viditelných stran domu (`PRU.patra`). Kdo čte tvar sítě, musí si vzít celou přes `cela(o)`, ne `o.geometry`.
+- Srážky pro chůzi se skládají po kouskách mezi snímky (`walkSloz`), předchozí stav platí do dokončení. Test, který chce hotové srážky, čeká na `!WS.busy && !WS.znovu`.
+- Zrcadlo se překresluje, jen když je z místa kamery vidět (`zrcVidet`).
+- Stíny v koutech se v chůzi vypnou jako první, když počítač nestíhá (`aoTick`).
 - `opravSloucene` obchází chybu three.js r170, kvůli které se u dávek stále znovu skládal klíč programu.
 
 ## Okolí

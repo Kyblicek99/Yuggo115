@@ -34,6 +34,7 @@ a otevři http://localhost:8000.
 | `modely/zahony.json` | rozmístění rostlin v trvalkových záhonech |
 | `modely/truhliky.json` | rostliny v okenních truhlících a slunce na nich |
 | `modely/interier.glb` | interiér a sklep |
+| `modely/pruhledy.json` | okna a dveře viditelné z jednotlivých místností, podle nich se uvnitř kreslí okolí |
 | `modely/svetlo.bin`, `modely/stiny.bin` | spočítané světlo uvnitř domu a jemné stíny ve 3. a 4. NP |
 | `modely/listi.webp`, `modely/kura.webp`, `modely/kvety.webp` | listí, kůra a jarní květy stromů podle druhů |
 | `modely/clovek.glb`, `kluk.glb`, `holka.glb` | muž 175 cm, chlapec a holčička s animacemi (z dat MakeHuman, licence CC0; pohyb mocap.cs.cmu.edu) |
@@ -46,6 +47,7 @@ a otevři http://localhost:8000.
 | `pohled.js` | srovnání dnešního domu s nástavbou, přehrání dne, průlet i do videa, odkaz na přesný pohled |
 | `sw.js`, `aplikace.webmanifest`, `ikony/` | instalace na plochu, rychlejší druhé otevření a provoz bez připojení |
 | `destovka.js`, `modely/destovka.json` | návrh nádrže na dešťovku a ceny závlahy, popis v [DESTOVKA.md](dokumentace/DESTOVKA.md) |
+| `pruhledy.js` | uvnitř domu kreslí okolí jen skrz okna a z domu jen potřebná patra |
 | `vypinace.js`, `rez.js`, `fasada.js` | rozsvěcení po místnostech kliknutím na lampu, řez po patrech, barvy a materiál fasády |
 | `parkovani.js` | vlastní auto přeparkuje ze stání před garáž nebo do garáže |
 | `kuchyn.js` | barvy a materiály kuchyně po plochách (pravé tlačítko na kuchyni) |
