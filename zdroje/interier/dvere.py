@@ -39,7 +39,7 @@ def do_futer(m, p, c, o, t0, lo, hi, spara=2.):
     return R, tuple(q)
 def zavrene(d):
     """box zavřeného křídla v mm"""
-    P = np.concatenate([t.reshape(-1, 3) for t in d['m'].values()]); lim = P
+    P = np.concatenate([t.reshape(-1, 3) for t in (d['m'] or d['obsah']).values()]); lim = P
     if d['p'] and d['t0']: a = -d['a']; x, z = P[:, 0] - d['p'][0], P[:, 2] - d['p'][1]; lim = np.stack([d['p'][0] + x * np.cos(a) + z * np.sin(a), P[:, 1], d['p'][1] - x * np.sin(a) + z * np.cos(a)], 1)
     return lim.min(0), lim.max(0)
 def z_modelu(T, casti):
@@ -100,6 +100,6 @@ def hotovo():
         for k, t in d['m'].items(): U.append((f'dv{i}~{k}', k, t))
         for k, t in d['pevne'].items(): U.append((f'dp{i}~{k}', k, t))
         for k, t in d.get('obsah', {}).items(): U.append((f'do{i}~{k}', k, t))                # vidět jen při otevření
-        L.append(dict(n=d['n'], typ=d.get('typ') or ('posuv' if d['posun'] else 'kridlo'), p=[d['p'][0] / 1000, d['p'][1] / 1000 - .3] if d['p'] else None, a=round(d['a'], 4), t0=d['t0'], posun=d['posun'], b=[round(float(v) / 1000, 3) for v in (*a, *b)], ven=d['ven'], **{k: d[k] for k in ('par', 'skryt', 'sl', 'maly', 'gauc', 'faze', 'preklop', 'cas', 'za', 'jen', 'nebo') if k in d}))
+        L.append(dict(n=d['n'], typ=d.get('typ') or ('posuv' if d['posun'] else 'kridlo'), p=[d['p'][0] / 1000, d['p'][1] / 1000 - .3] if d['p'] else None, a=round(d['a'], 4), t0=d['t0'], posun=d['posun'], b=[round(float(v) / 1000, 3) for v in (*a, *b)], ven=d['ven'], **{k: d[k] for k in ('par', 'skryt', 'sl', 'maly', 'gauc', 'faze', 'preklop', 'cas', 'za', 'jen', 'nebo', 'na', 'rameno') if k in d}))
         if d['ven']: zav += [t for k, t in [*d['m'].items(), *d['pevne'].items()] if k != 'int_sklo']
     print('dveře', len(D), 'z modelu', len(POUZITO), 'ven', sum(1 for d in D if d['ven'])); return U, L, zav

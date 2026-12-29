@@ -185,10 +185,12 @@ def svitnik(osa, w, u, y, sm, kov='int_mosaz'):
     soust('int_svetlo', q[0], q[2], [(0, -98), (34, -98), (34, 98), (0, 98)], 20, y)
     for i in range(18): a = i * np.pi / 9; d = np.array([np.cos(a) * 38, 0, np.sin(a) * 38]); tyc('int_sklo_r', q + d + [0, y - 98, 0], q + d + [0, y + 98, 0], 5, 5)
     for e in (-1, 1): soust(kov, q[0], q[2], [(0, 98), (46, 98), (46, 112), (34, 124), (0, 128)][::1] if e > 0 else [(0, -128), (34, -124), (46, -112), (46, -98), (0, -98)], 20, y)
-def svitnik_k(osa, w, u, y, sm, kov='int_med', sklo='int_sklo_r'):
-    """svítidlo do koupelny: kulatá rozeta, tenké rameno a rýhovaný skleněný válec dole otevřený"""
-    P = lambda h, yy, du=0: np.array([w + sm * h, yy, u + du] if osa == 0 else [u + du, yy, w + sm * h]); q = P(105, 0); tyc(kov, P(0, y + 95), P(12, y + 95), 46, 24); tyc(kov, P(10, y + 95), P(105, y + 95), 6); tyc(kov, P(105, y + 70), P(105, y + 101), 7); soust(kov, q[0], q[2], [(0, 84), (20, 84), (42, 76), (42, 60), (0, 60)], 24, y); soust('int_svetlo', q[0], q[2], [(0, -62), (22, -56), (28, -10), (20, 48), (0, 58)], 14, y)
-    a = np.linspace(0, 2 * np.pi, 73); r = 40 + 2.2 * np.cos(a * 18); A, B = (np.stack([q[0] + r * np.cos(a), np.full(73, y + h), q[2] + r * np.sin(a)], 1) for h in (-100, 62)); add(sklo, np.concatenate([np.stack([A[:-1], B[:-1], B[1:]], 1), np.stack([A[:-1], B[1:], A[1:]], 1)]))
+def svitnik_k(osa, w, u, y, sm, kov='int_med', sklo='int_sklo_r', s=1., sv=1.):
+    """svítidlo do koupelny: kulatá rozeta, tenké rameno a rýhovaný skleněný válec dole otevřený; s = měřítko tloušťky, sv = výšky (úzké k zrcadlu)"""
+    P = lambda h, yy, du=0: np.array([w + sm * h, yy, u + du] if osa == 0 else [u + du, yy, w + sm * h]); V = 105 * s; q = P(V, 0); H = 95 * sv
+    tyc(kov, P(0, y + H), P(12, y + H), 46 * s, 24); tyc(kov, P(10, y + H), P(V, y + H), 6 * s); tyc(kov, P(V, y + 70 * sv), P(V, y + H + 6 * s), 7 * s)
+    k = lambda L: [(r * s, h * sv) for r, h in L]; soust(kov, q[0], q[2], k([(0, 84), (20, 84), (42, 76), (42, 60), (0, 60)]), 24, y); soust('int_svetlo', q[0], q[2], k([(0, -62), (22, -56), (28, -10), (20, 48), (0, 58)]), 14, y)
+    a = np.linspace(0, 2 * np.pi, 73); r = s * (40 + 2.2 * np.cos(a * 18)); A, B = (np.stack([q[0] + r * np.cos(a), np.full(73, y + h * sv), q[2] + r * np.sin(a)], 1) for h in (-100, 62)); add(sklo, np.concatenate([np.stack([A[:-1], B[:-1], B[1:]], 1), np.stack([A[:-1], B[1:], A[1:]], 1)]))
 def knihy(x0, x1, z0, z1, y, h, osa=2, plnost=.62):
     """police: knihy stojaté i ležící, vázy; čelo je na straně x0"""
     a = z0 + 25; konec = z1 - 25

@@ -52,11 +52,11 @@ def kaskada(k, x, z, lm, L=(330, 570, 810)):
     D.soust('int_mosaz', x, z, [(0, 0), (120, 0), (120, -14), (112, -20), (0, -22)], 40, y)
     for (dx, dz), d in zip(((-55, -60), (55, -30), (0, 70)), L): D.tyc('int_mosaz', [x + dx, y - 20, z + dz], [x + dx, y - d + 92, z + dz], 2.6, 6); D.soust('int_mosaz', x + dx, z + dz, [(0, 98), (9, 98), (12, 92), (28, 78), (28, 66), (0, 66)], 20, y - d); koule('int_svetlo_h', x + dx, z + dz, y - d, 74); zapis('kaskada', [x + dx, y - d, z + dz], lm / 3, R=74)
     pocitej('kaskada')
-def stena(k, osa, sm, x, z, v=1700, lm=420, typ='nastenne', hlavni=False, y=None, kov='int_mosaz'):
+def stena(k, osa, sm, x, z, v=1700, lm=420, typ='nastenne', hlavni=False, y=None, kov='int_mosaz', **k_):
     """nástěnné svítidlo na nejbližší stěně: osa 0 = stěna kolmá na x, sm = kam svítidlo ze stěny kouká; v = výška nad podlahou"""
     y = PODL[k][0] + v if y is None else y; p = [x * 1000, y, z * 1000 + 300]; d = [-sm, 0, 0] if osa == 0 else [0, 0, -sm]; t = paprsek(p, d)
     if t is None or t > 2600: print('SVÍTIDLO bez stěny', k, x, z, t); return
-    w = p[0 if osa == 0 else 2] - sm * t; u = p[2] if osa == 0 else p[0]; (D.svitnik if typ == 'nastenne' else D.svitnik_k)(osa, w, u, y, sm, kov)
+    w = p[0 if osa == 0 else 2] - sm * t; u = p[2] if osa == 0 else p[0]; (D.svitnik if typ == 'nastenne' else D.svitnik_k)(osa, w, u, y, sm, kov, **k_)
     if hlavni: D.OUT['int_svetlo_h'].append(D.OUT['int_svetlo'].pop())
     h = w + sm * 260      # pro výpočet dál od zdi, než je první buňka mřížky (20 cm), jinak by za svítidlem vyšla tmavá skvrna
     zapis(typ, [h, y, u] if osa == 0 else [u, y, h], lm, h=int(hlavni), R=40); pocitej(typ)
@@ -73,7 +73,8 @@ def vse(B, schody):
     lustr('C', 5.55, 4.45, 2600); [bod('C', x, z) for x, z in ((4.45, .25), (4.45, 1.15), (4.45, 2.0), (3.35, .5), (3.35, 1.6), (3.35, 2.7), (3.05, 3.8), (3.05, 5.0), (2.85, 6.2))]; stena('C', 0, 1, 2.8, 4.53)
     plise('C', 4.95, 8.75, 230, 2300); opal('C', 7.12, 7.9, 150, 1300); opal('C', 1.05, 7.0, 170, 1500, 'int_med'); opal('C', 1.05, 8.85, 130, 900, 'int_med'); opal('C', 1.2, 3.65, 140, 1100); opal('C', 1.1, 5.2, 110, 800, 'int_med')
     plise('D', 6.3, 1.75, 210, 2300); bod('D', 7.45, 3.1); bod('D', 7.45, 3.85); plise('D', 2.2, 6.6, 230, 2600); plise('D', 5.7, 6.6, 230, 2600); [stena('D', 0, -1, 7.9, z, 1250, 350) for z in (6.45, 8.8)]
-    opal('D', 3.45, 1.9, 160, 2200, 'int_med'); [opal('D', x, 3.6, 110, 800) for x in (1.6, 5.4)]; kaskada('D', 1.17, 1.55, 1500)
+    # koupelna 4. NP: u zrcadla je ke skříňce jen 9 cm, proto úzká svítidla; zeď za ním je štuk, který T_ jinak nezná
+    opal('D', 3.45, 1.9, 160, 3300, 'int_med'); T0, T_ = T_, np.concatenate([T_, *(t for t in B['int_stuk'] if len(t))]); [stena('D', 0, 1, 2.8, z, 1680, 470, 'koupelnove', kov='int_med', s=.65, sv=1.35) for z in (1.2945, 1.7835)]; T_ = T0; [opal('D', x, 3.6, 110, 800) for x in (1.6, 5.4)]; kaskada('D', 1.17, 1.55, 1500)
     # ---- byty v 1. a 2. NP: stejná řada, víc hlavního světla, náladové na stěnách
     for k in 'AB':
         plise(k, 6.3, 6.8, 230, 2600); [bod(k, x, 4.0) for x in (5.3, 6.3, 7.3)]; [stena(k, 0, 1, 4.8, z) for z in (5.75, 7.75)]

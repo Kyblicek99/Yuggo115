@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.70 · 29. 12. 2026
+### Přidáno
+- V horním šuplíku ostrůvku je vestavný kráječ ritter AES 62 SL. Po vysunutí šuplíku se kliknutím vyklopí nad desku a dalším kliknutím složí, před zavřením šuplíku se složí sám. Vedle něj zůstala přihrádka na příbory (#298).
+- Koupelna ve 4. NP má po stranách zrcadla dvě úzká bronzová svítidla s rýhovaným sklem.
+### Změněno
+- Stropní svítidlo v koupelně ve 4. NP je silnější, všechna svítidla dohromady dají asi 250 lx.
+
 ## 1.0.69 · 29. 12. 2026
 ### Přidáno
 - Návrh osvětlení všech místností: mosazný lustr s opálovými koulemi v obýváku, stropní svítidla s plisovaným stínidlem v pokojích, opálová v koupelnách a chodbách, válcové bodovky nad linkou, ostrůvkem a stolem, závěsná kaskáda nad schodištěm a LED pásky v knihovně a pod skříňkami.

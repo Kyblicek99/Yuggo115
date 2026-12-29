@@ -11,7 +11,10 @@ export function vytvorDvere(THREE,{uni,priZmene}){
   // sekční vrata (#273): čtyři tuhé díly spojené panty. Panty jedou po svislé dráze nahoru, obloukem 50 cm pod strop a dál dovnitř, horní kladka má vlastní dráhu od překladu.
   function draha(s,H,R){const L=R*Math.PI/2;if(s<H)return [s,0];if(s<H+L){const a=(s-H)/R;return [H+R*Math.sin(a),R-R*Math.cos(a)];}return [H+R,R+s-H-L];}
   function panty(s){const J=[draha(s,1.47,.50)];for(let k=1;k<5;k++){const f=q=>k<4?draha(q,1.47,.50):draha(q,1.86,.11),p=J[k-1];let a=s,b=s+DIL*1.8;for(let i=0;i<26;i++){const m=(a+b)/2,q=f(m);if(Math.hypot(q[0]-p[0],q[1]-p[1])<DIL)a=m;else b=m;}J.push(f(b));s=b;}return J;}
-  function poloha(o){for(const m of o.obsah)m.visible=o.t>0;const t=o.t,e=t*t*(3-2*t);if(o.typ==='kridlo')o.g.rotation.y=(e-o.t0)*o.a;else if(o.typ==='posuv'){const f=(a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u);},k=o.faze?f(...o.faze):e,q=o.preklop;let x=0,y=0;
+  // na = zásuvka, se kterou se díl vozí; rameno = [z, y, úhel, od, do]: díl visí na rovnoběžných ramenech a zvedá se po oblouku (kráječ v šuplíku)
+  function poloha(o){poloz(o);const r=D[o.na],p=o.g.position;if(o.rameno){const [z,y,w,a,b]=o.rameno,u=Math.max(0,Math.min(1,(o.t-a)/(b-a))),q=w*u*u*(3-2*u),c=Math.cos(q),s=Math.sin(q);p.y+=y*c-z*s-y;p.z+=y*s+z*c-z;}
+      if(r){const e=r.t*r.t*(3-2*r.t);p.x+=r.posun[0]*e;p.y+=r.posun[1]*e;p.z+=r.posun[2]*e;for(const m of o.obsah)m.visible=r.t>0;}else if(o.maly)for(const q of D)if(q.na!==undefined&&D[q.na]===o)poloha(q);}
+  function poloz(o){for(const m of o.obsah)m.visible=o.t>0;const t=o.t,e=t*t*(3-2*t);if(o.typ==='kridlo')o.g.rotation.y=(e-o.t0)*o.a;else if(o.typ==='posuv'){const f=(a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u);},k=o.faze?f(...o.faze):e,q=o.preklop;let x=0,y=0;
       if(q&&q[5]==='x'){const w=q[2]*f(q[3],q[4]),c=Math.cos(w),s=Math.sin(w);o.g.rotation.x=w;y=q[1]-c*q[1]+s*q[0];o.g.position.set(o.posun[0]*k,o.posun[1]*k+y,o.posun[2]*k+q[0]-s*q[1]-c*q[0]);return;}   // křídlo sušáku: osa podél x, q[0] = z
       if(q){const w=q[2]*f(q[3],q[4]),c=Math.cos(w),s=Math.sin(w);o.g.rotation.z=w;x=q[0]-c*q[0]+s*q[1];y=q[1]-s*q[0]-c*q[1];}   // překlopení kolem vodorovné osy: čelo přihrádky a přední půlka žehlicího prkna
       o.g.position.set(o.posun[0]*k+x,o.posun[1]*k+y,o.posun[2]*k);}
@@ -51,7 +54,7 @@ export function vytvorDvere(THREE,{uni,priZmene}){
   // dveře, na které paprsek opravdu míří (střed obrazu nebo kurzor): zavřené podle otvoru, otevřené podle křídla (#217)
   const _mr0=new THREE.Ray(),_b=new THREE.Box3(),_h=new THREE.Vector3(),_rc=new THREE.Raycaster();
   I.podKurzorem=(ray,vidi)=>{let best=null,bd=9;for(const o of D){if(o.skryt||!o.g.visible&&!o.ven||o.za!==undefined&&D[o.za].t<.7)continue;let d=null;const b=o.b,far=o.typ==='vrata'?3.8:2.6;
-      if(o.t<.5){_b.min.set(b[0]-.04,b[1],b[2]-.04);_b.max.set(b[3]+.04,b[4],b[5]+.04);if(ray.intersectBox(_b,_h))d=_h.distanceTo(ray.origin);}
+      if(o.t<.5&&o.na===undefined){_b.min.set(b[0]-.04,b[1],b[2]-.04);_b.max.set(b[3]+.04,b[4],b[5]+.04);if(ray.intersectBox(_b,_h))d=_h.distanceTo(ray.origin);}
       else if(o.typ==='vrata'){_b.min.set(b[0],b[4]-.05,b[2]-.6);_b.max.set(b[3],b[4]+.32,b[2]+2.3);if(ray.intersectBox(_b,_h))d=_h.distanceTo(ray.origin);}       // vyjetá vrata: pás nad otvorem a křídlo pod stropem
       else if(o.typ==='posuv'&&!o.maly){const e=[0,2].map(k=>o.posun[k]?.03:.12);_b.min.set(b[0]+o.posun[0]-e[0],b[1],b[2]+o.posun[2]-e[1]);_b.max.set(b[3]+o.posun[0]+e[0],b[4],b[5]+o.posun[2]+e[1]);if(ray.intersectBox(_b,_h))d=_h.distanceTo(ray.origin);}   // zasunuté dveře
       else{_rc.ray.copy(ray);_rc.far=far;for(const m of o.g.children){if(Z.includes(m))continue;const h=[];THREE.Mesh.prototype.raycast.call(m,_rc,h);for(const q of h)if(d==null||q.distance<d){d=q.distance;_h.copy(q.point);}}}

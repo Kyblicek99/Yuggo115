@@ -251,9 +251,43 @@ def trouba():
     with sber() as d: b('int_sklo_c', -20, 14, 9894, 10274, 2055, 2500); b('int_sklo_t', 14, 14.8, 9950, 10215, 2100, 2440); b('int_kov', 14, 34, 9925, 10243, 2468, 2478)
     dvirka('Mikrovlnná trouba', d, None, 1, a, e, z0, z1, z1, None, o, c - 20)
 # ---------------------------------------------------------------- ostrůvek
+KR_P, KR_Z, KR_T = 30., 662., (34, 292)                                # kráječ: podložka na dně, levý okraj, hloubka ramen
+def vyklop(i, y):
+    """vestavný kráječ ritter AES 62 SL podle kót výrobce: složený 342 x 365 x 75 mm, vyklopený sahá 161 mm nade dno a 165 mm nad stolek (#298).
+    u = zleva doprava, t = od čela dozadu, h = nade dnem. Kreslí se složený, zvedá se: nejdřív část s nožem o 90°, pak celý stroj na ramenech."""
+    X = lambda t: O0 + 12 + t; Z = lambda u: KR_Z + u; r = lambda m, u0, u1, h0, h1, t0, t1: bx(m, X(t0), X(t1), y + h0, y + h1, Z(u0), Z(u1)); K = 'int_kov_b'
+    RAM = 70.; uh = np.radians(144); zz, yy = RAM * np.cos(np.radians(-22)), RAM * np.sin(np.radians(-22)); rameno = [zz / 1000, yy / 1000, -float(uh), .5, 1]
+    def bok(P, t0, t1, m=K):
+        """deska z obrysu P [u, h] kolmá na hloubku"""
+        a = np.array([[X(t0), y + h, Z(u)] for u, h in P]); b = a + [t1 - t0, 0, 0]; n = len(P); c, e = a.mean(0), b.mean(0); T = []
+        for j in range(n): k = (j + 1) % n; T += [[c, a[j], a[k]], [e, b[k], b[j]], [a[j], b[j], b[k]], [a[j], b[k], a[k]]]
+        T = np.array(T); s = trimesh.Trimesh(T.reshape(-1, 3), np.arange(len(T) * 3).reshape(-1, 3), process=False); D.add(m, T if s.volume > 0 else T[:, ::-1])
+    with sber() as A:                                                  # spodek: dvě bočnice, stolek a vozík
+        g = [(26 - 26 * np.sin(q), 41 - 26 * np.cos(q)) for q in np.linspace(0, np.pi / 2, 7)]
+        for t in (0, 361): bok([*g, (0, 72), (216, 72), (216, 15)], t, t + 4)
+        r(K, 0, 158, 67, 71, 4, 361); r(K, 150, 214, 15, 18, 4, 361); r('int_cerna', 3, 156, 71, 75, 30, 330); [r('int_antracit', 10, 150, 75, 76.2, t, t + 5) for t in range(46, 320, 22)]; r('int_antracit', 60, 98, 75, 76.5, 34, 42)
+        for u in (22, 88, 122): D.tyc('int_nerez', [X(-1.5), y + 60, Z(u)], [X(0), y + 60, Z(u)], 3.5, 10)
+        D.tyc('int_cerna', [X(-16), y + 60, Z(188)], [X(0), y + 60, Z(188)], 9, 16); D.tyc('int_nerez', [X(-17), y + 60, Z(188)], [X(-16), y + 60, Z(188)], 3, 10)
+    with sber() as B:                                                  # nůž, opěrná deska, motor, kolečko tloušťky, spínač
+        un, tn, rn = 256., 246., 85.
+        for u in np.arange(172, 342, 5.): w = max(0., 88 ** 2 - (u + 2.5 - un) ** 2) ** .5; o = 10 * max(0, (u + 5 - 332) / 10) ** 2; r(K, u, u + 5, 68, 73, 8 + o, tn - w); r(K, u + 1.6, u + 3.4, 73, 73.7, 12 + o, tn - w - 3)
+        bok([(172, 66), (340, 66), (342, 73), (172, 73)], 3, 8, 'int_cerna')
+        q = np.linspace(0, 2 * np.pi, 73)[:-1]; e = lambda s, h: np.stack([X(tn) + s * np.cos(q), np.full(72, y + h), Z(un) + s * np.sin(q)], 1); import vybaveni as VY
+        D.add('int_nerez', VY.plast(np.array([e(rn - 3 + 2 * (np.arange(72) % 2), 69.4), e(rn - 12, 71.2), e(30, 71.4), e(28, 73), e(9, 73), e(8, 71.6)]), (True, True)))
+        k = [(176, 30), (184, 25), (330, 25), (342, 34), (342, 68), (172, 68), (172, 40)]; bok(k, 150, 357); bok([(336, 73), (342, 67), (172, 67), (172, 73)], 334, 357); bok([(196, 34), (262, 34), (274, 50), (274, 66), (186, 66), (186, 50)], 34, 74)
+        D.tyc('int_cerna', [X(54), y + 21, Z(242)], [X(54), y + 40, Z(242)], 23, 28); D.tyc('int_antracit', [X(54), y + 20, Z(242)], [X(54), y + 21, Z(242)], 19, 24)
+        r('int_cerna', 342, 344.5, 42, 58, 318, 346); r('int_antracit', 344.5, 346, 45, 55, 324, 340)
+    with sber() as C:                                                  # nerezová miska na nakrájené
+        r('int_nerez', 187, 340, 19, 20.2, 24, 341); [r('int_nerez', *q, 19, 24, *w) for q, w in (((185, 188), (22, 343)), ((339, 342), (22, 343)), ((185, 342), (21, 24)), ((185, 342), (341, 344)))]
+    L = lambda u: [D.tyc(K, [X(t + 5 + 4 * j), y + 56, Z(u)], [X(t + 5 + 4 * j), y + 56 + yy, Z(u) + zz], 7, 8) for t in KR_T for j in (0,)]
+    with sber() as E: L(28.)
+    with sber() as F: L(78.)
+    P = lambda u, h, w, a, b: [(Z(u) - 300) / 1000, (y + h) / 1000, float(w), a, b, 'x']; n0 = len(DV.D)
+    for ob, k in ((A, dict(rameno=rameno)), (B, dict(rameno=rameno, preklop=P(162.5, 60.5, -np.pi / 2, 0, .5))), (C, dict(rameno=rameno, posun=[0, .041, .031], faze=[.45, .75])), (E, dict(preklop=P(28, 56, -uh, .5, 1))), (F, dict(preklop=P(78, 56, -uh, .5, 1)))):
+        j = dil('Kráječ', {}, ob, sl=['Vyklopit', 'Složit'], za=i, cas=2.6, **k); DV.D[j].update(na=i, par=[q for q in range(n0, n0 + 5) if q != j])
 def ostruvek():
     """zásuvky ostrůvku (#294). Horní čelo pod varnou deskou zůstává pevné: je za ním deska a odsávání."""
-    K = lambda n, y, y1, z0, z1, f, **k: (otvor(O0, -1, y + 6, y1 - 6, z0 + 10, z1 - 10, 540, 'int_kuchyn_v'), suplik(n, celo(y, z0), 'int_kuchyn_o', -1, y, y1, z0, z1, f, 480, **k))
+    K = lambda n, y, y1, z0, z1, f, **k: (otvor(O0, -1, y + 6, y1 - 6, z0 + 10, z1 - 10, 540, 'int_kuchyn_v'), suplik(n, celo(y, z0), 'int_kuchyn_o', -1, y, y1, z0, z1, f, 480, **k))[1]
     def pribory(X, y, a, b, v):
         s = (b - a) / 6
         for i in range(7): bx('int_dub_m', X(12), X(440), y, y + 52, a + i * s - 4, a + i * s + 4)
@@ -286,9 +320,18 @@ def ostruvek():
             for k in range(2): lahev(X(50 + i * 74), a + 58 + k * 116, y, ('int_sklo_h', 'int_sklo_z', 'int_sklo_o')[(i + k) % 3], 35, 285)
         bx('int_kuchyn_v', X(0), X(470), y + 370, y + 380, a - 14, b + 14); [D.tyc('int_nerez', [X(8), y + h, z], [X(460), y + h, z], 3, 6) for z in (a, b) for h in (70, 440)]
         [doza(X(58 + i * 92), a + 62 + k * 112, y + 380, 42, 110, ('int_kniha2', 'int_kniha4', 'int_zluta')[(i + k) % 3]) for i in range(5) for k in range(2)]
+    def krajec(X, y, a, b, v):
+        # příbory v úzké přihrádce vlevo, vpravo zvednuté dno a patka kráječe (#298)
+        c = a + 162; s = (c - a) / 3
+        for i in range(4): bx('int_dub_m', X(12), X(440), y, y + 52, a + i * s - 3, a + i * s + 3)
+        for i in range(3):
+            for k in range(6): z = a + (i + .5) * s + (k - 2.5) * 7; D.tyc('int_nerez', [X(40 + 6 * (k % 2)), y + 9 + 3 * (k % 3), z], [X(225), y + 9 + 3 * (k % 3), z], 3.2, 5); koule('int_nerez', X(248), y + 12 + 3 * (k % 3), z, 10 if i % 2 else 8, .45)
+        bx('int_kuchyn_v', X(2), X(470), y, y + KR_P, c + 4, b); h = y + KR_P; z = KR_Z
+        bx('int_kov', X(30), X(300), h, h + 3, z + 8, z + 93)
+        for t in KR_T: bx('int_kov_b', X(t), X(t + 3), h, h + 62, z + 8, z + 93)
     V = ['Vysunout', 'Zasunout']
     K('Výsuv na lahve a dózy', 8722., 9472., 150., 449., lahve, vys=60, sl=V)
-    K('Šuplík s příbory', 9298., 9472., 450., 1049., pribory, vys=74, sl=V); K('Šuplík s náčiním', 9123., 9297., 450., 1049., naradi, vys=90, sl=V); K('Šuplík s kuchyňskými spotřebiči', 8723., 9122., 450., 1049., roboti, vys=170, sl=V)
+    vyklop(K('Šuplík s kráječem a příbory', 9298., 9472., 450., 1049., krajec, vys=74, sl=V), 9326. + KR_P); K('Šuplík s náčiním', 9123., 9297., 450., 1049., naradi, vys=90, sl=V); K('Šuplík s kuchyňskými spotřebiči', 8723., 9122., 450., 1049., roboti, vys=170, sl=V)
     K('Šuplík s pánvemi', 9123., 9297., 1050., 1849., panve, vys=90, sl=V); K('Šuplík s hrnci', 8723., 9123., 1050., 1849., hrnce, vys=170, sl=V)
     K('Šuplík s fóliemi', 9298., 9472., 1850., 2248., folie, vys=74, sl=V); K('Šuplík s dózami na jídlo', 9123., 9297., 1850., 2248., dozy, vys=90, sl=V); K('Šuplík s nástavci k robotu', 8724., 9124., 1849., 2248., mlynek, vys=170, sl=V)
 # ---------------------------------------------------------------- na lince
