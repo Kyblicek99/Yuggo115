@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.82 · 30. 12. 2026
+- Statická studie má nový hlavní návrh: nad 3. NP betonové panely od štítu ke štítu, menší nosníky (HEB 300, HEB 320 a HEB 220 místo HEB 400 a HEM 360) a sloupy jen na zahradě. Ocelové sloupy v uličním zateplení zmizely.
+- Patky na zahradě jsou menší. V oknech studie přibyl půdorys panelů, nové skladby podlah a co ověřit u bočních zdí. Výšky podlaží ani vzhled domu se nezměnily.
+
 ## 1.0.81 · 30. 12. 2026
 - Na ploché střeše je místo zeleně kačírek, v modelu i ve skladbě ve Statické studii (5 cm na fólii s textilií).
 - Nádrž na dešťovku počítá se střechou s kačírkem: 5 m³ pokryje asi 59 % zálivky a ušetří asi 14 m³ pitné vody ročně. Srovnání se zelenou střechou zmizelo.

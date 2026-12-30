@@ -9,7 +9,7 @@ Teď nic, další krok je v oddílu Čeká na tebe nebo v broučkovi.
 | Co | Co je potřeba |
 |---|---|
 | Klimatizace: dodavatel | vybrané jsou malé nástěnné jednotky, zbývá nabídka dodavatele, přesné typy a hlukový posudek |
-| Statika nástavby: přepočet patek a sloupů | rozměry šachty a výsledky kopaných sond a průzkumu zeminy |
+| Statika nástavby: boční zdi pod panely, přepočet patek a sloupů | rozměry šachty a výsledky kopaných sond a průzkumu zeminy |
 | Kontrola na skutečném telefonu | otevřít aplikaci na mobilu a napsat, jestli se načte a jak je plynulá; zatím je ověřená jen na počítači bez grafické karty |
 | Přesnější sousední domy | zaměření nebo ostřejší snímky fasád, teď jsou zčásti odhadnuté |
 | Topení: přesnější výběr tepelného čerpadla | typ a délka stávajících radiátorů |

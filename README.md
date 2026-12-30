@@ -44,7 +44,7 @@ a otevři http://localhost:8000.
 | `menu.js` | podmenu ikon, okna a stránkování |
 | `zavlaha.js` | zobrazení návrhu závlahy |
 | `konstrukce.js` | představa nosné konstrukce nástavby |
-| `statika.js` | okna nabídky Statická studie: skladby podlah, nosníky, sloupy a základy, zdivo, co ověřit |
+| `statika.js` | okna nabídky Statická studie: skladby podlah, nosníky a panely, sloupy a základy, zdivo, co ověřit |
 | `pohled.js` | srovnání dnešního domu s nástavbou, přehrání dne, průlet i do videa, odkaz na přesný pohled |
 | `sw.js`, `aplikace.webmanifest`, `ikony/` | instalace na plochu, rychlejší druhé otevření a provoz bez připojení |
 | `destovka.js`, `modely/destovka.json` | návrh nádrže na dešťovku a ceny závlahy, popis v [DESTOVKA.md](dokumentace/DESTOVKA.md) |
@@ -131,7 +131,7 @@ Položka Růst stromů v nabídce Zahrada otevře posuvník 0 až 20 let od výs
 Má vlastní tlačítko vlevo dole vedle broučka, funguje při chůzi i v pohledech shora. Zapne ho i klávesa M. Dvě kliknutí změří vzdálenost, vodorovnou vzdálenost, převýšení a sklon. Bod se přichytí k blízkému rohu.
 
 ## Nosná konstrukce
-Nabídka Statická studie ukáže předběžnou představu, jak by cihlovou nástavbu nesly boční zdi domu, ocelové nosníky a sloupy bez zásahu do sklepa. Díly schované v domě a pod zemí prosvítají, kliknutím se ukáže popis. V úpravách přepínač Skrýt dům a okolí nechá jen konstrukci se základy a náznakem terénu, jednotlivé díly jdou vypnout. Pod ikonkou „i“ jsou skladby podlah, rozměry nosníků, sloupů a základů, zdivo a co ověřit. Není to projekt.
+Nabídka Statická studie ukáže předběžnou představu, jak by cihlovou nástavbu nesly boční zdi domu, ocelové nosníky pod 3. NP, betonové panely nad 3. NP a tři sloupy na zahradě, bez zásahu do sklepa. Díly schované v domě a pod zemí prosvítají, kliknutím se ukáže popis. V úpravách přepínač Skrýt dům a okolí nechá jen konstrukci se základy a náznakem terénu, jednotlivé díly jdou vypnout. Pod ikonkou „i“ jsou skladby podlah, rozměry nosníků, panelů, sloupů a základů, zdivo a co ověřit. Není to projekt.
 
 ## Fotovoltaika
 Nabídka Fotovoltaika zapne a vypne panely na střeše. V úpravách se vybírá ze tří variant s počtem panelů, výkonem v kWp a výrobou po měsících. Výroba je odhad asi ±10 %.
