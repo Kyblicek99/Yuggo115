@@ -277,16 +277,20 @@ def bok_zabradli(V, F):
             if i: b = kol.copy(); b[..., 2] += p + w * i - (z0 + .1975); out.append(b)
     dil(k[0], f1, max(1, round((f1 - k[0]) / .135)), (z0 + .0735, f1 + .02)); dil(f2, k[1], 1, (f2 - .02, z0 + .8505)); T = np.concatenate(out)
     return T.reshape(-1, 3), np.arange(len(T) * 3).reshape(-1, 3)
-def najezd(V, F, z0=-5.0, z1=-.45, rh=1.0, r=.5):
-    """garage ramp as built: a straight slope, rounded over rh = 1 m at the sidewalk and r = 0.5 m at the channel (owner, #320, #342); model z = scene z + 0.30"""
+def najezd(V, F, z0=-5.26, z1=-.45, rh=.7, r=.3):
+    """garage ramp: a straight slope right from the edge of the sidewalk (#355), rounded over rh = 0.7 m at the sidewalk and r = 0.3 m at the channel (owner, #320, #342); the top follows the sidewalk, model z = scene z + 0.30 at the house, the same at the sidewalk"""
     T = V[F]; n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12
-    k = (n[:, 1] > .85) & (T[..., 0].min(1) > 5.07) & (T[..., 0].max(1) < 8.39) & (T[..., 2].max(1) < z1 + .02) & (T[..., 2].min(1) > z0 - .2)
-    q = np.unique(T[k].reshape(-1, 3)[:, [2, 1]].round(4), axis=0); old = lambda z: np.interp(z, q[:, 0], q[:, 1])
+    k = (n[:, 1] > .85) & (T[..., 0].min(1) > 5.07) & (T[..., 0].max(1) < 8.39) & (T[..., 2].max(1) < z1 + .02)
+    from embreex import rtcore_scene as rs_; from embreex.mesh_construction import TriangleMesh as TM_
+    U = T[k]; sc_ = rs_.EmbreeScene(); TM_(sc_, U.astype("f4")); zu = float(U[..., 2].min())
+    def old(x, z):                                                                  # the surface before the change, 2 mm inside its outline
+        o = np.stack([np.clip(x, 5.079, 8.375), np.full(len(x), 3.), np.clip(z, zu + .002, z1 - .002)], 1).astype("f4"); return 3. - sc_.run(o, np.repeat([[0, -1, 0]], len(x), 0).astype("f4"), query="DISTANCE")
     r_ = (T[..., 0].min(1) > 5.07) & (T[..., 0].max(1) < 8.39); V0, F0 = V, F[~r_]; msh = trimesh.Trimesh(V, F[r_], process=False)      # only the ramp is cut, the paving next to it keeps its faces
-    for z in [*np.arange(z0, z0 + rh + .01, .1), *np.arange(z1 - r, z1 + .01, .1)]: msh = slice_axis(msh, 2, z)
-    V = np.array(msh.vertices); L = z1 - z0; h = float(old(z0)); sk = h / (L - rh / 2 - r / 2); d = np.clip(V[:, 2] - z0, 0, L); t = L - d
-    y = np.where(d < rh, h - sk * d * d / 2 / rh, np.where(t < r, sk * t * t / 2 / r, h - sk * (d - rh / 2)))
-    m = (V[:, 0] > 5.07) & (V[:, 0] < 8.39) & (V[:, 2] > z0 - 1e-6) & (V[:, 2] < z1 + 1e-6) & (np.abs(V[:, 1] - old(V[:, 2])) < .006)
+    for z in [*np.arange(z0, z0 + 1.21, .1), *np.arange(z1 - r, z1 + .01, .1)]: msh = slice_axis(msh, 2, z)
+    V = np.array(msh.vertices); L = z1 - z0; hx = lambda x: np.interp(x, [5.08, 5.4, 6.4, 7.4, 8.38], [.840, .839, .825, .8136, .8036]); h = .822      # height of the sidewalk along the ramp
+    sk = h / (L - rh / 2 - r / 2); d = np.clip(V[:, 2] - z0, 0, L); t = L - d
+    y = np.where(d < rh, h - sk * d * d / 2 / rh, np.where(t < r, sk * t * t / 2 / r, h - sk * (d - rh / 2))) + (hx(V[:, 0]) - h) * np.clip(1 - d / 1.2, 0, 1)
+    m = (V[:, 0] > 5.07) & (V[:, 0] < 8.39) & (V[:, 2] < z1 + 1e-6) & (np.abs(V[:, 1] - old(V[:, 0], V[:, 2])) < .008)
     V[m, 1] = y[m]; print("garage ramp: slope %.1f %%, vertices moved %d" % (100 * sk, m.sum())); return np.concatenate([V0, V]), np.concatenate([F0, np.asarray(msh.faces) + len(V0)])
 import sys as _sys; _sys.path.insert(0, f"{W}/scripts"); import pergola
 WINS = []; buckets = {}; extra = []; fac = None; windows = []; forecourt = None

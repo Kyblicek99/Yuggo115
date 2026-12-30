@@ -188,7 +188,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Barová židle se při sednutí odsune.
 - Když děti nejsou venku, jsou ve svých pokojích v bytě č. 3. Kočky také, a večer nejsou venku nikdy.
 - S otevřeným broučkem jde v chůzi dál všechno ovládat.
-- Horní hrana nájezdu u chodníku je zaoblená pozvolněji (1 m), jinak zůstává rovný sklon.
+- Nájezd do garáže začíná klesat přímo u hrany chodníku a je co nejmírnější: rovný sklon s mírným zaoblením nahoře i dole.
 - Pod pergolou je venkovní kuchyň s nerezovou deskou, dřezem, ledničkou, grilem a udírnou na štěpku, velký masivní stůl a visící křeslo s výhledem do zahrady i na kuchyň.
 - Zadní strana pergoly je oddělená dřevěnou stěnou, před ní je stojan s polínky. Průchod dozadu zůstává.
 - Za stěnou je pisoár, kůlnička na kolečko, nářadí a aku sekačku a v rohu kompost. Střecha pergoly má výřez kolem ořechu.

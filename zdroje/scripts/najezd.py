@@ -1,6 +1,6 @@
 """Podélný profil nájezdu do garáže a světlá výška pod autem (#320). Superb: rozvor 2,84 m, spodek podle modelu auta. Osa z ve scéně (m), ulice má záporné z; výšky od podlahy garáže."""
 import numpy as np, sys
-Z0, Z1, ZG, H = -5.02, -.75, -.30, .821            # hrana chodníku, konec sklonu před žlábkem, vrata a výška chodníku
+Z0, Z1, ZG, H = -5.28, -.75, -.30, .821            # hrana chodníku, konec sklonu před žlábkem, vrata a výška chodníku
 STARY = np.array([(-9, .741), (-5.02, .821), (-4.95, .821), (-4.8, .817), (-4.65, .81), (-4.5, .794), (-4.35, .774), (-4.2, .745), (-4.05, .716), (-3.9, .685), (-3.75, .644), (-3.6, .602), (-3.45, .556), (-3.3, .503), (-3.15, .449), (-3, .395), (-2.85, .341), (-2.7, .29), (-2.55, .247), (-2.4, .203), (-2.25, .167), (-2.1, .134), (-1.95, .103), (-1.8, .079), (-1.65, .055), (-1.5, .038), (-1.35, .024), (-1.2, .011), (-1.05, .007), (-.9, .002), (-.75, 0), (6, 0)])
 def profil(z0=Z0, z1=Z1, ru=None, rd=None):
     """nahoře vypouklý oblouk (parabola) délky ru, dole vydutý délky rd, mezi nimi rovný úsek; bez rovného úseku je ru + rd = celá délka"""
@@ -26,7 +26,7 @@ def auto(f, dolu=0., couva=False):
     return o
 def nej(f, d): a, b = auto(f, d), auto(f, d, True); return {k: min(a[k], b[k]) for k in a}
 if __name__ == '__main__':
-    st = lambda z: np.interp(z, *STARY.T); R_, kr = profil(Z0, Z1, 1., .5); P_, kp = profil(Z0, Z1, .5, .5); V = {'verze 1.0.75': (P_, 100 * kp, 'nahoře i dole oblouk 0,5 m'), 'v modelu': (R_, 100 * kr, 'nahoře oblouk 1 m, dole 0,5 m')}
+    st = lambda z: np.interp(z, *STARY.T); R_, kr = profil(-5.02, Z1, 1., .5); P_, kp = profil(Z0, Z1, .7, .3); V = {'verze 1.0.76': (R_, 100 * kr, 'začátek 26 cm za hranou chodníku, nahoře oblouk 1 m, dole 0,5 m'), 'v modelu': (P_, 100 * kp, 'od hrany chodníku, nahoře oblouk 0,7 m, dole 0,3 m')}
     for n, z0, z1 in (('dlouhý oblouk, stejná délka', Z0, Z1), ('sklon až k vratům', Z0, ZG)):
         L = z1 - z0; q = []
         for a in np.arange(.2, .75, .06):

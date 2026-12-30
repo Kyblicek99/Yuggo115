@@ -2,6 +2,9 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.79 · 30. 12. 2026
+- Nájezd do garáže klesá přímo od hrany chodníku a je mírnější, sklon 20 % místo 23 % (#355). Dřív začínal až 26 cm za hranou na rovném kousku dlažby. Pod autem je víc místa, čísla jsou v `dokumentace/NAJEZD.md`.
+
 ## 1.0.78 · 30. 12. 2026
 - Kamera před domem je na cihlovém pruhu vedle okna schodiště, 5,2 m nad dlažbou (#354). Prostup vyjde do společného schodiště a kabel jde k zásuvkám u vchodu, do bytu ve 2. NP se nezasahuje.
 - Pohled z kamery a jeho uložené polohy odpovídají novému místu, srovnání výšek je v `dokumentace/KAMERA.md`.
