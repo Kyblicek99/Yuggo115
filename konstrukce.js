@@ -8,7 +8,7 @@ export const DILY={
   bok:{b:'#3f9d5c',t:'Štíty na bočních zdech',d:'Cihlové štíty nástavby stojí přes železobetonový věnec přímo na bočních zdech domu, ne na nosnících. Nesou i panely nad 3. NP a střechu, boční zdi proto dostanou víc váhy než dřív a jsou nejdůležitější místo k ověření. Vnitřní zdi z nástavby nenesou nic.'},
   zahrada:{b:'#e08a1e',t:'Sloupy na zahradě',d:'Tři kulaté betonové sloupy o průměru 35 cm před zahradní zdí. Prostřední stojí ve volném rohu balkonů místo dnešního cihlového pilíře a nese je přímo, krajní jsou u sousedů. Každý má vlastní patku asi 2 m pod záhonem. Jiné sloupy nástavba nemá.'},
   balkon:{b:'#16a08a',t:'Nosníky balkonů',d:'Přední hrana balkonů v 1. a 2. NP leží na sloupech, přímo pod okrajem nástavby. Balkony tak nezatěžují starou zahradní zeď celou vahou.'},
-  zaklad:{b:'#8d8779',t:'Nové základy',d:'Bez mikropilot a bez zásahu do sklepa. Na zahradě má každý sloup vlastní patku, souvislý pás tam není. V ulici se dnešní základ po částech podbetonuje a rozšíří asi o půl metru ven. Když zkouška zeminy vyjde dobře, úprava v ulici nebude potřeba.'},
+  zaklad:{b:'#8d8779',t:'Nové základy',d:'Bez mikropilot a bez zásahu do sklepa. Na zahradě má každý sloup vlastní patku, souvislý pás tam není. V ulici se dnešní základ po částech podbetonuje a rozšíří asi o půl metru ven. Nový beton se opře o podlahu sklepa. Pilíř vedle okna schodiště bude potřeba zesílit.'},
   stary:{b:'#5f7f96',t:'Dnešní základy',d:'Základy uliční a zahradní zdi, jak je předpokládá pasport: šířka 55 cm, spodní hrana −3,04. Skutečný rozměr ukáže sonda.'},
   zidky:{b:'#e6c23a',t:'Základy zídek',d:'Základy opěrných zídek 40 cm široké a 80 cm hluboké, všechny ve stejné rovině. Zídky zůstanou stát. Prostřední patka se vejde mezi zídku u dvorku a zídku u rampy, základy obou se provrtají a spojí s ní výztuží. Stejně se spojí patka u č. 117 se zídkou dvorku. Přesnou polohu je nutné ověřit sondou.'},
   cara:{b:'#c2189a',t:'Uliční čára',d:'Líc fasády se zateplením 20 cm. 3. NP lícuje s částí u schodiště, nad zapuštěnou částí průčelí ji přesahuje o 28 cm.'}};
@@ -25,7 +25,7 @@ export function vytvorKonstrukci(THREE){
   for(const [x,a] of [[.09,-.35],[8.39,-.06]])kv('bok',x-.09,x+.09,Y1,Y1+.25,a,8.6);   // věnec pod štíty na bočních zdech
   // zahrada: základy opěrných zídek (všechny ve stejné rovině) a samostatné patky, spojené se základy zídek výztuží
   for(const [x0,x1,b] of [[.6,1,10.75],[3,3.4,10.75],[5.9,6.3,13.9],[7.5,7.9,13.9]])kv('zidky',x0,x1,-.8,0,8.8,b);
-  for(const [a,b,z0,z] of [[3.4,5.9,9.1,10.05],[7.92,8.48,8.93,10.23],[0,1,9.1,10.05]])kv('zaklad',a,b,-.8,-.1,z0,z);
+  for(const [a,b,z0,z] of [[3.4,5.9,9.025,10.125],[7.92,8.48,8.8,10.7],[0,1,8.95,10.2]])kv('zaklad',a,b,-.8,-.1,z0,z);
   for(const [a,b] of [[3.05,3.9],[5.4,6.25],[.1,.95]])for(const y of [-.68,-.22])for(let z=9.2;z<10;z+=.25)kv('rost',a,b,y-.012,y+.012,z-.012,z+.012);
   for(const x of ZAHRADA){const g=new THREE.CylinderGeometry(.18,.18,Y1+.25,40);g.translate(x,(Y1+.05)/2,ZS);pridej('zahrada',g);}   // o 5 mm silnější než sloupy v modelu domu, ať barva neproblikává
   for(const y of [2.2,5.3])kv('balkon',ZAHRADA[1]+.17,ZAHRADA[0]-.17,y-.02,y+.18,ZS-.06,ZS+.06);   // přední hrana balkonů mezi krajním a prostředním sloupem

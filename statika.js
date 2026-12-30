@@ -40,7 +40,7 @@ function rezUlice(){const s=82,X=x=>118+x*s,Y=y=>14+(.75-y)*s,R=(x0,x1,y0,y1,f,e
   return `<svg viewBox="0 0 328 402" width="100%" role="img" aria-label="Řez základem v ulici">${o}<path d="M${X(.2)} ${Y(z)}H${X(1.05)}" stroke="${INK}" stroke-width="1.5"/>${t(X(-1.1),26,'dům')}${t(212,26,'ulice')}${V(-.2,.2,212,80,'dnešní zeď')}${V(.1,-.6,212,118,'zateplení')}${t(212,Y(z)-5,'terén')}${V(-.3,-2.8,212,Y(-2.75)+4,'dnešní základ')}${V(.4,-3.4,212,Y(-3.4)+4,'nový základ')}${t(X(-1.1),Y(-2.5)-5,'sklep')}</svg>`;}
 // půdorys patek při pohledu shora: nahoře dům, dole zahrada, vlevo (sever) č. 117
 function patky(){const s=36,X=x=>10+x*s,Y=z=>30+(z-8.2)*s,R=(x0,x1,z0,z1,f,e='')=>`<rect x="${X(x0)}" y="${Y(z0)}" width="${(x1-x0)*s}" height="${(z1-z0)*s}" fill="${f}" ${e}/>`;
-  let o=R(0,8.48,8.2,8.75,B('stary'));for(const [a,b,z0,z] of [[3.4,5.9,9.1,10.05],[7.92,8.48,8.93,10.23],[0,1,9.1,10.05]])o+=R(a,b,z0,z,B('zaklad'));
+  let o=R(0,8.48,8.2,8.75,B('stary'));for(const [a,b,z0,z] of [[3.4,5.9,9.025,10.125],[7.92,8.48,8.8,10.7],[0,1,8.95,10.2]])o+=R(a,b,z0,z,B('zaklad'));
   for(const [a,b,z] of [[.6,1,10.75],[3,3.4,10.75],[5.9,6.3,12],[7.5,7.9,12]])o+=R(a,b,8.75,z,B('zidky'),'opacity=".6"');for(const x of [8.30,4.65,.18])o+=`<circle cx="${X(x)}" cy="${Y(9.575)}" r="${.175*s}" fill="${B('zahrada')}"/>`;
   return `<svg viewBox="0 0 328 186" width="100%" role="img" aria-label="Patky na zahradě shora">${t(10,20,'č. 117')}${t(X(4.24),20,'dnešní základ domu','text-anchor="middle"')}${t(316,20,'č. 113','text-anchor="end"')}${o}${t(X(6.9),Y(10.6),'rampa','text-anchor="middle"')}${t(X(1.72),Y(9.7),'dvorek','text-anchor="middle"')}${t(X(4.6),Y(10.85),'zahrada','text-anchor="middle"')}</svg>`;}
 
@@ -68,15 +68,15 @@ export const OKNA={
     p('<b>Panely</b> leží napříč domem na štítech u č. 113 a č. 117. Nesou podlahu i stěny 4. NP. Oproti plné desce váží asi polovinu, proto stačí menší nosníky.'),
     p('<b>Montáž:</b> panely uloží jeřáb na hotové zdi 3. NP a spáry se zalijí betonem. Strop nad 2. NP se nesmí podpírat ani zatížit, podlaha 3. NP se proto betonuje na plech. Nosníky potřebují požární ochranu.')]],
   stZak:['Sloupy a základy',()=>[
-    `<div>${tab([['Sloupy na zahradě','3 × beton, průměr 35 cm'],['Sloupy v ulici','žádné'],['Základ v ulici','rozšíření podle zkoušky zeminy'],['Štíty','věnec na bočních zdech']])}</div>`,
+    `<div>${tab([['Sloupy na zahradě','3 × beton, průměr 35 cm'],['Sloupy v ulici','žádné'],['Základ v ulici','rozšíření asi o 0,5 m ven'],['Štíty','věnec na bočních zdech']])}</div>`,
     `<div><h3>Ulice, řez základem</h3>${rezUlice()}</div>`,
-    `<div><h3>Zahrada, patky shora</h3>${patky()}${tab([['Prostřední sloup','asi 2,5 × 0,95 m'],['Sloup u č. 113','asi 0,56 × 1,3 m'],['Sloup u č. 117','asi 1,0 × 0,95 m']])}</div>`,
+    `<div><h3>Zahrada, patky shora</h3>${patky()}${tab([['Prostřední sloup','asi 2,5 × 1,1 m'],['Sloup u č. 113','asi 0,56 × 1,9 m'],['Sloup u č. 117','asi 1,0 × 1,25 m']])}</div>`,
     p('<b>Zahrada:</b> sloupy stojí přímo pod zahradní stěnou 3. NP. Prostřední je ve volném rohu balkonů místo dnešního cihlového pilíře a s krajním u č. 113 je nese.'),
     p('<b>Patky na zahradě</b> jsou tři samostatné, vysoké 0,7 m, asi 2 m pod záhonem. Jsou menší než v předchozím návrhu, protože 4. NP a střecha teď leží na štítech. Souvislý pás není potřeba. Spodek mají ve stejné rovině jako základy opěrných zídek, zídky se proto nepodkopávají.'),
     p('<b>Spojení se zídkami:</b> prostřední patka leží mezi zídkou dvorku a zídkou u rampy, patka u č. 117 navazuje na zídku dvorku z druhé strany. Základy zídek se provrtají a spojí s patkami výztuží. Za zídku u dvorku prostřední patka nesahá.'),
     p('<b>Krajní patky</b> nejde vystředit pod sloup, protože by zasahovaly k sousedům. Sloupy jsou proto silněji vyztužené a přikotvené k domu v úrovni stropů.'),
     p('<b>Ulice:</b> nosníky leží na dnešní uliční zdi přes betonový věnec. Zateplení 20 cm zůstává, ale žádné sloupy v něm nejsou.'),
-    p('<b>Základ v ulici</b> ponese víc než dnes. Návrh proto počítá s jeho podbetonováním a rozšířením asi o půl metru ven. Když zkouška zeminy vyjde dobře, úprava nebude potřeba.'),
+    p('<b>Základ v ulici</b> ponese víc než dnes. Návrh proto počítá s jeho podbetonováním a rozšířením asi o půl metru ven. Nový beton se opře o podlahu sklepa, jinak by rozšíření nepomohlo.'),
     p('<b>Podbetonování</b> se dělá zvenku, po úsecích asi 1 m. Do sklepa se nezasahuje a mikropiloty nejsou potřeba.'),
     p('<b>Štíty</b> stojí na bočních zdech domu a nesou i panely se 4. NP a střechu. Boční zdi a jejich základy jsou proto nejdůležitější místo k ověření. Vnitřní zdi z nástavby nenesou nic.')]],
   stZdi:['Zdivo nástavby',()=>[

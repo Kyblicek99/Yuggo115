@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.84 · 30. 12. 2026
+- Statická studie: patky na zahradě mají rozměry podle nového předběžného výpočtu: prostřední 2,5 × 1,1 m, u č. 113 0,56 × 1,9 m a u č. 117 1,0 × 1,25 m.
+- Rozšíření základu v ulici je teď pevnou součástí návrhu a opírá se o podlahu sklepa. Popis nově uvádí i zesílení pilíře vedle okna schodiště.
+
 ## 1.0.83 · 30. 12. 2026
 - Statická studie: nosníky přepočítané na profily, které má místní prodejce: 3 × HEB 280, dvojice HEB 340, krátké nosníky HEB 220 a krajní nosník na zahradě HEB 280. Celkem asi 8,1 tuny. Výšky podlaží zůstaly stejné.
 
