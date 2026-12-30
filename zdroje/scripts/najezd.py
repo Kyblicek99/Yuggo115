@@ -26,8 +26,8 @@ def auto(f, dolu=0., couva=False):
     return o
 def nej(f, d): a, b = auto(f, d), auto(f, d, True); return {k: min(a[k], b[k]) for k in a}
 if __name__ == '__main__':
-    st = lambda z: np.interp(z, *STARY.T); V = {'dnes': (st, 100 * np.max(-np.diff(st(np.arange(-5.2, 0, .3))) / .3), '')}
-    for n, z0, z1 in (('lepší křivka, stejná délka', Z0, Z1), ('sklon až k vratům', Z0, ZG)):
+    st = lambda z: np.interp(z, *STARY.T); R_, kr = profil(Z0, Z1, .5, .5); V = {'dřívější model': (st, 100 * np.max(-np.diff(st(np.arange(-5.2, 0, .3))) / .3), ''), 'rovina s mírným zaoblením': (R_, 100 * kr, 'nahoře i dole oblouk 0,5 m')}
+    for n, z0, z1 in (('dlouhý oblouk, stejná délka', Z0, Z1), ('sklon až k vratům', Z0, ZG)):
         L = z1 - z0; q = []
         for a in np.arange(.2, .75, .06):
             for b in np.arange(.14, min(.5, 1.001 - a), .06): f, k = profil(z0, z1, a * L, b * L); q.append((min(auto(f, .045).values()), min(auto(f, .045, True).values()), a, b))
@@ -36,6 +36,6 @@ if __name__ == '__main__':
     if len(sys.argv) > 1:
         import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
         z = np.arange(-7, 1, .01); fig, ax = plt.subplots(figsize=(11, 4.2), dpi=150, facecolor='#fbf7ef'); ax.set_facecolor('#fbf7ef')
-        for (n, (f, k, t)), c in zip(V.items(), ('#e34948', '#2a78d6', '#1baf7a')): ax.plot(z - Z0, f(z) * 100, color=c, lw=2, label=f"{n.replace('dnes', 'dnešní tvar')} (nejvíc {k:.0f} %)")
+        for (n, (f, k, t)), c in zip(V.items(), ('#a9a398', '#e34948', '#2a78d6', '#1baf7a')): ax.plot(z - Z0, f(z) * 100, color=c, lw=2, label=f"{n} (nejvíc {k:.0f} %)")
         for x, t in ((0, 'hrana chodníku'), (Z1 - Z0, 'žlábek'), (ZG - Z0, 'vrata')): ax.axvline(x, color='#b9b2a4', lw=.8, zorder=0); ax.text(x + .04, 97, t, color='#6b655a', fontsize=9, va='top', rotation=90)
         ax.set(xlim=(-1.6, 5.7), ylim=(-5, 100), xlabel='vzdálenost od hrany chodníku (m)', ylabel='výška nad podlahou garáže (cm)'); ax.grid(color='#e8e1d3', lw=.6); ax.spines[['top', 'right']].set_visible(False); ax.legend(frameon=False, loc='lower left', fontsize=9); fig.tight_layout(); fig.savefig(sys.argv[1])

@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.75 · 30. 12. 2026
+### Změněno
+- Nájezd do garáže je rovný sklon s mírným zaoblením nahoře i dole, jak je skutečně postavený. Největší sklon klesl z 36 na 22 % (#320).
+- Porovnání tvarů nájezdu v `dokumentace/NAJEZD.md` a v grafu.
+
 ## 1.0.74 · 30. 12. 2026
 ### Přidáno
 - Kamera před domem na místě s nejlepším výhledem a srovnání dalších míst v `dokumentace/KAMERA.md` (#326).

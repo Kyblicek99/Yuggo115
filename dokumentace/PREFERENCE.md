@@ -178,3 +178,4 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Rohy a hrany obkladů jsou všude na kamenický roh, bez lišt.
 - Čelo vany kopíruje tvar vany a láme se po šířce obkladaček.
 - Ve 4. NP mají malé obkladačky sprcha, stěna s dveřmi i stěna s umyvadlem.
+- Nájezd do garáže je rovný sklon jen s mírným zaoblením na začátku a na konci, žádný dlouhý oblouk.

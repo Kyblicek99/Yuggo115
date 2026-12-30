@@ -276,6 +276,17 @@ def bok_zabradli(V, F):
             if i: b = kol.copy(); b[..., 2] += p + w * i - (z0 + .1975); out.append(b)
     dil(k[0], f1, max(1, round((f1 - k[0]) / .135)), (z0 + .0735, f1 + .02)); dil(f2, k[1], 1, (f2 - .02, z0 + .8505)); T = np.concatenate(out)
     return T.reshape(-1, 3), np.arange(len(T) * 3).reshape(-1, 3)
+def najezd(V, F, z0=-5.0, z1=-.45, r=.5):
+    """garage ramp as built: a straight slope, only slightly rounded at the sidewalk and at the channel (owner, #320); model z = scene z + 0.30"""
+    T = V[F]; n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12
+    k = (n[:, 1] > .85) & (T[..., 0].min(1) > 5.07) & (T[..., 0].max(1) < 8.39) & (T[..., 2].max(1) < z1 + .02) & (T[..., 2].min(1) > z0 - .2)
+    q = np.unique(T[k].reshape(-1, 3)[:, [2, 1]].round(4), axis=0); old = lambda z: np.interp(z, q[:, 0], q[:, 1])
+    r_ = (T[..., 0].min(1) > 5.07) & (T[..., 0].max(1) < 8.39); V0, F0 = V, F[~r_]; msh = trimesh.Trimesh(V, F[r_], process=False)      # only the ramp is cut, the paving next to it keeps its faces
+    for z in [*np.arange(z0, z0 + r + .01, .1), *np.arange(z1 - r, z1 + .01, .1)]: msh = slice_axis(msh, 2, z)
+    V = np.array(msh.vertices); L = z1 - z0; h = float(old(z0)); sk = h / (L - r); d = np.clip(V[:, 2] - z0, 0, L); t = L - d
+    y = np.where(d < r, h - sk * d * d / 2 / r, np.where(t < r, sk * t * t / 2 / r, h - sk * (d - r / 2)))
+    m = (V[:, 0] > 5.07) & (V[:, 0] < 8.39) & (V[:, 2] > z0 - 1e-6) & (V[:, 2] < z1 + 1e-6) & (np.abs(V[:, 1] - old(V[:, 2])) < .006)
+    V[m, 1] = y[m]; print("garage ramp: slope %.1f %%, vertices moved %d" % (100 * sk, m.sum())); return np.concatenate([V0, V]), np.concatenate([F0, np.asarray(msh.faces) + len(V0)])
 WINS = []; buckets = {}; extra = []; fac = None; windows = []; forecourt = None
 for path, V, F in P:
     if len(F) == 0: continue
@@ -319,7 +330,7 @@ for path, V, F in P:
         F = F[~(inner | span)]
     if not any(k in nmU for k in ("OKNO", "PALETY", "FAS", "ZÁBRADL", "Z\x02RADL")) and "BALK" not in nmU: F = drop_over(V, F)
     if len(F) == 0: continue
-    if "EDDOM" in nmU: forecourt = (V, F)
+    if "EDDOM" in nmU: V, F = najezd(V, F); forecourt = (V, F)
     if "SUPERB BODY" in nmU or "JANT" in nmU:
         CARS.setdefault(path[-3] if len(path) > 2 else "car", {"body": None, "wheels": []})
         if "SUPERB BODY" in nmU: CARS[path[-3]]["body"] = (V, F)

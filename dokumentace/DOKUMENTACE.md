@@ -192,7 +192,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Poklopy a přihrádky v knihovně a Nintendo Switch 2 staví `zdroje/interier/knihovna.py`.
 - Voda se nabízí jen u kohoutku, který je z místa chodce opravdu vidět. Sprcha je za sklem, proto stačí stát ve stejné místnosti (`vodaVidi` v `index.html`).
 - Akustiku obýváku se soupravou Samsung HW-Q930D počítá `zdroje/scripts/akustika.py`, výsledek je v `AKUSTIKA.md`.
-- Tvar nájezdu do garáže posuzuje `zdroje/scripts/najezd.py`, výsledek je v `NAJEZD.md`.
+- Tvar nájezdu do garáže posuzuje `zdroje/scripts/najezd.py`, výsledek je v `NAJEZD.md`. Do modelu ho dává `najezd` v `zdroje/scripts/build_house_v6.py`: rovný sklon s oblouky 0,5 m nahoře i dole.
 - Místo pro kameru před domem hledá `zdroje/scripts/kamera.py`, výsledek je v `KAMERA.md`.
 - Stěny pod 1. NP u schodiště srovnává `srovnej` v `zdroje/interier/stav.py`, aby lícovaly se stěnou nad nimi a se schodnicí.
 - Kráječ ritter AES 62 SL potřebuje 116–161 mm mezi dnem šuplíku a horní hranou desky. V modelu je to 188 mm, proto stojí na 30mm podložce. Varianta SL-H je na 165–210 mm a chce šuplík široký aspoň 392 mm.
