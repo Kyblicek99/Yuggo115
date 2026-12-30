@@ -15,7 +15,7 @@ Vstupní data a skripty, ze kterých se sestavují soubory ve složce `modely/`.
 | `trees_v3.json` | stromy: pasport zeleně Brna, model povrchu, vlastní zadání |
 | `ruian/`, `dl_kn/`, `parcely/`, `streetdata/` | adresy, obrysy budov, hranice parcel, chodníky |
 | `garden_*.npy` | výšky a rozdělení ploch zahrady |
-| `textures/` | textury (generují je `make_textures*.py`) |
+| `textures/` | textury (generují je `make_textures*.py`, kačírek na střeše `textura_kacirek.py`) |
 | `parked_car.pkl` | jednoduché zaparkované auto |
 | `model_okoli/` | dnešní dům z modelu Brna; sem se ukládají i výstupy pro SolidWorks |
 

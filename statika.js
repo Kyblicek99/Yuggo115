@@ -6,7 +6,7 @@ const t=(x,y,s,e='')=>`<text x="${x}" y="${y}" font-size="11" fill="${INK}" ${e}
 const tab=R=>`<div class="stT">${R.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
 
 // svislý řez skladbou v měřítku, k každé vrstvě popis
-const VR={pod:'#b98a55',anh:'#d9d4c8',vat:'#f2d774',bet:'#a9adb0',str:'#c9c9c4',om:'#efece4',mez:'none'};
+const VR={pod:'#b98a55',anh:'#d9d4c8',vat:'#f2d774',bet:'#a9adb0',str:'#c9c9c4',om:'#efece4',mez:'none',kac:'#b7b1a6'};
 function skladba(L,k,popis){
   let y=8,o='',last=-20;
   for(const [mm,c,txt,nos] of L){const h=mm*k;o+=`<rect x="1" y="${y}" width="112" height="${h}" fill="${VR[c]}" stroke="#77777a" stroke-width=".7"${c==='mez'?' stroke-dasharray="4 3"':''}/>`;
@@ -42,9 +42,9 @@ export const OKNA={
   stSkl:['Podlahy a střecha',()=>[
     `<div><h3>Podlaha 3. NP, 63 cm</h3>${skladba([...VRCH,[100,'bet','beton na trapézovém plechu 100 mm'],[400,'vat','nosníky 400 mm, mezi nimi vata',1],[30,'mez','mezera 30 mm'],[260,'str','dnešní strop, asi 260 mm']],.3,'Řez podlahou 3. NP')}</div>`,
     `<div><h3>Strop 3. NP a podlaha 4. NP, 36 cm</h3>${skladba([...VRCH,[250,'bet','železobeton 250 mm'],[10,'om','omítka 10 mm']],.42,'Řez podlahou 4. NP')}</div>`,
-    `<div><h3>Strop 4. NP a střecha, 59 cm</h3>${skladba([[5,'om','střešní fólie 5 mm'],[250,'vat','izolace se spádem, u ulice 250 mm'],[25,'pod','dřevěný záklop 25 mm'],[240,'vat','dřevěné trámy 240 mm, mezi nimi vata',2],[70,'om','rošt a dva sádrokartony, 70 mm']],.3,'Řez střechou u ulice')}</div>`,
-    p('<b>Střecha</b> klesá k zahradě asi o 2 %, izolace se spádem se tam zeslabí na 80 mm. Výška platí jen pro dřevěnou střechu bez zeleně. Okraj střechy je v modelu jen 5 cm nad fólií, projekt ho může chtít asi o 10 cm vyšší.'),
-    `<div><h3>Výšky nad ±0,000</h3>${tab([['Horní líc střechy','+12,530'],['Strop 4. NP','+11,940'],['Podlaha 4. NP','+9,440'],['Strop 3. NP','+9,080'],['Podlaha 3. NP','+6,580'],['Dnešní podlaha půdy','+6,100']])}</div>`,
+    `<div><h3>Strop 4. NP a střecha, 64 cm</h3>${skladba([[50,'kac','kačírek 16/32, 50 mm'],[5,'om','střešní fólie 5 mm'],[250,'vat','izolace se spádem, u ulice 250 mm'],[25,'pod','dřevěný záklop 25 mm'],[240,'vat','dřevěné trámy 240 mm, mezi nimi vata',2],[70,'om','rošt a dva sádrokartony, 70 mm']],.3,'Řez střechou u ulice')}</div>`,
+    p('<b>Střecha</b> klesá k zahradě asi o 2 %, izolace se spádem se tam zeslabí na 80 mm. Na fólii leží 5 cm kačírku s ochrannou textilií, zelená střecha nebude. Okraj střechy je v modelu jen 5 cm nad fólií, s kačírkem bude nejspíš muset být asi o 10 až 15 cm vyšší. Rozhodne projekt.'),
+    `<div><h3>Výšky nad ±0,000</h3>${tab([['Kačírek','+12,580'],['Střešní fólie','+12,530'],['Strop 4. NP','+11,940'],['Podlaha 4. NP','+9,440'],['Strop 3. NP','+9,080'],['Podlaha 3. NP','+6,580'],['Dnešní podlaha půdy','+6,100']])}</div>`,
     p('<b>Světlá výška</b> je v obou patrech 2,50 m.'),
     p('<b>Dnešní strop nad 2. NP</b> zůstává a nová podlaha se ho nikde nedotýká. Z půdy se odebere mazanina a násyp, počítá se s 15 cm. Když to nepůjde, bude všechno o 15 cm výš.'),
     p('<b>Hluk:</b> vata pod anhydritem musí být oddělená i od stěn. Mezeru pod nosníky nesmí nic přemostit.'),

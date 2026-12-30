@@ -194,3 +194,6 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Pod pergolou je venkovní kuchyň s nerezovou deskou, dřezem, ledničkou, grilem a udírnou na štěpku, velký masivní stůl a visící křeslo s výhledem do zahrady i na kuchyň.
 - Zadní strana pergoly je oddělená dřevěnou stěnou, před ní je stojan s polínky. Průchod dozadu zůstává.
 - Za stěnou je pisoár, kůlnička na kolečko, nářadí a aku sekačku a v rohu kompost. Střecha pergoly má výřez kolem ořechu.
+- Na ploché střeše nástavby je jen kačírek, zelená střecha nebude.
+- Zdrojem tepla má být plynový kotel ve sklepě pro celý dům, tepelné čerpadlo zůstává v aplikaci jen jako studie. Pro fotovoltaiku a klimatizaci se při stavbě udělá jen příprava.
+- Podlaha v bytě ve 3. a 4. NP i schody v bytě budou z vinylu, ne z masivu. Dekor dubu je zatím jen podle dnešního modelu.

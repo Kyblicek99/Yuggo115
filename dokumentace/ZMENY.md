@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.81 · 30. 12. 2026
+- Na ploché střeše je místo zeleně kačírek, v modelu i ve skladbě ve Statické studii (5 cm na fólii s textilií).
+- Nádrž na dešťovku počítá se střechou s kačírkem: 5 m³ pokryje asi 59 % zálivky a ušetří asi 14 m³ pitné vody ročně. Srovnání se zelenou střechou zmizelo.
+
 ## 1.0.80 · 30. 12. 2026
 - Nájezd do garáže má nový spárořez: 11 stejných řad celých dlaždic, každá řada je rovná a sklon se láme jen ve spárách. Sklon zůstal 20 % a pod prostředkem auta je o 1,2 cm víc místa (`dokumentace/NAJEZD.md`).
 - Kamera před domem je níž, 4,3 m nad dlažbou místo 5,2 m (#354).

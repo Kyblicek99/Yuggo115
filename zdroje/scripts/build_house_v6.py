@@ -62,7 +62,7 @@ def facade(T, n, c):
     e_ = np.linalg.norm(T - np.roll(T, 1, 1), axis=2); lng = e_.max(1); wid = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1) / (lng + 1e-9)
     sx = np.ptp(T[:, :, 0], axis=1)
     top = (y > 14.3) & (n[:, 1] > 0.97)
-    m[top] = "plech"; m[top & (np.abs(y - 14.49) < 0.03)] = "sedum"
+    m[top] = "plech"; m[top & (np.abs(y - 14.49) < 0.03)] = "strecha_kacirek"      # gravel on the flat roof (owner, 1.0.81)
     zmx = T[:, :, 2].max(1)                                                    # rear wall plane at z 10.20
     m[(z > 10.212) & (zmx < 10.5) & (y > 3.0) & (y < 13.995)] = "rimsa"        # everything standing out of the rear wall is one cornice: front, underside and ends (#109-#111)
     m[(z > 9.0) & (y > 14.0) & (y < 14.335) & (ay < 0.5)] = "omitka"           # box under the roof edge: plaster (#113)
@@ -217,7 +217,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
     "cihla_hlava": ("cihla", [0.86, 0.84, 0.84], 0, 0.9), "zabradli": (None, [0.06, 0.06, 0.065], 0.55, 0.38), "tasky": ("strecha_tasky", [0.80, 0.40, 0.27], 0, 0.85),
     "truhlik": (None, [0.16, 0.16, 0.17], 0.1, 0.6), "kvet_cerv": (None, [0.78, 0.06, 0.10], 0, 0.7), "kvet_ruz": (None, [0.92, 0.38, 0.62], 0, 0.7), "kvet_fial": (None, [0.48, 0.24, 0.70], 0, 0.7),
     "kvet_bila": (None, [0.92, 0.91, 0.88], 0, 0.7), "kvet_zluta": (None, [0.95, 0.76, 0.12], 0, 0.7), "trava_okras": (None, [0.62, 0.58, 0.36], 0, 0.9), "trava_okras2": (None, [0.33, 0.42, 0.20], 0, 0.9),
-    "plech": ("plech", [0.78, 0.78, 0.78], 0.3, 0.5), "sedum": ("sedum", [1, 1, 1], 0, 1), "trava": ("trava", [0.68, 0.80, 0.78], 0, 1),
+    "plech": ("plech", [0.78, 0.78, 0.78], 0.3, 0.5), "strecha_kacirek": ("kacirek_strecha", [1, 1, 1], 0, 0.85), "trava": ("trava", [0.68, 0.80, 0.78], 0, 1),
     "corten": (None, [0.40, 0.16, 0.06], 0.35, 0.78), "zemina": ("zemina", [1, 1, 1], 0, 1), "dlazba": ("dlazba_user", [1, 1, 1], 0, 0.88), "vrata": (None, [0.022, 0.023, 0.025], 0.1, 0.55), "vrata_spara": (None, [0.006, 0.006, 0.007], 0, 0.9),
     "drevo": ("drevo", [1, 1, 1], 0, 0.85), "drevo_mustek": ("drevo", [1.35, 1.22, 1.02], 0, 0.8), "mustek_podklad": (None, [0.035, 0.028, 0.022], 0, 1), "solar": ("solar", [1, 1, 1], 0.2, 0.25),
     "malta": (None, [0.52, 0.485, 0.43], 0, 0.95), "cihla_kus0": ("cihla_kus", [0.95, 0.9, 0.88], 0, 0.9), "cihla_kus1": ("cihla_kus", [0.84, 0.76, 0.75], 0, 0.9),

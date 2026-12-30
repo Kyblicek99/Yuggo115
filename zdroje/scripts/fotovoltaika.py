@@ -36,7 +36,7 @@ def tris():
     o = []
     for f, r in (("viz/house_v6.glb", 30), ("viz/context_v4.glb", 150)):
         for g in trimesh.load(f).dump():
-            if g.metadata.get("name", "").startswith("lod2_dnesni") or getattr(g.visual.material, "name", "").startswith(("solar", "sedum")): continue      # skrytý dnešní dům a panely z modelu
+            if g.metadata.get("name", "").startswith("lod2_dnesni") or getattr(g.visual.material, "name", "").startswith(("solar", "strecha_kacirek")): continue      # skrytý dnešní dům a panely z modelu
             T = np.asarray(g.triangles); c = T.mean(1); o.append(T[(np.hypot(c[:, 0] - 4.2, c[:, 2] - 5.5) < r) & (T[:, :, 1].max(1) > ROOF + .07)])
     return np.concatenate(o)
 def zasah(T, O, d):                                                                   # pro každý bod O: stíní mu některý trojúhelník ve směru d?

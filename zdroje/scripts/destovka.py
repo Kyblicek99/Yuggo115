@@ -4,7 +4,7 @@ import json
 import numpy as np
 R = np.random.default_rng(115); Z = json.load(open("../modely/zavlaha.json"))
 MM = np.array([25, 23, 29, 31, 57, 70, 71, 61, 50, 36, 32, 28.]); MM *= 513 / MM.sum(); DNI = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; MOKRE = [.23, .22, .24, .22, .28, .30, .28, .25, .25, .22, .25, .25]
-STRECHA = 75.; ODTOK = {"zelena": round((60 * .45 + 15 * .85) / 75, 2), "bezna": .8}; FILTR = .95
+STRECHA = 75.; ODTOK = {"kacirek": round((60 * .70 + 15 * .85) / 75, 2)}; FILTR = .95
 POTR = np.array([0, 0, 0, .35, .7, 1, 1, .9, .45, 0, 0, 0])           # podíl letní dávky podle měsíce
 TRAVA, ZAHON = sum(t["plocha"] for t in Z["travniky"]), sum(t["plocha"] for t in Z["zahony"]); TYDEN = TRAVA * 20 + ZAHON * 15      # litry za letní týden bez deště
 def rok():
