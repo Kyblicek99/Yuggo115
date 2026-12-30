@@ -26,7 +26,7 @@ def auto(f, dolu=0., couva=False):
     return o
 def nej(f, d): a, b = auto(f, d), auto(f, d, True); return {k: min(a[k], b[k]) for k in a}
 if __name__ == '__main__':
-    st = lambda z: np.interp(z, *STARY.T); R_, kr = profil(Z0, Z1, .5, .5); V = {'dřívější model': (st, 100 * np.max(-np.diff(st(np.arange(-5.2, 0, .3))) / .3), ''), 'rovina s mírným zaoblením': (R_, 100 * kr, 'nahoře i dole oblouk 0,5 m')}
+    st = lambda z: np.interp(z, *STARY.T); R_, kr = profil(Z0, Z1, 1., .5); P_, kp = profil(Z0, Z1, .5, .5); V = {'verze 1.0.75': (P_, 100 * kp, 'nahoře i dole oblouk 0,5 m'), 'v modelu': (R_, 100 * kr, 'nahoře oblouk 1 m, dole 0,5 m')}
     for n, z0, z1 in (('dlouhý oblouk, stejná délka', Z0, Z1), ('sklon až k vratům', Z0, ZG)):
         L = z1 - z0; q = []
         for a in np.arange(.2, .75, .06):

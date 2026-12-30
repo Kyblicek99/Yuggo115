@@ -22,7 +22,8 @@ export function vytvorTelo(THREE,{gltf,osvit,jenDen,klid=false}){
     let e=N;for(const L of smy){for(let i=0;i<L.length;i++)n.push(e+i,e+(i+1)%L.length,e+L.length);e+=L.length+1;}
     r.setIndex(n);r.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e4);r.userData.smycky=smy.map(L=>L.length);return r;};
   // těsně u očí (límec, klíční kosti) se tělo nekreslí, jinak by zakrývalo výhled
-  const blizko=m=>{const f=m.onBeforeCompile,k=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{if(f)f.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(dot(vViewPosition,vViewPosition)<.0676)discard;');};m.customProgramCacheKey=()=>k+'blizko';};
+  const uBl={value:.0676};
+  const blizko=m=>{const f=m.onBeforeCompile,k=m.customProgramCacheKey();m.onBeforeCompile=(s,r)=>{if(f)f.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(dot(vViewPosition,vViewPosition)<uBl)discard;');s.uniforms.uBl=uBl;s.fragmentShader='uniform float uBl;\n'+s.fragmentShader;};m.customProgramCacheKey=()=>k+'blizko';};
   for(const q of S){const vl=/vlasy/.test(q.name+(q.material.name||'')),ven=q.material;ven.side=THREE.FrontSide;const dum=ven.clone();ven.emissive.set(0xffffff);ven.emissiveMap=ven.map;ven.emissiveIntensity=.05;if(jenDen)jenDen(ven);dum.name='vlastni_telo_dum';osvit(dum);blizko(ven);blizko(dum);q.name='clovek_telo';
     const dej=(m,v)=>{m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;m.raycast=()=>{};m.layers.set(v);V.push([m,ven,dum]);};
     if(!vl){const b=new THREE.SkinnedMesh(bezHlavy(q.geometry,q.skeleton),ven);b.name='clovek_telo';b.bind(q.skeleton,q.bindMatrix);b.position.copy(q.position);b.quaternion.copy(q.quaternion);b.scale.copy(q.scale);q.parent.add(b);dej(b,1);}
@@ -39,12 +40,15 @@ export function vytvorTelo(THREE,{gltf,osvit,jenDen,klid=false}){
   // noha: kyčel → kotník dopředu dz a dolů dy, koleno nahoře (dvě kosti v jedné svislé rovině)
   function noha(P,s,dy,dz,x,chod){const l=clamp(Math.hypot(dy,dz),.25,STEH+LYTKO-.004),sm=Math.atan2(dz,dy),a=Math.acos(clamp((STEH*STEH+l*l-LYTKO*LYTKO)/(2*STEH*l),-1,1)),u=sm+a,ky=STEH*Math.cos(u),kz=STEH*Math.sin(u),zn=s==='L'?1:-1;
     miri(P,'upperleg01_'+s,x*zn,-Math.cos(u),Math.sin(u));miri(P,'lowerleg01_'+s,x*.2*zn,-(l*Math.cos(sm)-ky),l*Math.sin(sm)-kz);P['foot_'+s]=new THREE.Quaternion().setFromEuler(new THREE.Euler(chod,zn*.12,0,'YXZ'));}
+  // na barové židli: chodidla na příčce, předloktí opřená o desku ostrůvku (#337)
+  function pozaBar(me){const P={},t=nakl(.05);P.root=nakl(-.03);P.spine05=nakl(0);P.spine03=t;P.spine01=t.clone();P.neck01=nakl(.02);P.head=nakl(0);noha(P,'L',.455/me,.25/me,.12,0);noha(P,'R',.455/me,.23/me,.12,0);
+    for(const [s,z] of [['L',1],['R',-1]]){miri(P,'upperarm01_'+s,.16*z,-.72,.68);miri(P,'lowerarm01_'+s,-.34*z,-.02,.94);miri(P,'lowerarm02_'+s,-.42*z,-.05,.90);}sloz(P);}
   function pozaSed(vk){const P={},t=nakl(-.09);P.root=nakl(-.06);P.spine05=nakl(-.10);P.spine03=t;P.spine01=t.clone();P.neck01=nakl(.02);P.head=nakl(0);const dy=clamp(vk-.09,.2,.62);
     noha(P,'L',dy,clamp(.62-dy*.45,.30,.50),.10,0);noha(P,'R',dy,clamp(.58-dy*.45,.26,.46),.12,0);
     for(const [s,z] of [['L',1],['R',-1]]){miri(P,'upperarm01_'+s,.12*z,-.95,.22);miri(P,'lowerarm01_'+s,-.16*z,-.30,.93);miri(P,'lowerarm02_'+s,-.20*z,-.22,.95);}sloz(P);}
   // vleže: beta = sklon trupu od vodorovné, dy = o kolik je pata níž než kyčel
   function pozaLeh(beta,dy){const P={},t=nakl(beta-Math.PI/2),k=nakl(beta+.10-Math.PI/2),h=nakl(beta+.42-Math.PI/2);P.root=t;P.spine03=t.clone();P.spine01=k;P.neck01=h;P.head=nakl(beta+.6-Math.PI/2);
-    noha(P,'L',dy,.845,.10,-1.05);noha(P,'R',dy,.835,.12,-.98);
+    const dz=beta>.6?.70:.845;noha(P,'L',dy,dz,.10,-1.05);noha(P,'R',dy,dz-.01,.12,-.98);   // ve vaně pokrčená kolena, vana je kratší než lůžko
     for(const [s,z] of [['L',1],['R',-1]]){miri(P,'upperarm01_'+s,.42*z,-.88,-.10,k);miri(P,'lowerarm01_'+s,-.62*z,-.50,.58,k);miri(P,'lowerarm02_'+s,-.80*z,-.42,.40,k);}sloz(P);}
   let h=null,kdo=null,w=0;const p0=new THREE.Vector3(),p1=new THREE.Vector3(),n0=new THREE.Vector3(),q0=new THREE.Quaternion();
   const T={grp,K,get poloha(){return w;},
@@ -59,14 +63,14 @@ export function vytvorTelo(THREE,{gltf,osvit,jenDen,klid=false}){
       const jde=clamp(rych/(R*me*.55),0,1);for(const n in W){const c=n==='chuze'?jde:1-jde;W[n]+=(c-W[n])*Math.min(1,dt*8);if(A[n])A[n].setEffectiveWeight(W[n]);}
       const vpred=(u.v.x*Math.sin(h)+u.v.z*Math.cos(h))<-.05?-1:1;if(A.chuze)A.chuze.setEffectiveTimeScale(vpred*clamp(rych/(R*me),.5,2.3));if(A.postoj)A.postoj.setEffectiveTimeScale(.6);
       kost.forEach((b,i)=>b.quaternion.copy(ulo[i]));K.root.position.copy(korA);mix.update(klid?0:dt);kost.forEach((b,i)=>ulo[i].copy(b.quaternion));korA.copy(K.root.position);
-      const s=u.sed;w=s?s.k:0;if(s&&kdo!==s.m){kdo=s.m;const m=s.m;if(m.druh==='leh'&&m.leh)pozaLeh(m.leh.beta,m.leh.kyc.y-m.leh.pata);else pozaSed(clamp((m.p.y+.07-u.zem)/me,.3,.95));}if(!s)kdo=null;
+      const s=u.sed;w=s?s.k:0;const van=s&&s.m.leh&&s.m.leh.beta>.6;uBl.value=van?.0676-.046*w:s&&s.m.druh!=='leh'?.0676-.036*w:.0676;if(s&&kdo!==s.m){kdo=s.m;const m=s.m;if(m.druh==='leh'&&m.leh)pozaLeh(m.leh.beta,m.leh.kyc.y-m.leh.pata);else if(m.bz!=null)pozaBar(me);else pozaSed(clamp((m.p.y+.07-u.zem)/me,.3,.95));}if(!s)kdo=null;
       if(w>0){for(const b of PORADI)b.quaternion.slerp(poza.get(b),w);K.root.position.lerp(kor,w);}
       o.scale.setScalar(me);grp.rotation.y=h;
       // ve stoje: krk pod očima a kousek za nimi, nohy na podlaze
       p0.set(u.cam.x,u.cam.y-u.oko,u.cam.z);let hy=h;
       if(w>0){const m=s.m,hs=Math.atan2(m.dir.x,m.dir.z);hy=h+uhel(hs-h)*w;grp.rotation.y=hy;}
       grp.position.set(0,0,0);grp.updateMatrixWorld(true);n0.setFromMatrixPosition(K.neck01.matrixWorld);p0.x-=n0.x+Math.sin(hy)*.11*me;p0.z-=n0.z+Math.cos(hy)*.11*me;
-      if(w>0){const m=s.m;n0.setFromMatrixPosition(K.root.matrixWorld);if(m.druh==='leh'&&m.leh)p1.set(m.leh.kyc.x+m.dir.x*.12*me,m.leh.kyc.y-.10*me,m.leh.kyc.z+m.dir.z*.12*me);else p1.set(m.p.x-m.dir.x*.10*me,m.p.y+.055*me,m.p.z-m.dir.z*.10*me);p1.sub(n0);p0.lerp(p1,w);}
+      if(w>0){const m=s.m;n0.setFromMatrixPosition(K.root.matrixWorld);if(m.druh==='leh'&&m.leh)p1.set(m.leh.kyc.x+m.dir.x*.12*me,m.leh.kyc.y-.10*me,m.leh.kyc.z+m.dir.z*.12*me);else{const q=m.ps||m.p;p1.set(q.x-m.dir.x*.13*me,m.p.y+.055*me,q.z-m.dir.z*.13*me);}p1.sub(n0);p0.lerp(p1,w);}
       grp.position.copy(p0);if(w>=1)h=hy;
       if(stin){const y=u.cam.y-u.oko;stin.misto(p0.x,y,p0.z);stin.tick(u.uvnitr||w>0||!u.stin?0:u.den,1.6);}},
     schovej(){grp.visible=false;h=null;kdo=null;w=0;}};

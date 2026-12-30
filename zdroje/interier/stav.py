@@ -88,7 +88,7 @@ for path,T in P:
             cil=int(max(120,min(5200,len(Ff)*(.05 if re.search('STEP|stp',full) else .20 if len(Ff)>900 else .45),ext.max()*(3 if ext.max()>300 else 1.6))))
             if len(Ff)>cil: v2,f2=fs.simplify(Vv.astype('f'),Ff.astype('i4'),target_count=cil,agg=5);T=v2[f2].astype(float)
         if k=='int_stul' and T[:,:,1].min()>11300 and T[:,:,0].max()<3500: k='int_drevo'      # dětský stůl je ze světlého dubu
-        if k in ('int_stul','int_drevo','int_kuchyn_p','int_kuchyn_q','int_kuchyn_n','int_kvh'): UV[k]+=D_.podel(T);continue   # kresba dřeva běží po délce dílu
+        if k.split('~')[-1] in ('int_stul','int_drevo','int_kuchyn_p','int_kuchyn_q','int_kuchyn_n','int_kvh'): UV[k]+=D_.podel(T);continue   # kresba dřeva běží po délce dílu
         B[k].append(T)
 print('bez zařazení',nez.most_common(25))
 def kv(x0,x1,y0,y1,z0,z1): return trimesh.creation.box(bounds=[[x0,y0,z0],[x1,y1,z1]]).triangles
@@ -144,7 +144,7 @@ for t in S_:
     for q in D_.komp(t):
         v_=np.ptp(q.reshape(-1,3),axis=0);B['int_svetlo_h' if q[...,1].max()<2150 and v_[1]<40 and v_.max()>400 else 'int_svetlo'].append(q)
 for u,k,t in UZ: B[u]=[t]
-for k in [k for k in B if k.startswith('lv0~')]: B[k]=[vysky.uvnitr(np.concatenate(B[k])/1000)*1000]      # stojací lampa v obýváku, místo ní může stát vánoční stromeček (stromecek.js)
+for k in [k for k in B if k.startswith(('lv0~','bz'))]: B[k]=[vysky.uvnitr(np.concatenate(B[k])/1000)*1000]      # stojací lampa v obýváku, místo ní může stát vánoční stromeček (stromecek.js)
 for i,q in doplnky3.VAR.items():
     for k,t in q.items(): B[f'st{i}~{k}']=[vysky.uvnitr(t/1000)*1000]      # varianty konferenčního stolku (#283)
 for u,k,t in UZ:
@@ -212,7 +212,7 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
                 uv[w_&svis,:,1]=((T[:,:,1]-8.98)/1.01*4/3)[w_&svis];uv[w_&(ax==0),:,0]=((T[:,:,2]-5.195)/me_)[w_&(ax==0)];uv[w_&~svis]=np.stack([T[:,:,2]-5.195,T[:,:,0]],-1)[w_&~svis]/me_
         if E: T=np.concatenate([T]+[t for t,_ in E]);uv=np.concatenate([uv]+[u for _,u in E])
         uv=uv-np.floor(uv.mean(1,keepdims=True)*0);uv[...,1]=1-uv[...,1]
-    if '~' not in k0 or k0.startswith(('st0~','lv0~')): PEC.append((k0.split('~')[-1],T.astype('f4'),textury.prumer(k) if k in textury.VSE else np.array(c)))
+    if '~' not in k0 or k0.startswith(('st0~','lv0~','bz')): PEC.append((k0.split('~')[-1],T.astype('f4'),textury.prumer(k) if k in textury.VSE else np.array(c)))
     if ROVNE: m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False,vertex_normals=hladke(T) if k=='int_vzor' else None)
     else:
         m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False);m.merge_vertices(digits_vertex=5);m.update_faces(m.nondegenerate_faces());m=trimesh.graph.smooth_shade(m,angle=np.radians(32))

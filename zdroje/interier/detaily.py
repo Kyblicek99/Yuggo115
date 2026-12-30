@@ -21,11 +21,12 @@ def steny(T, zaklad):
     R = lambda a, b, c, d, e, f: (x > a) & (x < b) & (z > c) & (z < d) & (y > e) & (y < f)
     p3, p4 = (N3 - 60, 11110), (N4 - 40, 14300)
     def s(k, mat): m[st & k] = mat
-    s(R(150, 8400, -400, 9800, *p4), 'int_stena_k'); s(R(150, 8600, -400, 10100, *p3), 'int_stena_b'); s(R(150, 2180, -100, 3250, *p3) | R(150, 2180, -110, 4610, *p4) | R(2170, 6000, 3240, 4610, *p4) | R(150, 2180, -100, 3250, 11000, 11500), 'int_stena_s')
+    s(R(150, 8400, -400, 9800, *p4), 'int_stena_k'); s(R(150, 8600, -400, 10100, *p3), 'int_stena_b'); s(R(150, 2180, -420, 3250, *p3) | R(150, 2180, -420, 4610, *p4) | R(2170, 6000, 3240, 4610, *p4) | R(150, 2180, -420, 3250, 11000, 11500), 'int_stena_s')      # i celé ostění okna až k rámu (#330)
     b3 = R(150, 2180, 6090, 10010, *p3); s(b3, 'int_obklad_v'); s(b3 & (n[:, 2] > .7) & (z < 6400), 'int_zelene'); m[po & b3] = 'int_dlazba_v'
     wc = R(150, 2330, 5040, 5945, *p3); s(wc, 'int_stuk'); s(wc & (y < 9610), 'int_zelene'); m[po & wc] = 'int_dlazba_v'      # zelený obklad končí všude v rovině s kapotáží záchodu (#303)
     b4 = R(2400, 4530, 690, 3100, *p4); s(b4, 'int_obklad_v'); s(b4 & ((x < 3190) & (z > 2330) | (n[:, 0] > .7) & (x < 2520) | (n[:, 2] < -.7) & (z > 2990)), 'int_kremove'); m[po & b4] = 'int_dlazba_v'      # malé obkladačky ze sprchy pokračují na stěnu s dveřmi a s umyvadlem (#319)
     s(R(2400, 3300, 515, 2005, -20, 2110) | R(330, 1300, 5010, 5120, -20, 2110) | R(330, 440, 5010, 6000, -20, 2110) | (R(3390, 4250, 2790, 2900, -20, 2110) & (n[:, 2] > .7)), 'int_obklad_s')
+    c = T.mean(1); m[(c[:, 0] > 2660) & (c[:, 0] < 2972) & (c[:, 2] > 3098) & (c[:, 2] < 3202) & (c[:, 1] > 12435) & (c[:, 1] < 12985)] = 'int_kremove'      # výklenek ve sprše má stejné obkladačky jako stěna (#333)
     return parapety(T, m)
 OKNA = []; PARAP = {}
 def okna(P):
@@ -54,6 +55,33 @@ def podel(T):
         k = np.array([next(q for q in (0, 1, 2) if q != a and q != j[i, 0]) if j[i, 0] != a else (0 if a != 0 else 1) for i in range(len(t))]); v = np.take_along_axis(t, k[:, None, None].repeat(3, 1), 2)[..., 0]; s = (abs(hash((round(float(t[..., 0].mean())), round(float(t[..., 2].mean()))))) % 97) / 97
         o.append((t, np.stack([v / 1200 + s, t[:, :, a] / 1200 + s * 3], -1)))
     return o
+def profil(d, e=.8):
+    """uzavřený obrys s méně body, odchylka do e mm"""
+    def rdp(p):
+        if len(p) < 3: return p
+        a, b = p[0], p[-1]; s = b - a; l = np.hypot(*s[:2]); q = p - a; h = np.abs(q[:, 0] * s[1] - q[:, 1] * s[0]) / l if l > 1e-6 else np.hypot(q[:, 0], q[:, 1]); i = int(h.argmax()); return np.concatenate([rdp(p[:i + 1])[:-1], rdp(p[i:])]) if h[i] > e else p[[0, -1]]
+    return rdp(d)
+def lista_schody(T):
+    """stropní lišta nad schodištěm ve 4. NP: na stěně k ulici pod šikmým stropem byl profil pootočený a dolní hranou odstával 5 cm od zdi.
+    Boční lišty se protáhnou až do rohu a na stěně k ulici se stejný profil vytáhne znovu, svisle opřený o zeď, s pokosem v obou rozích (#331)"""
+    ZR, YR, ZD = 300., 12535., 35.; yc = lambda z: YR + z - ZD; q = rez(T, 2, ZR); T = q[q.mean(1)[:, 2] > ZR]; o = [T]      # strop stoupá pod 45° od rohu (YR, ZD)
+    m = trimesh.Trimesh(q.reshape(-1, 3), np.arange(len(q) * 3).reshape(-1, 3), process=False); m.merge_vertices(digits_vertex=2); L = sorted((np.asarray(d) for d in m.section([0, 0, 1], [0, 0, ZR + 60]).discrete), key=len)[-2:]
+    def pas(P, Q):
+        t = np.concatenate([np.stack([P[:-1], P[1:], Q[1:]], 1), np.stack([P[:-1], Q[1:], Q[:-1]], 1)]); s = (P.mean(0) + Q.mean(0)) / 2; v = ((t.mean(1) - s) * np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])).sum(1).sum(); return t if v > 0 else t[:, ::-1]
+    K = []
+    for d in L:
+        d = profil(d); pr = d[:, 0].mean() > 1170; w = d[:, 0].max() if pr else d[:, 0].min(); u = np.abs(d[:, 0] - w); h = yc(ZR + 60) - d[:, 1]; K.append((pr, w, u, h)); z = ZD + u
+        o.append(pas(np.stack([d[:, 0], yc(ZR) - h, np.full(len(d), ZR)], 1), np.stack([d[:, 0], yc(z) - h, z], 1)))
+    (_, xl, u, h), (_, xp, _, _) = sorted(K, key=lambda k: k[0]); z = ZD + u; y = yc(z) - h; o.append(pas(np.stack([xl + u, y, z], 1), np.stack([xp - u, y, z], 1))); return o      # po kusech, spojené by je zjednodušení sítě ve stav.py pokazilo
+def sprcha_dvere(y0):
+    """dvě skleněná křídla sprchového koutu, která se potkají v rohu a otevírají se spolu ven, aby se dalo vejít dovnitř (#327)"""
+    B = lambda *q: trimesh.creation.box(bounds=[[q[0], q[2], q[4]], [q[1], q[3], q[5]]]).triangles; t = lambda a, b, r: trimesh.creation.cylinder(radius=r, segment=[a, b], sections=12).triangles; a, b = y0 + 22, y0 + 1998; i = len(DV_.D); L = []
+    for osa in (0, 1):
+        P = (lambda h, y, v: [3185 + h, y, 2323 + v]) if osa == 0 else (lambda h, y, v: [3180 - v, y, 2328 - h]); g = B(3180, 3190, a, b, 2326, 2684) if osa == 0 else B(2829, 3177, a, b, 2323, 2333); K = []
+        for s in (1, -1): K += [t(P(s * 32, y0 + 960, 50), P(s * 32, y0 + 1220, 50), 7)] + [t(P(0, y, 50), P(s * 32, y, 50), 6) for y in (y0 + 985, y0 + 1195)]
+        for y in (y0 + 190, y0 + 1830): K.append(B(3176, 3194, y - 26, y + 26, 2646, 2690) if osa == 0 else B(2822, 2866, y - 26, y + 26, 2319, 2337))      # panty
+        L.append((g, np.concatenate(K)))
+    for j, ((g, k), p, c, o) in enumerate(zip(L, ((3185., 2687.), (2826., 2328.)), ((0, -1), (1, 0)), ((1, 0), (0, -1)))): d = DV_.pridej('Sprchový kout', p, c, o, 0, {'int_sklo': g, 'int_med': k}); d.update(maly=1, par=i + 1 - j)
 def drez(k): c = k.mean(1); return (np.abs(c[:, 0] - 2656) < 232) & (np.abs(c[:, 2] - 959) < 302) & (c[:, 1] > 9330) & (c[:, 1] < 9521) & (k[:, :, 0].max(1) < 2890)
 def kde_kuchyn(q):
     """skupina skříněk, do které patří bod: ostrůvek, spodní řada linky, vysoké a horní skříňky (#256)"""
@@ -75,6 +103,7 @@ def deleni(n, full, T):
         o = []
         for k in komp(T): o.append(('int_bronz' if np.ptp(k.reshape(-1, 3), axis=0).max() < 220 else 'int_drevo', k))
         return o
+    if n.startswith('LI') and 'SCHODI' in n and 'STROPN' in n: return [('int_bila', t) for t in lista_schody(T)]
     if re.search('LITA STROPN|STROPNPROFIL', n): return [('int_bila', T)]
     if re.search(r'PANELY|SCHODIT|^D\^4NP', n): return [('int_stena_s', T)]
     if re.search(r'PANELING|panneling|OBACPOKOJ|^D\^3NP|SPODNLITA', n): return [('int_stena_b' if hor else 'int_bila', T)]
@@ -100,7 +129,7 @@ def deleni(n, full, T):
         s |= (N[:, 1] > .9) & (np.abs(c[:, 1] - y0 - 560) < 4)                                                             # odkládací plocha kolem vany je obložená (#226)
         import koupelna; koupelna.obezdivka(T[~s]); return [('int_keramika_b', T[~s])]      # obklad je kreslený znovu, v modelu byl vlnitý a s posunutými spárami (#305)
     if n.startswith('ZTA'): return []                                                   # u vany není zástěna ani sprcha, jen vanová baterie s ruční sprškou (#225)
-    if n.startswith('SPRCHOVKOUT'): s = c[:, 1] > y0 + 90; return [('int_sklo', T[s]), ('int_keramika_b', T[~s])]
+    if n.startswith('SPRCHOVKOUT'): T = np.concatenate([k for k in komp(T) if not (len(k) == 88 and k[:, :, 0].min() > 2800)]); sprcha_dvere(y0); s = np.ptp(T[:, :, 1], axis=1) > 90; return [('int_sklo', T[s]), ('int_keramika_b', T[~s])]
     if n.startswith('ZHOD') or n.startswith('ZACHOD'):
         zz = b[:, 2].min() + np.ptp(b[:, 2]) / 2; tl = (T[:, :, 1].min(1) > y0 + 766) & (T[:, :, 1].max(1) < y0 + 934) & (np.abs(T[:, :, 2] - zz).max(1) < 124); PL = T[tl]; T = T[~tl]; c = c[~tl]; N = N[~tl]      # splachovací tlačítko je z bronzu
         s = (c[:, 1] < y0 + 1010); w = s & ((c[:, 0] > b[:, 0].min() + 300) | (np.abs(N[:, 0]) < .9) & (c[:, 0] > b[:, 0].min() + 200) & (c[:, 1] < y0 + 460)); return [('int_med', PL), ('int_keramika_b', T[w]), ('int_zelene' if n[1] == 'H' else 'int_obklad_v', T[s & ~w]), ('int_drevo', T[~s])]
@@ -124,7 +153,7 @@ def deleni(n, full, T):
             z = np.array([kde_kuchyn(q) for q in k.mean(1)], object); import kuchyn; [kuchyn.BLOK.append((m, k[~d & ~s & (z == m)])) for m in ('int_kuchyn_d', 'int_kuchyn_h', 'int_kuchyn_o')]
         return o
     if n.startswith('CHAIR'): s = c[:, 1] > y0 + 330; return [('int_textil_t', T[s]), ('int_drevo', T[~s])]
-    if n.startswith('BAROVA'): return [('int_kuchyn_n' if len(k) > 2500 else 'int_kuchyn_k', k) for k in komp(T)]
+    if n.startswith('BAROVA'): i = int(round((b[:, 2].min() - 144) / 665)); return [(f'bz{i}~int_kuchyn_' + ('n' if len(k) > 2500 else 'k'), k) for k in komp(T)]      # samostatné díly: při sednutí se židle odsune od ostrůvku (#337)
     if n.startswith('Dvoul'): return [('int_textil_w', T)]      # postel v ložnici je celá bíle čalouněná (#249)
     if n.startswith('SV') and n.endswith('STOLEK'):             # závěsná světla u postele: mléčná skleněná koule, bronzová tyč a bílý kabel (#248)
         x, z = b[:, 0].min() + np.ptp(b[:, 0]) / 2, b[:, 2].min() + np.ptp(b[:, 2]) / 2; w = np.linspace(-np.pi / 2, np.pi / 2, 19); y = y0 + 75
@@ -272,7 +301,8 @@ def doplnky(casti):
     for x0, x1, y, z0, z1, s, a, b, yy in L:
         if y == 9230. and x0 < 2100 and z0 > 9000: continue   # okno u vany má obloženou špaletu z koupelna.py (#225, #226, #306)
         deska('int_dub', x0 - 4, x1 + 4, yy, yy + 22, *((z1 - 6, b + 28) if s > 0 else (a - 28, z0 + 6)))
-    box('int_stena_s', 185, 2160, 12488.5, 12550, -5, 38)                      # stěna nad oknem schodiště dotažená k liště rámu (#260)
+    box('int_stena_s', 175, 2165, 12432, 12536, -5, 35)                        # zeď nad oknem schodiště: líc v rovině stěny, lišta na ni doléhá celou výškou (#260, #331)
+    deska('int_dub', 508, 1822, 10812, 10846, -238, 63); NOVE_UV.append(UVO.pop())      # parapet okna schodiště v jednom kuse přes celou hloubku, výška už ve scéně (#329)
     # ---- garáž: složené věci v průhledných boxech
     G_ = ('int_textil_g', 'int_textil_d', 'int_textil_c', 'int_kniha0', 'int_textil_t', 'int_textil_w', 'int_oliva', 'int_textil_v')
     for i, x in enumerate((3570, 3985, 4400)):

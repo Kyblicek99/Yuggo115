@@ -136,6 +136,10 @@ def rimsa(osa, w, sm, u0, u1, y, m, h=62): k = h / 62; lista(osa, w, sm, (u0, y)
 def lampa(x, z, y, v=1.):
     """stolní lampa: mosazná noha a kopule"""
     D.soust('int_mosaz', x, z, [(0, 0), (72 * v, 0), (72 * v, 10), (60 * v, 16), (9, 20), (8, 270 * v), (0, 270 * v)], 28, y); a = np.linspace(0, np.pi / 2, 9); D.soust('int_mosaz', x, z, [(125 * v * np.cos(t), 235 * v + 118 * v * np.sin(t)) for t in a] + [(7, 368 * v), (0, 369 * v)], 32, y); D.soust('int_mosaz', x, z, [(122 * v * np.cos(t), 235 * v + 114 * v * np.sin(t)) for t in a], 32, y); D.soust('int_svetlo', x, z, [(0, 238 * v), (28, 250 * v), (30, 272 * v), (0, 300 * v)], 14, y)
+def fado(x, y, z):
+    """stolní lampa IKEA FADO: opálová skleněná koule na bílé patce, průměr 25 a výška 24 cm (#340)"""
+    import lampy; w = np.linspace(-1.06, np.pi / 2, 20); D.soust('int_bila', x, z, [(0, 0), (58, 0), (62, 3), (62, 14), (0, 14)], 32, y); D.soust('int_svetlo', x, z, [(max(.01, 125 * np.cos(t)), 115 + 125 * np.sin(t)) for t in w], 40, y); D.tyc('int_bila', [x + 40, y + 5, z + 40], [x + 70, y + 4, z + 125], 3, 8)
+    lampy.zapis('stolni', [x, y + 160, z], 470, R=125); lampy.pocitej('stolni')
 def kreslo(x, z, st, y, m='int_textil_k', kov='int_mosaz', opery=False):
     """otočné čalouněné křeslo; st = natočení, při 0 kouká k +z"""
     with Otocene(x, z, st):
@@ -200,7 +204,7 @@ def obyvak():
         k = len(D.OUT['int_dub_m']); D.box('int_dub_m' if i else 'int_stul_m', q + 26 * i, q + 26 * i + 18, y, y + v, zz - s / 2, zz + s / 2)
     bylinka(2420, 1365, y, 46, 80, 110); bylinka(2480, 480, y, 46, 80, 110); kos(2430, 210, y, 150, 190, 130); D.soust('int_keramika_p', 2780, 480, [(0, 0), (34, 0), (38, 60), (30, 74), (0, 74)], 18, y)
     # skříňka pod televizí
-    y = top(7850, 6050, 9400); D.vaza(7850, y, 6060, 250, 100, 430, 11); y = top(5200, 6050, 9400); ys = stoh(5330, 6040, y, 2, 260, 190, -6, (0, 4)); svicka(5270, 6060, ys, 40, 92); D.soust('int_sklo_t2', 5080, 6060, [(0, 0), (62, 0), (68, 20), (68, 150), (34, 205), (30, 262), (36, 268), (28, 262), (30, 205), (62, 150), (62, 24), (0, 10)], 26, y); vetve(5080, 6060, y + 230, 380, 8); y = top(7400, 6040, 9400); stoh(7420, 6040, y, 2, 240, 175, 4, (4, 0))
+    y = top(7650, 6100, 9400); fado(7650, y, 6100); y = top(5200, 6050, 9400); ys = stoh(5330, 6040, y, 2, 260, 190, -6, (0, 4)); svicka(5270, 6060, ys, 40, 92); D.soust('int_sklo_t2', 5080, 6060, [(0, 0), (62, 0), (68, 20), (68, 150), (34, 205), (30, 262), (36, 268), (28, 262), (30, 205), (62, 150), (62, 24), (0, 10)], 26, y); vetve(5080, 6060, y + 230, 380, 8); y = top(7400, 6040, 9400); stoh(7385, 6040, y, 2, 235, 175, 4, (4, 0))
 def vetve(x, z, y, v, n):
     L = []
     for _ in range(n):
@@ -233,8 +237,6 @@ def koupelna4():
     y = top(2475, 2080, 12600); davkovac(2472, 2080, y, 0)
     y = top(4290, 1500, 12600, 11600); tacek('int_dub_m', 4290, 1150, y, 230, 260); svicka(4260, 1100, y + 6, 38, 80); miska('int_keramika_p', 4310, 1210, y + 6, 56, 38); D.vaza(4330, y, 1480, 190, 72, 360, 9); rucniky('int_vafle', 4290, 1850, y, 250, 330, 3); kos(4290, 2130, y, 250, 170, 130)
     D.box('int_koberec', 3230, 3830, N4 + 1, N4 + 15, 1300, 2200); zupan(4516, 13350, 2850, 0, -1, 'int_vafle', 850, 280)
-    for yy in (12200, 12420): D.tyc('int_med', [3238, yy, 2700], [3270, yy, 2700], 7, 10)
-    D.tyc('int_med', [3270, 12180, 2700], [3270, 12440, 2700], 8, 12)
 def pokoj():
     """dětský pokoj"""
     m = 'int_stena_k'; z = 9749.; yd, yr, yh = N4 + 120, N4 + 900, 13620.

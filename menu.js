@@ -25,6 +25,7 @@ export const IK={
   voda:S('<path d="M12 3.500c3.300 4 5 6.700 5 9.300a5 5 0 0 1-10 0c0-2.600 1.700-5.300 5-9.300z"/><path d="M4 21h16"/>'),
   seznam:S('<path d="M9 6.500h11M9 12h11M9 17.500h11"/><circle cx="4.800" cy="6.500" r=".9" fill="currentColor"/><circle cx="4.800" cy="12" r=".9" fill="currentColor"/><circle cx="4.800" cy="17.500" r=".9" fill="currentColor"/>'),
   srovnani:S('<path d="M12 3v18"/><path d="M3.500 18.500v-7l5-4v11z"/><path d="M15.500 18.500V6h5v12.500z"/>'),
+  dohled:S('<path d="M4 6.500h7a5 5 0 0 1 5 5v0a5 5 0 0 1-5 5H8a4 4 0 0 1-4-4z"/><circle cx="11" cy="11.500" r="1.900"/><path d="M19 9.200a4.500 4.500 0 0 1 0 4.600M8 16.500v3.500M5.500 20h5"/>'),
   film2:S('<rect x="3" y="6.500" width="12.500" height="11" rx="2.500"/><path d="m15.500 11 5.500-3v8l-5.500-3"/>'),
   odkaz:S('<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1.200 1.200"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1.200-1.200"/>'),
   prehrat:S('<circle cx="12" cy="12" r="8.800"/><path d="M10 8.500v7l5.500-3.500z"/>'),

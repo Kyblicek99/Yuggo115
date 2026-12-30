@@ -66,6 +66,8 @@ a otevři http://localhost:8000.
 | `panacek.js` | panáček tažený za krk z tlačítka Chůze |
 | `telo.js` | vlastní tělo při chůzi, sezení a ležení |
 | `tv.js` | televize v obývacím pokoji |
+| `kamera.js` | pohled z kamery před domem s datem a časem |
+| `kulna.js` | posuvná vrata kůlničky pod pergolou |
 | `kamen.js` | vodní kámen v záhonu u ohniště |
 | `voda.js` | tekoucí voda, napouštění a vypouštění umyvadel, dřezu a vany |
 | `travnik.js` | 3D trávník |

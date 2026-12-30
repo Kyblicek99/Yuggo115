@@ -118,6 +118,14 @@ def rucniky():
     for i, (z, m) in enumerate(((7395, 'int_vafle'), (7600, 'int_textil_w'), (7805, 'int_vafle'))): DK.rucniky(m, 440, z, y, 190, 330, 5 - i % 2)
     for i in range(6): S('int_papir', 300 + 118 * (i // 3) * 0, 7350 + 118 * (i % 3), [(20, 0), (54, 0), (54, 98), (20, 98), (20, 0)], 22, y + 330 + 100 * (i // 3))
     bx('int_drevo', 176, 640, 10672, 10688, 7275, 7925)
+def nad_susickou():
+    """skříňka nad pračkou a sušičkou: dole prací prostředky, nahoře ručníky a deky (#328)"""
+    h = 10690.
+    for q in ((172, 180, 10290, 11090, 6102, 6768), (172, 962, 10284, 10298, 6102, 6768), (172, 962, 11080, 11094, 6102, 6768), (172, 962, 10298, 11080, 6099, 6107), (172, 962, 10298, 11080, 6763, 6771), (190, 900, h, h + 16, 6107, 6763)): bx('int_drevo', *q)
+    y = 10298.; kanystr(850, 6190, y, 'int_textil_n', 'int_textil_d', 285, 100, 160); kanystr(850, 6365, y, 'int_ruzova', 'int_bila', 285, 100, 150); K.krabice(860, 6530, y, 100, 140, 210, 'int_oliva'); K.box(830, 6680, y, 150, 120, 130)
+    for i, m in enumerate(('int_bila', 'int_zluta', 'int_papir')): K.lahev(690, 6170 + 90 * i, y, m, 36, 250, 'int_textil_d')
+    y = h + 16
+    for z, L in ((6220, ('int_vafle', 'int_textil_b', 'int_vafle', 'int_textil_g')), (6435, ('int_textil_g', 'int_textil_g', 'int_textil_b')), (6650, ('int_vafle', 'int_textil_k', 'int_textil_b', 'int_vafle'))): [D.polstar(m, 700, y + 32 + 58 * i, z, 360, 60, 195, e=.28) for i, m in enumerate(L)]
 CELA = {}
 def skrin():
     """otevírací dvířka: pod prknem robot, nad ním úklid, pod sušákem vysavač, nad ním kosmetika, úplně nahoře ručníky"""
@@ -130,4 +138,6 @@ def skrin():
         else:
             with K.sber() as o: bx('int_drevo', 176, 640, 9215, 9231, 6795, 7255); [K.krabice(300 + 150 * i, 7025, 9231, 110, 300, 120 + 20 * i, m) for i, m in enumerate(('int_kniha0', 'int_kuchyn_v', 'int_oliva'))]      # nad dokem sáčky a náhradní kartáče
         K.dvirka(n, T, 'int_drevo', 1, y0, y1, z0, z1, pant, uvnitr=o, x=f, uhel=1.60)
+    with K.sber() as o: nad_susickou()
+    K.dvirka('Skříňka nad sušičkou', B(966, 981, 10282, 11097, 6098, 6772), 'int_drevo', 1, 10282, 11097, 6098, 6772, 6772, uvnitr=o, x=981., uhel=1.62)      # plné čelo nad věží LG se otevírá (#328)
     D.add('int_drevo', np.concatenate([B(167, 175, 8650, 11080, 6795, 7925)]))                                       # záda skříně

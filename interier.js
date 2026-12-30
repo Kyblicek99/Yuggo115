@@ -28,7 +28,7 @@ export function vytvorInterier(THREE,{parse,uni,povrch,dvere,zrcadla,skrz,voda})
   // Při pohledu zvenku se z interiéru kreslí jen místnosti za otevřenými dveřmi (uMi*), jinak by jeho stěny ležely přes fasádu (#175)
   function svit(m,zrcadlo){m.onBeforeCompile=s=>{Object.assign(s.uniforms,S,{uSkN:uni.uSkN,uSkA:uni.uSkA,uSkB:uni.uSkB,uRez:uni.uRez});s.vertexShader='varying vec3 vPw;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvPw=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader=skrz+`varying vec3 vPw;uniform float uRez;uniform highp sampler3D uSv0,uSv1,uSv2,uVy;uniform vec3 uSvA,uSvR;uniform float uSvK,uSvG,uSvP;uniform int uMiN;uniform vec3 uMiA[12],uMiB[12];uniform vec4 uSvV;uniform vec3 uTvP,uTvB;uniform float uStO,uStK;uniform highp sampler3D uSt;uniform vec3 uStA,uStR;uniform sampler2D uPl;uniform vec4 uPlA;uniform vec2 uPlY;uniform float uGar;
-float svz(int i){vec4 v=texelFetch(uVy,ivec3((vPw-uSvA)*uSvR*vec3(textureSize(uVy,0))),0);float s=i==0?uSvV.z*v.r+v.b:uSvV.z*v.g+v.a;return smoothstep(.11,.2,s)*(.4+.6*min(s,1.));}
+float svz(int i){vec4 v=texelFetch(uVy,ivec3((vPw-uSvA)*uSvR*vec3(textureSize(uVy,0))),0);float s=i==0?uSvV.z*v.r+v.b:uSvV.z*v.g+v.a;return smoothstep(.103,.118,s)*(.4+.6*min(s,1.));}
 float svS(highp sampler3D t,vec3 q,vec3 n){return max(1.+2.*dot(texture(t,q).gba*2.-1.,n),.06);}
 vec3 sv4(vec3 r){r*=r;return r*r*20000.;}
 float svE(highp sampler3D t,vec3 q,vec3 n){vec4 s=texture(t,q);float e=s.r*s.r;e*=e*20000.;return e*max(1.+2.*dot(s.gba*2.-1.,n),.06);}
@@ -50,6 +50,8 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
   const STOL=[];I.stul=0;try{I.stul=+localStorage.getItem('jug115_stolek')||0;}catch(e){}I.stolek=k=>{I.stul=k;STOL.forEach((L,i)=>L.forEach(o=>{o.visible=i===k;}));try{localStorage.setItem('jug115_stolek',k);}catch(e){}};
   // vedle televize stojí lampa, nebo vánoční stromeček (stromecek.js)
   const LAMPA=[];I.strom=false;try{I.strom=localStorage.getItem('jug115_stromek')==='1';}catch(e){}I.stromek=on=>{I.strom=on;for(const o of LAMPA)o.visible=!on;try{localStorage.setItem('jug115_stromek',on?1:0);}catch(e){}};
+  // barové židle: při sednutí se odsunou od ostrůvku a po vstání se vrátí (#337)
+  const BZ=[];I.ODSUN=.22;I.zidle=(dt,na)=>{BZ.forEach((z,i)=>{const c=i===na?1:0;if(z.t===c)return;z.t=c?Math.min(1,z.t+dt/.9):Math.max(0,z.t-dt/.9);const x=z.t*z.t*(3-2*z.t)*I.ODSUN;for(const [o,m] of z.L){o.matrix.copy(m);o.matrix.elements[12]+=x;o.matrixWorld.copy(o.matrix);o.matrixWorldNeedsUpdate=true;}});};
   const LESK=[];I.lesk=m=>{if(!LESK.includes(m))LESK.push(m);};I.sonda=t=>{for(const m of LESK){if(!m.envMap)m.needsUpdate=true;m.envMap=t;m.envMapIntensity=m.name==='int_sklo'?.5:1;}S.uSvP.value=1;};
   I.osvit=svit;let SK=[];I.okny=on=>{uni.uSkN.value=on?SK.length:0;};
   I.zevnitr=on=>{if(on===I.byl)return;I.byl=on;dvere.jeUvnitr(on);uni.uVnN.value=on&&I.data.vnitrek?1:0;};
@@ -64,7 +66,7 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
       if(/displej|plamen/.test(m.name)){m.emissive.copy(m.color);m.emissiveIntensity=/plamen/.test(m.name)?2.2:.9;}if(!LESK.includes(m)&&/med|mosaz|bronz|kov|ocel|zrcadlo|keramika|sklo|mramor|hlinik|kuze|cerna|zelene|kremove|travertin|antracit|obklad|terazo|teraco|beton|stul|kasmir|kuchyn|bila|okno|drevo|dub|podlaha|lino|dlazba|rakev|box_p|nerez|pracka|robot|lednice/.test(m.name))LESK.push(m);
       if(/^int_(sklo|sklo_n|box_p)$/.test(m.name)){m.depthWrite=false;m.envMapIntensity=.5;}
       if(/svetlo|stinidlo/.test(m.name)&&!m.userData.sv){m.userData.sv=/_h$/.test(m.name)?'h':'n';m.emissive.copy(m.color);m.emissiveIntensity=/stinidlo/.test(m.name)?.8:1.5;}
-      if(/^d[vpo]\d+~/.test(o.name)){DV.push(o);continue;}if(/^lv0~/.test(o.name)){LAMPA.push(o);o.visible=!I.strom;}const st=/^st(\d)~/.exec(o.name);if(st){(STOL[+st[1]]??=[]).push(o);o.visible=+st[1]===I.stul;}grp.add(o);}
+      if(/^d[vpo]\d+~/.test(o.name)){DV.push(o);continue;}if(/^lv0~/.test(o.name)){LAMPA.push(o);o.visible=!I.strom;}const bz=/^bz(\d)~/.exec(o.name);if(bz)(BZ[+bz[1]]??={t:0,L:[]}).L.push([o,o.matrix.clone()]);const st=/^st(\d)~/.exec(o.name);if(st){(STOL[+st[1]]??=[]).push(o);o.visible=+st[1]===I.stul;}grp.add(o);}
     grp.name='interier';I.obj=grp;I.data=D;I.box.setFromObject(grp);I.box.expandByScalar(.05);
     dvere.interier(S);dvere.nacti(D.dvere,DV);if(voda){voda(I).nacti(x.voda);grp.add(voda(I).grp);}grp.add(dvere.grp);
     if(cislo(x.dole)&&x.dole.length===2)uni.uVnD.value.fromArray(x.dole);if(D.vnitrek){uni.uVnA.value.fromArray(D.vnitrek);uni.uVnB.value.fromArray(D.vnitrek,3);}if(cislo(x.balkon)&&x.balkon.length===3)uni.uVnC.value.fromArray(x.balkon);if(cislo(x.nika)&&x.nika.length===4)uni.uVnG.value.fromArray(x.nika);SK=(x.skrz||[]).filter(b=>cislo(b)&&b.length===6).slice(0,12);SK.forEach((b,i)=>{uni.uSkA.value[i].fromArray(b);uni.uSkB.value[i].fromArray(b,3);});I.byl=null;I.zevnitr(false);return grp;};

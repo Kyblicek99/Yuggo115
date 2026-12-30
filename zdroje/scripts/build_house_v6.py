@@ -170,6 +170,7 @@ def classify(path, V, F):
         if nm.startswith("ZAHRADA"):
             m = garden_mat(T, n, c); m[(c[:, 1] > 2.0) & (c[:, 1] < 2.3) & (c[:, 2] < 10.6) & (c[:, 0] > 3.6)] = "_drop"      # second slab right under the balcony: left over from another version of the model (#115)
             return m
+        if "KOTVA" in nm and 42.8 < V[:, 2].mean() < 43.2 and V[:, 1].min() > 3.1: return one("_drop")      # post base left hanging in the air (#346)
         if len(path) > 3 and path[3] == "NAUO795": return one("kov_pozink" if "KOTVA" in nm else "drevo")
         if "LAVICE" in nm or (len(path) > 3 and path[3] == "NAUO801"): return one("drevo")
         if "OHNI" in nm: return one("kov_cerny")
@@ -276,17 +277,18 @@ def bok_zabradli(V, F):
             if i: b = kol.copy(); b[..., 2] += p + w * i - (z0 + .1975); out.append(b)
     dil(k[0], f1, max(1, round((f1 - k[0]) / .135)), (z0 + .0735, f1 + .02)); dil(f2, k[1], 1, (f2 - .02, z0 + .8505)); T = np.concatenate(out)
     return T.reshape(-1, 3), np.arange(len(T) * 3).reshape(-1, 3)
-def najezd(V, F, z0=-5.0, z1=-.45, r=.5):
-    """garage ramp as built: a straight slope, only slightly rounded at the sidewalk and at the channel (owner, #320); model z = scene z + 0.30"""
+def najezd(V, F, z0=-5.0, z1=-.45, rh=1.0, r=.5):
+    """garage ramp as built: a straight slope, rounded over rh = 1 m at the sidewalk and r = 0.5 m at the channel (owner, #320, #342); model z = scene z + 0.30"""
     T = V[F]; n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12
     k = (n[:, 1] > .85) & (T[..., 0].min(1) > 5.07) & (T[..., 0].max(1) < 8.39) & (T[..., 2].max(1) < z1 + .02) & (T[..., 2].min(1) > z0 - .2)
     q = np.unique(T[k].reshape(-1, 3)[:, [2, 1]].round(4), axis=0); old = lambda z: np.interp(z, q[:, 0], q[:, 1])
     r_ = (T[..., 0].min(1) > 5.07) & (T[..., 0].max(1) < 8.39); V0, F0 = V, F[~r_]; msh = trimesh.Trimesh(V, F[r_], process=False)      # only the ramp is cut, the paving next to it keeps its faces
-    for z in [*np.arange(z0, z0 + r + .01, .1), *np.arange(z1 - r, z1 + .01, .1)]: msh = slice_axis(msh, 2, z)
-    V = np.array(msh.vertices); L = z1 - z0; h = float(old(z0)); sk = h / (L - r); d = np.clip(V[:, 2] - z0, 0, L); t = L - d
-    y = np.where(d < r, h - sk * d * d / 2 / r, np.where(t < r, sk * t * t / 2 / r, h - sk * (d - r / 2)))
+    for z in [*np.arange(z0, z0 + rh + .01, .1), *np.arange(z1 - r, z1 + .01, .1)]: msh = slice_axis(msh, 2, z)
+    V = np.array(msh.vertices); L = z1 - z0; h = float(old(z0)); sk = h / (L - rh / 2 - r / 2); d = np.clip(V[:, 2] - z0, 0, L); t = L - d
+    y = np.where(d < rh, h - sk * d * d / 2 / rh, np.where(t < r, sk * t * t / 2 / r, h - sk * (d - rh / 2)))
     m = (V[:, 0] > 5.07) & (V[:, 0] < 8.39) & (V[:, 2] > z0 - 1e-6) & (V[:, 2] < z1 + 1e-6) & (np.abs(V[:, 1] - old(V[:, 2])) < .006)
     V[m, 1] = y[m]; print("garage ramp: slope %.1f %%, vertices moved %d" % (100 * sk, m.sum())); return np.concatenate([V0, V]), np.concatenate([F0, np.asarray(msh.faces) + len(V0)])
+import sys as _sys; _sys.path.insert(0, f"{W}/scripts"); import pergola
 WINS = []; buckets = {}; extra = []; fac = None; windows = []; forecourt = None
 for path, V, F in P:
     if len(F) == 0: continue
@@ -297,6 +299,7 @@ for path, V, F in P:
     if g_ and nmU.startswith("STROM"): continue
     if "FERI" in nmU: continue                                                      # old lamps under the hoods, the viewer draws the new ones (#164, #165)
     if len(path) == 3 and path[1] in ("NAUO84", "NAUO87", "NAUO90", "NAUO91") and "RADL" in nmU: V, F = bok_zabradli(V, F)
+    if g_ and len(path) > 3 and path[3] == "NAUO795" and "KOTVA" not in nmU: V, F = pergola.vyrez_drevo(V, F)      # battens and rafters end at the opening for the walnut (#351)
     if nmU.startswith("SLOUPEK"): continue                                          # posts under the balcony removed (#131)
     for q_, d_ in POSUN: 
         if g_ and q_(nmU, path): V = V + d_
@@ -568,7 +571,11 @@ def _roofplane(za, ya, zb, yb, x0, x1, th=0.03):
     F = np.array([[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [3, 7, 6], [3, 6, 2], [0, 4, 7], [0, 7, 3], [1, 2, 6], [1, 6, 5]])
     return trimesh.Trimesh(np.vstack([V, V2]), F, process=False)
 extra.append(("tasky", _roofplane(41.2, 4.73, 46.12, 5.32, -0.05, 8.5)))
-extra.append(("tasky", _roofplane(46.1, 5.32, 47.6, 4.84, -0.05, 8.5)))
+_vx0, _vx1, _vz = pergola.VYREZ; _yv = float(np.interp(_vz + .3, [46.1, 47.6], [5.32, 4.84]))      # opening for the walnut (#351)
+extra += [("tasky", _roofplane(46.1, 5.32, 47.6, 4.84, -0.05, _vx0)), ("tasky", _roofplane(46.1, 5.32, _vz + .3, _yv, _vx0, _vx1)), ("tasky", _roofplane(46.1, 5.32, 47.6, 4.84, _vx1, 8.5))]
+_per, PER_T, PER_UV = pergola.vse(); MAT.update(pergola.MAT); PER_T = PER_T + [0, 0, .3]             # pergola furniture, walls and shed (#343 to #353), scene z = model z - 0.30
+for _n, _m in _per: _m.apply_translation([0, 0, .3]); extra.append((_n, _m))
+extra.append(("drevo_per", trimesh.Trimesh(PER_T.reshape(-1, 3), np.arange(len(PER_T) * 3).reshape(-1, 3), process=False)))
 extra.append(("plech", box(-0.05, 8.5, 5.33, 5.40, 46.0, 46.22)))                       # ridge tile row
 # licence plates on cars
 import sys; sys.path.insert(0, f"{W}/scripts"); import car_v4 as car_v3, vysky
@@ -741,6 +748,7 @@ for name, parts in buckets.items():
         if name == "drevo_mustek":                      # one plank of the texture per board, grain along the board
             c_, s_ = np.cos(MUST_UH), np.sin(MUST_UH); a_ = (Ts[..., 0] - 4.3) * c_ + (Ts[..., 2] - 22.3) * s_; b_ = 22.3 - (Ts[..., 0] - 4.3) * s_ + (Ts[..., 2] - 22.3) * c_
             k_ = np.floor((b_.mean(1) - _v0) / .146)[:, None]; UV = np.stack([(k_ * 5 % 12 + .5) / 12 + (b_ - _v0 - k_ * .146 - .07) / .14 / 12 * .8, a_ / 1.5 + k_ * .37], -1).reshape(-1, 2)
+        if name == "drevo_per": UV = PER_UV.reshape(-1, 2)      # every board has its own plank of the texture, grain along the board
         mesh = trimesh.Trimesh(Ts.reshape(-1, 3), np.arange(len(Ts) * 3).reshape(-1, 3), process=False)
         if name == "sloup_zb":                          # the texture is wrapped once around the column, each column turned and shifted; smooth normals (#257)
             xs_ = np.array(SLOUPY)[np.abs(Ts[..., 0].mean(1)[:, None] - np.array(SLOUPY)).argmin(1)][:, None]; a_ = np.arctan2(Ts[..., 0] - xs_, Ts[..., 2] - SLOUP_Z) / (2 * np.pi); c_ = np.angle(np.exp(2j * np.pi * a_).mean(1))[:, None] / (2 * np.pi); a_ = c_ + (a_ - c_ + .5) % 1 - .5

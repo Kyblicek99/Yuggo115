@@ -116,7 +116,7 @@ def celo_skrine(T):
         import koupelna; p = 'robot' if len(k) == 76 else 'vysavac' if abs(a[1] - 8645) < 4 and a[0] > 600 else 'kosmetika' if abs(a[1] - 9631) < 4 and a[0] > 600 else None
         if n: CELA[n] = k
         elif p: koupelna.CELA[p] = k
-        elif len(k) > 200: o.append(k[~((k[:, :, 0].min(1) > 665) & (k[:, :, 0].max(1) < 682) & (k.mean(1)[:, 2] > 6776))])      # pevná čela nad přihrádkami nahradila dvířka (#302)
+        elif len(k) > 200: o.append(k[~((k[:, :, 0].min(1) > 665) & (k[:, :, 0].max(1) < 682) & (k.mean(1)[:, 2] > 6776)) & ~((k[:, :, 0].min(1) > 960) & (k[:, :, 1].min(1) > 10270))])      # pevná čela nad přihrádkami nahradila dvířka (#302)
         else: o.append(k)
     return np.concatenate(o)
 def prkno():

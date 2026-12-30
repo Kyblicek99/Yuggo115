@@ -45,6 +45,12 @@ def bod(k, x, z, lm=400, uhel=40, kov='int_mosaz'):
     y = strop(k, x, z); x, z = x * 1000, z * 1000 + 300
     if y is None: return
     D.soust(kov, x, z, [(0, 0), (44, 0), (44, -5), (37, -7), (37, -94), (34, -97), (31, -94), (30, -76), (0, -76)], 28, y); D.soust('int_svetlo_h', x, z, [(29, -77), (18, -80), (.01, -81)], 20, y); zapis('bod', [x, y - 100, z], lm, R=30, dolu=uhel); pocitej('bod')
+def zavesne(k, x, z, v, lm, r=105):
+    """opálová koule na mosazné tyči nad ostrůvkem (#336); v = výška spodní hrany nad podlahou nad 1,2 m, spodek je 80 cm nad deskou"""
+    y = strop(k, x, z); x, z = x * 1000, z * 1000 + 300
+    if y is None: return
+    s = PODL[k][0] + 1200 + v + r; M = 'int_mosaz'; D.soust(M, x, z, [(0, 0), (58, 0), (58, -12), (50, -20), (9, -24), (9, -34), (0, -34)], 32, y); D.tyc(M, [x, y - 20, z], [x, s + r + 20, z], 5, 10)
+    D.soust(M, x, z, [(0, r + 34), (9, r + 34), (14, r + 26), (40, r + 14), (47, r - 4), (47, r - 14), (0, r - 14)], 32, s); koule('int_svetlo_h', x, z, s, r); zapis('zavesne', [x, s, z], lm, R=r); pocitej('zavesne')
 def kaskada(k, x, z, lm, L=(330, 570, 810)):
     """tři koule na různě dlouhých závěsech do prostoru schodiště"""
     y = strop(k, x, z); x, z = x * 1000, z * 1000 + 300
@@ -70,7 +76,7 @@ def vse(B, schody):
     global T_; q = np.concatenate(schody).copy(); q[..., 1] -= np.where(q[..., 1].min(1) > 8900, 380., 0)[:, None]      # stupně jsou už v nových výškách
     T_ = np.concatenate([q] + [t for k, L in B.items() if any(s in k for s in ('strop', 'omitka', 'stena', 'sklep_z', 'obklad', 'zelene', 'kremove', 'travertin', 'dlazba', 'podlaha')) for t in L if len(t)])
     # ---- byt ve 3. a 4. NP
-    lustr('C', 5.55, 4.45, 2600); [bod('C', x, z) for x, z in ((4.45, .25), (4.45, 1.15), (4.45, 2.0), (3.35, .5), (3.35, 1.6), (3.35, 2.7), (3.05, 3.8), (3.05, 5.0), (2.85, 6.2))]; stena('C', 0, 1, 2.8, 4.53)
+    lustr('C', 5.55, 4.45, 2600); [zavesne('C', 4.45, z, 517, 700) for z in (.37, 1.07, 1.77)]; pas(4780, 7690, 8753, 5.66, 5.672, 260); [bod('C', x, z) for x, z in ((3.35, .5), (3.35, 1.6), (3.35, 2.7), (3.05, 3.8), (3.05, 5.0), (2.85, 6.2))]; stena('C', 0, 1, 2.8, 4.53)
     [stena('C', 0, 1, 2.8, z, 1430, 350, 'koupelnove', kov='int_med', s=.65, sv=1.35) for z in (8.53, 9.25)]                    # u toaletního stolku (stolek.py)
     plise('C', 4.95, 8.75, 230, 2300); opal('C', 7.12, 7.9, 150, 1300); opal('C', 1.05, 7.0, 170, 1500, 'int_med'); opal('C', 1.05, 8.85, 130, 900, 'int_med'); opal('C', 1.2, 3.65, 140, 1100); opal('C', 1.1, 5.2, 110, 800, 'int_med')
     plise('D', 6.3, 1.75, 210, 2300); bod('D', 7.45, 3.1); bod('D', 7.45, 3.85); plise('D', 2.2, 6.6, 230, 2600); plise('D', 5.7, 6.6, 230, 2600); [stena('D', 0, -1, 7.9, z, 1250, 350) for z in (6.45, 8.8)]

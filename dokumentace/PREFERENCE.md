@@ -179,3 +179,14 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Čelo vany kopíruje tvar vany a láme se po šířce obkladaček.
 - Ve 4. NP mají malé obkladačky sprcha, stěna s dveřmi i stěna s umyvadlem.
 - Nájezd do garáže je rovný sklon jen s mírným zaoblením na začátku a na konci, žádný dlouhý oblouk.
+- Kamera před domem je otočná Tapo C530WS. V aplikaci jde podívat se přímo z ní, s datem a časem přes obraz a ve skutečném záběru.
+- Večerní pohoda je tlumená: svítí jen lampy na 28 %, hlavní světla ne.
+- Zvýraznění míst k sezení a ležení je hnědé jako celá aplikace a leží přímo na posteli, ne nad ní.
+- Nad ostrůvkem visí světla, ne bodovky. Pod stolkem televize je LED pásek a na jeho konci lampa IKEA FADO.
+- Barová židle se při sednutí odsune.
+- Když děti nejsou venku, jsou ve svých pokojích v bytě č. 3. Kočky také, a večer nejsou venku nikdy.
+- S otevřeným broučkem jde v chůzi dál všechno ovládat.
+- Horní hrana nájezdu u chodníku je zaoblená pozvolněji (1 m), jinak zůstává rovný sklon.
+- Pod pergolou je venkovní kuchyň s nerezovou deskou, dřezem, ledničkou, grilem a udírnou na štěpku, velký masivní stůl a visící křeslo s výhledem do zahrady i na kuchyň.
+- Zadní strana pergoly je oddělená dřevěnou stěnou, před ní je stojan s polínky. Průchod dozadu zůstává.
+- Za stěnou je pisoár, kůlnička na kolečko, nářadí a aku sekačku a v rohu kompost. Střecha pergoly má výřez kolem ořechu.

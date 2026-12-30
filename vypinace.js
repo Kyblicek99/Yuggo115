@@ -3,7 +3,7 @@
 // Zhasnutá místnost dostane trochu světla dveřmi z rozsvícené sousední.
 const VYSKY={S:[-.4,2.3],A:[2.3,5.3],B:[5.3,8.7],C:[8.7,11.65],D:[11.65,15]};
 // scény: [hlavní, náladové]; v místnosti s jedinou skupinou platí třetí číslo
-export const SCENY=[['plne','Plné světlo',[1,1,1]],['vecer','Večerní pohoda',[.22,1,.5]],['noc','Noční orientace',[0,.28,.12]],['tma','Zhasnuto',[0,0,0]]];
+export const SCENY=[['plne','Plné světlo',[1,1,1]],['vecer','Večerní pohoda',[0,.28,.14]],['noc','Noční orientace',[0,.14,.12]],['tma','Zhasnuto',[0,0,0]]];
 const BEZ_OKEN=/^(S[^0]|C6|D5)/;   // tady se svítí i ve dne
 // průchody bez dveří v 1. a 2. NP: chodba–pokoj do zahrady, ložnice, obývák, koupelna, WC
 const PRUCHODY=[[2.83,4.42,3.71,4.72],[4.23,1.14,4.35,1.82],[4.23,3.62,4.35,4.4],[2.15,3.0,2.33,3.64],[2.85,.96,3.45,1.08]],UNIK=.1;

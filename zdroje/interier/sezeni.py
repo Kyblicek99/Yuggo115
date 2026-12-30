@@ -37,7 +37,9 @@ def doloz(V, dily):
     import trimesh
     T = np.concatenate([t for k, t, _ in dily if not re.search('svetlo|zelen|sklo', k)]).astype(float); m = trimesh.Trimesh(T.reshape(-1, 3), np.arange(len(T) * 3).reshape(-1, 3), process=False)
     def vys(P, y): P = np.asarray(P, float); o = np.c_[P[:, 0], np.full(len(P), y), P[:, 1]]; loc, ri, _ = m.ray.intersects_location(o, np.tile([0., -1, 0], (len(o), 1)), multiple_hits=False); h = np.full(len(P), y - 3.); h[ri] = loc[:, 1]; return h
+    V.append(['do vany', 'leh', [.50, 9.17, 8.95], [1., 0.], [[.59, 9.93, 8.95], [.90, 9.33, 8.95], .90, 9.31]])      # trup opřený o čelo vany proti baterii, kolena pokrčená (#327)
     for q in V:
+        if len(q) > 4: continue
         if q[0] == 'rozložený gauč': x, y, z = q[2]; q.append([[x + .02, round(y + .20, 3), z], [round(x + .655, 3), round(y + .105, 3), z], .15, round(y + .07, 3)]); continue      # lůžko tu při výpočtu ještě není vysunuté
         x, y, z = q[2]; d = np.array(q[3]); b = np.array([-d[1], d[0]])
         if q[1] == 'sed':

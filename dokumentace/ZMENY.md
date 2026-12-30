@@ -2,6 +2,28 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.76 · 30. 12. 2026
+### Přidáno
+- Pohled z kamery Tapo C530WS před domem s datem a časem, ve skutečném záběru 88° × 46° a s nočním viděním. Pokrytí s otáčením i bez něj je v `dokumentace/KAMERA.md`.
+- Pergola: venkovní kuchyň s nerezovou deskou, dřezem, ledničkou, grilem a udírnou na štěpku (#343), masivní stůl s lavicemi (#347), visící křeslo (#348) a stojan s polínky (#345).
+- Pergola: dřevěné stěny vzadu a v rohu (#344, #349), pisoár (#350), kůlnička s posuvnými vraty a nářadím (#352) a kompost (#353).
+- Na lavice u stolu a do visícího křesla si jde sednout, vrata kůlničky se otevírají kliknutím.
+- Ležení ve vaně a vstup do sprchy ve 4. NP (#327), skříňka nad sušičkou (#328).
+- Závěsná svítidla nad ostrůvkem (#336), LED pásek pod stolkem televize (#339) a lampa IKEA FADO (#340).
+- Děti a kočky jsou doma ve 4. NP, když nejsou venku. V noci děti spí a kočky ven nechodí (#338).
+### Změněno
+- Horní hrana nájezdu do garáže je zaoblená na délce 1 m místo 0,5 m (#342).
+- Střecha pergoly má kolem ořechu výřez (#351).
+- Sprcha má jednotlivé paprsky, rozstřik a mokrou podlahu (#332).
+- Večerní pohoda je tlumená, svítí jen lampy na 28 % (#341).
+- Barová židle se při sednutí odsune (#337).
+- Zvýraznění míst k sezení a ležení je hnědé a leží přímo na posteli (#335).
+- Výklenek ve sprše má stejné obkladačky jako stěna (#333).
+### Opraveno
+- Parapet (#329), ostění (#330) a stropní lišta (#331) u okna na schodišti ve 4. NP.
+- S otevřeným broučkem jde v chůzi ovládat vybavení (#334).
+- Kotva sloupku, která visela pod pergolou ve vzduchu, je pryč (#346).
+
 ## 1.0.75 · 30. 12. 2026
 ### Změněno
 - Nájezd do garáže je rovný sklon s mírným zaoblením nahoře i dole, jak je skutečně postavený. Největší sklon klesl z 36 na 22 % (#320).
