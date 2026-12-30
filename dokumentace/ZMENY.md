@@ -2,6 +2,9 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.83 · 30. 12. 2026
+- Statická studie: nosníky přepočítané na profily, které má místní prodejce: 3 × HEB 280, dvojice HEB 340, krátké nosníky HEB 220 a krajní nosník na zahradě HEB 280. Celkem asi 8,1 tuny. Výšky podlaží zůstaly stejné.
+
 ## 1.0.82 · 30. 12. 2026
 - Statická studie má nový hlavní návrh: nad 3. NP betonové panely od štítu ke štítu, menší nosníky (HEB 300, HEB 320 a HEB 220 místo HEB 400 a HEM 360) a sloupy jen na zahradě. Ocelové sloupy v uličním zateplení zmizely.
 - Patky na zahradě jsou menší. V oknech studie přibyl půdorys panelů, nové skladby podlah a co ověřit u bočních zdí. Výšky podlaží ani vzhled domu se nezměnily.

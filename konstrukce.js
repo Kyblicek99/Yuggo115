@@ -1,8 +1,8 @@
 // Nosná konstrukce nástavby: pět nosníků nad zachovaným stropem 2. NP, betonové panely nad 3. NP od štítu ke štítu, štíty na bočních zdech domu, sloupy na zahradě, základy a uliční čára.
 // Je to předběžná představa, ne projekt. Části schované v domě a pod zemí prosvítají (druhý průchod s obrácenou hloubkou).
 export const DILY={
-  rost:{b:'#2f7de1',t:'Ocelové nosníky',d:'Tři nosníky HEB 300 a dvojice HEB 320 pod stěnou u schodiště, od zahrady k ulici. Nesou jen podlahu a stěny 3. NP, proto stačí menší než dřív. Na zahradě leží na sloupech, v ulici na dnešní zdi. Schodištěm žádný neprochází, vedle něj je jen krátký nosník do příčné výměny. Dnešního stropu 2. NP se nedotýkají, opravený byt pod nimi tak zůstane.'},
-  podl3:{b:'#c9a06a',t:'Podlaha 3. NP',d:'Shora dolů: podlaha 15 mm, anhydrit s podlahovým topením 50 mm, minerální vata proti kroku 35 mm, betonová deska na trapézovém plechu 100 mm, nosníky 300 až 320 mm s vatou mezi nimi, mezera asi 110 mm. Pod tím zůstává dnešní strop, jen se z půdy odebere asi 15 cm mazaniny a násypu. Podlaha bude 48 cm nad dnešní půdou (+6,580), světlá výška 2,50 m.'},
+  rost:{b:'#2f7de1',t:'Ocelové nosníky',d:'Tři nosníky HEB 280 a dvojice HEB 340 pod stěnou u schodiště, od zahrady k ulici. Nesou jen podlahu a stěny 3. NP, proto stačí menší než dřív. Na zahradě leží na sloupech, v ulici na dnešní zdi. Schodištěm žádný neprochází, vedle něj je jen krátký nosník HEB 220 do příčné výměny. Dnešního stropu 2. NP se nedotýkají, opravený byt pod nimi tak zůstane.'},
+  podl3:{b:'#c9a06a',t:'Podlaha 3. NP',d:'Shora dolů: podlaha 15 mm, anhydrit s podlahovým topením 50 mm, minerální vata proti kroku 35 mm, betonová deska na trapézovém plechu 100 mm, nosníky 280 až 340 mm s vatou mezi nimi, mezera nejméně 90 mm. Pod tím zůstává dnešní strop, jen se z půdy odebere asi 15 cm mazaniny a násypu. Podlaha bude 48 cm nad dnešní půdou (+6,580), světlá výška 2,50 m.'},
   podl4:{b:'#8f9aa3',t:'Podlaha 4. NP',d:'Shora dolů: podlaha 15 mm, anhydrit s podlahovým topením 50 mm, minerální vata proti kroku 35 mm. Leží na betonových panelech. Podlaha 4. NP je na +9,440, světlá výška 2,50 m.'},
   panely:{b:'#a9b3bb',t:'Betonové panely nad 3. NP',d:'Předpjaté betonové panely 200 mm silné a 1,2 m široké, položené napříč domem od štítu ke štítu na rozpětí asi 8 m. Jsou strop 3. NP a nesou podlahu 4. NP. U schodiště mají otvor s výměnou. Váhu předají štítům, ne nosníkům.'},
   bok:{b:'#3f9d5c',t:'Štíty na bočních zdech',d:'Cihlové štíty nástavby stojí přes železobetonový věnec přímo na bočních zdech domu, ne na nosnících. Nesou i panely nad 3. NP a střechu, boční zdi proto dostanou víc váhy než dřív a jsou nejdůležitější místo k ověření. Vnitřní zdi z nástavby nenesou nic.'},
@@ -18,16 +18,16 @@ export function vytvorKonstrukci(THREE){
   const grp=new THREE.Group();grp.name='konstrukce';const G={};for(const k in DILY)G[k]={p:[],n:[],i:[]};
   const pridej=(k,g)=>{const s=G[k],o=s.p.length/3,P=g.attributes.position,N=g.attributes.normal;s.p.push(...P.array);s.n.push(...N.array);for(const i of g.index.array)s.i.push(i+o);g.dispose();};
   const kv=(k,x0,x1,y0,y1,z0,z1)=>{const g=new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0));g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);pridej(k,g);};
-  // hlavní nosníky HEB 300 a dvojice HEB 320, horní líc pod deskou podlahy; krajní HEB 220 na zahradě, v ulici leží nosníky na zdi
-  for(const [x,z0] of [[7.04,-.365],[5.64,-.365],[4.24,-.365],[2.63,-.365],[2.32,-.64],[1.23,3.36]]){const b=ZS-.1,h=x<3&&x>2?.32:.3,y=Y1+.43-h,t=.02;kv('rost',x-.15,x+.15,y,y+t,z0,b);kv('rost',x-.15,x+.15,y+h-t,y+h,z0,b);kv('rost',x-.01,x+.01,y+t,y+h-t,z0,b);}
-  {const y=Y1+.13,z=3.36;kv('rost',.18,2.17,y,y+.02,z-.13,z+.13);kv('rost',.18,2.17,y+.28,y+.3,z-.13,z+.13);kv('rost',.18,2.17,y+.02,y+.28,z-.006,z+.006);}   // výměna u schodiště
-  {const y=Y1+.07,h=.22,w=.11,z=ZS;kv('rost',.02,8.48,y,y+.016,z-w,z+w);kv('rost',.02,8.48,y+h-.016,y+h,z-w,z+w);kv('rost',.02,8.48,y+.016,y+h-.016,z-.005,z+.005);}   // krajní nosník na sloupech
+  // hlavní nosníky HEB 280, dvojice HEB 340 a krátký HEB 220, horní líc pod deskou podlahy; krajní HEB 280 na zahradě, v ulici leží nosníky na zdi
+  for(const [x,z0] of [[7.04,-.365],[5.64,-.365],[4.24,-.365],[2.63,-.365],[2.32,-.64],[1.23,3.36]]){const b=ZS-.1,h=x<2?.22:x<3?.34:.28,y=Y1+.43-h,t=.02;kv('rost',x-.15,x+.15,y,y+t,z0,b);kv('rost',x-.15,x+.15,y+h-t,y+h,z0,b);kv('rost',x-.01,x+.01,y+t,y+h-t,z0,b);}
+  {const y=Y1+.21,z=3.36;kv('rost',.18,2.17,y,y+.02,z-.13,z+.13);kv('rost',.18,2.17,y+.2,y+.22,z-.13,z+.13);kv('rost',.18,2.17,y+.02,y+.2,z-.006,z+.006);}   // výměna u schodiště
+  {const y=Y1+.15,h=.28,w=.14,z=ZS;kv('rost',.02,8.48,y,y+.016,z-w,z+w);kv('rost',.02,8.48,y+h-.016,y+h,z-w,z+w);kv('rost',.02,8.48,y+.016,y+h-.016,z-.005,z+.005);}   // krajní nosník na sloupech
   for(const [x,a] of [[.09,-.35],[8.39,-.06]])kv('bok',x-.09,x+.09,Y1,Y1+.25,a,8.6);   // věnec pod štíty na bočních zdech
   // zahrada: základy opěrných zídek (všechny ve stejné rovině) a samostatné patky, spojené se základy zídek výztuží
   for(const [x0,x1,b] of [[.6,1,10.75],[3,3.4,10.75],[5.9,6.3,13.9],[7.5,7.9,13.9]])kv('zidky',x0,x1,-.8,0,8.8,b);
   for(const [a,b,z0,z] of [[3.4,5.9,9.1,10.05],[7.92,8.48,8.93,10.23],[0,1,9.1,10.05]])kv('zaklad',a,b,-.8,-.1,z0,z);
   for(const [a,b] of [[3.05,3.9],[5.4,6.25],[.1,.95]])for(const y of [-.68,-.22])for(let z=9.2;z<10;z+=.25)kv('rost',a,b,y-.012,y+.012,z-.012,z+.012);
-  for(const x of ZAHRADA){const g=new THREE.CylinderGeometry(.18,.18,Y1+.17,40);g.translate(x,(Y1-.03)/2,ZS);pridej('zahrada',g);}   // o 5 mm silnější než sloupy v modelu domu, ať barva neproblikává
+  for(const x of ZAHRADA){const g=new THREE.CylinderGeometry(.18,.18,Y1+.25,40);g.translate(x,(Y1+.05)/2,ZS);pridej('zahrada',g);}   // o 5 mm silnější než sloupy v modelu domu, ať barva neproblikává
   for(const y of [2.2,5.3])kv('balkon',ZAHRADA[1]+.17,ZAHRADA[0]-.17,y-.02,y+.18,ZS-.06,ZS+.06);   // přední hrana balkonů mezi krajním a prostředním sloupem
   // panely nad 3. NP napříč domem, u schodiště zkrácené k výměně
   for(let z=.45;z<9.6;z+=1.2){const b=Math.min(z+1.185,9.65);kv('panely',z<2.9?2.17:.08,8.40,11.54,11.74,z,b);}

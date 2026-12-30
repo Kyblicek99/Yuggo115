@@ -46,12 +46,12 @@ function patky(){const s=36,X=x=>10+x*s,Y=z=>30+(z-8.2)*s,R=(x0,x1,z0,z1,f,e='')
 
 export const OKNA={
   stSkl:['Podlahy a střecha',()=>[
-    `<div><h3>Podlaha 3. NP, 63 cm</h3>${skladba([...VRCH,[100,'bet','beton na trapézovém plechu 100 mm'],[320,'vat','nosníky 300 až 320 mm, mezi nimi vata',1],[110,'mez','mezera asi 110 mm'],[260,'str','dnešní strop, asi 260 mm']],.3,'Řez podlahou 3. NP')}</div>`,
+    `<div><h3>Podlaha 3. NP, 63 cm</h3>${skladba([...VRCH,[100,'bet','beton na trapézovém plechu 100 mm'],[340,'vat','nosníky 280 až 340 mm, mezi nimi vata',1],[90,'mez','mezera nejméně 90 mm'],[260,'str','dnešní strop, asi 260 mm']],.3,'Řez podlahou 3. NP')}</div>`,
     `<div><h3>Strop 3. NP a podlaha 4. NP, 36 cm</h3>${skladba([...VRCH,[200,'bet','předpjaté betonové panely 200 mm'],[50,'mez','rezerva 50 mm na rozvody'],[10,'om','omítka nebo podhled 10 mm']],.42,'Řez podlahou 4. NP')}</div>`,
     `<div><h3>Strop 4. NP a střecha, 64 cm</h3>${skladba([[50,'kac','kačírek 16/32, 50 mm'],[5,'om','střešní fólie 5 mm'],[250,'vat','izolace se spádem, u ulice 250 mm'],[25,'pod','dřevěný záklop 25 mm'],[240,'vat','lepené trámy 240 mm, mezi nimi vata',2],[70,'om','rošt a dva sádrokartony, 70 mm']],.3,'Řez střechou u ulice')}</div>`,
     p('<b>Střecha</b> klesá k zahradě asi o 2 %, izolace se spádem se tam zeslabí na 80 mm. Na fólii leží 5 cm kačírku s ochrannou textilií, zelená střecha nebude. Okraj střechy je v modelu jen 5 cm nad fólií, s kačírkem bude nejspíš muset být asi o 10 až 15 cm vyšší. Rozhodne projekt.'),
     `<div><h3>Výšky nad ±0,000</h3>${tab([['Kačírek','+12,580'],['Střešní fólie','+12,530'],['Strop 4. NP','+11,940'],['Podlaha 4. NP','+9,440'],['Strop 3. NP','+9,080'],['Podlaha 3. NP','+6,580'],['Dnešní podlaha půdy','+6,100']])}</div>`,
-    p('<b>Světlá výška</b> je v obou patrech 2,50 m. Výšky v modelu zůstaly stejné: menší nosníky a tenčí strop ušetřily asi 13 cm, ty zatím zůstávají jako rezerva na rozvody.'),
+    p('<b>Světlá výška</b> je v obou patrech 2,50 m. Výšky v modelu zůstaly stejné: menší nosníky a tenčí strop ušetřily asi 11 cm, ty zatím zůstávají jako rezerva na rozvody.'),
     p('<b>Dnešní strop nad 2. NP</b> zůstává a nová podlaha se ho nikde nedotýká. Z půdy se odebere mazanina a násyp, počítá se s 15 cm. Když to nepůjde, bude všechno o 15 cm výš.'),
     p('<b>Hluk:</b> mezi 3. a 4. NP tlumí betonové panely s plovoucí podlahou, dřevěný strop se kvůli hluku nepoužije. Vata pod anhydritem musí být oddělená i od stěn. Mezeru pod nosníky nesmí nic přemostit.'),
     p('<b>Rezerva v podlaze:</b> 10 cm vyjde těsně. Trubky topení se do 50 mm anhydritu vejdou, elektrika a voda ale musí vést ve stěnách, jinak podlaha naroste o 3 až 5 cm.'),
@@ -59,8 +59,8 @@ export const OKNA={
     p('<b>Schody</b> do 3. NP mají 20 stupňů po 17,4 cm, mezi 3. a 4. NP je 17 stupňů po 16,8 cm.')]],
   stNos:['Nosníky a panely',()=>[
     `<div><h3>Nosníky pod podlahou 3. NP</h3>${pudorys()}</div>`,
-    `<div>${tab([['1 · Hlavní nosníky','3 × HEB 300, 10 m'],['2 · Dvojice u schodiště','2 × HEB 320, 10 m'],['3 · Krátký nosník','HEB 300, 6,2 m'],['4 · Výměna u schodiště','HEB 300, 2,1 m'],['5 · Kraj na zahradě','HEB 220, 8,5 m']])}</div>`,
-    p('<b>Celkem</b> asi 8,5 tuny oceli S355. Dřívější návrh měl i se sloupy v ulici asi 16 tun. Profily jsou zatím odhad, upřesní je statik.'),
+    `<div>${tab([['1 · Hlavní nosníky','3 × HEB 280, 10 m'],['2 · Dvojice u schodiště','2 × HEB 340, 10 m'],['3 · Krátký nosník','HEB 220, 6,2 m'],['4 · Výměna u schodiště','HEB 220, 2,1 m'],['5 · Kraj na zahradě','HEB 280, 8,5 m']])}</div>`,
+    p('<b>Celkem</b> asi 8,1 tuny oceli, dvojice z S235 a ostatní z S355. Dřívější návrh měl i se sloupy v ulici asi 16 tun. Profily jsou zatím odhad, upřesní je statik.'),
     p('<b>Co nesou:</b> jen podlahu a stěny 3. NP. Na zahradě leží na betonových sloupech, v ulici na dnešní zdi. Ocelové sloupy v zateplení už nejsou potřeba.'),
     p('<b>Dvojice u schodiště</b> nese stěnu mezi bytem a schodištěm. Krátký nosník končí před schodištěm u výměny.'),
     p('<b>Spolupráce s betonem:</b> deska podlahy 3. NP je s nosníky spojená trny. Bez toho by se nosníky prohýbaly víc, je to proto podmínka návrhu.'),
