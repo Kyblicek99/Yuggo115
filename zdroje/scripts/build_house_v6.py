@@ -672,8 +672,8 @@ def _svod(P, r=.035, obj=()):
     for p in P[1:-1]: m = trimesh.creation.icosphere(subdivisions=2, radius=r); m.apply_translation(p); _hot(m)
     for x, yo, z in obj: _hot(cyl([x, yo - .012, z], [x, yo + .012, z], r + .005, 18))
 _vpust = lambda x, y, z, r: _hot(cyl([x, y - r + .003, z], [x, y - r + .006, z], .030, 18), "kov_cerny")              # outlet in the bottom of the gutter
-# outdoor pan-and-tilt camera on the pillar next to the canopy, the place comes from scripts/kamera.py (#326)
-_kx, _ky, _kz = 2.45, 3.60, -.782
+# outdoor pan-and-tilt camera between the windows of the 2nd floor, one fixed view of the whole forecourt; the place comes from scripts/kamera_cely.py (#326)
+_kx, _ky, _kz = 4.80, 6.612, -.50
 _hot(box(_kx - .045, _kx + .045, _ky - .02, _ky + .07, _kz - .022, _kz), "kamera"); _hot(cyl([_kx, _ky + .045, _kz - .015], [_kx, _ky + .045, _kz - .10], .022, 20), "kamera"); _hot(cyl([_kx, _ky + .015, _kz - .10], [_kx, _ky + .062, _kz - .10], .046, 28), "kamera")
 _km = trimesh.creation.icosphere(subdivisions=3, radius=.052); _km.apply_translation([_kx, _ky - .012, _kz - .10]); _hot(_km, "kamera"); _hot(cyl([_kx, _ky - .024, _kz - .135], [_kx, _ky - .030, _kz - .158], .026, 24), "kov_cerny")
 _zlab(2.645, 8.67, 11.830, -.872, .080); _vpust(8.42, 11.830, -.872, .080); _svod([[8.42, 11.755, -.868], [8.42, 11.700, -.862], [8.42, 11.600, -.770], [8.42, 11.40, -.700]])       # terrace: the pipe goes down inside the insulation

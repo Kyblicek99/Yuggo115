@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.77 · 30. 12. 2026
+- Kamera před domem je na novém místě: na sloupku mezi okny 2. NP, 5,7 m nad dlažbou. V jednom pevném záběru má celý prostor před domem.
+- Pohled z kamery se otevírá s celým prostorem, dál jde přepnout na Vchod a Nájezd.
+- Místo se hledá na celé fasádě se skutečným záběrem kamery (`zdroje/scripts/kamera_cely.py`), srovnání je v `dokumentace/KAMERA.md`.
+
 ## 1.0.76 · 30. 12. 2026
 ### Přidáno
 - Pohled z kamery Tapo C530WS před domem s datem a časem, ve skutečném záběru 88° × 46° a s nočním viděním. Pokrytí s otáčením i bez něj je v `dokumentace/KAMERA.md`.

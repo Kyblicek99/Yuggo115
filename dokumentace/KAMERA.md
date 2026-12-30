@@ -1,41 +1,30 @@
 # Kamera před domem
 
-Návrh místa pro otočnou kameru Tapo podle hlášení #326. Počítá ho `zdroje/scripts/kamera.py`: z každého bodu fasády zjistí, jakou část předprostoru nezakrývá stříška, truhlík ani zábradlí.
+Kamera Tapo C530WS má v jednom pevném záběru vidět celý prostor před domem. Stříška nad vchodem trochu stínit může (zadání majitele). Místo počítá `zdroje/scripts/kamera_cely.py` se skutečným záběrem podle výrobce: 88° na šířku a 46° na výšku. Prošlo se 243 míst na fasádě mimo okna a římsy.
 
-| místo | před vchodem: zem / postava | zbytek předprostoru | nájezd | chodník |
+## Vybrané místo
+- **Kde:** sloupek mezi okny 2. NP, u jejich spodní hrany, 5,7 m nad dlažbou. V ose x modelu 4,80 m, y 6,60 m.
+- **Natočení:** skoro kolmo do ulice (6° k vchodu), 67° dolů.
+- **Výsledek:** v záběru je celá plocha od domu k chodníku a od zdi ke zdi. Kamera se pro ni nemusí otáčet.
+
+| místo a výška nad dlažbou | v záběru | opravdu vidět | před vchodem | nájezd |
 |---|---|---|---|---|
-| **vpravo od stříšky, u zásuvek** | **93 / 100 %** | 89 / 100 % | 90 / 98 % | 67 / 100 % |
-| modrá čára nahoře, vedle truhlíku | 34 / 64 % | 62 / 84 % | 67 / 93 % | 91 / 100 % |
-| modrá čára uprostřed | 0 / 45 % | 52 / 74 % | 49 / 72 % | 88 / 100 % |
-| modrá čára dole | 0 / 27 % | 38 / 70 % | 36 / 59 % | 88 / 100 % |
+| **sloupek mezi okny 2. NP, 5,7 m** | **100 / 99 %** | **91 / 96 %** | **92 / 88 %** | **96 / 100 %** |
+| tentýž sloupek níž, 4,9 m | 97 / 95 % | 90 / 94 % | 92 / 81 % | 96 / 100 % |
+| tentýž sloupek níž, 4,6 m | 94 / 89 % | 88 / 88 % | 92 / 62 % | 92 / 96 % |
+| roh u garáže, 3,7 m | 86 / 93 % | 78 / 91 % | 92 / 99 % | 66 / 85 % |
+| původní místo vedle stříšky, 2,7 m | 68 / 72 % | 64 / 72 % | 0 / 11 % | 94 / 97 % |
 
-Tabulka platí pro kameru, která se otáčí. Sleduje jen překážky, ne šířku záběru.
+Čísla jsou země / hruď a hlava postavy, vždy pro jeden pevný záběr. U každého místa je natočení, které zabere nejvíc plochy. „Opravdu vidět“ odečítá, co zakryje stříška, záhon a hrany domu. Zaparkovaná auta se nepočítají.
 
-## Co vidí Tapo C530WS bez otáčení
-Záběr je podle výrobce 88° na šířku a 46° na výšku. Počítá ho `zdroje/scripts/kamera_zaber.py`. Sloupce jsou zem / postava.
+## Co je dobré vědět
+- Pohled je hodně shora. Kdo kde je a co dělá, je vidět dobře, obličej hůř. U dveří ho líp zachytí videozvonek nebo druhá kamera nízko u vchodu.
+- Kamera se dál může otáčet. Uložené polohy Vchod (58° k vchodu, 47° dolů) a Nájezd (35° ke garáži, 60° dolů) dávají tyto části doprostřed obrazu, ale nepřibližují je.
+- V záběru je i velká část veřejného chodníku. V nastavení kamery ji zakryj maskou soukromí.
+- Kabel nejlíp vést v zateplení. Prostup zdí rovnou za kamerou by vyšel do bytu ve 2. NP, asi 1,1 m nad podlahou. Druhá možnost je vést ho v zateplení dolů k zásuvkám u vchodu, to je asi 5,5 m. Délku kabelu ověř u konkrétního kusu.
+- Kamera je kousek od okna, dá se k ní dostat z bytu ve 2. NP.
+- Prostup vrtat mírně dolů směrem ven a utěsnit.
+- Údaje výrobce se podle země trochu liší: šířka 87° až 88,4°, výška 45,5° až 46°. Na výsledku to změní nejvýš jednotky procent.
 
-| natočení (0° = kolmo do ulice, kladně ke garáži, sklon dolů) | před vchodem | zbytek předprostoru | nájezd |
-|---|---|---|---|
-| jedna pevná poloha na vchod (−30°, 55°) | 81 / 90 % | 64 / 32 % | 0 / 0 % |
-| jedna pevná poloha na předprostor (5°, 40°) | 17 / 44 % | 58 / 73 % | 33 / 14 % |
-| jedna pevná poloha na nájezd (40° až 45°, 30° až 35°) | 0 / 4 % | 33 / 48 % | 92 / 98 % |
-| dvě uložené polohy: vchod a nájezd | 81 / 90 % | 75 / 72 % | 92 / 97 % |
-| tři uložené polohy: navíc −50°, 25° | 81 / 96 % | 75 / 97 % | 92 / 97 % |
-
-- Jeden pevný záběr vchod i nájezd nepokryje, kamera se musí otáčet. Naráz ale vidí vždy jen jednu polohu.
-- Klidovou polohu dát na vchod, druhou na nájezd. Když má být pořád vidět obojí, chce to druhou pevnou kameru.
-- Údaje výrobce se podle země trochu liší: ohnisko 4,0 nebo 3,2 mm, úhlopříčka 102° až 106°, šířka 87° až 88,4°, výška 45,5° až 46°. Na výsledku to změní nejvýš jednotky procent.
-- V aplikaci je pohled z kamery v nabídce Pohledy → Kamera. Obraz má skutečný záběr, zakřivení širokého objektivu a datum s časem podle času ve scéně. Noční černobílý obraz je jen přibližný.
-
-## Doporučené místo
-- **Venku:** pilíř mezi vchodem a garáží, 15 cm od jeho hrany ke garáži, 2,7 m nad dlažbou, hned vedle stříšky. V modelu je tam bílá kamera.
-- **Uvnitř:** prostup hned nad zásuvkami, asi 12 cm od pravé stěny. Vyjde těsně nad stříškou a kabel vede venku pod obkladem, nejlíp v zateplení, asi 40 cm doprava.
-- Zeď má i se zateplením 48 cm. Vrtat mírně dolů směrem ven, ať do domu neteče voda, a prostup utěsnit.
-
-## Když musí být u modré čáry
-Co nejvýš, asi 20 cm nad spodní hranou okna a 24 cm vlevo od něj. Stříška tam ale zakryje většinu místa přímo před dveřmi. Držák vyložený 25 cm od omítky zlepší pohled na zem před vchodem z 34 na 51 %.
-
-## Na co myslet
-- Venku patří model s krytím IP66, Tapo C530WS ho má. Délku kabelu ke zdroji je potřeba ověřit u konkrétního kusu.
-- Kamera vidí i veřejný chodník. Část obrazu s chodníkem je dobré v nastavení zakrýt, aby se nenahrávala.
-- Před vrtáním ověřit, kudy ve zdi vede kabel k zásuvkám.
+V aplikaci je pohled z kamery v nabídce Pohledy → Kamera, otevře se rovnou s celým prostorem. Noční černobílý obraz je jen přibližný.
+`zdroje/scripts/kamera.py` počítá, co je z daného místa vidět po otočení kamery, bez ohledu na šířku záběru.

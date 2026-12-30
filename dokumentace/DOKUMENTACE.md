@@ -193,7 +193,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Voda se nabízí jen u kohoutku, který je z místa chodce opravdu vidět. Sprcha je za sklem, proto stačí stát ve stejné místnosti (`vodaVidi` v `index.html`).
 - Akustiku obýváku se soupravou Samsung HW-Q930D počítá `zdroje/scripts/akustika.py`, výsledek je v `AKUSTIKA.md`.
 - Tvar nájezdu do garáže posuzuje `zdroje/scripts/najezd.py`, výsledek je v `NAJEZD.md`. Do modelu ho dává `najezd` v `zdroje/scripts/build_house_v6.py`: rovný sklon s obloukem 1 m nahoře u chodníku a 0,5 m dole.
-- Místo pro kameru před domem hledá `zdroje/scripts/kamera.py`, záběr a pokrytí skutečného modelu C530WS (88° × 46°) počítá `kamera_zaber.py`, výsledek je v `KAMERA.md`. Pohled z kamery kreslí `kamera.js`: tři směry, datum a čas podle nastavené denní doby, v noci černobílý přibližný obraz s přísvitem. Tlačítka aplikace jsou při něm schovaná třídou `tapoV`.
+- Místo pro kameru před domem hledá `zdroje/scripts/kamera_cely.py` se skutečným záběrem C530WS (88° × 46°), výsledek je v `KAMERA.md`. Po změně místa uprav `_kx`, `_ky`, `_kz` v `build_house_v6.py` a `STRED` v `kamera.js`. Pohled z kamery kreslí `kamera.js`: tři směry, datum a čas podle nastavené denní doby, v noci černobílý přibližný obraz s přísvitem. Tlačítka aplikace jsou při něm schovaná třídou `tapoV`.
 - Barové židle jsou samostatné uzly `bz0~` až `bz2~`, při sednutí je `interier.js` odsune.
 - Stěny pod 1. NP u schodiště srovnává `srovnej` v `zdroje/interier/stav.py`, aby lícovaly se stěnou nad nimi a se schodnicí.
 - Kráječ ritter AES 62 SL potřebuje 116–161 mm mezi dnem šuplíku a horní hranou desky. V modelu je to 188 mm, proto stojí na 30mm podložce. Varianta SL-H je na 165–210 mm a chce šuplík široký aspoň 392 mm.
