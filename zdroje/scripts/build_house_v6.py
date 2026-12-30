@@ -232,7 +232,7 @@ MAT = {  # name: (texture or None, colour, metal, rough)
     "brzda": (None, [0.35, 0.34, 0.33], 0.9, 0.45), "trmen": (None, [0.08, 0.08, 0.09], 0.3, 0.5), "sklo_zrcatko": (None, [0.6, 0.62, 0.65], 1.0, 0.02),
     "svetlo_oranz": (None, [0.9, 0.42, 0.05], 0.1, 0.15), "klempir": (None, [0.42, 0.44, 0.46], 0.7, 0.35),
     "spz": ("spz", [1, 1, 1], 0, 0.5),
-    "kamera": (None, [0.84, 0.84, 0.83], 0, 0.45),
+    
     "zelen": (None, [0.2, 0.33, 0.14], 0, 0.9), "sloup_zb": ("beton_sloup", [1, 1, 1], 0, 0.8), "mlat": ("mlat_zahrada", [1, 1, 1], 0, 0.95), "kacirek": ("kacirek", [1, 1, 1], 0, 0.8), "kacirek1": (None, [0.62, 0.59, 0.54], 0, 0.75), "kacirek2": (None, [0.45, 0.43, 0.41], 0, 0.75), "kacirek3": (None, [0.72, 0.68, 0.60], 0, 0.75), "mulc": ("mulc", [1, 1, 1], 0, 0.97), "zidka": ("cihla", [1, 1, 1], 0, 0.92), "trvalky1": (None, [0.17, 0.25, 0.11], 0, 0.95), "trvalky2": (None, [0.28, 0.31, 0.16], 0, 0.95), "trvalky3": (None, [0.33, 0.29, 0.34], 0, 0.95), "trvalky4": (None, [0.50, 0.44, 0.28], 0, 0.95), "dlazba_balkon": ("dlazba_user", [1, 1, 1], 0, 0.88), "clovek": (None, [0.6, 0.6, 0.6], 0, 0.9), "ostatni": (None, [0.86, 0.85, 0.82], 0, 0.9),
 }
 
@@ -277,21 +277,27 @@ def bok_zabradli(V, F):
             if i: b = kol.copy(); b[..., 2] += p + w * i - (z0 + .1975); out.append(b)
     dil(k[0], f1, max(1, round((f1 - k[0]) / .135)), (z0 + .0735, f1 + .02)); dil(f2, k[1], 1, (f2 - .02, z0 + .8505)); T = np.concatenate(out)
     return T.reshape(-1, 3), np.arange(len(T) * 3).reshape(-1, 3)
-def najezd(V, F, z0=-5.26, z1=-.45, rh=.7, r=.3):
-    """garage ramp: a straight slope right from the edge of the sidewalk (#355), rounded over rh = 0.7 m at the sidewalk and r = 0.3 m at the channel (owner, #320, #342); the top follows the sidewalk, model z = scene z + 0.30 at the house, the same at the sidewalk"""
-    T = V[F]; n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12
+# garage ramp: 11 courses of whole 60 x 41 cm slabs, every course is flat and the slope changes only in the joints; weights = slope of each course (owner, #320, #342, #355)
+NAJ_Z = np.linspace(-5.315, -.45, 12); NAJ_W = np.array([.33, .67] + [1.] * 8 + [.75]); NAJ_H = .822; NAJ_Y = NAJ_H * (1 - np.concatenate([[0], np.cumsum(NAJ_W)]) / NAJ_W.sum())
+def naj_y(x, z):          # the top edge follows the sidewalk, its cross fall fades evenly down the ramp
+    hx = np.interp(x, [5.15, 5.4, 5.9, 6.4, 6.9, 7.4, 7.9, 8.4], [.8396, .8392, .8309, .8252, .8194, .8136, .8078, .8036]); return np.interp(z, NAJ_Z, NAJ_Y) + (hx - NAJ_H) * np.clip((NAJ_Z[-1] - z) / (NAJ_Z[-1] - NAJ_Z[0]), 0, 1)
+def naj_uv(T, UV):        # each course shows one course of the texture, half a slab at one wall and then at the other
+    c = T.mean(1); nn = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); k = (np.abs(nn[:, 1]) > .85 * np.linalg.norm(nn, axis=1)) & (c[:, 0] > 5.07) & (c[:, 0] < 8.39) & (c[:, 2] > NAJ_Z[0] - .001) & (c[:, 2] < NAJ_Z[-1]) & (c[:, 1] < 1)
+    r = np.clip(np.searchsorted(NAJ_Z, c[:, 2]) - 1, 0, 10); B = np.array([0, 298, 578, 880, 1180]) / 1181.
+    q = np.array([(0, 0), (1, 0), (2, .5), (3, .5), (0, .5), (1, .5), (2, 0), (3, 0), (0, 0), (1, 0), (2, .5)]); s = q[r, 0].astype(int); w = (T[..., 2] - NAJ_Z[r][:, None]) / (NAJ_Z[1] - NAJ_Z[0])
+    U = np.stack([(T[..., 0] - 5.077) / 1.2 + q[r, 1][:, None], B[s][:, None] + w * (B[s + 1] - B[s])[:, None]], -1); UV = UV.reshape(-1, 3, 2); UV[k] = U[k]; print("ramp faces", int(k.sum())); return UV.reshape(-1, 2)
+def najezd(V, F):
+    """reshapes the ramp of the STEP model, model z = scene z + 0.30 at the house, the same at the sidewalk"""
+    T = V[F]; z1 = NAJ_Z[-1]; n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12
     k = (n[:, 1] > .85) & (T[..., 0].min(1) > 5.07) & (T[..., 0].max(1) < 8.39) & (T[..., 2].max(1) < z1 + .02)
     from embreex import rtcore_scene as rs_; from embreex.mesh_construction import TriangleMesh as TM_
     U = T[k]; sc_ = rs_.EmbreeScene(); TM_(sc_, U.astype("f4")); zu = float(U[..., 2].min())
     def old(x, z):                                                                  # the surface before the change, 2 mm inside its outline
         o = np.stack([np.clip(x, 5.079, 8.375), np.full(len(x), 3.), np.clip(z, zu + .002, z1 - .002)], 1).astype("f4"); return 3. - sc_.run(o, np.repeat([[0, -1, 0]], len(x), 0).astype("f4"), query="DISTANCE")
     r_ = (T[..., 0].min(1) > 5.07) & (T[..., 0].max(1) < 8.39); V0, F0 = V, F[~r_]; msh = trimesh.Trimesh(V, F[r_], process=False)      # only the ramp is cut, the paving next to it keeps its faces
-    for z in [*np.arange(z0, z0 + 1.21, .1), *np.arange(z1 - r, z1 + .01, .1)]: msh = slice_axis(msh, 2, z)
-    V = np.array(msh.vertices); L = z1 - z0; hx = lambda x: np.interp(x, [5.08, 5.4, 6.4, 7.4, 8.38], [.840, .839, .825, .8136, .8036]); h = .822      # height of the sidewalk along the ramp
-    sk = h / (L - rh / 2 - r / 2); d = np.clip(V[:, 2] - z0, 0, L); t = L - d
-    y = np.where(d < rh, h - sk * d * d / 2 / rh, np.where(t < r, sk * t * t / 2 / r, h - sk * (d - rh / 2))) + (hx(V[:, 0]) - h) * np.clip(1 - d / 1.2, 0, 1)
-    m = (V[:, 0] > 5.07) & (V[:, 0] < 8.39) & (V[:, 2] < z1 + 1e-6) & (np.abs(V[:, 1] - old(V[:, 0], V[:, 2])) < .008)
-    V[m, 1] = y[m]; print("garage ramp: slope %.1f %%, vertices moved %d" % (100 * sk, m.sum())); return np.concatenate([V0, V]), np.concatenate([F0, np.asarray(msh.faces) + len(V0)])
+    for z in NAJ_Z[1:]: msh = slice_axis(msh, 2, z)
+    V = np.array(msh.vertices); m = (V[:, 0] > 5.07) & (V[:, 0] < 8.39) & (V[:, 2] < z1 + 1e-6) & (np.abs(V[:, 1] - old(V[:, 0], V[:, 2])) < .008)
+    V[m, 1] = naj_y(V[m, 0], V[m, 2]); print("garage ramp: vertices moved", int(m.sum())); return np.concatenate([V0, V]), np.concatenate([F0, np.asarray(msh.faces) + len(V0)])
 import sys as _sys; _sys.path.insert(0, f"{W}/scripts"); import pergola
 WINS = []; buckets = {}; extra = []; fac = None; windows = []; forecourt = None
 for path, V, F in P:
@@ -561,7 +567,7 @@ print("pebbles", _kn, "area", round(float(_ka.sum()), 2))
 _GS = [[-0.1, 0.897], [0.15, 0.8923], [0.4, 0.8902], [0.65, 0.8894], [0.9, 0.8894], [1.15, 0.8947], [1.4, 0.9035], [1.65, 0.897], [1.9, 0.8802], [2.15, 0.8735], [2.4, 0.8735], [2.65, 0.8648], [2.9, 0.8527], [3.15, 0.8498], [3.4, 0.8469], [3.65, 0.8446], [3.9, 0.8446], [4.15, 0.8431], [4.4, 0.8406], [4.65, 0.8396], [4.9, 0.8395], [5.15, 0.8396], [5.4, 0.8392], [5.65, 0.8344], [5.9, 0.8309], [6.15, 0.828], [6.4, 0.8252], [6.65, 0.8223], [6.9, 0.8194], [7.15, 0.8165], [7.4, 0.8136], [7.65, 0.8107], [7.9, 0.8078], [8.15, 0.8049], [8.4, 0.8036], [8.65, 0.8065]]
 _gv, _gf = [], []
 for _k, (_x, _y) in enumerate(_GS):
-    _gv += [[_x, _y + 0.002, -5.315], [_x, _y + 0.002, -5.25], [_x, _y - 0.10, -5.315], [_x, _y - 0.10, -5.25]]
+    _yi = float(naj_y(_x, -5.25)) + .001 if 5.1 < _x < 8.45 else _y + .002; _gv += [[_x, _y + 0.002, -5.315], [_x, _yi, -5.25], [_x, _y - 0.10, -5.315], [_x, _y - 0.10, -5.25]]
     if _k:
         a_, b_ = 4 * (_k - 1), 4 * _k
         _gf += [[a_, b_, a_ + 1], [a_ + 1, b_, b_ + 1], [a_ + 2, a_ + 3, b_ + 2], [a_ + 3, b_ + 3, b_ + 2], [a_, a_ + 2, b_], [a_ + 2, b_ + 2, b_], [a_ + 1, b_ + 1, a_ + 3], [a_ + 3, b_ + 1, b_ + 3]]
@@ -676,10 +682,7 @@ def _svod(P, r=.035, obj=()):
     for p in P[1:-1]: m = trimesh.creation.icosphere(subdivisions=2, radius=r); m.apply_translation(p); _hot(m)
     for x, yo, z in obj: _hot(cyl([x, yo - .012, z], [x, yo + .012, z], r + .005, 18))
 _vpust = lambda x, y, z, r: _hot(cyl([x, y - r + .003, z], [x, y - r + .006, z], .030, 18), "kov_cerny")              # outlet in the bottom of the gutter
-# outdoor pan-and-tilt camera on the brick strip next to the staircase window, one fixed view of the whole forecourt, the hole behind it opens into the staircase; the place comes from scripts/kamera_cely.py (#326, #354)
-_kx, _ky, _kz = .28, 6.112, -.782
-_hot(box(_kx - .045, _kx + .045, _ky - .02, _ky + .07, _kz - .022, _kz), "kamera"); _hot(cyl([_kx, _ky + .045, _kz - .015], [_kx, _ky + .045, _kz - .10], .022, 20), "kamera"); _hot(cyl([_kx, _ky + .015, _kz - .10], [_kx, _ky + .062, _kz - .10], .046, 28), "kamera")
-_km = trimesh.creation.icosphere(subdivisions=3, radius=.052); _km.apply_translation([_kx, _ky - .012, _kz - .10]); _hot(_km, "kamera"); _hot(cyl([_kx, _ky - .024, _kz - .135], [_kx, _ky - .030, _kz - .158], .026, 24), "kov_cerny")
+# the camera on the facade is drawn by kamera.js, its height can be changed in the app (#354)
 _zlab(2.645, 8.67, 11.830, -.872, .080); _vpust(8.42, 11.830, -.872, .080); _svod([[8.42, 11.755, -.868], [8.42, 11.700, -.862], [8.42, 11.600, -.770], [8.42, 11.40, -.700]])       # terrace: the pipe goes down inside the insulation
 _zlab(-.19, 2.612, 12.781, -.965, .060); _vpust(2.555, 12.781, -.965, .060)                       # brick bay, its water runs into the gutter of the terrace
 _svod([[2.555, 12.725, -.965], [2.555, 12.640, -.965], [2.700, 12.420, -.872], [2.700, 11.800, -.872]], obj=[(2.700, 12.36, -.872), (2.700, 11.95, -.872)])
@@ -711,7 +714,7 @@ def rezy(T):          # final scene coordinates
     n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n = np.abs(n[:, 1]) / (np.linalg.norm(n, axis=1) + 1e-12)
     return (n > .99) & (np.abs(T[:, :, 1].mean(1)[:, None] - _REZY).min(1) < .006) & (T[:, :, 2].min(1) > .05) & (T[:, :, 2].max(1) < 9.75) & (T[:, :, 0].min(1) > -.02) & (T[:, :, 0].max(1) < 8.5)
 SIMPL = {"kov_pozink": 0.6, "clovek": 0.7, "mulc": 0.5, "zidka": 0.5}
-sc = trimesh.Scene(); stats = {}; buckets.setdefault("kamera", [])
+sc = trimesh.Scene(); stats = {};
 for name, parts in buckets.items():
     texname, col, met, rou = MAT[name]
     if name != "spz": parts = [dokonc(name, *zvedni(V, F)) for V, F in parts] + [(V, F) for q, V, F in HOT if q == name]      # storey heights from the floor design (vysky.py)
@@ -752,6 +755,7 @@ for name, parts in buckets.items():
         if name == "drevo_mustek":                      # one plank of the texture per board, grain along the board
             c_, s_ = np.cos(MUST_UH), np.sin(MUST_UH); a_ = (Ts[..., 0] - 4.3) * c_ + (Ts[..., 2] - 22.3) * s_; b_ = 22.3 - (Ts[..., 0] - 4.3) * s_ + (Ts[..., 2] - 22.3) * c_
             k_ = np.floor((b_.mean(1) - _v0) / .146)[:, None]; UV = np.stack([(k_ * 5 % 12 + .5) / 12 + (b_ - _v0 - k_ * .146 - .07) / .14 / 12 * .8, a_ / 1.5 + k_ * .37], -1).reshape(-1, 2)
+        if name == "dlazba": UV = naj_uv(Ts, UV)
         if name == "drevo_per": UV = PER_UV.reshape(-1, 2)      # every board has its own plank of the texture, grain along the board
         mesh = trimesh.Trimesh(Ts.reshape(-1, 3), np.arange(len(Ts) * 3).reshape(-1, 3), process=False)
         if name == "sloup_zb":                          # the texture is wrapped once around the column, each column turned and shifted; smooth normals (#257)

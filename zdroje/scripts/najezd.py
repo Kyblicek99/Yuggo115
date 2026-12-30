@@ -9,6 +9,10 @@ def profil(z0=Z0, z1=Z1, ru=None, rd=None):
         s = np.clip(np.asarray(z, float) - z0, 0, L); t = L - s
         return np.where(s < ru, H - k * s * s / 2 / ru, np.where(t < rd, k * t * t / 2 / rd, H - k * (s - ru / 2))) - .02 * np.maximum(z0 - np.asarray(z, float), 0)       # chodník klesá 2 % k silnici
     return f, k
+SPARY = np.linspace(-5.315, -.735, 12); SKLONY = np.array([.33, .67] + [1.] * 8 + [.75])       # 11 řad celých dlaždic a poměr jejich sklonů, stejně jako NAJ_Z a NAJ_W v build_house_v6.py
+def rady():
+    """každá řada dlažby je rovná, sklon se láme jen ve spárách"""
+    y = H * (1 - np.concatenate([[0], np.cumsum(SKLONY)]) / SKLONY.sum()); return (lambda z: np.interp(z, SPARY, y) - .02 * np.maximum(SPARY[0] - np.asarray(z, float), 0)), float((-np.diff(y) / np.diff(SPARY)).max())
 def auto(f, dolu=0., couva=False):
     """nejmenší mezera pod předním nárazníkem, mezi nápravami a pod zadním nárazníkem při průjezdu celým nájezdem; auto stojí kolmo na silnici, předek míří k domu, jako když auto stojí před domem"""
     r = .345; zz = np.arange(-12, 6, .005); y = f(zz)
@@ -26,7 +30,7 @@ def auto(f, dolu=0., couva=False):
     return o
 def nej(f, d): a, b = auto(f, d), auto(f, d, True); return {k: min(a[k], b[k]) for k in a}
 if __name__ == '__main__':
-    st = lambda z: np.interp(z, *STARY.T); R_, kr = profil(-5.02, Z1, 1., .5); P_, kp = profil(Z0, Z1, .7, .3); V = {'verze 1.0.76': (R_, 100 * kr, 'začátek 26 cm za hranou chodníku, nahoře oblouk 1 m, dole 0,5 m'), 'v modelu': (P_, 100 * kp, 'od hrany chodníku, nahoře oblouk 0,7 m, dole 0,3 m')}
+    st = lambda z: np.interp(z, *STARY.T); R_, kr = profil(-5.02, Z1, 1., .5); P_, kp = profil(Z0, Z1, .7, .3); D_, kd = rady(); V = {'verze 1.0.76': (R_, 100 * kr, 'začátek 26 cm za hranou chodníku, nahoře oblouk 1 m, dole 0,5 m'), 'verze 1.0.79': (P_, 100 * kp, 'od hrany chodníku, nahoře oblouk 0,7 m, dole 0,3 m'), 'v modelu, rovné řady dlažby': (D_, 100 * kd, 'lomy jen ve spárách')}
     for n, z0, z1 in (('dlouhý oblouk, stejná délka', Z0, Z1), ('sklon až k vratům', Z0, ZG)):
         L = z1 - z0; q = []
         for a in np.arange(.2, .75, .06):
@@ -36,6 +40,6 @@ if __name__ == '__main__':
     if len(sys.argv) > 1:
         import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
         z = np.arange(-7, 1, .01); fig, ax = plt.subplots(figsize=(11, 4.2), dpi=150, facecolor='#fbf7ef'); ax.set_facecolor('#fbf7ef')
-        for (n, (f, k, t)), c in zip(V.items(), ('#a9a398', '#e34948', '#2a78d6', '#1baf7a')): ax.plot(z - Z0, f(z) * 100, color=c, lw=2, label=f"{n} (nejvíc {k:.0f} %)")
-        for x, t in ((0, 'hrana chodníku'), (Z1 - Z0, 'žlábek'), (ZG - Z0, 'vrata')): ax.axvline(x, color='#b9b2a4', lw=.8, zorder=0); ax.text(x + .04, 97, t, color='#6b655a', fontsize=9, va='top', rotation=90)
+        for (n, (f, k, t)), c in zip(V.items(), ('#a9a398', '#d9a441', '#e34948', '#2a78d6', '#1baf7a')): ax.plot(z - Z0, f(z) * 100, color=c, lw=2, label=f"{n} (nejvíc {k:.0f} %)")
+        for x, t in ((0, 'hrana chodníku'), (Z1 - Z0, 'žlábek'), (ZG - Z0, 'vrata')): ax.axvline(x, color='#b9b2a4', lw=.8, zorder=0); ax.text(x + .04, 97 if x else 72, t, color='#6b655a', fontsize=9, va='top', rotation=90)
         ax.set(xlim=(-1.6, 5.7), ylim=(-5, 100), xlabel='vzdálenost od hrany chodníku (m)', ylabel='výška nad podlahou garáže (cm)'); ax.grid(color='#e8e1d3', lw=.6); ax.spines[['top', 'right']].set_visible(False); ax.legend(frameon=False, loc='lower left', fontsize=9); fig.tight_layout(); fig.savefig(sys.argv[1])

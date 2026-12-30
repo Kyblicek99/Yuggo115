@@ -2,7 +2,7 @@
 Počítá se se skutečným záběrem 88° × 46°. Stříška nad vchodem a truhlíky stínit mohou, okna a římsy jsou vynechané. Souřadnice scény v metrech."""
 import sys, numpy as np
 sys.path.insert(0, 'zdroje/scripts'); import kamera as K
-H, V_ = 88., 46.; ODS = .17; MISTO = (.28, 6.10, -.782)          # vybrané místo na cihlovém pruhu u okna schodiště (#354), odkud jde kabel k zásuvkám
+H, V_ = 88., 46.; ODS = .17; MISTO = (.28, 5.17, -.782)          # cihlový pruh u okna schodiště (#354), odkud jde kabel k zásuvkám; výšku jde v aplikaci měnit
 def plocha():
     """celý prostor od domu k chodníku a od zdi ke zdi, na zemi a ve výšce hrudi a hlavy"""
     x, z = K.mriz(.1, 8.3, -4.9, -.9); y = K.zem(x, z); n = len(x); return np.concatenate([np.stack([x, y + d, z], 1) for d in (.05, 1.45)]), np.stack([x, z], 1), n
@@ -38,6 +38,10 @@ if __name__ == '__main__':
     for r in R[:int(sys.argv[1]) if len(sys.argv) > 1 else 8]: print(popis(r[0], *r[2:]))
     print('nejlepší v každé výšce')
     for y in sorted({r[0][1] for r in R}): print(popis(*(lambda r: (r[0],) + r[2:])(next(r for r in R if r[0][1] == y))))
-    print('čára majitele na cihlovém pruhu')
-    for y in (4., 4.3, 4.6, 4.9, 5.2, 5.5, 5.8, 6.1): o = np.array([MISTO[0], y, MISTO[2] - ODS]); print(popis(o, *nej(o)[1:]))
-    o = np.array([MISTO[0], MISTO[1], MISTO[2] - ODS]); v = videt(o); print('vybrané místo'); [print(popis(o, a, s, v)) for a, s in ((34, 52), (20, 68), (50, 42))]
+    print('tabulka pro kamera.js: výška nad dlažbou, natočení a sklon pro celý prostor, vchod a nájezd, viditelná zem a hruď s hlavou v procentech')
+    G = [(a, s) for a in range(-10, 71, 2) for s in range(30, 80, 2)]; D = {n: np.concatenate([m, m]) for n, m in KDE.items()}; D['celý prostor'] = np.ones(2 * N, bool)
+    for h in np.arange(3.1, 5.21, .3):
+        o = np.array([MISTO[0], .87 + h, MISTO[2] - ODS]); v = videt(o); Z = [zaber(o, *g) for g in G]; r = [round(float(h), 1)]
+        for n in ('celý prostor', 'před vchodem', 'nájezd'):
+            q = np.array([(v & z)[D[n]].mean() for z in Z]); b = np.array(G)[q > q.max() - .006]; m = np.median(b, 0) if n != 'celý prostor' else np.array(G)[q.argmax()]; r += [int(m[0]), int(m[1])]
+        k = v & zaber(o, r[1], r[2]); r += [round(100 * k[:N].mean()), round(100 * k[N:].mean())]; print(r, '| před vchodem %.0f / %.0f, nájezd %.0f / %.0f' % tuple(100 * k[s:s + N][KDE[n]].mean() for n in ('před vchodem', 'nájezd') for s in (0, N)))

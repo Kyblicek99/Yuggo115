@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.80 · 30. 12. 2026
+- Nájezd do garáže má nový spárořez: 11 stejných řad celých dlaždic, každá řada je rovná a sklon se láme jen ve spárách. Sklon zůstal 20 % a pod prostředkem auta je o 1,2 cm víc místa (`dokumentace/NAJEZD.md`).
+- Kamera před domem je níž, 4,3 m nad dlažbou místo 5,2 m (#354).
+- Pohled z kamery má posuvník výšky od 3,1 do 5,2 m. Posune i kameru na fasádě, sám ji natočí a ukáže, kolik země a lidí je vidět.
+
 ## 1.0.79 · 30. 12. 2026
 - Nájezd do garáže klesá přímo od hrany chodníku a je mírnější, sklon 20 % místo 23 % (#355). Dřív začínal až 26 cm za hranou na rovném kousku dlažby. Pod autem je víc místa, čísla jsou v `dokumentace/NAJEZD.md`.
 

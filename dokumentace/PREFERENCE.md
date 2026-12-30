@@ -188,6 +188,8 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Barová židle se při sednutí odsune.
 - Když děti nejsou venku, jsou ve svých pokojích v bytě č. 3. Kočky také, a večer nejsou venku nikdy.
 - S otevřeným broučkem jde v chůzi dál všechno ovládat.
+- Dlaždice na nájezdu se nikdy neláme uprostřed: řady jsou rovné a sklon se mění jen ve spárách. Spárořez se tomu může celý přizpůsobit.
+- Kamera před domem má být tak nízko, aby se na ni dalo ze žebříku. Výšku jde v aplikaci měnit posuvníkem.
 - Nájezd do garáže začíná klesat přímo u hrany chodníku a je co nejmírnější: rovný sklon s mírným zaoblením nahoře i dole.
 - Pod pergolou je venkovní kuchyň s nerezovou deskou, dřezem, ledničkou, grilem a udírnou na štěpku, velký masivní stůl a visící křeslo s výhledem do zahrady i na kuchyň.
 - Zadní strana pergoly je oddělená dřevěnou stěnou, před ní je stojan s polínky. Průchod dozadu zůstává.
