@@ -1,11 +1,11 @@
 // Pohled z navržené kamery před domem (Tapo C530WS, #326): skutečný záběr 88° × 46°, obraz 16 : 9, otáčení, noční černobílý obraz a datum s časem přes obraz.
 // Místo kamery je v zdroje/scripts/build_house_v6.py, pokrytí předprostoru počítá zdroje/scripts/kamera_cely.py.
 export const TAPO={h:88,v:46,pan:170,dolu:85,nahoru:20};
-const STRED=[4.80,6.600,-.600],R=.062,r=Math.PI/180;
+const STRED=[.28,6.100,-.882],R=.062,r=Math.PI/180;
 // uložené polohy: [název, otočení (0 = kolmo do ulice, kladně ke garáži), sklon dolů]
-export const POLOHY=[['Celý prostor',-6,67],['Vchod',-58,47],['Nájezd',35,60]];
+export const POLOHY=[['Celý prostor',34,52],['Vchod',20,68],['Nájezd',50,42]];
 export function vytvorKameru(THREE,{ShaderPass,composer,cam,ctl,start,konec,zmena,cas}){
-  const F={on:false,pan:-6,sklon:67,cp:-6,cs:67,prv:0},puv={p:new THREE.Vector3(),t:new THREE.Vector3(),f:50,n:.12};let fov=0,sek=-1,tah=null;const mez=(v,a,b)=>Math.min(b,Math.max(a,v)),b=new THREE.Vector3(),KL=new Set();
+  const F={on:false,pan:34,sklon:52,cp:34,cs:52,prv:0},puv={p:new THREE.Vector3(),t:new THREE.Vector3(),f:50,n:.12};let fov=0,sek=-1,tah=null;const mez=(v,a,b)=>Math.min(b,Math.max(a,v)),b=new THREE.Vector3(),KL=new Set();
   // scéna se kreslí rovným objektivem o něco šířeji a tady se převede na skutečný širokoúhlý obraz (stejný úhel = stejná vzdálenost v obraze)
   const P=new ShaderPass({uniforms:{tDiffuse:{value:null},uW:{value:new THREE.Vector2()},uS:{value:new THREE.Vector2()},uN:{value:0},uT:{value:0}},
     vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',

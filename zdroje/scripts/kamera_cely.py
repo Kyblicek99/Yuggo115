@@ -2,13 +2,15 @@
 Počítá se se skutečným záběrem 88° × 46°. Stříška nad vchodem a truhlíky stínit mohou, okna a římsy jsou vynechané. Souřadnice scény v metrech."""
 import sys, numpy as np
 sys.path.insert(0, 'zdroje/scripts'); import kamera as K
-H, V_ = 88., 46.; ODS = .12; MISTO = (4.80, 6.60)          # vybrané místo na fasádě
+H, V_ = 88., 46.; ODS = .17; MISTO = (.28, 6.10, -.782)          # vybrané místo na cihlovém pruhu u okna schodiště (#354), odkud jde kabel k zásuvkám
 def plocha():
     """celý prostor od domu k chodníku a od zdi ke zdi, na zemi a ve výšce hrudi a hlavy"""
     x, z = K.mriz(.1, 8.3, -4.9, -.9); y = K.zem(x, z); n = len(x); return np.concatenate([np.stack([x, y + d, z], 1) for d in (.05, 1.45)]), np.stack([x, z], 1), n
+# květiny v truhlíku pod oknem schodiště, v modelu domu nejsou: plný kvádr, ve skutečnosti mezi nimi něco prosvítá, od listopadu do dubna tam nejsou
+KVETY = K.trimesh.creation.box(bounds=[[.50, 4.50, -1.0], [1.87, 4.92, -.62]]); TRUHLIK = K.rs.EmbreeScene(); K.TriangleMesh(TRUHLIK, KVETY.triangles.astype('f4'))
 P, XZ, N = plocha(); KDE = {n: (XZ[:, 0] > b[0]) & (XZ[:, 0] < b[1]) & (XZ[:, 1] > b[2]) & (XZ[:, 1] < b[3]) for n, b in K.C.items() if n != 'chodník'}
-def videt(o):
-    d = P - o; l = np.linalg.norm(d, axis=1); r = K.sc.run(np.repeat([o], len(P), 0).astype('f4'), (d / l[:, None]).astype('f4'), query='DISTANCE'); return r > l - .03
+def videt(o, kvety=True):
+    d = P - o; l = np.linalg.norm(d, axis=1); r = K.sc.run(np.repeat([o], len(P), 0).astype('f4'), (d / l[:, None]).astype('f4'), query='DISTANCE'); q = TRUHLIK.run(np.repeat([o], len(P), 0).astype('f4'), (d / l[:, None]).astype('f4'), query='DISTANCE'); return (r > l - .03) & ((q > l - .03) | (not kvety))
 def zaber(o, yaw, sklon):
     a, b = np.radians(yaw), np.radians(sklon); f = np.array([np.sin(a) * np.cos(b), -np.sin(b), -np.cos(a) * np.cos(b)]); r = np.array([np.cos(a), 0, np.sin(a)]); u = np.cross(r, f); d = P - o
     x, y, z = d @ r, d @ u, d @ f; l = np.hypot(x, y) + 1e-9; t = np.degrees(np.arctan2(l, z)); return (np.abs(t * x / l) < H / 2) & (np.abs(t * y / l) < V_ / 2)
@@ -36,4 +38,6 @@ if __name__ == '__main__':
     for r in R[:int(sys.argv[1]) if len(sys.argv) > 1 else 8]: print(popis(r[0], *r[2:]))
     print('nejlepší v každé výšce')
     for y in sorted({r[0][1] for r in R}): print(popis(*(lambda r: (r[0],) + r[2:])(next(r for r in R if r[0][1] == y))))
-    o = np.array([*MISTO, -.50 - ODS]); v = videt(o); print('vybrané místo'); [print(popis(o, a, s, v)) for a, s in ((-6, 67), (-58, 47), (35, 60))]
+    print('čára majitele na cihlovém pruhu')
+    for y in (4., 4.3, 4.6, 4.9, 5.2, 5.5, 5.8, 6.1): o = np.array([MISTO[0], y, MISTO[2] - ODS]); print(popis(o, *nej(o)[1:]))
+    o = np.array([MISTO[0], MISTO[1], MISTO[2] - ODS]); v = videt(o); print('vybrané místo'); [print(popis(o, a, s, v)) for a, s in ((34, 52), (20, 68), (50, 42))]

@@ -181,6 +181,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Nájezd do garáže je rovný sklon jen s mírným zaoblením na začátku a na konci, žádný dlouhý oblouk.
 - Kamera před domem je otočná Tapo C530WS. V aplikaci jde podívat se přímo z ní, s datem a časem přes obraz a ve skutečném záběru.
 - Kamera má z jednoho místa vidět celý prostor před domem, stříška nad vchodem může trochu stínit.
+- Kabel kamery musí vyjít k zásuvkám na společném schodišti, kamera proto patří na cihlový pruh vedle okna schodiště. Do bytu ve 2. NP se nezasahuje.
 - Večerní pohoda je tlumená: svítí jen lampy na 28 %, hlavní světla ne.
 - Zvýraznění míst k sezení a ležení je hnědé jako celá aplikace a leží přímo na posteli, ne nad ní.
 - Nad ostrůvkem visí světla, ne bodovky. Pod stolkem televize je LED pásek a na jeho konci lampa IKEA FADO.

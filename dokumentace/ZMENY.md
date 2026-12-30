@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.78 · 30. 12. 2026
+- Kamera před domem je na cihlovém pruhu vedle okna schodiště, 5,2 m nad dlažbou (#354). Prostup vyjde do společného schodiště a kabel jde k zásuvkám u vchodu, do bytu ve 2. NP se nezasahuje.
+- Pohled z kamery a jeho uložené polohy odpovídají novému místu, srovnání výšek je v `dokumentace/KAMERA.md`.
+
 ## 1.0.77 · 30. 12. 2026
 - Kamera před domem je na novém místě: na sloupku mezi okny 2. NP, 5,7 m nad dlažbou. V jednom pevném záběru má celý prostor před domem.
 - Pohled z kamery se otevírá s celým prostorem, dál jde přepnout na Vchod a Nájezd.
