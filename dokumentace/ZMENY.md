@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.85 · 31. 12. 2026
+- Nově Stavba krok za krokem v nabídce Statická studie: animace nástavby ve 23 etapách od přípravy po kolaudaci. Ukazuje základy po úsecích, sloupy, lešení, provizorní střechu, bourání, ocelové nosníky a panely jeřábem, zdivo, střechu, schody, příčky, podlahy, zateplení i dokončený interiér.
+- U každé etapy je popis postupu, odhad délky a technologická přestávka. Přehrávání jde zastavit, zrychlit a posunout kamkoli, kamera stavbu sleduje sama nebo se s ní dá otáčet.
+- Skladby všech konstrukcí: podlahy včetně koupelen, schody, střecha, terasa, atika, podhled vyložení, průčelí, štíty, dnešní zeď se zateplením, vnitřní stěny a patky.
+- Nosná konstrukce podle úsporné verze: lehčí nosníky, panely od zahrady k ulici, štíty a stěna ke schodišti z cihly, průčelí a vnitřní zdi z Ytongu.
+- Balkony v 1. a 2. NP mají dnešní délku a sloupy jimi procházejí. Nosníky pod balkony zmizely.
+- Rozměry nosné konstrukce jsou nově na jednom místě v `nastavba.js`.
+
 ## 1.0.84 · 30. 12. 2026
 - Statická studie: patky na zahradě mají rozměry podle nového předběžného výpočtu: prostřední 2,5 × 1,1 m, u č. 113 0,56 × 1,9 m a u č. 117 1,0 × 1,25 m.
 - Rozšíření základu v ulici je teď pevnou součástí návrhu a opírá se o podlahu sklepa. Popis nově uvádí i zesílení pilíře vedle okna schodiště.

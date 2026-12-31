@@ -9,7 +9,7 @@ Teď nic, další krok je v oddílu Čeká na tebe nebo v broučkovi.
 | Co | Co je potřeba |
 |---|---|
 | Klimatizace: dodavatel | vybrané jsou malé nástěnné jednotky, zbývá nabídka dodavatele, přesné typy a hlukový posudek |
-| Statika nástavby: boční zdi pod panely, přepočet patek a sloupů | rozměry šachty a výsledky kopaných sond a průzkumu zeminy |
+| Statika nástavby: uliční zeď a pilíře, přepočet patek a sloupů | rozměry šachty, uchycení balkonů a výsledky kopaných sond a průzkumu zeminy |
 | Kontrola na skutečném telefonu | otevřít aplikaci na mobilu a napsat, jestli se načte a jak je plynulá; zatím je ověřená jen na počítači bez grafické karty |
 | Přesnější sousední domy | zaměření nebo ostřejší snímky fasád, teď jsou zčásti odhadnuté |
 | Topení: přesnější výběr tepelného čerpadla | typ a délka stávajících radiátorů |
@@ -30,6 +30,7 @@ Teď nic, další krok je v oddílu Čeká na tebe nebo v broučkovi.
 | Střecha do ulice | okapy na vikýřích a mezi nimi, svody na terasu a do zateplení | 1.0.61 |
 | Garáž | sekční vrata z tuhých dílů, rakev, pneumatiky, hranoly KVH, průhledné boxy | 1.0.61 |
 | Nástavba | sloupy a zábradlí v modelu, menu se statikou, předběžný výpočet (není veřejný) | do 1.0.60 |
+| Postup stavby | animace nástavby po 23 etapách, skladby všech konstrukcí, úsporná verze konstrukce, dnešní balkony | 1.0.85 |
 | Kuchyň | přebarvování ploch, vzorník včetně neoklasických barev | 1.0.59 |
 | Topení | studie tepelného čerpadla, kotelna a otopná soustava celého domu | 1.0.58 |
 | Dešťovka | nádrž podle výtěžnosti střechy, šachty v záhonech | do 1.0.58 |

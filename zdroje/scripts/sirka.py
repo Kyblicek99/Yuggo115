@@ -12,7 +12,8 @@ def venku(V):
     """vnější model: body N×3, z zdrojového modelu"""
     V = np.array(V, float); V[..., 0] = _d(V[..., 0], (-.08, .22, 8.0, 8.58), (.08, 0, 0, -.10))
     k = (V[..., 2] > 9.4) & (V[..., 1] > 9.485) & (V[..., 1] < 11.36); V[..., 0][k] += OKNO_V * np.interp(V[..., 0][k], (.10, .22, 2.12, 2.30), (0, 1, 1, 0))      # okno koupelny
-    b = (V[..., 2] > 9.3) & (V[..., 1] < 8.05) & (V[..., 1] > 2.1) & (V[..., 0] > L); V[..., 0][b] = L; return V      # balkony na zahradě nepřesahují k č. 113
+    b = (V[..., 2] > 9.3) & (V[..., 1] < 8.05) & (V[..., 1] > 2.1) & (V[..., 0] > L); V[..., 0][b] = L      # balkony na zahradě nepřesahují k č. 113
+    q = (V[..., 2] > 9.27) & (V[..., 1] > 2.1) & (V[..., 1] < 8.05) & (V[..., 0] > 4.2); V[..., 0][q] = _d(V[..., 0][q], (4.72, 6.50), (-.18, 0)); return V      # dnešní balkony jsou podle pasportu 4,19 m dlouhé, volný konec je na 4,29
 def _bod(x, y, z, byt, sch, nad):
     """byt: levý bok bytu ve 3. a 4. NP; sch: schodiště; nad: patro od 3. NP výš. U oken se posouvá jen proužek u stěny, jinde se rozdíl rozloží na 2 m."""
     ok = (z > 9.36) | (z < np.where(y > 11.7, .72, -.2))

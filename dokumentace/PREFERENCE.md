@@ -78,7 +78,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Bříza himálajská je vícekmenná. Bříza a třešeň se teprve budou sázet: v modelu jsou malé a skoro nestíní, záhony kolem nich počítají se sluncem.
 - Obrubník mezi trávníkem a záhony je stejně vysoký jako u chodníku.
 - Přes chodník vede dřevěný přechod mezi trávníky. Okraje jsou kolmo k chodníku a navzájem rovnoběžné, prkna stejně dlouhá, aby se snadno vyrobil.
-- Nástavbu a balkony na zahradě nesou tři kulaté betonové sloupy, prostřední v rohu balkonů (dřívější cihlový pilíř zrušen). Jsou vidět i v běžném modelu a zábradlí balkonů na ně navazuje.
+- Nástavbu a balkony na zahradě nesou tři kulaté betonové sloupy, prostřední blízko rohu balkonů (dřívější cihlový pilíř zrušen). Balkony v 1. a 2. NP zůstávají v dnešní velikosti a dva sloupy jimi jen procházejí. Nový překlad ani nové balkony se nedělají.
 - Rozměry domu určuje pasport: mezi sousedy 8,48 m, boční zdi 18 cm.
 - Pod balkonem, nad garáží a nad vchodem jsou polokulová světla, v cihlové zdi u cesty ze sklepa zapuštěná.
 - Zadní hranice pozemku je šikmá.
@@ -100,11 +100,12 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Číslo domu 115 je na cihle vedle vchodu, stejným písmem jako na načítací obrazovce.
 - Stříšky nad vchodem a garáží jsou oplechované shora i z boků až ke zdi. Pás mezi soklovými římsami má materiál říms.
 - 3D tráva je i na veřejné zeleni před domem.
-- Nástavba: cihlová kvůli akustice, bez zásahu do zrekonstruovaného sklepa. Na uliční fasádu přijde 20 cm zateplení, v modelu už je. Nosné sloupy jsou jen na zahradě, v ulici žádné. Před zateplený líc nic nevystoupí. Základy bez mikropilot. Nové opěrné zídky v zahradě se neruší, jejich základy jsou 40 cm široké a 80 cm hluboké. Na zahradě ji mohou nést sloupy na okraji vyložení a balkony se jim smí přizpůsobit.
-- Hlavní návrh nástavby (30. 12. 2026): všechny stěny z cihly, nad 3. NP předpjaté betonové panely od štítu ke štítu, sloupy jen na zahradě. Dřevěný strop mezi 3. a 4. NP ne, vadil by hluk. Ytong ani jedno patro ne. Profily nosníků vybírat z nabídky místního prodejce oceli (HEB 100 až 600 bez HEB 260 a 300).
+- Nástavba: bez zásahu do zrekonstruovaného sklepa. Na uliční fasádu přijde 20 cm zateplení, v modelu už je. Nosné sloupy jsou jen na zahradě, v ulici žádné. Před zateplený líc nic nevystoupí. Základy bez mikropilot. Nové opěrné zídky v zahradě se neruší, jejich základy jsou 40 cm široké a 80 cm hluboké. Na zahradě ji nesou sloupy na okraji vyložení.
+- Hlavní návrh nástavby (úsporná verze): štíty a stěna ke schodišti z akustické cihly, průčelí a vnitřní zdi z Ytongu, nad 3. NP předpjaté betonové panely od zahrady k ulici, sloupy jen na zahradě. Dřevěný strop mezi 3. a 4. NP ne, vadil by hluk. Jedno patro ne. Profily nosníků vybírat z nabídky místního prodejce oceli (HEB 100 až 600 bez HEB 260 a 300).
 - Představa nosné konstrukce smí být veřejná, statický výpočet ne.
-- Nástavba zůstane cihlová. Využít únosnost stávajících zdí, nosníky co nejmenší, betonové sloupy jsou možné, do sklepa se nezasahuje. Strop nad 2. NP zůstává, byt pod ním je opravený (zásah jen v krajním případě).
+- Využít únosnost stávajících zdí, nosníky co nejmenší, betonové sloupy jsou možné, do sklepa se nezasahuje. Strop nad 2. NP zůstává, byt pod ním je opravený (zásah jen v krajním případě).
 - Podlahy a stropy nástavby mají v modelu odpovídat skutečným skladbám. Světlá výška 3. a 4. NP je 2,50 m, bez dotazu ji neměnit.
+- Postup stavby má být vidět po etapách a podle správných technologických postupů, včetně dočasných konstrukcí a přestávek. Každá konstrukce má mít kompletní skladbu.
 - Domovní schodiště ústí do bytu ve 3. NP na původním místě, stupně navíc se řeší točením.
 - Statická studie má vlastní nabídku s podrobnostmi.
 - Za domem není souvislý betonový pás, sloupy mají samostatné patky. Základy opěrných zídek jsou všechny ve stejné rovině, 40 cm široké a 80 cm hluboké.

@@ -308,7 +308,7 @@ for path, V, F in P:
     nmU = path[-1].upper()
     if g_ and nmU.startswith("STROM"): continue
     if "FERI" in nmU: continue                                                      # old lamps under the hoods, the viewer draws the new ones (#164, #165)
-    if len(path) == 3 and path[1] in ("NAUO84", "NAUO87", "NAUO90", "NAUO91") and "RADL" in nmU: V, F = bok_zabradli(V, F)
+    if len(path) == 3 and path[1] in ("NAUO84", "NAUO91") and "RADL" in nmU: V, F = bok_zabradli(V, F)
     if g_ and len(path) > 3 and path[3] == "NAUO795" and "KOTVA" not in nmU: V, F = pergola.vyrez_drevo(V, F)      # battens and rafters end at the opening for the walnut (#351)
     if nmU.startswith("SLOUPEK"): continue                                          # posts under the balcony removed (#131)
     for q_, d_ in POSUN: 
@@ -469,10 +469,10 @@ def _blade(base, h, w, lean, rng):                      # tapered, bent grass bl
 # perennial beds: plants are placed by scripts/zahony.py and drawn by the viewer (rostliny3d.js), the model holds only the mulch
 # fire pit already in the model; hoggin circle around it comes from the garden surface classes
 # balcony deck in front of the mansard doors was missing: one could look through the house (#9, #10)
-# round reinforced concrete columns of 35 cm carrying the upper storeys (#224): at 117, in the outer corner of the balconies (it replaces the brick pillar of #158) and at 113
+# round reinforced concrete columns of 35 cm carrying the upper storeys (#224): at 117, in the middle and at 113. The balconies are the existing ones, the middle column passes through them inside the railing
 for _x in SLOUPY: extra.append(("sloup_zb", cyl([_x, -.10, SLOUP_Z], [_x, 8.16, SLOUP_Z], SLOUP_R, 56)))
-# railing of the garden balconies ends at the columns: curved steel plates bolted to the concrete under the ends of the rails (#224, #257)
-for _x, _dx in ((4.65, 0), (8.499, .118)):                                                    # 8.499 becomes 8.418 in sirka.venku, 118 mm off the axis of the column
+# side railing at 113 ends at the column: curved steel plates bolted to the concrete under the ends of the rails (#224, #257)
+for _x, _dx in ((8.499, .118),):                                                         # 8.499 becomes 8.418 in sirka.venku, 118 mm off the axis of the column
     for _y in (2.40, 5.50):
         for _s in (-1, 1):
             _a0 = np.arctan2(_dx, _s * np.sqrt(SLOUP_R ** 2 - _dx ** 2)); _cx = _x - _dx
