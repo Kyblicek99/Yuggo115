@@ -42,8 +42,10 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
      kv('zakladU',[a+.006,b-.006,-1.44,-.64,z,.24],cas(K,q(.42)),cas(K,q(.85)));});}
 
   // ---- 3 zpevnění pilířů ----
-  {const K='pilire';for(const [x0,x1,zl,,y0,y1,f] of PILIRE){const z=zl-.02;for(const x of [x0,x1-.08])kv('ocel',[x,x+.08,y0,y1,z-.02,z],cas(K,f),cas(K,f+.18),'y',cas('fasada',.2),cas('fasada',.24),'hned');
-     for(let y=y0+.1,i=0;y<y1;y+=.5,i++)kv('ocel',[x0,x1,y,y+.06,z-.028,z-.004],cas(K,f+.2+i*.02),cas(K,f+.22+i*.02),'x',cas('fasada',.2),cas('fasada',.24),'hned');}}
+  {const K='pilire';for(const [x0,x1,zl,y0,y1,f] of PILIRE){const od=Math.max(y0,.9);
+     for(let y=od+.2,i=0;y<y1;y+=.45,i++)for(let x=x0+.12;x<x1;x+=.24)tyc('vyztuz',[x,y,zl+.12],[x,y,zl-.05],.014,.014,cas(K,f+i*.004),cas(K,f+.02+i*.004),'delka');
+     for(let x=x0+.06;x<x1;x+=.15)tyc('vyztuz',[x,y0+.05,zl-.05],[x,y1-.05,zl-.05],.012,.012,cas(K,f+.1),cas(K,f+.2),'delka');for(let y=y0+.1;y<y1;y+=.15)tyc('vyztuz',[x0+.03,y,zl-.06],[x1-.03,y,zl-.06],.012,.012,cas(K,f+.15),cas(K,f+.22),'hned');
+     kv('beton',[x0,x1,y0,y1,zl-.10,zl],cas(K,f+.26),cas(K,f+.48),'y',cas('fasada',.2),cas('fasada',.24),'hned');}}
 
   // ---- 4 podepření balkonů, patky ----
   {const K='patky',kon=[cas('sloupy',.93),cas('sloupy',.98)];for(const [y0,y1] of [[.45,2.18],[2.42,5.28]])for(const x of [4.9,6.1,7.3])for(const z of [9.05,9.95]){tyc('leseni',[x,y0,z],[x,y1,z],.06,.06,cas(K,.03+(x-4.9)*.03),cas(K,.07+(x-4.9)*.03),'y',...kon);kv('drevo',[x-.1,x+.1,y1,y1+.02,z-.1,z+.1],cas(K,.14),cas(K,.15),'hned',...kon);}

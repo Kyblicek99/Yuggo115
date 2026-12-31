@@ -2,6 +2,9 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.88 · 31. 12. 2026
+- Zpevnění dnešní uliční zdi je nově jen zvenku: 10 cm vyztuženého betonu schovaného v zateplení místo ocelových úhelníků z obou stran. Do bytů ani do sklepa se nezasahuje. Upravené je zobrazení konstrukce, postup stavby i texty.
+
 ## 1.0.87 · 31. 12. 2026
 - Zobrazit konstrukci: nově je vidět ocelové zpevnění dnešní uliční zdi u oken, s popisem a vypínačem v dílech. Dřív bylo jen v textu a v animaci.
 - Místo slova pilíř se v textech píše o úsecích zdi u oken, protože nejde o nové sloupy.

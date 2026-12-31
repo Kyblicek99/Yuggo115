@@ -107,6 +107,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Podlahy a stropy nástavby mají v modelu odpovídat skutečným skladbám. Světlá výška 3. a 4. NP je 2,50 m, bez dotazu ji neměnit.
 - Postup stavby má být vidět po etapách a podle správných technologických postupů, včetně dočasných konstrukcí a přestávek. Každá konstrukce má mít kompletní skladbu.
 - Otevřený dům se při stavbě chrání plachtami, ne velkou provizorní střechou na lešení. Lešení roste po patrech. Zdivo a krov v animaci mají odpovídat zkosení střechy do ulice.
+- Dnešní uliční zeď se zpevňuje jen zvenku. Do bytů v 1. a 2. NP ani do sklepa se nezasahuje.
 - Ocelová konstrukce nástavby bude bez zinkování, stačí základní nátěr.
 - Terasa 4. NP má tenkou vakuovou izolaci, aby u dveří nebyl schod. Práh má být co nejnižší, v modelu asi 2 cm.
 - Domovní schodiště ústí do bytu ve 3. NP na původním místě, stupně navíc se řeší točením.

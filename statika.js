@@ -88,7 +88,7 @@ export const OKNA={
     blok('Skladba patky',skladba([[700,'bet','železobeton 700 mm'],[60,'bet','podkladní beton 60 mm'],[150,'zem','rostlý jíl, dno převezme geolog']],.12,'Řez patkou'),'Dno je ve stejné rovině jako základy opěrných zídek. Zídky se nepodkopávají, provrtají se a spojí s patkami výztuží. Výkop se nesmí nechat zmoknout, jíl by změkl.'),
     p('<b>Sloup:</b> železobeton o průměru 35 cm, výztuž krytá asi 3 cm betonu, povrch s ochranným nátěrem proti vodě. K domu je kotvený v úrovni stropů.'),
     p('<b>Prostup balkonem:</b> otvor asi 45 cm, pružná výplň, pod deskou límec, nahoře hydroizolace s manžetou a oprava dlažby. Dokud je balkon oříznutý, musí být podepřený.'),
-    p('<b>Zpevnění uliční zdi u oken:</b> nejsou to nové sloupy, ale užší úseky dnešní cihlové zdi. Úsek u okna schodiště dostane na hrany ocelové úhelníky spojené pásky, úsek mezi okny v 1. NP jen když to ukáže zkouška cihel. Ocel se schová pod zateplení.')]],
+    p('<b>Zpevnění uliční zdi:</b> jen zvenku, do bytů ani sklepa se nezasahuje. Na úzký úsek zdi u okna schodiště přijde 10 cm vyztuženého betonu kotveného do cihel, na úsek mezi okny v 1. NP jen když to ukáže zkouška cihel. Beton stojí na rozšířeném základu a schová se do zateplení. Způsob musí potvrdit statik.')]],
   stZdi:['Zdivo nástavby',()=>[
     `<div>${tab([['Štíty','akustická cihla 25 cm'],['Stěna ke schodišti','akustická cihla 25 cm'],['Průčelí','Ytong 25 cm'],['Vnitřní nosné zdi','Ytong 25 cm'],['Příčky','Ytong 10 a 15 cm']])}</div>`,
     p('<b>Štíty</b> stojí přes betonový věnec na bočních zdech domu a nesou jen samy sebe. Podlahy se jich svisle nedotýkají, drží je jen vodorovné kotvy a mezi nimi je pružná spára.'),

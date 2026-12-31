@@ -12,7 +12,7 @@ export const DILY={
   zahrada:{b:'#e08a1e',t:'Sloupy na zahradě',d:'Tři kulaté betonové sloupy o průměru 35 cm před zahradní zdí, každý s vlastní patkou v úrovni základů opěrných zídek. Dva z nich procházejí dnešními balkony. Jiné sloupy nástavba nemá.'},
   balkon:{b:'#16a08a',t:'Prostupy v balkonech',d:'Balkony v 1. a 2. NP zůstávají dnešní, asi 4,2 × 1,2 m. Pro dva sloupy se v nich vyřízne kruhový otvor o průměru asi 45 cm. Mezera kolem sloupu je pružná, aby se sloup a balkon mohly pohybovat nezávisle, a shora utěsněná proti vodě. Při řezání musí být balkony podepřené. Jak jsou desky dnes uchycené, musí ověřit statik.'},
   zaklad:{b:'#8d8779',t:'Nové základy',d:'Bez mikropilot a bez zásahu do sklepa. Na zahradě má každý sloup vlastní patku, souvislý pás tam není. V ulici se dnešní základ po metrových úsecích podbetonuje a rozšíří na 1,3 m, jen směrem ven. Nový beton se opře o podlahu sklepa. '},
-  pilire:{b:'#c8402c',t:'Zpevnění uliční zdi u oken',d:'Žádné nové sloupy. Jsou to užší úseky dnešní cihlové zdi vedle oken, na kterých se sejde nejvíc váhy. Na jejich hrany přijdou ocelové úhelníky spojené pásky a schovají se pod zateplení a omítku. Úsek mezi oknem schodiště a sousedním oknem v 1. a 2. NP vychází jako nutný. Úsek mezi okny v 1. NP jen když to ukáže zkouška cihel.'},
+  pilire:{b:'#c8402c',t:'Zpevnění uliční zdi zvenku',d:'Žádné nové sloupy a žádný zásah do bytů ani sklepa. Na dva užší úseky dnešní zdi vedle oken přijde zvenku 10 cm vyztuženého betonu, zakotveného do cihel. Stojí na rozšířeném základu a schová se do tloušťky zateplení, zbývá před ním asi 9 cm izolace. Úsek u okna schodiště bude potřeba skoro jistě, úsek mezi okny v 1. NP jen když to ukáže zkouška cihel.'},
   stary:{b:'#5f7f96',t:'Dnešní základy',d:'Základy uliční a zahradní zdi, jak je předpokládá pasport: šířka asi 60 cm, spodní hrana −3,04. Skutečný rozměr ukáže sonda.'},
   zidky:{b:'#e6c23a',t:'Základy zídek',d:'Základy opěrných zídek 40 cm široké a 80 cm hluboké, všechny ve stejné rovině. Zídky zůstanou stát. Prostřední patka se vejde mezi zídku u dvorku a zídku u rampy, základy obou se provrtají a spojí s ní výztuží. Stejně se spojí patka u č. 117 se zídkou dvorku. Přesnou polohu je nutné ověřit sondou.'},
   cara:{b:'#c2189a',t:'Uliční čára',d:'Líc fasády se zateplením 20 cm. 3. NP lícuje s částí u schodiště, nad zapuštěnou částí průčelí ji přesahuje o 28 cm.'}};
@@ -25,8 +25,7 @@ export function vytvorKonstrukci(THREE){
   for(const n of [...NOSNIKY,N7,N6,N8])nosnik('rost',n);
   for(const [x,a] of [[.09,-.35],[8.39,-.06]])kv('bok',x-.09,x+.09,8.35,8.6,a,8.6);   // věnec pod štíty na bočních zdech
   for(const w of [...ZDI3,...ZDI4.filter(w=>w[0]==='aku')])for(const [a,b,c,d,e,f] of kvadry(w))kv(w[0]==='aku'?'bok':'zdi',a,b,c,d,e,f);   // ze 4. NP jen štíty a stěna ke schodišti
-  for(const [a,b,zl,zi,y0,y1] of PILIRE){for(const [x,s] of [[a,1],[b,-1]])for(const [z,q] of [[zl,1],[zi,-1]]){kv('pilire',x,x+s*.08,y0,y1,z-q*.02,z);kv('pilire',x-s*.004,x+s*.012,y0,y1,z,z+q*.08);}
-    for(let y=y0+.1;y<y1;y+=.5)for(const [z,q] of [[zl,1],[zi,-1]])kv('pilire',a,b,y,y+.06,z-q*.028,z-q*.004);}
+  for(const [a,b,zl,y0,y1] of PILIRE)kv('pilire',a,b,y0,y1,zl-.1,zl);
   for(const [,a,b,c,d,y,o] of KLINY4){const g=new THREE.BoxGeometry(b-a,1,d-c),P=g.attributes.position;g.translate((a+b)/2,0,(c+d)/2);for(let i=0;i<P.count;i++)P.setY(i,P.getY(i)>0?sikma(P.getZ(i))-o:y);g.computeVertexNormals();pridej('bok',g);}   // seříznuté podle šikmé střechy
   for(const [a,b,c,d] of VENCE3)kv('zdi',a,b,11.352,PAN0-.002,c,d);
   // zahrada: základy opěrných zídek (všechny ve stejné rovině) a samostatné patky, spojené se základy zídek výztuží
