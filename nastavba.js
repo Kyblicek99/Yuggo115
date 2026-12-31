@@ -37,3 +37,5 @@ export function kvadry([,x0,x1,z0,z1,y0,y1,O]){const X=x1-x0>z1-z0,a=X?x0:z0,b=X
   const H=[...new Set([a,b,...O.flatMap(o=>[o[0],o[1]])])].sort((m,n)=>m-n);
   for(let i=0;i+1<H.length;i++){const u=H[i],v=H[i+1],T=O.filter(o=>o[0]<v-.001&&o[1]>u+.001).sort((m,n)=>m[2]-n[2]);let y=y0;for(const o of T){q(u,v,y,o[2]);y=Math.max(y,o[3]);}q(u,v,y,y1);}
   return R;}
+// ocelové zpevnění dnešní uliční zdi u oken: x od, do, vnější a vnitřní líc zdi, y od, do, začátek v animaci
+export const PILIRE=[[1.86,2.56,-.60,-.28,2.5,8.1,.08],[2.57,2.80,-.31,.22,2.5,8.1,.2],[4.16,5.40,-.31,.22,2.5,5.3,.5]];

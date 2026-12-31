@@ -1,7 +1,7 @@
 // Postup stavby nástavby krok za krokem. Všechno jsou kvádry, pruty a sloupy kreslené po instancích; polohu každého dílu určuje jen čas na posuvníku,
 // proto jde přehrávat tam i zpět a skočit kamkoli. Rozměry nosných dílů jsou v nastavba.js, pořadí a texty etap v postup.js.
 import {ETAPY,CELKEM} from './postup.js';
-import {ZAHRADA,ZS,PUDA,NOS,DESKA,POD3,PAN0,PAN1,POD4,TRAM,NOSNIKY,N7,N6,PANELY,ZDI3,ZDI4,PRICKY3,PRICKY4,VENCE3,VENCE4,KLINY4,N8,sikma,vikyr,LOM,VIKYRE,OKNA3,OKNA4,PATKY,ULICE,kvadry} from './nastavba.js';
+import {ZAHRADA,ZS,PUDA,NOS,DESKA,POD3,PAN0,PAN1,POD4,TRAM,NOSNIKY,N7,N6,PANELY,ZDI3,ZDI4,PRICKY3,PRICKY4,VENCE3,VENCE4,KLINY4,N8,sikma,vikyr,LOM,VIKYRE,OKNA3,OKNA4,PATKY,ULICE,PILIRE,kvadry} from './nastavba.js';
 const uprav=(v,a,b)=>Math.max(a,Math.min(b,v)),mek=k=>k*k*(3-2*k);
 
 const E=Object.fromEntries(ETAPY.map(e=>[e.k,e]));
@@ -42,7 +42,7 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
      kv('zakladU',[a+.006,b-.006,-1.44,-.64,z,.24],cas(K,q(.42)),cas(K,q(.85)));});}
 
   // ---- 3 zpevnění pilířů ----
-  {const K='pilire';for(const [x0,x1,z,y0,y1,f] of [[1.86,2.56,-.62,2.5,8.1,.08],[2.57,2.80,-.33,2.5,8.1,.2],[4.16,5.40,-.33,2.5,5.3,.5]]){for(const x of [x0,x1-.08])kv('ocel',[x,x+.08,y0,y1,z-.02,z],cas(K,f),cas(K,f+.18),'y',cas('fasada',.2),cas('fasada',.24),'hned');
+  {const K='pilire';for(const [x0,x1,zl,,y0,y1,f] of PILIRE){const z=zl-.02;for(const x of [x0,x1-.08])kv('ocel',[x,x+.08,y0,y1,z-.02,z],cas(K,f),cas(K,f+.18),'y',cas('fasada',.2),cas('fasada',.24),'hned');
      for(let y=y0+.1,i=0;y<y1;y+=.5,i++)kv('ocel',[x0,x1,y,y+.06,z-.028,z-.004],cas(K,f+.2+i*.02),cas(K,f+.22+i*.02),'x',cas('fasada',.2),cas('fasada',.24),'hned');}}
 
   // ---- 4 podepření balkonů, patky ----

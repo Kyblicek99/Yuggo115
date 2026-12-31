@@ -2,9 +2,13 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.87 · 31. 12. 2026
+- Zobrazit konstrukci: nově je vidět ocelové zpevnění dnešní uliční zdi u oken, s popisem a vypínačem v dílech. Dřív bylo jen v textu a v animaci.
+- Místo slova pilíř se v textech píše o úsecích zdi u oken, protože nejde o nové sloupy.
+
 ## 1.0.86 · 31. 12. 2026
 - Terasa 4. NP má místo běžné pěny tenkou vakuovou izolaci. Místo asi 9 cm je dlažba jen asi o 2 cm výš než podlaha uvnitř a u dveří je odvodňovací žlábek.
-- Nová skladba terasy je v nabídce Skladby střechy a terasy, její vrstvy ukazuje i postup stavby v etapě Plochá střecha.
+- Nová skladba terasy je v nabídce Skladby střechy a terasy, její vrstvy ukazuje i postup stavby v etapě Střecha se zkosením do ulice.
 - Postup stavby: zdivo 4. NP, krov i plechy odpovídají zkosení střechy do ulice včetně vikýřů. V lomu střechy je ocelový nosník.
 - Místo provizorní střechy na lešení se dům na konci etap přikrývá plachtami se spádem. Lešení nejdřív sahá po okap dnešní střechy a další patra přibývají se zdivem.
 - Nová skladba zkosené střechy v nabídce Skladby střechy a terasy.
