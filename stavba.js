@@ -1,7 +1,7 @@
 // Postup stavby nástavby krok za krokem. Všechno jsou kvádry, pruty a sloupy kreslené po instancích; polohu každého dílu určuje jen čas na posuvníku,
 // proto jde přehrávat tam i zpět a skočit kamkoli. Rozměry nosných dílů jsou v nastavba.js, pořadí a texty etap v postup.js.
 import {ETAPY,CELKEM} from './postup.js';
-import {ZAHRADA,ZS,PUDA,NOS,DESKA,POD3,PAN0,PAN1,POD4,TRAM,NOSNIKY,N7,N6,PANELY,ZDI3,ZDI4,PRICKY3,PRICKY4,VENCE3,VENCE4,OKNA3,OKNA4,PATKY,ULICE,kvadry} from './nastavba.js';
+import {ZAHRADA,ZS,PUDA,NOS,DESKA,POD3,PAN0,PAN1,POD4,TRAM,NOSNIKY,N7,N6,PANELY,ZDI3,ZDI4,PRICKY3,PRICKY4,VENCE3,VENCE4,KLINY4,N8,sikma,vikyr,LOM,VIKYRE,OKNA3,OKNA4,PATKY,ULICE,kvadry} from './nastavba.js';
 const uprav=(v,a,b)=>Math.max(a,Math.min(b,v)),mek=k=>k*k*(3-2*k);
 
 const E=Object.fromEntries(ETAPY.map(e=>[e.k,e]));
@@ -9,8 +9,8 @@ const E=Object.fromEntries(ETAPY.map(e=>[e.k,e]));
 // materiály: barva, drsnost, kov, průhlednost, vzor zdiva [délka, výška, barva spáry], prosvítá zemí a domem
 const MAT={aku:['#b9674a',.95,0,1,[.38,.25,'#d9c9b8']],ytong:['#ece9e1',.95,0,1,[.6,.25,'#c9c4b8']],blok:['#a9a39a',.95,0,1,[.4,.25,'#8d877d']],pricka:['#f4f1ea',.95,0,1,[.6,.25,'#d3cec2']],
   beton:['#a7a9a8',.9,0,1],vlhky:['#83888a',.55,0,1],panel:['#b9bdbd',.85,0,1],zaklad:['#9a958a',.9,0,1,null,1],zakladU:['#9a958a',.9,0,1,null,1],vyztuzU:['#6b4a35',.6,.5,1,null,1],vykop:['#6d5138',1,0,.55,null,1],ocel:['#a8482e',.55,.25,1],vyztuz:['#6b4a35',.6,.5,1,null,1],plech:['#c4c9cc',.4,.7,1],
-  drevo:['#c79a62',.85,0,1],krov:['#8f6a45',.9,0,1],prkna:['#d8b27c',.9,0,1],tasky:['#9a5340',.9,0,1,[.3,.33,'#6e3427']],vata:['#e9cf6a',1,0,1],eps:['#8f959b',.95,0,1,[1,.5,'#75797e']],vatas:['#d8b765',1,0,1,[1,.6,'#b8994d']],folie:['#5d676e',.6,0,1],modra:['#3f7fbf',.6,0,1],kacirek:['#b7b1a6',1,0,1],
-  leseni:['#9aa1a6',.45,.6,1],plachta:['#f3f5f4',.7,0,.36],anhydrit:['#ddd6c4',.8,0,1],trubka:['#d2442f',.6,0,1],voda:['#3e7dc4',.6,0,1],odpad:['#7b7f83',.7,0,1],elektro:['#e0a13a',.7,0,1],ram:['#4a3d33',.6,.1,1],sklo:['#a9c6d6',.1,.2,.38],omitka:['#f2ede2',.95,0,1],nasyp:['#8a7257',1,0,1],mazanina:['#b7b2a7',1,0,1],
+  drevo:['#c79a62',.85,0,1],krov:['#8f6a45',.9,0,1],prkna:['#d8b27c',.9,0,1],tasky:['#9a5340',.9,0,1,[.3,.33,'#6e3427']],vata:['#e9cf6a',1,0,1],eps:['#8f959b',.95,0,1,[1,.5,'#75797e']],vatas:['#d8b765',1,0,1,[1,.6,'#b8994d']],folie:['#5d676e',.6,0,1],vip:['#c3ccd3',.35,.6,1,[1,.6,'#8d979e']],modra:['#3f7fbf',.6,0,1],kacirek:['#b7b1a6',1,0,1],
+  leseni:['#9aa1a6',.45,.6,1],plachta:['#5f8a7c',.7,0,1],anhydrit:['#ddd6c4',.8,0,1],trubka:['#d2442f',.6,0,1],voda:['#3e7dc4',.6,0,1],odpad:['#7b7f83',.7,0,1],elektro:['#e0a13a',.7,0,1],ram:['#4a3d33',.6,.1,1],sklo:['#a9c6d6',.1,.2,.38],omitka:['#f2ede2',.95,0,1],nasyp:['#8a7257',1,0,1],mazanina:['#b7b2a7',1,0,1],
   jerab:['#e0b02a',.5,.2,1],guma:['#2b2b2d',.9,0,1],lano:['#33363a',.6,.4,1],plot:['#d9dcdd',.6,.3,1],kontejner:['#c06a2c',.7,.2,1],terc:['#c2189a',.6,0,1],bedneni:['#d9b26d',.8,0,1]};
 
 export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.9}){
@@ -18,7 +18,7 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
   const D={};   // díly podle materiálu a tvaru
   const zv=(x,z)=>{const y=zem(x,z);return y>.4&&y<1.3?y:.9;};   // lampa ani živý plot nejsou zem
   // čas uvnitř etapy 0..1 -> sekundy
-  const cas=(e,f)=>E[e].a+E[e].s*f;
+  const cas=(e,f)=>E[e].a+(E[e].s-(E[e].kryt||0))*f;   // kryt = vteřiny na konci etapy, kdy leží plachta
   const pridej=(m,typ,o)=>{(D[m+'|'+typ]||(D[m+'|'+typ]=[])).push(o);return o;};
   // kvádr: m materiál, b [x0,x1,y0,y1,z0,z1], t0..t1 vznik, zp způsob (y roste zdola, z/-z/x/-x roste podél osy, pad z jeřábu, sed dosedne, hned), t2..t3 zánik a jeho způsob
   const kv=(m,b,t0,t1,zp='y',t2=1e9,t3=1e9,zz='y')=>pridej(m,'k',{b,t0,t1,zp,t2,t3,zz});
@@ -57,18 +57,19 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
      for(const [a,b,f] of [[-.1,2.3,.32],[2.3,5.4,.5],[5.4,8.38,.68]]){val('bedneni',x,ZS,.2,Math.max(.5,a),b-.02,cas(K,f+i*.01),cas(K,f+.04+i*.01),'y',cas(K,f+.17+i*.01),cas(K,f+.2+i*.01));val('beton',x,ZS,.175,a,b,cas(K,f+.05+i*.01),cas(K,f+.14+i*.01));}
      if(i<2)for(const y of [2.18,5.28])val('guma',x,ZS,.225,y-.004,y+.226,cas(K,.03),cas(K,.05),'hned');});}
 
-  // ---- 6 lešení a provizorní střecha ----
+  // ---- 6 lešení: po okap dnešní střechy, další patra až se zdivem, poslední jen u zahrady ----
   const XL=[-.05,2.05,4.2,6.35,8.5],LU=[-1.25,-2.05],LZ=[10.15,10.95];
-  {const K='leseni',de=(y,z)=>[cas('fasada',.72+.2*(1-y/16)),cas('fasada',.75+.2*(1-y/16))];
-   for(const [zv,ys,o] of [[LU,x=>yU(x),0],[LZ,()=>.4,.04]]){for(const x of XL)for(const z of zv)for(let j=0;j<8;j++){const a=j?1+j*2:ys(x),b=3+j*2-(j===7?.6:0);tyc('leseni',[x,a,z],[x,b,z],.05,.05,cas(K,.02+j*.055+o),cas(K,.05+j*.055+o),'y',...de(a),'hned');}
-     for(let j=0;j<7;j++){const y=2.95+j*2,t=cas(K,.05+j*.055+o),u=t+.3,dz=de(y);for(let i=0;i<4;i++){kv('prkna',[XL[i]+.03,XL[i+1]-.03,y-.05,y,zv[0]>0?zv[0]:zv[1],zv[0]>0?zv[1]:zv[0]],t,u,'x',...dz,'hned');
-       for(const h of [.5,1])tyc('leseni',[XL[i],y+h,zv[1]],[XL[i+1],y+h,zv[1]],.035,.035,t,u,'hned',...dz);if(i%3===0)tyc('leseni',[XL[i],y-2,zv[1]],[XL[i+1],y,zv[1]],.035,.035,t,u,'hned',...dz);}}}
-   // zastřešení: příhradové nosníky a plachty po polích; pole nad jeřábem se při zvedání odkryjí
-   const zpet=[cas('panely',.86),cas('panely',.95)],H=[15.7,16.75],Zm=4.45,rov=(x,z)=>H[0]+(H[1]-H[0])*(1-Math.abs(z-Zm)/6.5);
-   XL.forEach((x,i)=>{const t=cas(K,.55+i*.04),z0=-2.05,z1=10.95,n=8,g=(z,d)=>[x,rov(x,z)-d,z];tyc('leseni',g(z0,0),g(Zm,0),.06,.06,t,t+.2,'sed',...zpet);tyc('leseni',g(Zm,0),g(z1,0),.06,.06,t,t+.2,'sed',...zpet);tyc('leseni',g(z0,.6),g(Zm,.6),.06,.06,t,t+.2,'sed',...zpet);tyc('leseni',g(Zm,.6),g(z1,.6),.06,.06,t,t+.2,'sed',...zpet);
-     for(let k=0;k<n;k++){const a=z0+(z1-z0)*k/n,b=z0+(z1-z0)*(k+1)/n;tyc('leseni',g(a,k%2?0:.6),g(b,k%2?.6:0),.035,.035,t,t+.2,'sed',...zpet);}});
-   for(let i=0;i<4;i++)for(const [a,b] of [[-2.25,Zm],[Zm,11.15]]){const x=(XL[i]+XL[i+1])/2,w=XL[i+1]-XL[i]-.02,p=[x,rov(x,a)+.05,a],q=[x,rov(x,b)+.05,b];
-     const useky=[[cas(K,.8+i*.04),cas('ocel',.02+i*.01)],[cas('ocel',.93+i*.01),cas('panely',.36+i*.01)]];for(const [t,u] of useky)tyc('plachta',p,q,w,.02,t,t+.4,'hned',u,u+.4,'hned');}}
+  {const de=y=>[cas('fasada',.72+.2*(1-y/16)),cas('fasada',.75+.2*(1-y/16))],kdy=j=>j<4?cas('leseni',.03+j*.2):cas(['zdi3','zdi4','strecha'][j-4],0);
+   for(const [zv,ys,o,J] of [[LU,x=>yU(x),0,6],[LZ,()=>.4,.3,7]])for(let j=0;j<J;j++){const y=2.95+j*2,t=kdy(j)+o,u=t+.35,dz=de(y);
+     for(const x of XL)for(const z of zv)tyc('leseni',[x,j?1+j*2:ys(x),z],[x,3+j*2+(z===zv[1]?1:0),z],.05,.05,t,t+.4,'y',...dz,'hned');
+     for(let i=0;i<4;i++){kv('prkna',[XL[i]+.03,XL[i+1]-.03,y-.05,y,Math.min(...zv),Math.max(...zv)],u,u+.3,'x',...dz,'hned');
+       for(const h of [.5,1])tyc('leseni',[XL[i],y+h,zv[1]],[XL[i+1],y+h,zv[1]],.035,.035,u,u+.3,'hned',...dz);if(i%3===0)tyc('leseni',[XL[i],y-2,zv[1]],[XL[i+1],y,zv[1]],.035,.035,u,u+.3,'hned',...dz);}}}
+  // plachty na konci etap, kdy je dům nahoře otevřený: spád na obě strany, latě, přesah přes zdi a lana k lešení
+  for(const [K,zem0,yk,yh] of [['bourani',8.5,8.78,9.65],['puda',PUDA,8.78,9.65],['vence',PUDA,8.85,9.7],['ocel',NOS,8.95,9.75],['zdi3',DESKA,11.72,12.5]]){const t0=E[K].b-E[K].kryt,k=[E[K].b+.05,E[K].b+.25,'hned'],Zm=4.45;
+    tyc('drevo',[.1,yh-.07,Zm],[8.4,yh-.07,Zm],.1,.1,t0,t0+.1,'hned',...k);for(const x of [.6,4.24,7.9])tyc('drevo',[x,zem0,Zm],[x,yh-.1,Zm],.1,.1,t0,t0+.1,'hned',...k);
+    for(const [ze,s1] of [[-.95,-1],[9.95,1]]){for(let i=0;i<7;i++)tyc('drevo',[.3+i*1.31,yh-.05,Zm],[.3+i*1.31,yk-.05,ze],.06,.05,t0+.08,t0+.18,'hned',...k);
+      for(let i=0;i<4;i++){const x=1.075+i*2.11,t=t0+.18+i*.06;tyc('plachta',[x,yh,Zm],[x,yk,ze],2.13,.012,t,t+.4,'delka',...k);tyc('plachta',[x,yk,ze],[x,yk-.5,ze+s1*.03],2.13,.012,t+.38,t+.46,'delka',...k);}
+      for(let i=0;i<5;i++)tyc('lano',[.1+i*2.07,yk-.45,ze+s1*.03],[.1+i*2.07,yk-1.75,ze+s1*.28],.015,.015,t0+.75,t0+.8,'hned',...k);}}
 
   // ---- 7 dnešní střecha a její rozebrání ----
   {const K='bourani',yo=8.62,H=13.05,Z=4.35,zu=-1.02,zz=9.28,naU=y=>zu+(y-yo)/(H-yo)*(Z-zu),naZ=y=>zz-(y-yo)/(H-yo)*(zz-Z),t0=-1;
@@ -109,23 +110,38 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
 
   // ---- 12 až 14 zdivo a panely ----
   {const K='zdi3';ZDI3.forEach((w,i)=>zed(w,K,w[0]==='aku'&&i<2?.02:i===5?.1:.12+(i%3)*.05,w[0]==='aku'&&i<2?.78:.8+(i%3)*.06));}
-  const vence=(V,y0,y1,K,f0,f1)=>V.forEach(([a,b,c,d],i)=>{const X=b-a>d-c,t=cas(K,f0+(f1-f0)*.35*i/V.length),L=X?[[a,b,y0-.02,y1,c-.03,c],[a,b,y0-.02,y1,d,d+.03]]:[[a-.03,a,y0-.02,y1,c,d],[b,b+.03,y0-.02,y1,c,d]];
+  const vence=(V,Y0,Y1,K,f0,f1)=>V.forEach(([a,b,c,d,y0=Y0,y1=Y1],i)=>{const X=b-a>d-c,t=cas(K,f0+(f1-f0)*.35*i/V.length),L=X?[[a,b,y0-.02,y1,c-.03,c],[a,b,y0-.02,y1,d,d+.03]]:[[a-.03,a,y0-.02,y1,c,d],[b,b+.03,y0-.02,y1,c,d]];
     for(const q of L)kv('bedneni',q,t,t+.3,X?'x':'z',cas(K,f1),cas(K,f1)+.3,'hned');for(const u of [.06,.19])for(const y of [y0+.05,y1-.05])tyc('vyztuz',X?[a+.05,y,c+u]:[a+u,y,c+.05],X?[b-.05,y,c+u]:[a+u,y,d-.05],.018,.018,t+.25,t+.35);
     kv('beton',[a,b,y0,y1,c,d],cas(K,f0+(f1-f0)*(.5+.3*i/V.length)),cas(K,f0+(f1-f0)*(.7+.3*i/V.length)),X?'x':'z');});
   {const K='panely';vence(VENCE3,11.35,PAN0,K,.02,.30);nosnik('ocel',N6,cas(K,.3),cas(K,.37));
    PANELY.forEach((p,i)=>{const t=.40+i*.03;const b=[p[0],p[1],PAN0+.002,PAN1,p[2],p[3]];Object.assign(kv('panel',b,cas(K,t),cas(K,t+.03),'pad'),{hl:[(p[0]+p[1])/2,PAN1,(p[2]+p[3])/2]});});
    for(let i=0;i<PANELY.length;i++){const p=PANELY[i];kv('beton',[p[0]-.03,p[0]+.02,PAN0+.02,PAN1+.002,p[2],p[3]],cas(K,.83),cas(K,.87),'z');}for(const [a,b,c,d] of [[.26,8.22,9.69,9.705],[2.5,8.22,-.605,-.59],[2.44,8.22,6.115,6.135],[.2,2.5,4.52,4.54]])kv('beton',[a,b,PAN0,PAN1+.002,c,d],cas(K,.85),cas(K,.88),'x');
-   kv('modra',[2.52,8.2,PAN1+.002,PAN1+.008,-.58,9.68],cas(K,.9),cas(K,.97),'z',cas('zdi4',.9),cas('zdi4',.95),'hned');kv('modra',[.27,2.52,PAN1+.002,PAN1+.008,2.9,9.68],cas(K,.9),cas(K,.97),'z',cas('zdi4',.9),cas('zdi4',.95),'hned');}
-  {const K='zdi4';ZDI4.forEach((w,i)=>zed(w,K,.02+(i%4)*.04,.62+(i%4)*.03));vence(VENCE4,14.21,TRAM,K,.72,.98);}
+   kv('modra',[2.52,8.2,PAN1+.002,PAN1+.008,-.58,9.68],cas(K,.9),cas(K,.97),'z',cas('strecha',.7),cas('strecha',.71),'hned');kv('modra',[.27,2.52,PAN1+.002,PAN1+.008,2.9,9.68],cas(K,.9),cas(K,.97),'z',cas('strecha',.7),cas('strecha',.71),'hned');}
+  // klín zdi pod šikminou se skládá z úzkých sloupců
+  const klin=(m,x0,x1,z0,z1,y0,Y,t,...k)=>{const n=Math.ceil((z1-z0)/.045);for(let i=0;i<n;i++){const a=z0+(z1-z0)*i/n,b=z0+(z1-z0)*(i+1)/n,h=Y(a);if(h>y0)kv(m,[x0,x1,y0,h,a,b],t(y0),t(h),'rada',...k);}};
+  {const K='zdi4';ZDI4.forEach((w,i)=>zed(w,K,w[5]>13?.62:.02+(i%4)*.04,w[5]>13?.7:.62+(i%4)*.03));for(const [m,a,b,c,d,y,o] of KLINY4)klin(m,a,b,c,d,y,z=>sikma(z)-o,y=>cas(K,.05+.6*uprav((y-PAN0)/(14.31-PAN0),0,1)));vence(VENCE4,14.21,TRAM,K,.72,.98);}
 
   // ---- 15 střecha ----
-  {const K='strecha';for(let i=0;i<11;i++){const x=.42+i*.77,t=cas(K,.02+i*.017);kv('drevo',[x-.06,x+.06,TRAM,TRAM+.24,x<2.3?-.32:.43,4.42],t,t+.35,'sed');kv('drevo',[x-.06,x+.06,TRAM,TRAM+.24,4.43,9.68],t+.1,t+.45,'sed');}
-   for(let i=0;i<20;i++){const z=-.32+i*.501,a=z<.4?.27:.27,b=z<.4?2.42:8.21;kv('prkna',[a,b,TRAM+.24,TRAM+.265,z,z+.497],cas(K,.24+i*.008),cas(K,.26+i*.008),'x');}
-   for(const w of [['ytong',.01,8.47,9.46,9.70,14.41,15.08],['ytong',2.42,8.47,.41,.65,14.41,15.08],['ytong',8.23,8.47,.65,9.46,14.31,15.08],['ytong',.01,.25,-.1,9.46,14.31,15.08],['ytong',.01,2.42,-.34,-.10,14.41,15.08],['ytong',2.18,2.42,-.10,.41,14.65,15.08]])zed(w,K,.38,.50);
-   const S=[[.26,2.17,-.09,.66],[.26,8.22,.67,2.9],[.26,8.22,2.9,5.1],[.26,8.22,5.1,7.3],[.26,8.22,7.3,9.45]],hI=[.25,.24,.19,.14,.09];S.forEach(([a,b,c,d],i)=>{const y=TRAM+.265;kv('eps',[a,b,y,y+hI[i],c,d],cas(K,.5+i*.025),cas(K,.54+i*.025),'x');kv('folie',[a,b,y+hI[i],y+hI[i]+.008,c,d],cas(K,.64+i*.02),cas(K,.68+i*.02),'x');kv('kacirek',[a+.02,b-.02,y+hI[i]+.008,y+hI[i]+.055,c+.01,d-.01],cas(K,.84+i*.02),cas(K,.88+i*.02),'z');});
-   for(const [a,b,c,d] of [[.25,.26,-.1,9.46],[8.22,8.23,.65,9.46],[.26,8.22,9.45,9.46],[2.42,8.22,.65,.66]])kv('folie',[a,b,TRAM+.3,15.08,c,d],cas(K,.76),cas(K,.8));
-   for(const [a,b,c,d] of [[-.02,8.5,9.44,9.73],[2.40,8.5,.38,.67],[8.21,8.5,.67,9.44],[-.02,.27,-.36,9.44],[.27,2.44,-.36,-.08]])kv('plech',[a,b,15.08,15.10,c,d],cas(K,.8),cas(K,.84),b-a>d-c?'x':'z');
+  {const K='strecha',Sx=[[0,2.62,-.9],[2.62,2.98,.2],[4.05,5.1,.2],[7.77,8.48,.2],...VIKYRE.map(([a,b])=>[a,b,.75])],
+     deska=(m,a,b,Y,z0,z1,d,h,f)=>tyc(m,[(a+b)/2,Y(z0)+d,z0],[(a+b)/2,Y(z1)+d,z1],b-a,h,cas(K,f),cas(K,f+.04),'delka');
+   nosnik('ocel',N8,cas(K,.01),cas(K,.05));for(const [a,b] of [[.01,.25],[8.23,8.47]])kv('beton',[a,b,14.31,TRAM,.95,1.25],cas(K,0),cas(K,.01));
+   for(let i=0;i<11;i++){const x=.42+i*.77,t=cas(K,.05+i*.012);kv('drevo',[x-.06,x+.06,TRAM,TRAM+.24,LOM,4.42],t,t+.35,'sed');kv('drevo',[x-.06,x+.06,TRAM,TRAM+.24,4.43,9.68],t+.1,t+.45,'sed');}
+   // krokve od lomu na věnec uliční zdi, nad okny vikýřů mírnější
+   [[.42,-.75],[1.05,-.75],[1.68,-.75],[2.3,-.75],[2.78,.25],[4.25,.25],[4.9,.25],[7.95,.25]].forEach(([x,z],i)=>tyc('drevo',[x,sikma(z)-.15,z],[x,sikma(1.05)-.15,1.05],.1,.16,cas(K,.2+i*.008),cas(K,.22+i*.008),'sed'));
+   [3.04,3.5,3.98,5.17,5.8,6.44,7.07,7.7].forEach((x,i)=>tyc('drevo',[x,vikyr(.03)-.08,.03],[x,vikyr(.95)-.08,.95],.08,.1,cas(K,.25+i*.006),cas(K,.27+i*.006),'sed'));
+   for(let i=0;i<17;i++){const z=1.02+i*.51;kv('prkna',[.27,8.21,TRAM+.24,TRAM+.265,z,z+.506],cas(K,.3+i*.006),cas(K,.32+i*.006),'x');}
+   for(const [a,b,z] of Sx){deska('prkna',a,b,sikma,z,LOM,-.05,.025,.36);deska('folie',a,b,sikma,z,LOM,-.03,.012,.42);deska('plech',a,b,sikma,z,LOM,-.01,.014,.6);for(let x=a+.02;x<b;x+=.52)tyc('plech',[x,sikma(z)+.01,z],[x,sikma(LOM)+.01,LOM],.018,.04,cas(K,.65),cas(K,.67),'delka');}
+   for(const [a,b] of VIKYRE){deska('prkna',a,b,vikyr,0,.8,-.05,.025,.38);deska('folie',a,b,vikyr,0,.8,-.03,.012,.44);deska('plech',a,b,vikyr,0,.8,-.01,.014,.62);
+     for(const x of [a,b-.03])for(let i=0;i<12;i++){const z=.2+i*.04;kv('prkna',[x,x+.03,sikma(z)-.05,vikyr(z)-.05,z,z+.04],cas(K,.4),cas(K,.42));}}
+   zed(['ytong',.01,8.47,9.46,9.70,14.41,15.08],K,.38,.50);for(const [a,b] of [[.01,.25],[8.23,8.47]]){zed(['ytong',a,b,1.35,9.46,14.31,15.08],K,.38,.50);klin('ytong',a,b,.69,1.35,14.31,z=>sikma(z)-.05,y=>cas(K,.38+.12*(y-14.31)/.77));}
+   const P=[[LOM,2.9,.25],[2.9,5.1,.2],[5.1,7.3,.15],[7.3,9.45,.1]];P.forEach(([c,d,h],i)=>{const y=TRAM+.265,a=.26,b=8.22;kv('eps',[a,b,y,y+h,c,d],cas(K,.5+i*.025),cas(K,.54+i*.025),'x');kv('folie',[a,b,y+h,y+h+.008,c,d],cas(K,.64+i*.02),cas(K,.68+i*.02),'x');kv('kacirek',[a+.02,b-.02,y+h+.008,y+h+.055,i?c+.01:1.65,d-.01],cas(K,.84+i*.02),cas(K,.88+i*.02),'z');});
+   kv('plech',[.01,8.47,14.925,14.985,LOM-.02,1.65],cas(K,.72),cas(K,.76),'x');
+   for(const [a,b,c,d] of [[.25,.26,1.35,9.46],[8.22,8.23,1.35,9.46],[.26,8.22,9.45,9.46]])kv('folie',[a,b,TRAM+.3,15.08,c,d],cas(K,.76),cas(K,.8));
+   for(const [a,b,c,d] of [[-.02,8.5,9.44,9.73],[8.21,8.5,1.35,9.44],[-.02,.27,1.35,9.44]])kv('plech',[a,b,15.08,15.10,c,d],cas(K,.8),cas(K,.84),b-a>d-c?'x':'z');
+   for(const [x,z] of [[.125,-.9],[8.355,.2]])tyc('plech',[x,sikma(z)+.03,z],[x,sikma(1.35)-.03,1.35],.29,.03,cas(K,.8),cas(K,.84),'delka');
    kv('ram',[2.78,4.98,14.7,15.12,3.22,4.22],cas(K,.42),cas(K,.46),'sed');kv('sklo',[2.88,4.88,15.12,15.15,3.32,4.12],cas(K,.46),cas(K,.48),'sed');for(const [x,z] of [[1,4.6],[1.5,4.6]])val('plech',x,z,.08,14.6,15.75,cas(K,.7),cas(K,.74));
+   // terasa do ulice: spádová vrstva, parozábrana, vakuové panely a fólie, dlažbu přinese hotová fasáda
+   [['beton',PAN1+.002,PAN1+.018,.5,.55],['folie',PAN1+.018,PAN1+.022,.58,.62],['vip',PAN1+.022,PAN1+.068,.65,.72],['folie',PAN1+.068,PAN1+.076,.75,.8]].forEach(([m,a,b,f,g])=>kv(m,[2.56,8.47,a,b,-.58,.41],cas(K,f),cas(K,g),'x'));
    for(let i=0;i<5;i++)tyc('plech',[.6+i*1.8,14.95,8.9],[.6+i*1.8,15.25,8.9],.03,.03,cas(K,.93),cas(K,.95));tyc('leseni',[.6,15.24,8.9],[7.8,15.24,8.9],.012,.012,cas(K,.95),cas(K,.96));}
 
   // ---- 16 okna ----
@@ -146,8 +162,8 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
   // ---- 19 omítky (tenká vrstva na vnitřním líci) ----
   {const K='omitky';const om=(b,f)=>kv('omitka',b,cas(K,f),cas(K,f+.16),'y');
    [[.26,.272,4.76,9.44],[8.208,8.22,.67,9.44]].forEach(([a,b,c,d],i)=>om([a,b,PAN1,14.2,c,d],.05+i*.05));[[.27,8.21,4.551,4.563],[2.43,8.21,4.287,4.299]].forEach(([a,b,c,d],i)=>{for(const q of kvadry(['',a,b,c,d,PAN1,14.2,[[2.68,3.48,PAN1,13.95],[5.03,5.83,PAN1,13.95]]]))om(q,.2+i*.06);});
-   for(const w of PRICKY4){const X=w[2]-w[1]>w[4]-w[3];for(const s of [-1,1]){const q=[...w];if(X){q[3]=s<0?w[3]-.012:w[4];q[4]=q[3]+.012;}else{q[1]=s<0?w[1]-.012:w[2];q[2]=q[1]+.012;}q[6]=14.2;for(const b of kvadry(q))om(b,.34);}}
-   for(const q of kvadry(['',.27,8.21,9.436,9.448,PAN1,14.2,[[.88,3.28,12.34,14.04],[5.21,7.61,12.34,14.04]]]))om(q,.5);for(const q of kvadry(['',2.43,8.21,.662,.674,PAN1,14.2,[[3.12,3.92,PAN1,14.04],[5.23,7.63,PAN1,14.04]]]))om(q,.56);om([2.421,2.433,PAN1,14.2,.68,2.79],.6);}
+   for(const w of PRICKY4){const X=w[2]-w[1]>w[4]-w[3];for(const s of [-1,1]){const q=[...w];if(X){q[3]=s<0?w[3]-.012:w[4];q[4]=q[3]+.012;}else{q[1]=s<0?w[1]-.012:w[2];q[2]=q[1]+.012;}q[6]=Math.min(14.2,w[6]);for(const b of kvadry(q))om(b,.34);}}
+   for(const q of kvadry(['',.27,8.21,9.436,9.448,PAN1,14.2,[[.88,3.28,12.34,14.04],[5.21,7.61,12.34,14.04]]]))om(q,.5);for(const q of kvadry(['',2.43,8.21,.662,.674,PAN1,13.84,[[3.12,3.92,PAN1,13.84],[5.23,7.63,PAN1,13.84]]]))om(q,.56);om([2.421,2.433,PAN1,14.2,.68,2.79],.6);}
 
   // ---- 20 podlahy ----
   {const K='podlahy',M=[[.275,4.165,4.565,9.43],[4.335,8.205,4.565,9.43],[2.435,8.205,2.965,4.285],[2.435,4.515,.68,2.785],[4.68,8.205,.68,2.785],[.275,2.42,3.05,4.285]];
@@ -158,9 +174,9 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
 
   // ---- 21 zateplení: desky na průčelí, potom je po výšce nahradí hotová fasáda ----
   {const K='fasada',kon=[cas(K,.74),cas(K,.75)];const des=(w,m)=>{for(const b of kvadry(w)){const t=y=>cas(K,.03+.36*uprav((y-8.3)/6.6,0,1));kv(m,b,t(b[2]),t(b[3])+.1,'rada',...kon,'hned');}};
-   des(['',2.56,8.5,-.79,-.60,8.4,11.75,[[3.06,3.86,9.48,11.18],[5.18,7.58,9.48,11.18]]],'eps');des(['',0,2.56,-.78,-.59,8.4,14.3,[[.54,1.84,8.4,9.41],[.54,1.84,10.84,12.40]]],'eps');des(['',2.42,8.5,.22,.41,11.86,15,[[3.12,3.92,11.86,14.04],[5.23,7.63,11.86,14.04]]],'eps');
+   des(['',2.56,8.5,-.79,-.60,8.4,11.75,[[3.06,3.86,9.48,11.18],[5.18,7.58,9.48,11.18]]],'eps');des(['',0,2.56,-.78,-.60,8.4,12.7,[[.54,1.84,8.4,9.41],[.54,1.84,10.84,12.40]]],'eps');des(['',2.42,8.5,.22,.41,11.86,13.8,[[3.12,3.92,11.86,13.8],[5.23,7.63,11.86,13.8]]],'eps');for(const [a,b] of VIKYRE)des(['',a,b,.22,.41,14.04,14.2],'eps');
    des(['',0,8.5,9.70,9.89,8.4,15,[[.37,2.01,9.61,11.18],[3.82,6.22,9.48,11.18],[6.83,7.63,9.48,11.18],[.88,3.28,12.34,14.04],[5.21,7.61,12.34,14.04]]],'eps');
-   for(const [x0,x1] of [[-.19,0],[8.48,8.67]])des(['',x0,x1,.25,9.88,9.2,15],'vatas');kv('vatas',[.3,8.2,8.2,8.36,8.93,9.88],cas(K,.4),cas(K,.48),'x',...kon,'hned');}
+   const tf=y=>cas(K,.03+.36*uprav((y-8.3)/6.6,0,1));for(const [x0,x1,z,y] of [[-.19,0,-.6,9.2],[8.48,8.67,.22,11.75]]){des(['',x0,x1,1.35,9.88,9.2,15],'vatas');klin('vatas',x0,x1,z,1.35,y,z=>sikma(z)-.04,tf,...kon,'hned');}des(['',8.48,8.67,-.6,1.35,9.2,11.75],'vatas');kv('vatas',[.3,8.2,8.2,8.36,8.93,9.88],cas(K,.4),cas(K,.48),'x',...kon,'hned');}
 
   // ---- jeřáb a jeho rameno ----
   const JZ=-11.9,JX=4.6;
@@ -171,7 +187,7 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
       s.fragmentShader='varying vec3 vSt,vSn;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\n{vec3 n=abs(normalize(vSn));float u=n.x>n.z?vSt.z:vSt.x,y=n.y>.7?vSt.z:vSt.y;vec2 B=vec2(${vz[0].toFixed(3)},${vz[1].toFixed(3)});float r=floor(y/B.y);vec2 q=vec2(u+mod(r,2.)*B.x*.5,y)/B,d=min(fract(q),1.-fract(q))*B;float w=fwidth(y)+fwidth(u);float s=1.-smoothstep(.004,.004+w*1.2+.003,min(d.x,d.y));diffuseColor.rgb=mix(diffuseColor.rgb*(.94+.12*fract(sin(dot(floor(q),vec2(12.98,78.23)))*437.5)),vec3(${v.r.toFixed(3)},${v.g.toFixed(3)},${v.b.toFixed(3)}),s*.75*(1.-smoothstep(.02,.12,w)));}`);};M.customProgramCacheKey=()=>'stavba_'+k;}
     return M;}
   const MM={};
-  for(const [kl,L] of Object.entries(D)){const [m,typ]=kl.split('|'),M=MM[m]||(MM[m]=material(m)),o=new THREE.InstancedMesh(G[typ],M,L.length);o.name='stavba_'+m;o.frustumCulled=false;o.castShadow=!/sklo|plachta|vykop|modra|terc/.test(m);o.receiveShadow=true;o.raycast=()=>{};grp.add(o);const S={o,L,typ,m,z:null};
+  for(const [kl,L] of Object.entries(D)){const [m,typ]=kl.split('|'),M=MM[m]||(MM[m]=material(m)),o=new THREE.InstancedMesh(G[typ],M,L.length);o.name='stavba_'+m;o.frustumCulled=false;o.castShadow=!/sklo|vykop|modra|terc/.test(m);o.receiveShadow=true;o.raycast=()=>{};grp.add(o);const S={o,L,typ,m,z:null};
     if(MAT[m][5]){const q=new THREE.MeshStandardMaterial({color:MAT[m][0],emissive:MAT[m][0],emissiveIntensity:.3,roughness:.9,transparent:true,opacity:m==='vykop'?.34:.8,depthWrite:false,depthFunc:THREE.GreaterDepth});q.name='stavba_skrz_'+m;const z=new THREE.InstancedMesh(G[typ],q,L.length);z.instanceMatrix=o.instanceMatrix;z.frustumCulled=false;z.renderOrder=m==='vykop'?19:20;z.raycast=()=>{};grp.add(z);S.z=z;}
     SKUP.push(S);}
   const nul=new THREE.Matrix4().makeScale(0,0,0),M4=new THREE.Matrix4(),vp=new THREE.Vector3(),vq=new THREE.Vector3(),vx=new THREE.Vector3(),vy=new THREE.Vector3(),vz=new THREE.Vector3(),NAH=new THREE.Vector3(0,1,0);
@@ -192,7 +208,7 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
   jd('jerab',-4.4,3.4,.75,1.35,-1.2,1.2);jd('jerab',2.3,4.4,.75,2.7,-1.15,1.15);jd('guma',2.6,4.42,1.75,2.45,-1.0,1.0);for(const x of [-3.6,-2.2,1.2,3.4])for(const z of [-1,1]){const o=new THREE.Mesh(G.v,JM('guma'));o.rotation.x=Math.PI/2;o.scale.set(1.05,.35,1.05);o.position.set(x,.53,z);o.castShadow=true;jer.add(o);}
   for(const x of [-3.9,2])for(const z of [-2.6,2.6]){jd('leseni',x-.12,x+.12,.75,.95,Math.min(0,z),Math.max(0,z));jd('leseni',x-.09,x+.09,.08,.85,z-.09,z+.09);jd('prkna',x-.35,x+.35,0,.08,z-.35,z+.35);}
   jd('jerab',-2.6,.2,1.35,2.6,-1,1);const ram=['jerab','jerab','leseni'].map(k=>{const o=new THREE.Mesh(G.t,JM(k));o.matrixAutoUpdate=false;o.castShadow=true;o.frustumCulled=false;o.raycast=()=>{};grp.add(o);return o;}),lano=new THREE.Mesh(G.t,JM('lano'));lano.matrixAutoUpdate=false;lano.frustumCulled=false;lano.raycast=()=>{};const hak=new THREE.Mesh(G.t,JM('jerab'));hak.matrixAutoUpdate=false;hak.frustumCulled=false;hak.raycast=()=>{};grp.add(jer,lano,hak);
-  function jerab(e,t){const on=!!e.jerab;jer.visible=lano.visible=hak.visible=on;ram.forEach(o=>o.visible=on);if(!on)return;const y=jer.userData.y??(jer.userData.y=zv(JX,JZ));jer.position.set(JX,y,JZ);
+  function jerab(e,t){const on=!!e.jerab&&t<e.b-(e.kryt||0);jer.visible=lano.visible=hak.visible=on;ram.forEach(o=>o.visible=on);if(!on)return;const y=jer.userData.y??(jer.userData.y=zv(JX,JZ));jer.position.set(JX,y,JZ);
     const n=nese||[4.2,17.5,0,1],f=ted_cil(n,t),b=[JX-1.2,y+2.5,JZ],top=[f[0],Math.max(23.5,f[1]+3.5),f[2]],m=(u)=>b.map((v,i)=>v+(top[i]-v)*u);
     ram[0].matrix.copy(prut(m(0),m(.42),.62,.7));ram[1].matrix.copy(prut(m(.36),m(.74),.48,.54));ram[2].matrix.copy(prut(m(.7),m(1),.34,.4));const hy=f[1]+(nese?1.4:3);lano.matrix.copy(prut([top[0],top[1],top[2]],[top[0],hy,top[2]+.001],.045,.045));hak.matrix.copy(box(top[0]-.16,top[0]+.16,hy-.25,hy+.15,top[2]-.16,top[2]+.16));
     for(const o of [...ram,lano,hak])o.matrixWorldNeedsUpdate=true;}

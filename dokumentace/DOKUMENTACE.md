@@ -289,6 +289,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Nabídka Statická studie má obsah v `statika.js`. Aplikace je veřejná, patří tam rozměry a popis, ne síly a posudky. Přepínače dílů používají `videt()` a `ukaz()` v `konstrukce.js`, tlačítko Podrobně u dílu bere okno z `KARTA`.
 - Úrovně nástavby jsou v `zdroje/scripts/vysky.py`: podlaha 3. NP +6,580, strop +9,080, podlaha 4. NP +9,440, strop +11,940, střecha +12,530. Světlá výška obou podlaží je 2,50 m. V modelu se přičítá 2,40 m.
 - Skladba 3. NP zdola: dnešní strop bez mazaniny a násypu, mezera asi 6,5 cm, nosníky 40 cm, deska na plechu 10 cm, vata, anhydrit a podlaha 10 cm. Skladba 4. NP: omítka 1 cm, rezerva 4 cm, betonové panely 20 cm od zahrady k ulici, stejná podlaha 10 cm. Předběžný návrh má 3. NP na +6,600 a strop na +9,100, tedy o 2 cm výš než model. Model se kvůli tomu nepředělával. Strop 4. NP a dřevěná střecha 59 cm: podhled 7, trámy 24, záklop 2,5, izolace se spádem 25 až 8, fólie 0,5; skladba je v `statika.js`, v modelu je střecha rovná.
+- Terasa 4. NP zdola: panely, spádová vrstva 0,5 až 2,5 cm, parozábrana, vakuová izolace 4,6 cm, fólie, nízké terče a dlažba 2 cm. Dlažba je v modelu 2,3 cm nad podlahou 4. NP, zvedá ji funkce `terasa` v `build_house_v6.py`. Stejné vrstvy ukazuje etapa Plochá střecha ve `stavba.js`.
 - `vysky.py` posouvá původní geometrii po úsecích. `dum()` používá `build_house_v6.py`, `uvnitr()` a `bod()` interiér, `schody.py` má výšky vlastní. Po změně úrovní se musí znovu spočítat interiér, `svetlo.py`, `truhliky.py`, `fotovoltaika.py` a zkontrolovat výšky v `interier.js` (`uvnitr`), `dvere.js` (`PROSTOR`), `fotovoltaika.js` (`ST`), `konstrukce.js` a hranice domu v `index.html`.
 - Šířku podle pasportu dělá `zdroje/scripts/sirka.py`: dům mezi sousedy x 0 až 8,48 m (původní model měl 8,66 m). `venku()` používá `build_house_v6.py`, `uvnitr()` a `bod()` na konci `stav.py`. Boční zdi mají uvnitř líc 0,18 a 8,30, byt ve 3. a 4. NP 0,25 a 8,23, schodiště všude 0,18. Zateplení přesahuje na obě strany o 20 cm. Okna se neposouvají, od pasportu se liší o 2 až 11 cm (nejvíc okno schodiště). Sklep zůstává beze změny.
 - Betonové sloupy na zahradě (průměr 35 cm) jsou přímo v modelu domu, polohy `SLOUPY` a `SLOUP_Z` v `build_house_v6.py`. Při posunu změnit i `ZAHRADA` a `PATKY` v `nastavba.js`, překážky v `zahony_prekazky.py` a hadici u č. 117 v `zavlaha.py`.
@@ -302,7 +303,9 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Každý díl je kvádr, prut nebo sloup s časem vzniku a případně zániku. Polohu určuje jen čas na posuvníku, přehrávat jde proto tam i zpět. Díly stejného materiálu se kreslí jedním `InstancedMesh`.
 - Dnešní dům se bere ze skutečného modelu (`uPred`), dnešní střechu si modul kreslí vlastní. Při zateplení se zespodu odkrývá hotový dům (`uRezS` pro stín, `uRez` pro dům), v etapě uvnitř se použije řez 4. NP.
 - `cas(etapa, podíl)` převádí místo v etapě na čas. Když se změní délka etapy (`s`), díly se posunou samy.
-- Pořadí je běžný technologický postup, délky jsou odhad. Lešení, provizorní střecha, jeřáb a pažení jsou jen znázorněné, nejsou to návrhy.
+- Pořadí je běžný technologický postup, délky jsou odhad. Lešení, plachty, jeřáb a pažení jsou jen znázorněné, nejsou to návrhy.
+- Zkosení do ulice popisují v `nastavba.js` funkce `sikma` a `vikyr` a konstanta `LOM`. Zdi pod ním jsou v `KLINY4` a v animaci se skládají z úzkých sloupců. Nosník v lomu je `N8`.
+- Pole `kryt` u etapy v `postup.js` jsou vteřiny na jejím konci, kdy dům leží pod plachtou. Lešení má tři přidávaná patra: na začátku zdiva 3. NP, zdiva 4. NP a střechy (jen u zahrady).
 - Zapnutí vypne chůzi, řezy, srovnání a studie. Lišta je v `vytvorPrehravac`, styl `#stavba` v `index.html`.
 
 ## Pravítko

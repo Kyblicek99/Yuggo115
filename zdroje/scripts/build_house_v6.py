@@ -664,6 +664,11 @@ def zvedni(V, F):
     V = np.asarray(V, float)
     if not len(F) or V[:, 1].max() < 8.4: return V, F
     T = vysky.dum(V[F]); v, i = np.unique(np.round(T.reshape(-1, 3), 6), axis=0, return_inverse=True); f = i.reshape(-1, 3); f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]; return v, f
+def terasa(name, V, F):
+    """dlažba terasy 4. NP a žlábek u dveří: s vakuovou izolací vyjdou o 2,3 cm výš než podlaha uvnitř (skladba v statika.js)"""
+    if name not in ("dlazba_balkon", "kov_cerny") or not len(F): return V, F
+    x, y, z = V.T; z = house_dz(z); k = (x > 2.4) & (x < 8.5) & (z < .41) & ((np.abs(y - 11.80) < .006) | (np.abs(y - 11.845) < .006)) & (z > (.36 if name == "kov_cerny" else -.6))
+    V = V.copy(); V[k, 1] += .020; return V, F
 # ---- gutters of the street side, in final scene coordinates (#263, #267, #268) ----
 def _zpet(z): z = np.asarray(z, float); return np.where(z < -.5, (z + .3 * 5.3 / 5.1) / (1 - .3 / 5.1), z + .3)      # scene z -> model z, inverse of house_dz
 HOT = []                                                    # parts that skip the change of width and storey heights
@@ -717,7 +722,7 @@ SIMPL = {"kov_pozink": 0.6, "clovek": 0.7, "mulc": 0.5, "zidka": 0.5}
 sc = trimesh.Scene(); stats = {};
 for name, parts in buckets.items():
     texname, col, met, rou = MAT[name]
-    if name != "spz": parts = [dokonc(name, *zvedni(V, F)) for V, F in parts] + [(V, F) for q, V, F in HOT if q == name]      # storey heights from the floor design (vysky.py)
+    if name != "spz": parts = [dokonc(name, *terasa(name, *zvedni(V, F))) for V, F in parts] + [(V, F) for q, V, F in HOT if q == name]      # storey heights from the floor design (vysky.py)
     if texname is None:
         mesh = trimesh.util.concatenate([trimesh.Trimesh(V, F, process=False) for V, F in parts])
         mesh.remove_unreferenced_vertices()
