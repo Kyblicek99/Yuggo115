@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.92 · 1. 1. 2027
+- Celá aplikace má povrchy podle skutečných fotografií materiálů: cihla, omítka, beton, asfalt, chodníky, žulové obrubníky, hlína, mulč, kačírek, mlat, trávník pod stébly, střešní tašky a kůra stromů.
+- V bytě, na schodišti a ve sklepě mají fotografickou kresbu dubová podlaha, dlažba, nábytek a pracovní desky, kamenné obklady, stěrka, desky OSB i koberce. Podlahy, koberce a velké obklady mají i reliéf.
+- Omítky, látky, dřevo a beton bez vlastní textury mají jemný fotografický povrch, který je vidět zblízka.
+- Stejné povrchy má i stará fasáda, dnešní předprostor a postup stavby.
+- Barvy, rozměry dlaždic a spáry zůstaly stejné. Telefon stahuje menší verzi.
+- Fotografie povrchů jsou z knihovny Poly Haven s volnou licencí CC0. Fotky domu ani snímky map v nich nejsou.
+
 ## 1.0.91 · 1. 1. 2027
 - Fotovoltaika: nová položka Střídač a baterie ve sklepě. Ukáže v řezu sklepem rozvaděč, střídač, baterii, kabelovou trasu, hlásič kouře a tlačítko STOP. Každý díl má po kliknutí popis.
 - Do kotelny se technika nevejde, protože její volnou stěnu zabírá kotel, zásobník a rozdělovač. Návrh je ve skladu na stěně ke garáži. Jde o předpoklad, který musí potvrdit projektant elektro a požární specialista.

@@ -59,6 +59,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `trees_real.py` | stromy do 150 m, růst stromů po letech |
 | `oslun_rust.py` | slunce na trávníku a záhonech podle roku od výsadby |
 | `fotovoltaika.py` | rozmístění panelů na střeše, stín a výroba |
+| `foto.py`, `foto_textury.py`, `foto_povrchy.py`, `foto_kura.py`, `foto_predek.py` | fotografické povrchy z Poly Haven (CC0), postup je v `dokumentace/DOKUMENTACE.md` |
 | `stromy_textury.py` | listí a kůra stromů: `python3 scripts/stromy_textury.py ../modely` |
 | `kvety_stromu.py` | jarní květy stromů do `modely/kvety.webp` |
 | `lod_postavy.mjs` | jednodušší úrovně postav, zábradlí a vybavení do `modely/postavy_lod.bin` a `modely/dum_lod.bin`. Spouští se jako poslední po každé změně domu, interiéru nebo postav |

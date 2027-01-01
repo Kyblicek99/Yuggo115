@@ -1,7 +1,15 @@
-"""Textury interiéru. Všechny se počítají tady, žádná není z fotografie ani z vizualizace. Každá se opakuje po rozměru v metrech uvedeném v MERITKO."""
+"""Textury interiéru. Kresba dřeva, kamene, omítky, desek a látek je z fotografií povrchů Poly Haven (CC0, viz ../scripts/foto.py), skladba, spáry a barvy se počítají tady. Nic není z fotek domu ani z vizualizací. Každá se opakuje po rozměru v metrech uvedeném v MERITKO."""
 import io, numpy as np
 from PIL import Image, ImageFilter
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts')); import foto as FO
+def _kresba(n, r='2k', b=.6, s=1., h=None, otoc=False, v=None, _c={}):    # fotografie jako poměr k průměru v sRGB, první osa je podél vláken (dolů)
+    k = (n, r, b, s, h, otoc, v)
+    if k not in _c: d = FO.kresba(FO.obraz(n, r=r, otoc=otoc, vyrez=v), b, 1., h); d = FO.srgb(np.clip(d * .4, 0, 1)); _c[k] = (d / d.mean((0, 1))) ** s
+    return _c[k]
+def vzorek(d, u, v): return np.stack([map_coordinates(d[..., k], [(v % 1) * d.shape[0], (u % 1) * d.shape[1]], order=1, mode='grid-wrap') for k in range(3)], -1)      # u napříč, v podél, v podílech fotografie
+def drevo(u, v, sd, M=1., f='oak_veneer_05', ot=True, s=1., per=0.):  # prkno z dýhy: u, v v metrech, každé jinde ve fotografii; per = délka, po které se má kresba opakovat
+    r = np.random.default_rng(sd); z = -1 if r.random() < .5 else 1; return vzorek(_kresba(f, otoc=ot, s=s, h=.12), z * u / M + r.random(), v / (per or M) + r.random())
 MERITKO = dict(kvh=1.2, beton=1.0, teraco_t=.6, rohoz=.12, parkety=1.2 * 2 ** .5, sklep=1.2, obklad_s=1.2, zelene=.75, kremove=.75, stul=1.2, travertin=1.6, stuk=1.8, dub=1.2, koberec=.5, vzor=1, koberec_p=.8, terazo=.8, obklad_v=2.0, dlazba_v=2.4, osb=.8, dub_s=1.2, obrazy=1)
 def sum_(n, f, sd, ax=(1, 1)):                                        # dlaždicový šum, f = počet vln na šířku
     r = np.random.default_rng(sd); q = np.fft.fftfreq(n) * n; k = np.hypot(q[:, None] / ax[0], q[None] / ax[1]); a = np.fft.ifft2(np.fft.fft2(r.normal(size=(n, n))) * np.exp(-((k - f) / (f * .45)) ** 2)).real; return a / a.std()
@@ -34,25 +42,24 @@ def rybina(n=1536):                                                   # dub, ryb
     # stejné vlysy se po rozměru textury opakují: posun (12, 12) podél y a (12, -12) podél x
     s, t = (r1 + r2), (r1 - r2); s2 = s % 24; t2 = t % 24; kl = np.where(vod, 0, 1) + 2 * (s2 + 24 * t2); U, ix = np.unique(kl, return_inverse=True); ix = ix.reshape(n, n); o = np.zeros((n, n, 3)); r = np.random.default_rng(41); por = {True: 0, False: 1}
     for q in range(len(U)):
-        m = ix == q; c = r.random(); ton = mix([.735, .610, .445], [.835, .720, .555], np.array([c ** .8]))[0] * (np.array([.92, .895, .85]) if r.random() < .13 else 1); g = prkno(u[m] * w, v[m] * w + r.random() * 9, 100 + q, st=r.uniform(.022, .075), sir=r.uniform(.0045, .0075)); rz = np.random.default_rng(700 + q); p = gaussian_filter1d(rz.normal(size=(90, 700)), 9, axis=1); p /= p.std(); po = p[np.clip(((u[m] + .5) * 89).astype(int), 0, 89), np.clip((v[m] / N * 699).astype(int), 0, 699)]
-        o[m] = ton * (1 - g[:, None] * np.array([.075, .095, .125]) - po[:, None] * np.array([.012, .014, .017]))
+        m = ix == q; c = r.random(); ton = mix([.735, .610, .445], [.835, .720, .555], np.array([c ** .8]))[0] * (np.array([.92, .895, .85]) if r.random() < .13 else 1); o[m] = ton * drevo(u[m] * w, v[m] * w, 100 + q, s=1.1, f=('oak_veneer_05', 'silver_oak_veneer_01')[q % 2])
     e = np.minimum(np.minimum(u + .5, .5 - u), np.minimum(v, N - v)) * w; return obr(o * (1 - .30 * np.exp(-(e / .0011) ** 2))[..., None], 88)
-def fosny(n, M, sirky, barvy, sd, kont, tmave=0.):                      # spárovka z průběžných lamel, kresba podél y se po M metrech opakuje
-    y, x = np.mgrid[0:n, 0:n] / n * M; h = np.cumsum([0, *sirky]); h = h / h[-1] * M; i = np.clip(np.searchsorted(h, x[0], side='right') - 1, 0, len(sirky) - 1); o = np.zeros((n, n, 3)); r = np.random.default_rng(sd); po = poly_(n, sd + 5) ; pt = np.clip(poly_(n, sd + 6, 60, 1.6) - 1.7, 0, 2)
+def fosny(n, M, sirky, barvy, sd, sila=1., f='oak_veneer_05'):                      # spárovka z průběžných lamel, kresba podél y se po M metrech opakuje
+    y, x = np.mgrid[0:n, 0:n] / n * M; h = np.cumsum([0, *sirky]); h = h / h[-1] * M; i = np.clip(np.searchsorted(h, x[0], side='right') - 1, 0, len(sirky) - 1); o = np.zeros((n, n, 3)); r = np.random.default_rng(sd)
     for k in range(len(sirky)):
-        m = i == k; u = x[:, m] - (h[k] + h[k + 1]) / 2; g = prkno(u, y[:, m], sd * 10 + k, M, r.uniform(.02, .085), r.uniform(.0045, .008)); t = mix(*barvy, np.array([r.random()]))[0]; s = (r.random(), r.random())
-        o[:, m] = t * (1 - g[..., None] * np.array(kont) - po[:, m][..., None] * np.array(kont) * .16 - (tmave * pt[:, m])[..., None] * np.array([.30, .36, .40]) + .018 * np.sin(y[:, m] / M * 2 * np.pi + s[0] * 6)[..., None])
+        m = i == k; u = x[:, m] - (h[k] + h[k + 1]) / 2; g = drevo(u, y[:, m], sd * 10 + k, s=sila, per=M, f=f); t = mix(*barvy, np.array([r.random()]))[0]; s = (r.random(), r.random())
+        o[:, m] = t * g * (1 + .018 * np.sin(y[:, m] / M * 2 * np.pi + s[0] * 6)[..., None])
     return obr(o, 88)
-def dub(): return fosny(1024, 1.2, [13, 9, 16, 11, 14, 8, 15, 12, 10, 14], ([.770, .635, .470], [.840, .712, .550]), 8, [.085, .115, .15])           # světlý dub na parapety, dveře a obklady
-def stul(): return fosny(1024, 1.2, [17, 11, 21, 14, 19, 13, 16, 11], ([.690, .515, .340], [.785, .605, .415]), 9, [.17, .21, .25], .55)            # teplejší dřevo s výraznou kresbou na stoly a pracovní desky
+def dub(): return fosny(1024, 1.2, [13, 9, 16, 11, 14, 8, 15, 12, 10, 14], ([.770, .635, .470], [.840, .712, .550]), 8, 1.1)           # světlý dub na parapety, dveře a obklady
+def stul(n=1024): y, x = np.mgrid[0:n, 0:n] / n; return obr(np.array([.738, .562, .378]) * vzorek(_kresba('oak_wood_planks', b=.75, s=.9, h=.3, otoc=True), x, y), 88)            # teplejší spárovka s výraznou kresbou na stoly a pracovní desky, fotografie má stejných 1,2 m
 def sklep(n=1024):                                                    # dlaždice s dekorem dubu 15 x 60 cm napříč domem, čtyři řady s posunem 1/2, 1/6 a 1/3, tmavá spára
-    y, x = np.mgrid[0:n, 0:n] / n * 1.2; j = np.floor(y / .15).astype(int); of = np.array([0, 2 / 3, 5 / 6, 1 / 3])[j % 4] * .6; xx = (x + of) % 1.2; i = np.floor(xx / .6).astype(int); lx, ly = xx % .6, y % .15; r = np.random.default_rng(12); o = np.zeros((n, n, 3)); po = poly_(n, 14).T
+    y, x = np.mgrid[0:n, 0:n] / n * 1.2; j = np.floor(y / .15).astype(int); of = np.array([0, 2 / 3, 5 / 6, 1 / 3])[j % 4] * .6; xx = (x + of) % 1.2; i = np.floor(xx / .6).astype(int); lx, ly = xx % .6, y % .15; r = np.random.default_rng(12); o = np.zeros((n, n, 3))
     for a in range(8):
         for b in range(2):
-            m = (j == a) & (i == b); t = mix([.500, .435, .335], [.585, .512, .402], np.array([r.random()]))[0]; g = prkno(ly[m] - .075, lx[m] + r.random() * 9, 300 + a * 2 + b, st=r.uniform(.03, .09), sir=r.uniform(.006, .010)); o[m] = t * (1 - g[:, None] * np.array([.15, .165, .18]) - .022 * po[m][:, None])
+            m = (j == a) & (i == b); t = mix([.500, .435, .335], [.585, .512, .402], np.array([r.random()]))[0]; o[m] = t * drevo(ly[m] - .075, lx[m], 300 + a * 2 + b, s=1.5)
     e = np.minimum(np.minimum(lx, .6 - lx), np.minimum(ly, .15 - ly)); o[e < .0016] = [.075, .068, .06]; return obr(o, 88)
 def obklad_s(n=768):                                                  # šedé dlaždice 60 x 30 na střih, jemné světlé zrnění, světlá spára
-    y, x = np.mgrid[0:n, 0:n] / n * 1.2; j = np.floor(y / .3).astype(int); i = np.floor(x / .6).astype(int); t = np.random.default_rng(3).random((4, 2))[j, i]; z = np.clip(frak(n, 77, 90, 3, .8) - 1.1, 0, 2) * np.clip(.6 + frak(n, 78, 3, 3), 0, 2); a = .405 + .025 * (t - .5) + .010 * frak(n, 90, 3, 4) + .011 * frak(n, 93, 40, 4, .8) + .05 * z; o = np.stack([a * .985, a, a * 1.002], -1)
+    y, x = np.mgrid[0:n, 0:n] / n * 1.2; j = np.floor(y / .3).astype(int); i = np.floor(x / .6).astype(int); t = np.random.default_rng(3).random((4, 2))[j, i]; z = np.clip(frak(n, 77, 90, 3, .8) - 1.1, 0, 2) * np.clip(.6 + frak(n, 78, 3, 3), 0, 2); a = .405 + .025 * (t - .5) + .010 * frak(n, 90, 3, 4) + .011 * frak(n, 93, 40, 4, .8) + .05 * z; o = np.stack([a * .985, a, a * 1.002], -1); k = _kresba('granular_concrete', b=.2, s=.55, h=.1); ij = np.random.default_rng(13).random((4, 2, 2))[j, i]; o = (.405 + .02 * (t - .5))[..., None] * np.array([.985, 1, 1.002]) * vzorek(k, x / 1.2 + ij[..., 0], y / 1.2 + ij[..., 1])
     o[(np.minimum(x % .6, .6 - x % .6) < .0013) | (np.minimum(y % .3, .3 - y % .3) < .0013)] = .60; return obr(o)
 def zellige(nx, ny, barvy, vahy, sp, sd, tecky, n=768):                # svislé glazované obkladačky na střih, 75 cm = nx x ny kusů; každá jiný tón, mraky v glazuře, tmavší okraje. Vrací i zvlnění glazury
     M = .75; y, x = np.mgrid[0:n, 0:n] / n; i, j = np.floor(x * nx).astype(int), np.floor(y * ny).astype(int); r = np.random.default_rng(sd); T = (nx, ny); C = np.array(barvy)[r.choice(len(barvy), T, p=np.array(vahy) / sum(vahy))]; D = np.array(barvy)[r.choice(len(barvy), T)]; px, py = r.integers(0, n, (2, *T)); yy, xx = (np.arange(n)[:, None] + py[i, j]) % n, (np.arange(n)[None] + px[i, j]) % n
@@ -63,30 +70,27 @@ def zellige(nx, ny, barvy, vahy, sp, sd, tecky, n=768):                # svislé
     N = np.stack([-gx, gy, np.ones_like(gx)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); return obr(o, 89), obr(N * .5 + .5, 90)
 ZEL = lambda _c=[]: _c[0] if _c else _c.append(zellige(12, 3, [[.635, .655, .545], [.570, .595, .480], [.690, .700, .600], [.520, .540, .430], [.650, .620, .510], [.480, .480, .375], [.585, .630, .555]], [28, 22, 24, 9, 7, 2, 8], [.80, .79, .73], 7, 1)) or _c[0]
 KRE = lambda _c=[]: _c[0] if _c else _c.append(zellige(10, 3, [[.830, .765, .650], [.875, .825, .725], [.805, .735, .620], [.905, .870, .790], [.770, .690, .565]], [30, 28, 20, 16, 6], [.70, .68, .62], 17, 0)) or _c[0]
+def kamen(u, v): return vzorek(_kresba('marble_01', b=.5, s=1.15, h=.06, v=(.375, .02, .615, .18)), u * 3, v * 2)                  # póry a zrno skutečného vápence
 def travertin(n=1024):
-    w = frak(n, 3, 1.5, 4) * 26; a = warp(frak(n, 31, 3, 6, .6, (4.5, 1)), w * .3, w); b = warp(frak(n, 51, 14, 4, .6, (3, 1)), w * .3, w); o = mix([.735, .675, .585], [.83, .775, .69], .5 + .24 * a); o = mix(o, [.64, .56, .46], (b - 1.6) * .6); return obr(o + frak(n, 71, 60, 2)[..., None] * .008)
+    w = frak(n, 3, 1.5, 4) * 26; a = warp(frak(n, 31, 3, 6, .6, (4.5, 1)), w * .3, w); b = warp(frak(n, 51, 14, 4, .6, (3, 1)), w * .3, w); o = mix([.735, .675, .585], [.83, .775, .69], .5 + .24 * a); o = mix(o, [.64, .56, .46], (b - 1.6) * .6); y, x = np.mgrid[0:n, 0:n] / n; return obr(o * kamen(x, y))
 def stuk(n=1024):                                                     # hlazená vápenná omítka: měkké mraky a drobné stopy hladítka, bez žil
-    a = frak(n, 131, 2.5, 5, .55); b = warp(frak(n, 151, 16, 4, .6, (1.6, 1)), a * 14, a * 14); o = mix([.775, .705, .605], [.850, .795, .705], .5 + .20 * a + .10 * b); return obr(o * (1 - .055 * np.clip(b - 1.3, 0, 1.2) + .010 * frak(n, 171, 70, 2))[..., None], 86)
+    a = frak(n, 131, 2.5, 5, .55); b = warp(frak(n, 151, 16, 4, .6, (1.6, 1)), a * 14, a * 14); o = mix([.775, .705, .605], [.850, .795, .705], .5 + .20 * a + .10 * b); y, x = np.mgrid[0:n, 0:n] / n; return obr(o * vzorek(_kresba('scuffed_cement', b=.15, s=.38, h=.3), x, y), 88)
 def _desky(n, M, a, b, sir, sd):                                       # velké dlaždice a x b m na rastr: číslo dlaždice a krytí spáry (0–1) i na šířku menší než pixel
     y, x = np.mgrid[0:n, 0:n] / n * M; i, j = np.floor(x / a).astype(int), np.floor(y / b).astype(int); d = np.minimum(np.minimum(x % a, a - x % a), np.minimum(y % b, b - y % b)); r = np.random.default_rng(sd); g = (int(round(M / b)), int(round(M / a))); p = M / n
     return i, j, d, np.clip((sir / 2 + p / 2 - d) / p, 0, 1), r.random(g)[j, i], (np.arange(n)[:, None] + r.integers(0, n, g)[j, i]) % n, (np.arange(n)[None] + r.integers(0, n, g)[j, i]) % n
 def obklad_v(n=1024):                                                  # velkoformátový béžový obklad 100 x 50 cm, spára 3 mm (#304)
-    i, j, d, s, t, yy, xx = _desky(n, 2.0, 1.0, .5, .0035, 41); a = frak(n, 131, 2.5, 5, .55)[yy, xx]; b = frak(n, 151, 14, 4, .6, (1.6, 1))[yy, xx]; o = mix([.775, .705, .605], [.850, .795, .705], .5 + .18 * a + .09 * b) * (1 + .045 * (t - .5) - .05 * np.exp(-d / .004))[..., None]
+    i, j, d, s, t, yy, xx = _desky(n, 2.0, 1.0, .5, .0035, 41); a = frak(n, 131, 2.5, 5, .55)[yy, xx]; b = frak(n, 151, 14, 4, .6, (1.6, 1))[yy, xx]; o = mix([.775, .705, .605], [.850, .795, .705], .5 + .18 * a + .09 * b) * (1 + .045 * (t - .5) - .05 * np.exp(-d / .004))[..., None] * vzorek(_kresba('scuffed_cement', b=.15, s=.32, h=.25), xx / n, yy / n)
     return obr(mix(o, [.60, .545, .465], s * .95), 90)
 def dlazba_v(n=1024):                                                  # velkoformátová dlažba 60 x 60 cm s kresbou travertinu, spára 3 mm (#304)
     i, j, d, s, t, yy, xx = _desky(n, 2.4, .6, .6, .0035, 43); w = frak(n, 3, 2.2, 4) * 20; a = warp(frak(n, 31, 4.5, 6, .6, (4.5, 1)), w * .3, w)[yy, xx]; b = warp(frak(n, 51, 20, 4, .6, (3, 1)), w * .3, w)[yy, xx]
-    o = mix([.735, .675, .585], [.83, .775, .69], .5 + .24 * a); o = mix(o, [.64, .56, .46], (b - 1.6) * .6) * (1 + .06 * (t - .5) - .05 * np.exp(-d / .004))[..., None]; return obr(mix(o, [.53, .48, .41], s * .95), 90)
-def koberec(n=256):
-    y, x = np.mgrid[0:n, 0:n] / n; a = .5 + .5 * np.sin(x * 2 * np.pi * 40) * np.sin(y * 2 * np.pi * 20 + np.pi * np.floor(x * 40)); r = np.random.default_rng(4).normal(size=(n, n)); o = np.array([.875, .815, .720]) * (.84 + .16 * a + .05 * gaussian_filter(r, .8, mode='wrap') * 2)[..., None]; return obr(o)
+    o = mix([.735, .675, .585], [.83, .775, .69], .5 + .24 * a); o = mix(o, [.64, .56, .46], (b - 1.6) * .6) * (1 + .06 * (t - .5) - .05 * np.exp(-d / .004))[..., None] * kamen(xx / n * 1.5, yy / n * 1.5); return obr(mix(o, [.53, .48, .41], s * .95), 90)
+def koberec(n=512):
+    y, x = np.mgrid[0:n, 0:n] / n; a = .5 + .5 * np.sin(x * 2 * np.pi * 40) * np.sin(y * 2 * np.pi * 20 + np.pi * np.floor(x * 40)); r = np.random.default_rng(4).normal(size=(n, n)); o = np.array([.805, .75, .662]) * (1 + .07 * (a - .5))[..., None] * vzorek(_kresba('hessian_230', '1k', .15, .55), x * 2, y * 2); return obr(o)
 def terazo(n=512):
     from scipy.spatial import cKDTree
     r = np.random.default_rng(6); p = r.random((1500, 2)) * n; q = np.concatenate([p + [i * n, j * n] for i in (-1, 0, 1) for j in (-1, 0, 1)]); y, x = np.mgrid[0:n, 0:n]; d, i = cKDTree(q).query(np.stack([x, y], -1).reshape(-1, 2), k=2); i0 = i[:, 0] % 1500; R = r.random(1500) ** 3 * 4.2 + 1.0; C = np.array([[.84, .81, .76], [.66, .63, .58], [.74, .68, .60], [.90, .88, .84]])[r.integers(0, 4, 1500)]
     o = np.tile([.765, .74, .695], (n * n, 1)); k = (d[:, 0] < R[i0]) & (d[:, 1] - d[:, 0] > 1); o[k] = C[i0[k]]; return obr(o.reshape(n, n, 3))
-def osb(n=512):
-    r = np.random.default_rng(9); o = np.tile([.60, .45, .28], (n, n, 1)); y, x = np.mgrid[0:n, 0:n]
-    for _ in range(900):
-        cx, cy = r.random(2) * n; a = r.random() * np.pi; l, w = r.uniform(14, 34), r.uniform(4, 10); dx = (x - cx + n / 2) % n - n / 2; dy = (y - cy + n / 2) % n - n / 2; o[(np.abs(dx * np.cos(a) + dy * np.sin(a)) < l) & (np.abs(-dx * np.sin(a) + dy * np.cos(a)) < w)] = np.array([.66, .51, .33]) * r.uniform(.78, 1.14)
-    return obr(o)
+def osb(n=1024): return obr(np.array([.655, .505, .33]) * vzorek(_kresba('oriented_strand_board', b=.9, s=1.1, v=(.1, .1, .49, .49)), *np.meshgrid(np.arange(n) / n, np.arange(n) / n)), 84)      # skutečná dřevoštěpková deska
 def dub_s(): return obr(np.asarray(dub().convert('RGB')) / 255. * [.80, .80, .81])
 def vzor(n=384):                                                      # drobný květinový tisk na povlečení: větvičky, lístky a kvítky, 30 cm
     r = np.random.default_rng(23); o = np.ones((n, n, 3)) * [.925, .895, .845]; y, x = np.mgrid[0:n, 0:n] / n; B = np.array([[.62, .60, .46], [.70, .54, .42], [.80, .62, .55], [.55, .52, .40]])
@@ -97,8 +101,8 @@ def vzor(n=384):                                                      # drobný 
             for q in range(5): p = (q - 2) * .017; s = 1 if q % 2 else -1; el(cx + p * np.cos(t) - s * .008 * np.sin(t), cy + p * np.sin(t) + s * .008 * np.cos(t), .013, .0045, t + s * .8, B[0] * r.uniform(.9, 1.1))
             if (i + j) % 2: [el(cx + .045 * np.cos(t) + .009 * np.cos(q * 1.257), cy + .045 * np.sin(t) + .009 * np.sin(q * 1.257), .0075, .0055, q * 1.257, B[2]) for q in range(5)]; el(cx + .045 * np.cos(t), cy + .045 * np.sin(t), .004, .004, 0, B[1])
     return obr(o * (1 + .02 * frak(n, 5, 60, 2))[..., None], 88)
-def koberec_p(n=384):                                                  # krémový vlněný koberec s řídkými tmavšími tečkami
-    r = np.random.default_rng(31); y, x = np.mgrid[0:n, 0:n] / n; f = frak(n, 8, 40, 3, .8); o = np.array([.865, .815, .735]) * (1 + .055 * f)[..., None]
+def koberec_p(n=768):                                                  # krémový vlněný koberec s řídkými tmavšími tečkami
+    r = np.random.default_rng(31); y, x = np.mgrid[0:n, 0:n] / n; f = frak(n, 8, 40, 3, .8); o = np.array([.865, .815, .735]) * vzorek(_kresba('curly_teddy_natural', '1k', .3, .7), x * 3, y * 3)
     for i in range(5):
         for j in range(5): cx, cy = (i + (j % 2) / 2) / 5 + r.uniform(-.02, .02), j / 5 + r.uniform(-.02, .02); d = np.hypot((x - cx + .5) % 1 - .5, (y - cy + .5) % 1 - .5) * (1 + .12 * f); m = np.clip((.021 - d) * 130, 0, .8)[..., None]; o = o * (1 - m) + np.array([.50, .42, .33]) * m
     return obr(o, 86)
@@ -131,7 +135,7 @@ def obrazy(n=384):                                                    # dvanáct
             strom(a, (.36, .64, .5, .42)[(3, 4, 6, 11).index(k)], .80, .62, Z[2], np.array([c[1], np.array(c[1]) * .8, Z[5]])); strom(a, (.80, .22, .86, .78)[(3, 4, 6, 11).index(k)], .73, .26, Z[2], np.array([c[1]]))
         o[:, k * n:(k + 1) * n] = a
     return obr(o, 90)
-def kvh(): return fosny(1024, 1.2, [20, 20, 20, 20, 20, 20], ([.835, .700, .505], [.890, .770, .585]), 33, [.075, .115, .16])           # smrkové hranoly KVH: světlé dřevo s jemnou kresbou (#277)
+def kvh(): return fosny(1024, 1.2, [20, 20, 20, 20, 20, 20], ([.835, .700, .505], [.890, .770, .585]), 33, 1., 'silver_oak_veneer_01')           # smrkové hranoly KVH: světlé dřevo s jemnou kresbou (#277)
 VSE = dict(int_kvh=(kvh, 'kvh'), int_vzor=(vzor, 'vzor'), int_koberec_p=(koberec_p, 'koberec_p'), int_terazo=(terazo, 'terazo'), int_osb=(osb, 'osb'), int_dub_s=(dub_s, 'dub_s'), int_obraz=(obrazy, 'obrazy'), int_beton=(beton, 'beton'), int_beton_s=(beton, 'beton'), int_teraco_t=(teraco_t, 'teraco_t'), int_rohoz=(rohoz, 'rohoz'), int_podlaha=(rybina, 'parkety'), int_dub=(dub, 'dub'), int_drevo=(dub, 'dub'), int_dlazba=(sklep, 'sklep'), int_obklad_s=(obklad_s, 'obklad_s'),
     int_zelene=(lambda: ZEL()[0], 'zelene'), int_kremove=(lambda: KRE()[0], 'kremove'), int_stul=(stul, 'stul'), int_travertin=(travertin, 'travertin'), int_stuk=(stuk, 'stuk'), int_obklad_v=(obklad_v, 'obklad_v'), int_dlazba_v=(dlazba_v, 'dlazba_v'), int_koberec=(koberec, 'koberec'),
     int_kuchyn_p=(stul, 'stul'), int_kuchyn_q=(stul, 'stul'), int_kuchyn_n=(dub, 'dub'), int_kuchyn_z=(travertin, 'travertin'))      # plochy kuchyně, které jde v aplikaci přebarvit (#256)
@@ -139,7 +143,8 @@ def tex(k, _c={}):
     f, m = VSE[k]
     if m not in _c: _c[m] = f()
     return _c[m]
-NORM = dict(int_zelene=lambda: ZEL()[1], int_kremove=lambda: KRE()[1])            # zvlnění glazury
+def relief(k, sila, n=768): h = FO.rozmaz(np.asarray(tex(k).convert('RGB').resize((n, n), Image.LANCZOS), dtype='f4').mean(-1) / 255, .6); return obr(FO.z_vysky(h, sila) * .5 + .5, 84)     # reliéf z kresby: tmavé póry a spáry jsou níž
+NORM = dict(int_podlaha=lambda: relief('int_podlaha', 1.1), int_dlazba=lambda: relief('int_dlazba', 1.1), int_osb=lambda: relief('int_osb', 1.2, 512), int_koberec=lambda: relief('int_koberec', 1.6, 512), int_obklad_v=lambda: relief('int_obklad_v', 1.5), int_dlazba_v=lambda: relief('int_dlazba_v', 1.5), int_zelene=lambda: ZEL()[1], int_kremove=lambda: KRE()[1])            # zvlnění glazury
 def prumer(k): a = np.asarray(tex(k).convert('RGB')).reshape(-1, 3) / 255.; return (a ** 2.2).mean(0)
 if __name__ == '__main__':
     W = Image.new('RGB', (5 * 400, 3 * 400)); done = []

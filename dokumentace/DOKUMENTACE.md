@@ -139,7 +139,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - **Odrazy v oknech** (`vytvorOdrazy`): sklo domu se rozdělí na roviny a každý druhý snímek se překreslí odraz jen pro tu nejviditelnější, do 45 m. Co v odrazu není, vyjmenovává `vZrcadle`.
 - **Odraz ulice na autech** (`vytvorSondu`): po změně slunce se z místa před domem sejme okolí, jedna stěna krychle za snímek.
 - **Prosvítání** (`prosvit`): světlo prošlé listem, stéblem nebo plátkem. Stín platí i pro ně.
-- **Povrchy** (`vytvorPovrch`): materiály bez textury dostanou normálu a drsnost podle názvu (`DRUHY`): dřevo, kov, beton, látka, omítka. Vidět jsou do 14 m.
+- **Povrchy** (`vytvorPovrch`): materiály bez textury dostanou normálu a drsnost podle názvu (`DRUHY`): dřevo, kov, beton, látka, omítka. Vidět jsou do 14 m. Předlohy jsou v `modely/povrchy.webp` (sloupec = druh, nahoře sklon a drsnost, dole kresba), kov a pletenina se počítají. Telefon je zmenší na polovinu.
 - **Film** (`vytvorFilm`): záře jasných míst, barvy, ztmavené rohy a zrno v posledním průchodu.
 - Při pomalém vykreslování se nejdřív vypnou odrazy (`QL.i`).
 
@@ -148,7 +148,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Skripty jsou v `zdroje/interier/`: `vyber.py` vybere díly, `stav.py` je zjednoduší a přiřadí materiály, `z.mjs` zmenší. Potřebují původní model domu, který v repozitáři není (velikost a projektová data).
 - `schody.py` počítá domovní schodiště: polotočité, mezi podlažími s podestou v rohu u okna a kosými stupni až od ní. Výšku stupně určuje rozdíl podlaží, šířka je na výstupní čáře stejná a u vnitřní hrany se plynule zužuje. Vedle toho kreslí dubové schodiště do podkroví. Do 3. NP vede 20 stupňů bez podesty u okna (`V3`), kosé stupně jdou celou půlotáčkou a dveře bytu zůstaly na původním místě.
 - `detaily.py` určuje materiál podle místnosti, do které plocha kouká (`steny`), rozdělí složené díly na dub, bronz, keramiku a látku (`deleni`) a doplní vybavení (`doplnky`): svítidla, obrazy, knihy, koberce, dveře a regály ve sklepě.
-- `textury.py` všechny textury počítá (rybina, glazované obklady i s normálami, travertin, světlé a tmavé teraco, dlažba s dekorem dřeva, dub, dřevo na stoly). Žádná není výřez z fotografie ani vizualizace. Obraz všech textur: `python3 textury.py`.
+- `textury.py` skládá textury bytu: skladba, spáry a barvy se počítají, kresba dřeva, kamene, stěrky, desek OSB a koberců je z fotografií povrchů Poly Haven (viz Fotografické povrchy). Žádná není výřez z fotek domu ani z vizualizací. Po úpravě textur stačí `python3 zdroje/interier/foto_vymena.py`, které vymění obrázky a normály přímo v `modely/interier.glb`; celý interiér se znovu stavět nemusí.
 - Stěny jsou poskládané z kvádrů. Plochy, kterými na sebe doléhají, vynechává `uvnitr_zdi` ve `stav.py` a řezy ve stejných výškách `rezy` v `build_house_v6.py`. Jejich hrany jinak na stěně prosvítají jako tenká linka.
 - Podklad pro stíny v koutech (`podkladAO` ve `vykon.js`) bere zvenku sklo oken jako plochu (`AOSK.sklo`). Bez toho se do oken otisknou obrysy protější fasády.
 - Garážová vrata jsou čtyři tuhé díly po 46,5 cm. `dvere.js` posouvá panty po dráze (oblouk 50 cm, horní kladka má vlastní dráhu) a každý díl jen otočí.
@@ -246,6 +246,14 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Strom s polem `rust` v `modely/stromy.json` má odhad výšky, šířky a nasazení koruny pro roky 0, 5, 10 a 20. Pole `faze` drží tvar za 8 a 20 let. `rustNa(rok)` ukáže nejbližší tvar a natáhne ho na rozměry daného roku, přepíše údaje na kartě a slunce v zahradě. Rozměry se zadávají v `trees_real.py`.
 - Slunce v zahradě pro jednotlivé roky počítá `zdroje/scripts/oslun_rust.py` do `modely/oslun_zahrady.json` (verze 6), prohlížeč mezi roky dopočítává.
 
+## Fotografické povrchy
+Od verze 1.0.92 mají povrchy kresbu, reliéf a drsnost z fotografií [Poly Haven](https://polyhaven.com) s licencí CC0 (volné použití bez uvedení autora). Fotky domu, vizualizace ani snímky Google v nich nejsou.
+- `zdroje/scripts/foto.py`: stažení do `zdroje/foto` (mimo repozitář), skládání na dlaždici, `kresba` (poměr fotografie k jejímu průměru) a `obarvi` (srovná výsledek přesně na průměrnou barvu původní textury). Barvy vybrané dřív se proto nemění.
+- `foto_textury.py`: dům, zahrada, ulice a okolní střechy. Recepty `R` jsou podle jména materiálu. Nové soubory zapíše do `modely/textury`, upraví `lod.json` a malé kopie v `zaklad.glb`, staré soubory smaže. Potom spustit `textury_tel.py`. Spouští se na modelu s původními texturami: opakované spuštění by znovu obarvovalo už hotovou texturu, u dlažby a prken by zesílila spáry.
+- `foto_povrchy.py` → `modely/povrchy.webp`, `foto_kura.py` → `modely/kura.webp` (po `stromy_textury.py`), `foto_predek.py` → `modely/textury_pred`.
+- Telefon reliéf podlah a velkých obkladů v bytě nedekóduje (`loader.register` v `index.html`), jinak by interiér zabral asi o 23 MB paměti víc.
+- Beze změny zůstaly: dlažba před domem, plech střechy, glazované obkladačky, obrázky a potisk povlečení (vlastní kresba), kůra bříz, listí, květiny.
+
 ## Fotovoltaika
 - `zdroje/scripts/fotovoltaika.py` rozmístí panely na střechu, spočítá stín a výrobu a napíše `modely/fotovoltaika.json`. Sluneční data jsou v `zdroje/slunce_brno.json` (NASA POWER, dlouhodobý průměr). Spustit po změně střechy nebo okolních výšek.
 - Panely kreslí `fotovoltaika.js`, v modelu domu nejsou.
@@ -253,7 +261,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 
 ## Práce s pohledem
 - Dnes a nástavba: `vytvorSrovnani()` v `pohled.js` kreslí snímek dvakrát a každou polovinu ořízne. Co patří nástavbě, vyřadí shader podle polohy (`PRED`, `uPred`), platí to i pro stíny domu (`STIN_PRED`). Střecha s vikýřem je zjednodušená podle modelu města. Obě poloviny mají vlastní mapu stínů, protože se liší. Po změně úrovní nebo sloupů uprav i `PRED`.
-- Starou fasádu staví `starafasada.js` podle pasportu, textury kreslí do plátna. Ve stavu Dnes shader `PRED` vyřadí i nové průčelí před domem a na zahradě. Otvory `OTVORY` z téhož souboru používá i `stavba.js` pro desky zateplení.
+- Starou fasádu staví `starafasada.js` podle pasportu, barvu a zatekliny kreslí do plátna, zrno omítky a povrchy předprostoru jsou z `modely/textury_pred`. Ve stavu Dnes shader `PRED` vyřadí i nové průčelí před domem a na zahradě. Otvory `OTVORY` z téhož souboru používá i `stavba.js` pro desky zateplení.
 - Předprostor staví `predek.js`: `dnes` je dnešní stav, `hrube` štěrk a zemina během stavby, `ZIDKY` rozměry nových zídek pro `stavba.js`. Uniform `uPred` má tři úrovně: 1 skryje celý nový stav, 0,4 jen nový předprostor, 0 nic. Co do předprostoru patří, určuje funkce `predek` v `PRED`. Rostliny před domem podle stejného uniformu skrývá `zahony.js`.
 - Přehrání dne posouvá posuvník hodin a na konci vrátí původní čas. Průlet jede po bodech `TRASA`, video se nahrává přímo v prohlížeči.
 - Odkaz: `#pohled=x,y,z,cíl x,y,z,chůze,objektiv,datum,hodina`. Po otevření se z adresy odstraní.

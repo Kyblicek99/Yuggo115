@@ -14,8 +14,10 @@ const MAT={aku:['#b9674a',.95,0,1,[.38,.25,'#d9c9b8']],ytong:['#ece9e1',.95,0,1,
   drevo:['#c79a62',.85,0,1],krov:['#8f6a45',.9,0,1],prkna:['#d8b27c',.9,0,1],tasky:['#9a5340',.9,0,1,[.3,.33,'#6e3427']],vata:['#e9cf6a',1,0,1],eps:['#8f959b',.95,0,1,[1,.5,'#75797e']],vatas:['#d8b765',1,0,1,[1,.6,'#b8994d']],folie:['#5d676e',.6,0,1],vip:['#c3ccd3',.35,.6,1,[1,.6,'#8d979e']],modra:['#3f7fbf',.6,0,1],kacirek:['#b7b1a6',1,0,1],
   leseni:['#9aa1a6',.45,.6,1],plachta:['#5f8a7c',.7,0,1],anhydrit:['#ddd6c4',.8,0,1],trubka:['#d2442f',.6,0,1],voda:['#3e7dc4',.6,0,1],odpad:['#7b7f83',.7,0,1],elektro:['#e0a13a',.7,0,1],ram:['#4a3d33',.6,.1,1],sklo:['#a9c6d6',.1,.2,.38],omitka:['#f2ede2',.95,0,1],nasyp:['#8a7257',1,0,1],mazanina:['#b7b2a7',1,0,1],
   jerab:['#e0b02a',.5,.2,1],guma:['#2b2b2d',.9,0,1],lano:['#33363a',.6,.4,1],kontejner:['#c06a2c',.7,.2,1],terc:['#c2189a',.6,0,1],bedneni:['#d9b26d',.8,0,1]};
+// kresba z fotografií (druhy jako v grafika.js): 0 dřevo, 2 beton, 3 látka, 4 hrubá omítka a zdivo
+const DRUH={drevo:0,krov:0,prkna:0,bedneni:0,beton:2,vlhky:2,panel:2,zaklad:2,tvarnice:2,blok:2,mazanina:2,anhydrit:2,aku:4,ytong:4,pricka:4,tasky:4,omitka:4,vata:4,vatas:4,nasyp:2,plachta:3};
 
-export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.9}){
+export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.9,povrch=()=>{}}){
   const grp=new THREE.Group();grp.name='stavba';grp.visible=false;
   const stara=postavStarou(THREE,{mobil});grp.add(stara);   // dnešní průčelí, dokud ho nezakryje zateplení
   const predek=postavPredek(THREE,{mobil});grp.add(predek.dnes,predek.hrube);   // dnešní předprostor a štěrk od zídek až po novou dlažbu
@@ -197,6 +199,7 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
   function material(k){const [c,r,m,o,vz,skrz]=MAT[k],M=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,transparent:o<1,opacity:o,depthWrite:o===1,side:k==='plachta'?THREE.DoubleSide:THREE.FrontSide});M.name='stavba_'+k;
     if(vz){const v=new THREE.Color(vz[2]);M.onBeforeCompile=s=>{s.vertexShader='varying vec3 vSt,vSn;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvSt=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;vSn=mat3(instanceMatrix)*objectNormal;');
       s.fragmentShader='varying vec3 vSt,vSn;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\n{vec3 n=abs(normalize(vSn));float u=n.x>n.z?vSt.z:vSt.x,y=n.y>.7?vSt.z:vSt.y;vec2 B=vec2(${vz[0].toFixed(3)},${vz[1].toFixed(3)});float r=floor(y/B.y);vec2 q=vec2(u+mod(r,2.)*B.x*.5,y)/B,d=min(fract(q),1.-fract(q))*B;float w=fwidth(y)+fwidth(u);float s=1.-smoothstep(.004,.004+w*1.2+.003,min(d.x,d.y));diffuseColor.rgb=mix(diffuseColor.rgb*(.94+.12*fract(sin(dot(floor(q),vec2(12.98,78.23)))*437.5)),vec3(${v.r.toFixed(3)},${v.g.toFixed(3)},${v.b.toFixed(3)}),s*.75*(1.-smoothstep(.02,.12,w)));}`);};M.customProgramCacheKey=()=>'stavba_'+k;}
+    povrch(M,DRUH[k]??-1);
     return M;}
   const MM={};
   for(const [kl,L] of Object.entries(D)){const [m,typ]=kl.split('|'),M=MM[m]||(MM[m]=material(m)),o=new THREE.InstancedMesh(G[typ],M,L.length);o.name='stavba_'+m;o.frustumCulled=false;o.castShadow=!/sklo|vykop|modra|terc/.test(m);o.receiveShadow=true;o.raycast=()=>{};grp.add(o);const S={o,L,typ,m,z:null};

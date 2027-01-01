@@ -1,5 +1,6 @@
 // Dnešní dům před nástavbou: uliční a zahradní průčelí se starou omítkou, okny, vchodem, vraty a balkony.
-// Otvory jsou podle pasportu z listopadu 2026, barvy a omítka nakreslené podle skutečnosti (žádná fotka). Používá to srovnání Dnes a potom i postup stavby.
+// Otvory jsou podle pasportu z listopadu 2026, barvy nakreslené podle skutečnosti, zrno omítky z volné fotografie povrchu. Žádná fotka domu. Používá to srovnání Dnes a potom i postup stavby.
+import {fotoTex} from './predek.js';
 // Souřadnice jako v nastavba.js: x od č. 117 k č. 113, ulice má záporné z, výška modelu = výška od podlahy 1. NP + 2,40 m.
 export const ZED_U=-.31,ZED_S=-.59,ZED_Z=8.73,LOM_S=2.56,S0=8.48;
 const u=d=>S0-d;   // vzdálenost od č. 113 na výkresu -> x
@@ -67,8 +68,9 @@ export function postavStarou(THREE,{mobil=false}={}){
     let g=q.createLinearGradient(0,0,0,V*.12);g.addColorStop(0,'rgba(50,40,34,.42)');g.addColorStop(1,'rgba(50,40,34,0)');q.fillStyle=g;q.fillRect(0,0,V,V*.12);g=q.createLinearGradient(0,V*.84,0,V);g.addColorStop(0,'rgba(190,148,92,0)');g.addColorStop(1,'rgba(196,150,90,.4)');q.fillStyle=g;q.fillRect(0,V*.84,V,V*.16);
     for(let i=0;i<V*V/22;i++){q.fillStyle=rnd()<.5?'rgba(52,40,28,.2)':'rgba(232,208,168,.17)';q.fillRect(rnd()*V,rnd()*V,1+rnd()*1.3,1+rnd()*1.3);}
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;})();
-  const zrno=(()=>{const [c,q]=pl(256,256);q.fillStyle='#808080';q.fillRect(0,0,256,256);for(let i=0;i<9000;i++){const v=70+rnd()*150|0;q.fillStyle=`rgba(${v},${v},${v},.5)`;q.fillRect(rnd()*256,rnd()*256,1+rnd()*2.4,1+rnd()*2.4);}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(9,9);t.anisotropy=4;return t;})();
-  const M=(o)=>new THREE.MeshStandardMaterial(o),MAT={omitka:M({map:omitkaT,bumpMap:zrno,bumpScale:1.6,roughness:.97}),seda:M({color:'#aca28f',roughness:.93,bumpMap:zrno,bumpScale:.5}),spara:M({color:'#4c443a',roughness:1}),bila:M({color:'#eceeec',roughness:.38}),sklo:M({color:'#1f282d',roughness:.07,metalness:.35,envMapIntensity:1.25}),
+  // zrno omítky je z fotografie, čtverec 2 m
+  const zrno=(k)=>{const t=mobil?null:fotoTex(THREE,'omitka_n',mobil,0);if(t)t.repeat.set(4.4,4.4);return {normalMap:t,normalScale:new THREE.Vector2(k,k)};};
+  const M=(o)=>new THREE.MeshStandardMaterial(o),MAT={omitka:M({map:omitkaT,...zrno(1.5),roughness:.97}),seda:M({color:'#aca28f',roughness:.93,...zrno(.6)}),spara:M({color:'#4c443a',roughness:1}),bila:M({color:'#eceeec',roughness:.38}),sklo:M({color:'#1f282d',roughness:.07,metalness:.35,envMapIntensity:1.25}),
     vrata:M({color:'#4b4039',roughness:.62}),striska:M({color:'#b59c76',roughness:.95}),lepenka:M({color:'#2e2f33',roughness:.85}),kov:M({color:'#9a9c9e',roughness:.35,metalness:.8}),schranka:M({color:'#25272a',roughness:.5,metalness:.3}),beton:M({color:'#8f8b83',roughness:.95}),zelezo:M({color:'#3a3d3c',roughness:.6,metalness:.4}),vypln:M({color:'#bdb7a8',roughness:.6}),svod:M({color:'#6a4334',roughness:.55,metalness:.3})};
   for(const k in D){if(k[0]==='$')continue;const L=D[k],P=[],N=[],U=[],I=[];
     for(const [x0,x1,y0,y1,z0,z1] of L)for(const [n,q] of [[[0,0,-1],[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]]],[[0,0,1],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]],[[-1,0,0],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]]],[[1,0,0],[[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]]],[[0,1,0],[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]]],[[0,-1,0],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]]]]){

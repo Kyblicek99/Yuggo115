@@ -25,6 +25,8 @@ a otevři http://localhost:8000.
 | `modely/dum_detail.glb` | dům s nástavbou v plném detailu |
 | `modely/dlazdice/*.glb` | detail okolí po dlaždicích 50 × 50 m (terén, ulice, budovy, ploty, keře) |
 | `modely/textury/*.webp` | textury v plném rozlišení |
+| `modely/povrchy.webp` | fotografický reliéf a kresba pro materiály bez vlastní textury |
+| `modely/textury_pred/*.webp` | povrchy dnešního předprostoru a staré fasády, načtou se až se srovnáním nebo postupem stavby |
 | `modely/lod.json` | seznam dlaždic s jejich rozsahem a seznam textur k materiálům |
 | `modely/auta_min.glb`, `modely/auta_lo.glb`, `modely/auta.glb` | auta pro dálku, střední vzdálenost a zblízka |
 | `modely/stromy.json` | stromy podle pasportu zeleně Brna (stromy se generují v prohlížeči) |
