@@ -257,7 +257,7 @@ Od verze 1.0.92 mají povrchy kresbu, reliéf a drsnost z fotografií [Poly Have
 ## Fotovoltaika
 - `zdroje/scripts/fotovoltaika.py` rozmístí panely na střechu, spočítá stín a výrobu a napíše `modely/fotovoltaika.json`. Sluneční data jsou v `zdroje/slunce_brno.json` (NASA POWER, dlouhodobý průměr). Spustit po změně střechy nebo okolních výšek.
 - Panely kreslí `fotovoltaika.js`, v modelu domu nejsou.
-- Techniku ve sklepě kreslí `fvtechnika.js` (texty dílů `DILY`, stránkované okno `OKNO`). Načte se až při zapnutí položky a kvůli poloze ve sklepě otevře řez `S`. Materiály mají světlo z interiéru, ale řez je neuřízne: v shaderu nemají podmínku `uRez` a geometrie má `aVnitrni` = 2. Rozměry přístrojů jsou obvyklé hodnoty, ne konkrétní výrobek.
+- Techniku v kotelně kreslí `fvtechnika.js` (texty dílů `DILY`, stránkované okno `OKNO`). Načte se až při zapnutí položky a kvůli poloze ve sklepě otevře řez `S`. Materiály mají světlo z interiéru, ale řez je neuřízne: v shaderu nemají podmínku `uRez` a geometrie má `aVnitrni` = 2. Rozměry střídače a baterie odpovídají běžným výrobkům (415 × 516 × 180 mm, 450 × 296 × 1118 mm). Baterie stojí v pruhu pod schody, kde je světlá výška od 1,67 m; po změně schodiště nebo kotelny (`kotelna.py`) polohy zkontrolovat.
 
 ## Práce s pohledem
 - Dnes a nástavba: `vytvorSrovnani()` v `pohled.js` kreslí snímek dvakrát a každou polovinu ořízne. Co patří nástavbě, vyřadí shader podle polohy (`PRED`, `uPred`), platí to i pro stíny domu (`STIN_PRED`). Střecha s vikýřem je zjednodušená podle modelu města. Obě poloviny mají vlastní mapu stínů, protože se liší. Po změně úrovní nebo sloupů uprav i `PRED`.

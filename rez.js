@@ -12,7 +12,7 @@ export function vytvorRez(THREE,{scene,uRez,zmena}){
       {const e=g.getImageData(0,0,W,H),b=e.data;for(let q=0;q<b.length;q+=4){b[q]=b[q+1]=b[q+2]=b[q+3];b[q+3]=255;}g.putImageData(e,0,0);t.needsUpdate=true;}
       m.name='rez';m.raycast=()=>{};m.castShadow=false;o.add(m);
       for(const [j,q] of Object.entries(data.mistnosti)){if(j[0]!==k)continue;const r=q.r.reduce((a,b)=>(b[2]-b[0])*(b[3]-b[1])>(a[2]-a[0])*(a[3]-a[1])?b:a);if((r[2]-r[0])*(r[3]-r[1])<1.6)continue;o.add(popis(q.n.replace(' s kuchyní','').replace(' a WC ve sklepě','').replace(' ve sklepě','').replace('Vstupní hala a WC','Hala'),q.S.toFixed(1).replace('.',',')+' m²',(r[0]+r[2])/2,y+.35,(r[1]+r[3])/2));}
-      if(k==='S'){o.add(popis('Garáž','',6.5,y+.35,4.6),popis('Kotelna','',1.23,y+.35,3.6));}
+      if(k==='S'){o.add(popis('Garáž','',6.5,y+.35,4.6),R.kotelna=popis('Kotelna','',1.23,y+.35,3.6));}
       o.visible=false;desky[k]=o;grp.add(o);});scene.add(grp);}
   R.popisky=true;R.grp=grp;R.y=()=>PATRA.find(p=>p[0]===R.on)[2];
   R.ukaz=async(k,topeni)=>{if(k&&!desky)await nacti(await topeni());R.on=k;grp.visible=!!k;if(desky)for(const [j,o] of Object.entries(desky))o.visible=j===k;uRez.value=k?R.y():99;if(k)R.p.set(k==='S'?2.5:5,R.y()+.2,k==='C'?3:6);zmena();};

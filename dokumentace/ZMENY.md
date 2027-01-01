@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.93 · 1. 1. 2027
+- Střídač, rozvaděč a baterie jsou nově v kotelně místo skladu u garáže. Sklep je zrekonstruovaný, jinde se v něm kvůli fotovoltaice nic nemění.
+- Přístroje mají rozměry běžných výrobků. Střídač visí na zdi k č. 117, baterie stojí pod schody čelem do místnosti, kabely jdou volným průduchem ve střední zdi. Přibylo čidlo úniku vody.
+- V podrobnostech je nově, že místo pod schody musí potvrdit požární specialista.
+- V řezu sklepem se při ukázce v kotelně rozsvítí, aby byly přístroje vidět.
+
 ## 1.0.92 · 1. 1. 2027
 - Celá aplikace má povrchy podle skutečných fotografií materiálů: cihla, omítka, beton, asfalt, chodníky, žulové obrubníky, hlína, mulč, kačírek, mlat, trávník pod stébly, střešní tašky a kůra stromů.
 - V bytě, na schodišti a ve sklepě mají fotografickou kresbu dubová podlaha, dlažba, nábytek a pracovní desky, kamenné obklady, stěrka, desky OSB i koberce. Podlahy, koberce a velké obklady mají i reliéf.
