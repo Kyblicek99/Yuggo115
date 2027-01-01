@@ -7,11 +7,12 @@ export {DRUHY};
 export const cibule=k=>DRUHY[k].w<=.2;
 export const MES=['leden','únor','březen','duben','květen','červen','červenec','srpen','září','říjen','listopad','prosinec'];
 export const kveteni=k=>{const v=DRUHY[k].kv;return v?(v[0]===v[1]?MES[v[0]-1]:MES[v[0]-1]+'–'+MES[v[1]-1]):'nekvete, ozdobné listy';};
-export function vytvorZahony(THREE,data,{near:N0=5,stred:S0=17,mobil=false,vitr=null,jmeno='zahony',ven=null}={}){
+export function vytvorZahony(THREE,data,{near:N0=5,stred:S0=17,mobil=false,vitr=null,jmeno='zahony',ven=null,uPred=null}={}){
   const grp=new THREE.Group();grp.name=jmeno;const beds=data.zahony,S={};
   let sd=20;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.72,metalness:0,envMapIntensity:.8});mat.name='zahon_rostliny';
-  mat.onBeforeCompile=s=>{if(vitr){vitr.kvetina(s);s.uniforms.uDen=vitr.uni.uDen;}s.fragmentShader='uniform float uDen;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*0.08*uDen;\n#include <opaque_fragment>');prosvit(s,{sila:.6,barva:[1.10,1.02,.62]});};   // světlo prosvítající listy
+  mat.onBeforeCompile=s=>{if(uPred){s.uniforms.uPred=uPred;s.vertexShader='uniform float uPred;\n'+s.vertexShader;}if(vitr){vitr.kvetina(s);s.uniforms.uDen=vitr.uni.uDen;}s.fragmentShader='uniform float uDen;\n'+s.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*0.08*uDen;\n#include <opaque_fragment>');prosvit(s,{sila:.6,barva:[1.10,1.02,.62]});
+    if(uPred)s.vertexShader=s.vertexShader.replace(/}\s*$/,'\n#ifdef USE_INSTANCING\nif(uPred>.1&&instanceMatrix[3].z<-1.)gl_Position=vec4(2.,2.,2.,1.);\n#endif\n}');};   // ve stavu před nástavbou nový záhon u vchodu ještě není; světlo prosvítající listy
   const Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),SC=new THREE.Vector3();
   beds.forEach((b,bi)=>b.rostliny.forEach(([k,x,y,z],ri)=>{const s=S[k]||(S[k]={k,I:[],hi:null,md:null,lo:null,sig:''});const sc=.88+rnd()*.22,l=.9+rnd()*.16;
     s.I.push({bi,ri,x,y,z,sc,m:new THREE.Matrix4().compose(V.set(x,y-.008,z),Q.setFromAxisAngle(Y,ven==null?rnd()*6.283:ven+(rnd()-.5)*.3),SC.set(sc*(.95+rnd()*.1),sc,sc*(.95+rnd()*.1))),c:new THREE.Color(l*(.96+rnd()*.08),l,l*(.94+rnd()*.1))});s.I[s.I.length-1].m.elements[3]=ZNACKA;}));

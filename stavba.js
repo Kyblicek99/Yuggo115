@@ -1,14 +1,15 @@
 // Postup stavby nástavby krok za krokem. Všechno jsou kvádry, pruty a sloupy kreslené po instancích; polohu každého dílu určuje jen čas na posuvníku,
 // proto jde přehrávat tam i zpět a skočit kamkoli. Rozměry nosných dílů jsou v nastavba.js, pořadí a texty etap v postup.js.
 import {ETAPY,CELKEM} from './postup.js';
-import {postavStarou,OTVORY,ZED_U,ZED_S,ZED_Z} from './starafasada.js';
+import {postavPredek,ZIDKY} from './predek.js';
+import {postavStarou,dnesni,OTVORY,ZED_U,ZED_S,ZED_Z} from './starafasada.js';
 import {ZAHRADA,ZS,PUDA,NOS,DESKA,POD3,PAN0,PAN1,POD4,TRAM,NOSNIKY,N7,N6,PANELY,ZDI3,ZDI4,PRICKY3,PRICKY4,VENCE3,VENCE4,KLINY4,N8,sikma,vikyr,LOM,VIKYRE,OKNA3,OKNA4,PATKY,ULICE,PILIRE,kvadry} from './nastavba.js';
 const uprav=(v,a,b)=>Math.max(a,Math.min(b,v)),mek=k=>k*k*(3-2*k);
 
 const E=Object.fromEntries(ETAPY.map(e=>[e.k,e]));
 
 // materiály: barva, drsnost, kov, průhlednost, vzor zdiva [délka, výška, barva spáry], prosvítá zemí a domem
-const MAT={aku:['#b9674a',.95,0,1,[.38,.25,'#d9c9b8']],ytong:['#ece9e1',.95,0,1,[.6,.25,'#c9c4b8']],blok:['#a9a39a',.95,0,1,[.4,.25,'#8d877d']],pricka:['#f4f1ea',.95,0,1,[.6,.25,'#d3cec2']],
+const MAT={aku:['#b9674a',.95,0,1,[.38,.25,'#d9c9b8']],ytong:['#ece9e1',.95,0,1,[.6,.25,'#c9c4b8']],blok:['#a9a39a',.95,0,1,[.4,.25,'#8d877d']],tvarnice:['#9c9a94',.95,0,1,[.5,.25,'#77746c']],pricka:['#f4f1ea',.95,0,1,[.6,.25,'#d3cec2']],
   beton:['#a7a9a8',.9,0,1],vlhky:['#83888a',.55,0,1],panel:['#b9bdbd',.85,0,1],zaklad:['#9a958a',.9,0,1,null,1],zakladU:['#9a958a',.9,0,1,null,1],vyztuzU:['#6b4a35',.6,.5,1,null,1],vykop:['#6d5138',1,0,.55,null,1],ocel:['#a8482e',.55,.25,1],vyztuz:['#6b4a35',.6,.5,1,null,1],plech:['#c4c9cc',.4,.7,1],
   drevo:['#c79a62',.85,0,1],krov:['#8f6a45',.9,0,1],prkna:['#d8b27c',.9,0,1],tasky:['#9a5340',.9,0,1,[.3,.33,'#6e3427']],vata:['#e9cf6a',1,0,1],eps:['#8f959b',.95,0,1,[1,.5,'#75797e']],vatas:['#d8b765',1,0,1,[1,.6,'#b8994d']],folie:['#5d676e',.6,0,1],vip:['#c3ccd3',.35,.6,1,[1,.6,'#8d979e']],modra:['#3f7fbf',.6,0,1],kacirek:['#b7b1a6',1,0,1],
   leseni:['#9aa1a6',.45,.6,1],plachta:['#5f8a7c',.7,0,1],anhydrit:['#ddd6c4',.8,0,1],trubka:['#d2442f',.6,0,1],voda:['#3e7dc4',.6,0,1],odpad:['#7b7f83',.7,0,1],elektro:['#e0a13a',.7,0,1],ram:['#4a3d33',.6,.1,1],sklo:['#a9c6d6',.1,.2,.38],omitka:['#f2ede2',.95,0,1],nasyp:['#8a7257',1,0,1],mazanina:['#b7b2a7',1,0,1],
@@ -17,6 +18,7 @@ const MAT={aku:['#b9674a',.95,0,1,[.38,.25,'#d9c9b8']],ytong:['#ece9e1',.95,0,1,
 export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.9}){
   const grp=new THREE.Group();grp.name='stavba';grp.visible=false;
   const stara=postavStarou(THREE,{mobil});grp.add(stara);   // dnešní průčelí, dokud ho nezakryje zateplení
+  const predek=postavPredek(THREE,{mobil});grp.add(predek.dnes,predek.hrube);   // dnešní předprostor a štěrk od zídek až po novou dlažbu
   const D={};   // díly podle materiálu a tvaru
   const zv=(x,z)=>{const y=zem(x,z);return y>.4&&y<1.3?y:.9;};   // lampa ani živý plot nejsou zem
   // čas uvnitř etapy 0..1 -> sekundy
@@ -41,6 +43,11 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
    P.forEach((i,j)=>{const [a,b,z]=U[i],q=(K1,K2)=>.05+.9*(j+K1+(K2||0))/P.length,y=yU((a+b)/2);kv('vykop',[a+.03,b-.03,-1.46,y-.02,z-.45,-.3],cas(K,q(0)),cas(K,q(.3)),'-y',cas(K,q(.95)),cas(K,q(1.5)),'-y');
      for(const h of [-1.34,-.74])for(let k=0;k<3;k++)tyc('vyztuzU',[a+.2+k*.3,h,z+.06],[a+.2+k*.3,h,.2],.02,.02,cas(K,q(.3)),cas(K,q(.34)));
      kv('zakladU',[a+.006,b-.006,-1.44,-.64,z,.24],cas(K,q(.42)),cas(K,q(.85)));});}
+
+  // ---- 2b nové opěrné zídky před domem: společný výkop se základem, obklad a dlažba až na konci ----
+  {const K='ulice',T=[cas('konec',.16),cas('konec',.16),'hned'];ZIDKY.forEach(([x0,x1,z0,z1,a,b,c],i)=>{const f=.12+i*.05,o=.12,d=z1-z0>x1-x0?[x0-o,x1+o,z0,z1]:[x0,x1,z0-o,z1+o];
+    kv('vykop',[d[0]-.12,d[1]+.12,a-.03,b+.45,d[2],d[3]],cas(K,f),cas(K,f+.1),'-y',cas(K,f+.22),cas(K,f+.32),'-y');kv('zakladU',[d[0],d[1],a,b,d[2],d[3]],cas(K,f+.12),cas(K,f+.2),z1-z0>x1-x0?'z':'x');
+    kv('tvarnice',[x0,x1,b,c,z0,z1],cas(K,f+.24),cas(K,Math.min(.98,f+.46)),'rada',...T);kv('beton',[x0-.01,x1+.01,c,c+.03,z0-.005,z1+.005],cas(K,Math.min(.98,f+.47)),cas(K,Math.min(.99,f+.5)),'hned',...T);});}
 
   // ---- 3 zpevnění pilířů ----
   {const K='pilire';for(const [x0,x1,zl,y0,y1,f] of PILIRE){const od=Math.max(y0,.9);
@@ -186,7 +193,7 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
   // ---- jeřáb a jeho rameno ----
   const JZ=-11.9,JX=4.6;
   // jednotlivá tělesa po instancích
-  const G={k:new THREE.BoxGeometry(1,1,1),t:new THREE.BoxGeometry(1,1,1),v:new THREE.CylinderGeometry(.5,.5,1,mobil?16:28)},SKUP=[];
+  const G={k:new THREE.BoxGeometry(1,1,1),t:new THREE.BoxGeometry(1,1,1),v:new THREE.CylinderGeometry(.5,.5,1,mobil?16:28)},SKUP=[];for(const k in G)dnesni(THREE,G[k]);
   function material(k){const [c,r,m,o,vz,skrz]=MAT[k],M=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,transparent:o<1,opacity:o,depthWrite:o===1,side:k==='plachta'?THREE.DoubleSide:THREE.FrontSide});M.name='stavba_'+k;
     if(vz){const v=new THREE.Color(vz[2]);M.onBeforeCompile=s=>{s.vertexShader='varying vec3 vSt,vSn;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvSt=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;vSn=mat3(instanceMatrix)*objectNormal;');
       s.fragmentShader='varying vec3 vSt,vSn;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\n{vec3 n=abs(normalize(vSn));float u=n.x>n.z?vSt.z:vSt.x,y=n.y>.7?vSt.z:vSt.y;vec2 B=vec2(${vz[0].toFixed(3)},${vz[1].toFixed(3)});float r=floor(y/B.y);vec2 q=vec2(u+mod(r,2.)*B.x*.5,y)/B,d=min(fract(q),1.-fract(q))*B;float w=fwidth(y)+fwidth(u);float s=1.-smoothstep(.004,.004+w*1.2+.003,min(d.x,d.y));diffuseColor.rgb=mix(diffuseColor.rgb*(.94+.12*fract(sin(dot(floor(q),vec2(12.98,78.23)))*437.5)),vec3(${v.r.toFixed(3)},${v.g.toFixed(3)},${v.b.toFixed(3)}),s*.75*(1.-smoothstep(.02,.12,w)));}`);};M.customProgramCacheKey=()=>'stavba_'+k;}
@@ -226,7 +233,7 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
     kresli(t){const i=S.etapa(t),e=ETAPY[i],kon=t>=cas('fasada',.74);S.i=i;const cil=e.rez||99,pr=ETAPY[i-1]?.rez||99,u=uprav((t-e.a)/1.1,0,1);const cut=cil===pr?cil:cil<90?17-(17-cil)*mek(u):pr<90?(u<1?pr+(17-pr)*mek(u):99):99;
       nese=null;const f=E.fasada,g=(t-f.a)/f.s;
       // hotový dům: do zateplení se kreslí dnešní dům, potom zespodu nahoru přibývá skutečná fasáda
-      S.vnitrek=!!e.vnitrek;uPred.value=g<.44?1:0;stara.visible=g<.44;uRezS.value=g<.44||g>=.72?99:8.3+(g-.44)/.28*7.4;if(!S.vnitrek)uRez.value=uRezS.value;
+      S.vnitrek=!!e.vnitrek;uPred.value=g<.44?1:t<cas('konec',.16)?.4:0;stara.visible=g<.44;{const p=t<cas('ulice',.04);predek.dnes.visible=p;predek.hrube.visible=!p&&t<cas('konec',.16);}uRezS.value=g<.44||g>=.72?99:8.3+(g-.44)/.28*7.4;if(!S.vnitrek)uRez.value=uRezS.value;
       for(const s of SKUP){const L=s.L,A=s.o.instanceMatrix.array;let n=0;for(let k=0;k<L.length;k++){const o=L[k];if(kon&&o.t2>1e8)continue;const m=matice(o,t,cut);if(m===nul)continue;m.toArray(A,n*16);n++;}s.o.count=n;s.o.visible=n>0;if(s.z){s.z.count=n;s.z.visible=n>0&&(e.k==='ulice'?/U$|vykop/.test(s.m):e.k==='patky'?!/U$/.test(s.m):e.k==='sloupy'&&s.m==='zaklad');}   // zemí prosvítá jen při zakládání
         s.o.instanceMatrix.needsUpdate=true;}
       jerab(e,t);},

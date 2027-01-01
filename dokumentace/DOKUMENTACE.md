@@ -253,6 +253,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 ## Práce s pohledem
 - Dnes a nástavba: `vytvorSrovnani()` v `pohled.js` kreslí snímek dvakrát a každou polovinu ořízne. Co patří nástavbě, vyřadí shader podle polohy (`PRED`, `uPred`), platí to i pro stíny domu (`STIN_PRED`). Střecha s vikýřem je zjednodušená podle modelu města. Obě poloviny mají vlastní mapu stínů, protože se liší. Po změně úrovní nebo sloupů uprav i `PRED`.
 - Starou fasádu staví `starafasada.js` podle pasportu, textury kreslí do plátna. Ve stavu Dnes shader `PRED` vyřadí i nové průčelí před domem a na zahradě. Otvory `OTVORY` z téhož souboru používá i `stavba.js` pro desky zateplení.
+- Předprostor staví `predek.js`: `dnes` je dnešní stav, `hrube` štěrk a zemina během stavby, `ZIDKY` rozměry nových zídek pro `stavba.js`. Uniform `uPred` má tři úrovně: 1 skryje celý nový stav, 0,4 jen nový předprostor, 0 nic. Co do předprostoru patří, určuje funkce `predek` v `PRED`. Rostliny před domem podle stejného uniformu skrývá `zahony.js`.
 - Přehrání dne posouvá posuvník hodin a na konci vrátí původní čas. Průlet jede po bodech `TRASA`, video se nahrává přímo v prohlížeči.
 - Odkaz: `#pohled=x,y,z,cíl x,y,z,chůze,objektiv,datum,hodina`. Po otevření se z adresy odstraní.
 

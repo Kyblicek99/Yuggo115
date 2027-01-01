@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.90 · 1. 1. 2027
+- Předprostor před domem se také rekonstruuje. Ve srovnání Dnes a potom je vlevo nově dnešní stav: betonový vjezd, tmavá dlažba na stání, šestihranná cesta, stará zídka a plot s břečťanem. Dosud tam byla už nová dlažba a zídky.
+- Postup stavby: nové opěrné zídky se staví hned ve druhé etapě, ve stejném výkopu jako rozšíření základu. Do konce stavby je před domem štěrk. Obklad, plot, vjezd a dlažba přijdou až v poslední etapě, aby je stavba nepoškodila.
+
 ## 1.0.89 · 1. 1. 2027
 - Srovnání Dnes a potom: vlevo je nově dům se starou fasádou podle pasportu, tedy hnědá omítka, šedé rámy kolem oken, bílá okna a vchod, stará vrata, stříšky a dnešní balkony. Dosud tam byla i před nástavbou nová fasáda.
 - Stará střecha má i druhý komín.

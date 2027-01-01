@@ -4,8 +4,8 @@
 export const ETAPY=[
  {k:'priprava',t:'Příprava a zařízení staveniště',s:7,d:'2 týdny',o:'stOver',c:[[-7,9,-19],[4.2,4.5,0]],
   p:'Hotový projekt a povolení, výsledky zkoušek cihel a zeminy. Zdokumentuje se stav sousedních domů a osadí body pro měření sedání. Nový kotel ve sklepě se dělá ještě před stavbou.'},
- {k:'ulice',t:'Rozšíření základu v ulici',s:13,d:'4 týdny',z:'Každý úsek musí několik dní zrát, než se smí kopat vedle něj.',o:'stZak',c:[[-3.5,5.5,-11.5],[4.2,-.6,-.4]],
-  p:'Kope se zvenku po úsecích asi 1 m a nikdy dva vedle sebe. V každém úseku výkop s pažením, výztuž, beton a opření o podlahu sklepa. Do sklepa se nezasahuje. Mezera pod starým základem se vyplní maltou, která se nesmršťuje.'},
+ {k:'ulice',t:'Základ v ulici a nové opěrné zídky',s:14,d:'5 týdnů',z:'Každý úsek musí několik dní zrát, než se smí kopat vedle něj.',o:'stZak',c:[[-3.5,5.5,-11.5],[4.2,-.6,-.4]],
+  p:'Kope se zvenku po úsecích asi 1 m a nikdy dva vedle sebe. V každém úseku výkop s pažením, výztuž, beton a opření o podlahu sklepa. Do sklepa se nezasahuje. Mezera pod starým základem se vyplní maltou, která se nesmršťuje. Ve stejném výkopu se odstraní stará dlažba a zídka před domem a postaví se nové opěrné zídky. Do konce stavby tu zůstane štěrk.'},
  {k:'pilire',t:'Zpevnění uliční zdi zvenku',s:6,d:'1 týden',o:'stZdi',c:[[-1.5,6,-11],[3.2,4.6,-.4]],
   p:'Do bytů se nezasahuje. Na úzký úsek dnešní zdi u okna schodiště se zvenku navrtají kotvy, přidá výztužná síť a 10 cm betonu, který stojí na rozšířeném základu. Úsek mezi okny v 1. NP jen když to ukážou zkoušky cihel. Beton musí zatvrdnout, teprve potom smí přijít nová váha.'},
  {k:'patky',t:'Patky na zahradě',s:9,d:'2 týdny',z:'Beton patek zraje aspoň týden, než se na nich staví sloupy.',o:'stZak',c:[[-1.5,8.5,18],[4.2,.4,9.4]],
@@ -47,6 +47,6 @@ export const ETAPY=[
  {k:'uvnitr',t:'Dokončení uvnitř',s:9,d:'6 týdnů',o:'stSkl',vnitrek:1,c:[[4.2,26.5,15.5],[4.2,11.8,4.3]],
   p:'Hydroizolace a obklady v koupelnách, malování, vinyl, dveře, zábradlí, zařizovací předměty a kuchyň. Vinyl se lepí až na suchý anhydrit a po topné zkoušce.'},
  {k:'konec',t:'Zkoušky a kolaudace',s:7,d:'4 týdny',o:'stPos',c:[[-9.5,9.5,-18],[4.2,7.5,1]],
-  p:'Revize elektřiny, plynu, komína a hromosvodu, zkoušky těsnosti a topení, energetický průkaz, zaměření stavby. Opraví se praskliny na schodišti, porovná se měření sedání a stavba se zkolauduje.'}];
+  p:'Zídky před domem dostanou cihelný obklad a plot, položí se nový vjezd a dlažba. Revize elektřiny, plynu, komína a hromosvodu, zkoušky těsnosti a topení, energetický průkaz, zaměření stavby. Opraví se praskliny na schodišti, porovná se měření sedání a stavba se zkolauduje.'}];
 {let a=0;for(const e of ETAPY){e.a=a;a+=e.s;e.b=a;}}
 export const CELKEM=ETAPY.at(-1).b;

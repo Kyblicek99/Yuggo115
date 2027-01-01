@@ -1,10 +1,13 @@
-import {postavStarou,dnesni} from './starafasada.js';
+import {postavStarou,dnesni} from './starafasada.js';import {postavPredek} from './predek.js';
 // Práce s pohledem: dnešní dům a nástavba vedle sebe, přehrání dne, průlet kolem domu (i do videa) a odkaz na přesné místo.
 const uprav=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // ---- dnes a potom: snímek se kreslí dvakrát, vlevo od čáry bez nástavby, se starou fasádou a se střechou podle městských dat ----
 // Které části domu patří nástavbě, rozhoduje shader podle polohy (uPred), aby se nemusela měnit žádná geometrie.
-export const PRED=`uniform float uPred,uRez;bool pred(vec3 p){if(p.x<-.3||p.x>8.8||p.z<-2.6||p.z>11.2)return false;if(p.y>uRez)return true;if(uPred<.5)return false;if(p.y>8.42||p.y>7.55&&(p.z>8.86||p.z<-.72))return true;
+// `predek` je nový předprostor (dlažba, zídky, plot, záhon, popelnice) bez auta; uPred 1 = schovat dům i předprostor, .4 = jen předprostor.
+export const PRED=`uniform float uPred,uRez;bool predek(vec3 p){if(p.z<-5.36||p.z>(uPred>.5?-.33:p.x<2.57?-.83:-.54)||p.x<-.12||p.x>8.63||p.y<-.45||p.y>2.6)return false;
+if(p.z>-.9&&p.y>(p.x<5.22?1.03:p.x>8.28?1.9:.1))return false;float h=p.x<2.6?9.:p.x<4.8?.917-.0135*p.x:p.x<5.12||p.x>8.33?9.:.06+max(0.,-.75-p.z)*.19;return p.y<h;}
+bool pred(vec3 p){if(uPred>.1&&predek(p))return true;if(p.x<-.3||p.x>8.8||p.z<-2.6||p.z>11.2)return false;if(p.y>uRez)return true;if(uPred<.5)return false;if(p.y>8.42||p.y>7.55&&(p.z>8.86||p.z<-.72))return true;
 if(p.z<.2&&p.x>(p.z<-.34?-.2:-.02)&&p.x<8.5){if(p.y>3.95||p.x>4.9&&p.y>1.9&&p.z>-1.5||p.x<2.75&&p.y>2.95&&p.z>-1.7)return true;if(p.x<2.75?p.z>-1.05&&p.y>.9:p.z>-.8&&p.y>(p.x>5.2?-.06:.9))return true;}
 if(p.z>8.3&&p.x>-.02&&p.x<8.5&&(p.y>1.9&&p.z<10.4||p.z<9.&&p.y>(p.x>6.1&&p.x<7.7?-.06:1.2)))return true;
 if(p.y>-.3&&p.z>9.37&&p.z<9.78&&(abs(p.x-.18)<.2||abs(p.x-4.65)<.2||abs(p.x-8.3)<.2))return true;return false;}\n`;
@@ -27,7 +30,7 @@ export function vytvorSrovnani(THREE,{renderer,composer,scene,sh,uPred,uFas,skry
     for(const [z,s] of [[zu,-1],[zz,1]]){kv(om,A,B,yo-.24,yo-.02,Math.min(z,z-s*.55),Math.max(z,z-s*.55));kv(pl,A,B,yo-.09,yo+.03,Math.min(z,z+s*.13),Math.max(z,z+s*.13));}
     kv(ta,A,B,H-.05,H+.07,Z-.1,Z+.1);
     const x0=.73,x1=2.32,yt=11.0,zf=8.62;kv(om,x0,x1,8.9,yt,naZ(yt)+.02,zf);kv(pl,x0-.12,x1+.12,yt,yt+.08,naZ(yt)-.3,zf+.16);kv(sk,x0+.3,x1-.3,9.55,10.75,zf,zf+.03);
-    kv(ci,.35,2.15,11.8,14.15,4.25,4.72);kv(pl,.28,2.22,14.15,14.22,4.18,4.79);kv(ci,4.13,5.55,11.1,13.2,2.45,2.95);for(const x of [4.4,4.84,5.28])kv(pl,x-.09,x+.09,13.2,13.45,2.61,2.79);g.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.material.userData.st=true;o.material.name='pred_strecha';}});g.add(postavStarou(THREE,{mobil}));g.traverse(o=>{if(o.isMesh)dnesni(THREE,o.geometry);});g.visible=false;scene.add(g);return g;}
+    kv(ci,.35,2.15,11.8,14.15,4.25,4.72);kv(pl,.28,2.22,14.15,14.22,4.18,4.79);kv(ci,4.13,5.55,11.1,13.2,2.45,2.95);for(const x of [4.4,4.84,5.28])kv(pl,x-.09,x+.09,13.2,13.45,2.61,2.79);g.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.material.userData.st=true;o.material.name='pred_strecha';}});g.add(postavStarou(THREE,{mobil}),postavPredek(THREE,{mobil}).dnes);g.traverse(o=>{if(o.isMesh)dnesni(THREE,o.geometry);});g.visible=false;scene.add(g);return g;}
   return {S,zapni(on,fas=false){if(on&&S.on&&S.fas!==fas)this.zapni(false);if(S.on===on)return;S.on=on;S.fas=fas;{const [a,b]=cara.querySelectorAll('span');a.textContent=fas?'Současná':'Dnes';b.textContent=fas?'Vaše volba':'Nástavba';}
     if(fas||S.byla){S.byla=on;cara.hidden=!on;document.body.classList.toggle('srovnani',on);if(!on)renderer.setScissorTest(false);zmena();return;}cara.hidden=!on;document.body.classList.toggle('srovnani',on);if(on){strecha||=postav();CIST[0]=CIST[1]=true;MAPY[1]=sh.map;}else{if(MAPY[0]&&MAPY[0]!==MAPY[1]){MAPY[0].dispose();MAPY[0]=null;}sh.map=MAPY[1]||sh.map;renderer.setScissorTest(false);}sh.needsUpdate=true;zmena();},
     kresli(){if(sh.needsUpdate)CIST[0]=CIST[1]=true;const v=renderer.getSize(new THREE.Vector2()),x=Math.round(v.x*S.x);renderer.setScissorTest(true);

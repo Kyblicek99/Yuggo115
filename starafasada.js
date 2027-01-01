@@ -53,7 +53,7 @@ export function postavStarou(THREE,{mobil=false}={}){
    zab(4.15,S0-.15,z1-.05,2.5,3.4);for(const x of [4.17,S0-.17]){kv('zelezo',x-.02,x+.02,3.37,3.4,l,z1-.05);for(let z=l+.08;z<z1-.06;z+=.11)kv('zelezo',x-.007,x+.007,2.5,3.4,z-.007,z+.007);}
    for(const [a,b] of [[4.36,6.36],[6.39,8.39]])kv('vypln',a,b,5.54,6.42,z1-.06,z1-.04);for(const x of [4.28,S0-.06])kv('vypln',x-.01,x+.01,5.54,6.42,l+.05,z1-.06);kv('zelezo',4.27,S0-.05,6.42,6.46,z1-.07,z1-.03);for(const x of [4.3,6.375,8.4])kv('zelezo',x-.02,x+.02,5.43,6.44,z1-.07,z1-.03);}
   // okapový chodník v místě, kam přijde zateplení
-  kv('beton',LOM_S,5.3,.5,.875,-.67,ZED_U);kv('beton',5.3,S0,-.3,-.035,-.67,ZED_U);kv('beton',0,LOM_S,.5,.875,-1.01,ZED_S);kv('beton',0,6.1,.5,1.24,ZED_Z,9.02);kv('beton',7.7,S0,.5,1.24,ZED_Z,9.02);kv('beton',6.1,7.7,-.3,-.035,ZED_Z,9.02);
+  kv('beton',LOM_S,4.93,.5,.875,-.67,ZED_U);kv('beton',4.93,S0,-.3,-.035,-.67,ZED_U);kv('beton',0,LOM_S,.5,.875,-1.01,ZED_S);kv('beton',0,6.1,.5,1.24,ZED_Z,9.02);kv('beton',7.7,S0,.5,1.24,ZED_Z,9.02);kv('beton',6.1,7.7,-.3,-.035,ZED_Z,9.02);
   // svod na rozhraní k č. 113 a pod střechou
   {const g=new THREE.CylinderGeometry(.05,.05,7.5,12);g.translate(S0-.09,4.65,ZED_U-.08);(D.$svod=[]).push(g);const h=g.clone();h.translate(-S0+.18,0,ZED_Z-ZED_U+.16);D.$svod.push(h);}
 
