@@ -138,7 +138,7 @@ Má vlastní tlačítko vlevo dole vedle broučka, funguje při chůzi i v pohle
 Nabídka Statická studie ukáže předběžnou představu, jak by nástavbu nesly dnešní zdi domu, ocelové nosníky pod 3. NP, betonové panely nad 3. NP a tři sloupy na zahradě, bez zásahu do sklepa. Díly schované v domě a pod zemí prosvítají, kliknutím se ukáže popis. V úpravách přepínač Skrýt dům a okolí nechá jen konstrukci se základy a náznakem terénu, jednotlivé díly jdou vypnout. Pod ikonkou „i“ jsou rozměry nosníků, panelů, sloupů a základů, zdivo a co ověřit. Přehrát postup stavby ukáže stavbu nástavby ve 23 etapách od přípravy po kolaudaci, s posuvníkem, popisem a technologickými přestávkami. Vedle jsou skladby podlah, střechy, terasy a stěn. Není to projekt.
 
 ## Fotovoltaika
-Nabídka Fotovoltaika zapne a vypne panely na střeše. V úpravách se vybírá ze tří variant s počtem panelů, výkonem v kWp a výrobou po měsících. Výroba je odhad asi ±10 %.
+Nabídka Fotovoltaika zapne a vypne panely na střeše. V úpravách se vybírá ze tří variant s počtem panelů, výkonem v kWp a výrobou po měsících. Výroba je odhad asi ±10 %. Druhá položka Střídač a baterie ve sklepě otevře řez sklepem a ukáže, kam by se vešla technika: rozvaděč, střídač, baterie, kabelová trasa, hlásič kouře a tlačítko STOP. Kliknutím na díl se zobrazí popis, pod ikonou i je postup a požadavky.
 
 ## Chůze
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.

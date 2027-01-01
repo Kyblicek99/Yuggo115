@@ -54,6 +54,7 @@ export const IK={
   odraz:S('<path d="M12 3.500v17" stroke-dasharray="2 2"/><path d="M9 7 3.500 17H9Z"/><path d="M15 7l5.500 10H15Z" fill="currentColor" fill-opacity=".3"/>'),
   povrch:S('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M7 9.500c2-1.500 3 1.500 5 0s3-1.500 5 0M7 14.500c2-1.500 3 1.500 5 0s3-1.500 5 0"/>'),
   pravitko:S('<path d="M3.500 16 16 3.500l4.500 4.500L8 20.500z"/><path d="m7 12.500 2 2M10 9.500l2.500 2.500M13 6.500l2 2"/>'),
+  baterie:S('<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.500v3M12 9l-2.500 3.300h3L10 15.500"/>'),
   panel:S('<path d="M6 5h12l3 12H3z"/><path d="M4.500 11h15M9.800 5 8.500 17M14.200 5l1.300 12M12 17v3.500M8.500 20.500h7"/>'),
   kout:S('<path d="M12 3.500v9M12 12.500 4 18M12 12.500 20 18"/><path d="M9.500 14.200 12 9.500l2.500 4.700" fill="currentColor" fill-opacity=".35"/>'),
   vitr:S('<path d="M3 9h11a2.700 2.700 0 1 0-2.600-3.500"/><path d="M3 13h15.500a2.600 2.600 0 1 1-2.500 3.400"/><path d="M3 17h7.500a2 2 0 1 1-1.900 2.600"/>'),

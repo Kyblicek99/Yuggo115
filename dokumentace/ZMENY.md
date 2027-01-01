@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.91 · 1. 1. 2027
+- Fotovoltaika: nová položka Střídač a baterie ve sklepě. Ukáže v řezu sklepem rozvaděč, střídač, baterii, kabelovou trasu, hlásič kouře a tlačítko STOP. Každý díl má po kliknutí popis.
+- Do kotelny se technika nevejde, protože její volnou stěnu zabírá kotel, zásobník a rozdělovač. Návrh je ve skladu na stěně ke garáži. Jde o předpoklad, který musí potvrdit projektant elektro a požární specialista.
+
 ## 1.0.90 · 1. 1. 2027
 - Předprostor před domem se také rekonstruuje. Ve srovnání Dnes a potom je vlevo nově dnešní stav: betonový vjezd, tmavá dlažba na stání, šestihranná cesta, stará zídka a plot s břečťanem. Dosud tam byla už nová dlažba a zídky.
 - Postup stavby: nové opěrné zídky se staví hned ve druhé etapě, ve stejném výkopu jako rozšíření základu. Do konce stavby je před domem štěrk. Obklad, plot, vjezd a dlažba přijdou až v poslední etapě, aby je stavba nepoškodila.
