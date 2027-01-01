@@ -10,7 +10,7 @@ def _kresba(n, r='2k', b=.6, s=1., h=None, otoc=False, v=None, _c={}):    # foto
 def vzorek(d, u, v): return np.stack([map_coordinates(d[..., k], [(v % 1) * d.shape[0], (u % 1) * d.shape[1]], order=1, mode='grid-wrap') for k in range(3)], -1)      # u napříč, v podél, v podílech fotografie
 def drevo(u, v, sd, M=1., f='oak_veneer_05', ot=True, s=1., per=0.):  # prkno z dýhy: u, v v metrech, každé jinde ve fotografii; per = délka, po které se má kresba opakovat
     r = np.random.default_rng(sd); z = -1 if r.random() < .5 else 1; return vzorek(_kresba(f, otoc=ot, s=s, h=.12), z * u / M + r.random(), v / (per or M) + r.random())
-MERITKO = dict(kvh=1.2, beton=1.0, teraco_t=.6, rohoz=.12, parkety=1.2 * 2 ** .5, sklep=1.2, obklad_s=1.2, zelene=.75, kremove=.75, stul=1.2, travertin=1.6, stuk=1.8, dub=1.2, koberec=.5, vzor=1, koberec_p=.8, terazo=.8, obklad_v=2.0, dlazba_v=2.4, osb=.8, dub_s=1.2, obrazy=1)
+MERITKO = dict(kvh=1.2, beton=1.0, teraco_t=.6, rohoz=.12, parkety=1.2 * 2 ** .5, sklep=1.2, obklad_s=1.2, zelene=.75, kremove=.75, stul=1.2, travertin=1.6, stuk=1.8, dub=1.2, koberec=.5, vzor=1, koberec_p=.8, terazo=.8, obklad_v=2.0, dlazba_v=2.4, osb=.8, dub_s=1.2, obrazy=1, mahagon=1.2)
 def sum_(n, f, sd, ax=(1, 1)):                                        # dlaždicový šum, f = počet vln na šířku
     r = np.random.default_rng(sd); q = np.fft.fftfreq(n) * n; k = np.hypot(q[:, None] / ax[0], q[None] / ax[1]); a = np.fft.ifft2(np.fft.fft2(r.normal(size=(n, n))) * np.exp(-((k - f) / (f * .45)) ** 2)).real; return a / a.std()
 def frak(n, sd, f0=2, okt=6, p=.55, ax=(1, 1)): return sum(sum_(n, f0 * 2 ** i, sd + i, ax) * p ** i for i in range(okt)) / 1.6
@@ -52,6 +52,7 @@ def fosny(n, M, sirky, barvy, sd, sila=1., f='oak_veneer_05'):                  
     return obr(o, 88)
 def dub(): return fosny(1024, 1.2, [13, 9, 16, 11, 14, 8, 15, 12, 10, 14], ([.770, .635, .470], [.840, .712, .550]), 8, 1.1)           # světlý dub na parapety, dveře a obklady
 def stul(n=1024): y, x = np.mgrid[0:n, 0:n] / n; return obr(np.array([.738, .562, .378]) * vzorek(_kresba('oak_wood_planks', b=.75, s=.9, h=.3, otoc=True), x, y), 88)            # teplejší spárovka s výraznou kresbou na stoly a pracovní desky, fotografie má stejných 1,2 m
+def mahagon(n=768): y, x = np.mgrid[0:n, 0:n] / n; return obr(np.array([.35, .212, .165]) * vzorek(_kresba('oak_veneer_05', otoc=True, s=1.5, h=.12), x, y), 86)            # tmavě mořená dýha toaletního stolku
 def sklep(n=1024):                                                    # dlaždice s dekorem dubu 15 x 60 cm napříč domem, čtyři řady s posunem 1/2, 1/6 a 1/3, tmavá spára
     y, x = np.mgrid[0:n, 0:n] / n * 1.2; j = np.floor(y / .15).astype(int); of = np.array([0, 2 / 3, 5 / 6, 1 / 3])[j % 4] * .6; xx = (x + of) % 1.2; i = np.floor(xx / .6).astype(int); lx, ly = xx % .6, y % .15; r = np.random.default_rng(12); o = np.zeros((n, n, 3))
     for a in range(8):
@@ -136,7 +137,7 @@ def obrazy(n=384):                                                    # dvanáct
         o[:, k * n:(k + 1) * n] = a
     return obr(o, 90)
 def kvh(): return fosny(1024, 1.2, [20, 20, 20, 20, 20, 20], ([.835, .700, .505], [.890, .770, .585]), 33, 1., 'silver_oak_veneer_01')           # smrkové hranoly KVH: světlé dřevo s jemnou kresbou (#277)
-VSE = dict(int_kvh=(kvh, 'kvh'), int_vzor=(vzor, 'vzor'), int_koberec_p=(koberec_p, 'koberec_p'), int_terazo=(terazo, 'terazo'), int_osb=(osb, 'osb'), int_dub_s=(dub_s, 'dub_s'), int_obraz=(obrazy, 'obrazy'), int_beton=(beton, 'beton'), int_beton_s=(beton, 'beton'), int_teraco_t=(teraco_t, 'teraco_t'), int_rohoz=(rohoz, 'rohoz'), int_podlaha=(rybina, 'parkety'), int_dub=(dub, 'dub'), int_drevo=(dub, 'dub'), int_dlazba=(sklep, 'sklep'), int_obklad_s=(obklad_s, 'obklad_s'),
+VSE = dict(int_mahagon=(mahagon, 'mahagon'), int_kvh=(kvh, 'kvh'), int_vzor=(vzor, 'vzor'), int_koberec_p=(koberec_p, 'koberec_p'), int_terazo=(terazo, 'terazo'), int_osb=(osb, 'osb'), int_dub_s=(dub_s, 'dub_s'), int_obraz=(obrazy, 'obrazy'), int_beton=(beton, 'beton'), int_beton_s=(beton, 'beton'), int_teraco_t=(teraco_t, 'teraco_t'), int_rohoz=(rohoz, 'rohoz'), int_podlaha=(rybina, 'parkety'), int_dub=(dub, 'dub'), int_drevo=(dub, 'dub'), int_dlazba=(sklep, 'sklep'), int_obklad_s=(obklad_s, 'obklad_s'),
     int_zelene=(lambda: ZEL()[0], 'zelene'), int_kremove=(lambda: KRE()[0], 'kremove'), int_stul=(stul, 'stul'), int_travertin=(travertin, 'travertin'), int_stuk=(stuk, 'stuk'), int_obklad_v=(obklad_v, 'obklad_v'), int_dlazba_v=(dlazba_v, 'dlazba_v'), int_koberec=(koberec, 'koberec'),
     int_kuchyn_p=(stul, 'stul'), int_kuchyn_q=(stul, 'stul'), int_kuchyn_n=(dub, 'dub'), int_kuchyn_z=(travertin, 'travertin'))      # plochy kuchyně, které jde v aplikaci přebarvit (#256)
 def tex(k, _c={}):

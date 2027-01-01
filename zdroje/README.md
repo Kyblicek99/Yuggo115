@@ -46,6 +46,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | Skript | Účel |
 |---|---|
 | `build_v4.py` | okolí: budovy, fasády, ulice, ploty, terén. Většina oprav z hlášení je tady |
+| `sousede.py` | uliční průčelí domů č. 111, 113 a 117 podle pohledů z ulice: okna, dveře, arkýř, garáž, schody, okapy. Volá ho `build_v4.py` |
 | `build_house_v6.py` | dům a zahrada: materiály, trvalky, okna |
 | `vysky.py` | výšky podlah 3. a 4. NP, podle nich se zvedá dům i interiér |
 | `povrchy.py`, `teren.py` | rozdělení okolí na plochy a síť terénu s obrubníky |
@@ -73,7 +74,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `pergola.py` | vybavení pergoly: stěny, kuchyň, stůl, dřevo, křeslo, pisoár, kůlnička, kompost, výřez pro strom; volá ho `build_house_v6.py` |
 | `najezd.py` | světlá výška pod autem na nájezdu do garáže pro tvar v modelu a další varianty; parametr je cesta ke grafu |
 | `akustika.py` | akustika obýváku: úhly reproduktorů, dozvuk a basy podle místa subwooferu; parametr je cesta ke grafu |
-| `../interier/stolek.py` | toaletní stolek se zrcadlem a taburetem v ložnici ve 3. NP |
+| `../interier/stolek.py` | toaletní stolek do L se zrcadlem, regálem, zásuvkou na fén a pufem v ložnici ve 3. NP |
 | `../interier/lampy.py` | stropní svítidla do místností, které je v modelu nemají |
 | `../interier/lampy.py` | návrh svítidel: typy, místa, světelný tok a skupina; skládá se do interiéru a čte ho `svetlo.py`, které zapíše i `modely/osvetleni.json` |
 | `../interier/pruhledy.py` | které otvory jsou vidět ze které místnosti (`mistnosti.json`) do `modely/pruhledy.json`; spustit po změně oken, příček a dveří |

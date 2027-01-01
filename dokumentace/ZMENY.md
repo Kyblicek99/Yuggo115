@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.98 · 1. 1. 2027
+- Sousední domy č. 111, 113 a 117 mají uliční stranu odměřenou z pohledů z ulice: polohy a velikosti oken, dveře, arkýř a garáž, vikýř, přístřešky, schody se zábradlím, kamenný sokl, okapy, čísla domů a barvy omítek.
+- Před č. 113 jsou pískovcové pilíře se schránkou, zídky a rampa do garáže, před č. 111 trávník za plotem, před č. 117 živý plot a zerav u vchodu.
+- Toaletní stolek v ložnici ve 3. NP je nový: mahagonový s mosaznými knoflíky, mramorová deska do L, trojdílné zrcadlo s vlnitým vrškem, vysoký regál a pruhovaný puf.
+- Stolek má zásuvku na fén: kovový držák, vestavěné elektrické zásuvky a USB. Další zásuvky jsou na líčení, šperky, kartáče a šátky.
+
 ## 1.0.97 · 1. 1. 2027
 - Zkosená střecha do ulice má nad krokvemi dřevovláknitou desku 6 cm. Je vidět v animaci stavby, v řezu střechou i v popisu postupu.
 

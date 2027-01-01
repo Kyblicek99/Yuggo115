@@ -35,7 +35,7 @@ M={'int_pracka':([.89,.89,.90],.22,0),'int_gumove':([.10,.10,.105],.7,0),'int_ne
  'int_kniha0':([0.774,0.718,0.595],.8,0),'int_kniha1':([0.148,0.156,0.087],.8,0),'int_kniha2':([0.428,0.258,0.133],.8,0),'int_kniha3':([0.061,0.056,0.052],.8,0),'int_kniha4':([0.579,0.500,0.375],.8,0),'int_kniha5':([0.237,0.112,0.066],.8,0),'int_textil_m':([.045,.06,.115],.95,0),'int_textil_d':([.115,.18,.29],.95,0),'int_textil_g':([.33,.33,.34],.95,0),'int_textil_c':([.42,.27,.13],.95,0),'int_textil_v':([.20,.035,.045],.95,0),'int_textil_n':([.42,.54,.68],.95,0),'int_sklo_c':([.012,.012,.014],.08,0),'int_sklo_t':([.045,.035,.028],.06,0),'int_popis':([.55,.55,.56],.5,0),'int_displej':([.85,.93,1.],.4,0),'int_stroj':([.16,.30,.36],.5,.4),'int_stena_k':([.755,.680,.580],.8,0),'int_textil_k':([.605,.500,.385],.95,0),'int_oliva_h':([.205,.165,.090],.95,0),'int_prehoz_o':([.255,.225,.140],.95,0),'int_prehoz_t':([.330,.265,.195],.95,0),'int_prehoz_r':([.640,.420,.360],.95,0),
  'int_vafle':([.800,.745,.650],.95,0),'int_vzor':(None,.95,0),'int_koberec_p':(None,1,0),'int_plys':([.80,.745,.66],1,0),'int_plys_h':([.40,.25,.13],1,0),'int_kos':([.47,.33,.19],.9,0),'int_houba':([.62,.42,.20],1,0),'int_vosk':([.88,.80,.66],.6,0),'int_plamen':([1.,.62,.22],.5,0),
  'int_keramika_p':([.655,.570,.460],.75,0),'int_keramika_c':([.050,.044,.038],.6,0),'int_sklo_h':([.115,.040,.012],.08,0),'int_sklo_z':([.52,.60,.44],.12,0),'int_sklo_o':([.62,.50,.16],.08,0),'int_sklo_t2':([.055,.050,.045],.06,0),'int_hruska':([.390,.370,.075],.5,0),'int_stonek':([.30,.36,.17],.8,0),
- 'int_travertin_m':([.62,.53,.41],.5,0),'int_dub_m':([.56,.385,.225],.5,0),'int_stul_m':([.36,.195,.085],.45,0),'int_rakev':([.012,.012,.014],.10,0),'int_pneu':([.026,.026,.028],.86,0),'int_kvh':(None,.62,0),'int_box_p':([.86,.90,.93],.22,0),'int_mramor':([.030,.026,.024],.15,0),'int_kuze_h':([.085,.036,.020],.45,0),'int_hlinik':([.62,.62,.63],.3,1),'int_jine':([.66,.64,.61],.7,0)}
+ 'int_travertin_m':([.62,.53,.41],.5,0),'int_dub_m':([.56,.385,.225],.5,0),'int_stul_m':([.36,.195,.085],.45,0),'int_rakev':([.012,.012,.014],.10,0),'int_mahagon':(None,.34,0),'int_mramor_k':([.80,.735,.61],.16,0),'int_mramor_z':([.63,.54,.42],.2,0),'int_pruh_m':([.30,.36,.43],.95,0),'int_pivonka':([.78,.30,.38],.9,0),'int_pivonka_t':([.50,.075,.16],.9,0),'int_pneu':([.026,.026,.028],.86,0),'int_kvh':(None,.62,0),'int_box_p':([.86,.90,.93],.22,0),'int_mramor':([.030,.026,.024],.15,0),'int_kuze_h':([.085,.036,.020],.45,0),'int_hlinik':([.62,.62,.63],.3,1),'int_jine':([.66,.64,.61],.7,0)}
 B=collections.defaultdict(list);drop=0
 def area(T): return np.linalg.norm(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),axis=1)/2
 def sm(T):
@@ -121,7 +121,9 @@ for k in list(B):
         if m.any(): T=np.concatenate([T[~m],(lambda r:r[r[:,:,2].min(1)>696])(D_.rez(T[m],2,697.))])
         q.append(T)
     B[k]=q
-for k,L in D_.OUT.items(): B[k]+=L
+for k,L in D_.OUT.items():
+    if k=='int_mahagon': UV[k]+=D_.podel(np.concatenate(L))      # toaletní stolek: kresba dřeva po délce dílu
+    else: B[k]+=L
 for t,u in D_.OBR: UV['int_obraz'].append((t,u))
 for m_,t,u in D_.UVO: UV[m_].append((t,u))
 for m_,t,u in D_.NOVE_UV: UVN[m_].append((t,u))
@@ -148,13 +150,16 @@ for k in [k for k in B if k.startswith(('lv0~','bz'))]: B[k]=[vysky.uvnitr(np.co
 for i,q in doplnky3.VAR.items():
     for k,t in q.items(): B[f'st{i}~{k}']=[vysky.uvnitr(t/1000)*1000]      # varianty konferenčního stolku (#283)
 for u,k,t in UZ:
-    if k=='int_drevo' and DVL[int(u[2:].split('~')[0])]['n'] in('Žehlicí prkno','Sušák'): B[u]=[];UVN[u]+=D_.podel(t)      # čela přihrádek mají kresbu dřeva stejně jako skříň
+    if k=='int_mahagon' or k=='int_drevo' and DVL[int(u[2:].split('~')[0])]['n'] in('Žehlicí prkno','Sušák'): B[u]=[];UVN[u]+=D_.podel(t)      # čela přihrádek mají kresbu dřeva stejně jako skříň
 for k in (*UV,*UVN,*NOVE): B.setdefault(k,[])
 def hladke(T):
     """normály vyhlazené přes sousední trojúhelníky, aniž by se změnilo jejich pořadí (kvůli uv)"""
     v=T.reshape(-1,3);n=np.repeat(np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]),3,0);_,i=np.unique(np.round(v,5),axis=0,return_inverse=True);i=i.reshape(-1);s=np.zeros((i.max()+1,3))
     for a in range(3): s[:,a]=np.bincount(i,n[:,a])
     s=s[i];return s/(np.linalg.norm(s,axis=1)[:,None]+1e-12)
+def obly(T):
+    """hladké normály jen tam, kde se plocha stáčí o málo (soustružené nohy), hrany zůstanou ostré"""
+    h=hladke(T);n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);n=np.repeat(n/(np.linalg.norm(n,axis=1)[:,None]+1e-15),3,0);return np.where(((h*n).sum(1)>.84)[:,None],h,n)
 def rampa(T):
     """co z domu vyčnívá do zahrady pod 3. NP (rampa, zídky, římsa), kreslí veřejný model; tady to končí na líci fasády (#177)"""
     m=T[:,:,1].max(1)<8300;o=[]
@@ -213,7 +218,7 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
         if E: T=np.concatenate([T]+[t for t,_ in E]);uv=np.concatenate([uv]+[u for _,u in E])
         uv=uv-np.floor(uv.mean(1,keepdims=True)*0);uv[...,1]=1-uv[...,1]
     if '~' not in k0 or k0.startswith(('st0~','lv0~','bz')): PEC.append((k0.split('~')[-1],T.astype('f4'),textury.prumer(k) if k in textury.VSE else np.array(c)))
-    if ROVNE: m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False,vertex_normals=hladke(T) if k=='int_vzor' else None)
+    if ROVNE: m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False,vertex_normals=hladke(T) if k=='int_vzor' else obly(T) if k=='int_mahagon' else None)
     else:
         m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False);m.merge_vertices(digits_vertex=5);m.update_faces(m.nondegenerate_faces());m=trimesh.graph.smooth_shade(m,angle=np.radians(32))
     n=np.asarray(m.vertex_normals)

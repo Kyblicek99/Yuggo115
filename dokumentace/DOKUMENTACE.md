@@ -23,7 +23,7 @@ Související: [seznam změn](ZMENY.md) · [preference a rozhodnutí](PREFERENCE
 | Komíny, vikýře a požární zídky dál od domu | výškový model DMP 2025 nad střechami LOD2 |
 | Ulice Jugoslávská | dopočtená z terénu, upravená podle fotek a hlášení |
 
-Barvy, okna, vstupy a vikýře sousedních domů jsou odhadnuté z fotek, nejsou zaměřené.
+Barvy, okna, vstupy a vikýře sousedních domů jsou odhadnuté z fotek, nejsou zaměřené. Uliční průčelí č. 111, 113 a 117 (`zdroje/scripts/sousede.py`) jsou z pohledů z ulice odměřená s přesností asi 10 cm, strany do zahrad a výšky dvorků jsou odhad.
 
 ## Prohlížeč (`index.html`)
 Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 se načítají z CDN jsDelivr.
@@ -185,7 +185,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 ### Kuchyně, koupelna a chodba ve 3. NP
 - Vybavení, které se otevírá, staví `zdroje/interier/kuchyn.py` (lednice, mrazák, myčka, spíž, šuplíky, koše, trouba, mikrovlnka, horní skříňky, mixér a robot) a `doplnky3.py` (pračka se sušičkou, sušák s křídly, věšáková stěna, varianty stolku). `lampy.py` doplňuje stropní svítidla do místností, které v modelu žádné neměly.
 - `kuchyn.otvor()` vyřízne do plného bloku skříňky dutinu a přidá stěny, záda a dno. Čelo nad koši (dřez) a pod varnou deskou (deska s odsáváním) jsou pevná.
-- Toaletní stolek v ložnici ve 3. NP (stolek, zásuvky, zrcadlo, taburet) staví `zdroje/interier/stolek.py`, svítidla vedle zrcadla přidává `lampy.py`, místo k sezení `sezeni.py`.
+- Toaletní stolek v ložnici ve 3. NP (deska do L, zásuvky, zrcadlo, regál, puf) staví `zdroje/interier/stolek.py`, svítidla vedle zrcadla přidává `lampy.py`, místo k sezení `sezeni.py`.
 - Díl, který se vozí v zásuvce, má `na` = pořadí zásuvky a `rameno` = [z, y, úhel, od, do] pro zvedání na rovnoběžných ramenech. Tak se pohybuje kráječ v ostrůvku (`vyklop` v `kuchyn.py`). Je i `za` svou zásuvkou, takže se před jejím zavřením sám složí.
 - Koupelnu ve 3. NP doplňuje `zdroje/interier/koupelna.py`: obezdívku vany (`obezdivka`), její lomené čelo z celých obkladaček (`celo`), hrany na kamenický roh (`spara`), oblouky u okna, obsah skříněk a jejich dvířka (`skrin`). Vanu a okno na střed mezi stěny posouvá `sirka.py` (`VANA_X`, `VANA_M`), okno na fasádě o stejný kus `OKNO_V`. Po změně se musí přestavět i dům zvenku.
 - Velké dlaždice jsou materiály `int_obklad_v` (100 × 50 cm) a `int_dlazba_v` (60 × 60 cm), začátek spár podle místnosti určuje `stav.py`.

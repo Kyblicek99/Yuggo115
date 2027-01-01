@@ -508,7 +508,9 @@ def terrain(step, fine=False):           # heights of the ground grid (lowered u
     H[lowr] = np.minimum(H[lowr], Y0 + ghm[lowr] - 0.10)
     zw = z - SH(x, z); zw = z - SH(x, zw)                                              # base (straight) street frame
     nf = (x > -7.7) & (x < 17.0) & (z > -5.4) & (z < -0.6) & ~(body | front | garden)     # forecourts of 113 / 117
-    H[nf] = np.minimum(H[nf], Y0 + np.interp(x[nf], xs, s_out1) - np.where(((x[nf] > 13.85) & (x[nf] < 17.0)) | ((x[nf] > -7.7) & (x[nf] < -4.75)), 1.3, 0.15))
+    H[nf] = np.minimum(H[nf], Y0 + np.interp(x[nf], xs, s_out1) - np.where(((x[nf] > 13.25) & (x[nf] < 17.0)) | ((x[nf] > -7.7) & (x[nf] < -4.75)), 1.3, 0.15))
+    gr = (((x > 13.25) & (x < 17.0)) | ((x > -7.7) & (x < -4.75))) & (z >= -0.6) & (z < 1.3) & ~(body | front | garden)     # garages of 113 / 117: the grid must not climb before the door
+    H[gr] = np.minimum(H[gr], Y0 + np.interp(x[gr], xs, s_out1) - 1.3)
     nf2 = (zw > -5.45) & (zw < -0.3) & (x > XS0) & (x < XS1) & ~((x > -7.7) & (x < 17.0)) & ~(body | front | garden)
     H[nf2] = Y0 + np.interp(x[nf2], xs, s_out1) - 0.03       # other forecourts on our side: flush with the sidewalk
     st = in_street(x, zw) & ~(body | front | garden)
@@ -556,7 +558,7 @@ HOUSE = {
  "121": dict(wall=[242, 204, 184], roof=[196, 90, 64], axes=None, ww=1.7, wh=1.45, g0=1.15, mull=2, frame=WHITE, plinth=(1.0, (0.36, 0.27, 0.24)),
              door=[0.25, 0.75], door_col=(0.45, 0.25, 0.15), portal=(0.80, 0.72, 0.56),
              strips=[(0.25, 1.9, (0.77, 0.43, 0.35)), (0.75, 1.9, (0.77, 0.43, 0.35)), (0.5, 2.6, (0.84, 0.71, 0.58))], pipes=(0.92, 0.92, 0.92)),
- "111": dict(ROW, wall=[150, 136, 116], roof=[176, 80, 60], plinth=(1.2, "kamen"), door=0.1, door_col=(0.22, 0.40, 0.58), balcony=0.1, fence_style="bila_cik"),
+ "111": dict(ROW, wall=[150, 136, 116], roof=[176, 80, 60]),
  "109a": dict(ROW, wall=[212, 224, 200], roof=[208, 76, 56], plinth=(1.6, "kamen"), door=0.85, door_col=(0.30, 0.20, 0.14), surround=(0.36, 0.26, 0.20), fence_style="kamen_cervena"),
  "109": dict(ROW, wall=[232, 140, 82], roof=[198, 84, 60], plinth=(0.9, (0.45, 0.47, 0.42)), door=0.25),
  "107": dict(ROW, wall=[236, 202, 98], roof=[164, 92, 70], ww=2.2, mull=3, door=0.55, plinth=(1.1, (0.74, 0.70, 0.62))),
@@ -603,10 +605,12 @@ if os.environ.get("DOMY"):               # building parts for odhad_okoli.py, no
     _q = lambda L: [(np.asarray(m.vertices), np.asarray(m.faces), None) for m in L]
     pickle.dump(dict(near=_q(near_parts), far=_q(far_parts), M=M, X0=X0, Z0=Z0, u=u, v=v, Y0=Y0), open(os.environ["DOMY"], "wb")); raise SystemExit
 ODHAD = json.load(open(os.path.join(W, "geodata/odhad_okoli.json"))); BARVY = dvory.Barvy(ODHAD); PLECH = {}
+import sousede
 def recolour(col, n, bi, T):
     rng = np.random.default_rng(1000 + bi); c = col.astype(float).copy()
     wcol = BARVY.fasada(TAG, bi)                                                        # estimate from the owner's 3D capture, walls of the street row by hand
-    if TAG == 'near' and bi in SPECIAL: wcol = np.array(SPECIAL[bi]["wall"], float)
+    if TAG == 'near' and bi in SPECIAL: wcol = np.array(sousede.BARVA[SPECIAL[bi]["name"]]) * 255
+    elif TAG == 'near' and (spec_of(bi) is HOUSE['111'] or (26 < T[:, :, 0].min() < 27 and T[:, :, 0].max() < 30 and 0 < T[:, :, 2].min() < 3)): wcol = np.array(sousede.BARVA['111']) * 255
     elif TAG == 'near' and spec_of(bi): wcol = np.array(spec_of(bi)['wall'], float)
     wall = np.abs(n[:, 1]) < 0.3; c[wall, :, :3] = wcol; PLECH[bi] = np.zeros(len(n), bool)
     if (~wall).any(): _c, PLECH[bi][~wall] = BARVY.strecha(TAG, bi, T[~wall], n[~wall] * np.where(n[~wall, 1:2] < 0, -1, 1)); c[~wall, :, :3] = _c[:, None]
@@ -659,14 +663,24 @@ def bld_textured(parts, tag, detail):
                 wc_ = (smin + smax) / 2; ww_ = min(L - 0.5, 1.3)
                 sp_ = spec_of(bi) or {}
                 win(o_, t, n0, wc_ - ww_ / 2, wc_ + ww_ / 2, gy0 + 0.3, gy1 - 0.25, ram=col_mat(sp_.get("frame", WHITE)), mull=1 if ww_ > 0.9 else 0, sill=True, surround=False)
+            _nr = None                                                     # houses 111, 113, 117: real openings cut into the street wall (sousede.py)
+            if not okn and n0[2] < 0 and tag == "near":
+                if bi in SPECIAL and bi not in SPECIAL_DONE and L > 5: _nr = SPECIAL[bi]["name"]
+                elif 16 < ctr[0] < 26 and L > 8 and "111" in IBO_NR.get(ibo_ids[bi] if bi < len(ibo_ids) else 0, []): _nr = "111"
+                elif 27 < ctr[0] < 28.6 and 1.5 < ctr[2] < 3.5 and L > 2: _nr = "111p"
+            if _nr:
+                SPECIAL_DONE.add(bi); _o = T[fl].reshape(-1, 3)[0].copy(); _o = _o - t * (_o @ t); _o[1] = 0; _o = _o + n0 * ((T[fl].reshape(-1, 3)[0] - _o) @ n0); print("soused", _nr, _o.round(3), round(smin, 2), round(smax, 2), round(gy1, 2))
+                _T = sousede.otvory(_nr, T[fl], _o, t, n0); _uv = lambda q: np.stack([(q @ t) / 3.0, q[:, :, 1] / 3.0], -1); _wc = lambda q, c: np.tile(np.r_[np.array(c) * 255, 255].round().astype(np.uint8), (len(q), 3, 1))
+                yield mat, _T, _uv(_T), _wc(_T, sousede.BARVA[_nr[:3]])
+                _D = sousede.Dum(_nr, _o, t, n0, globals()); special_detail(bi, T[fl], n0, t, parts[bi], _nr, _D)
+                for _q, _c in _D.om: yield mat, _q, np.stack([(_q @ t + _q @ n0) / 3.0, _q[:, :, 1] / 3.0], -1), _wc(_q, _c)
+                continue
             yield mat, T[fl], np.stack([uu, vv], -1), colF[fl]
             if not okn:
-                if bi in SPECIAL:
-                    if bi not in SPECIAL_DONE and n0[2] < 0 and L > 5:
-                        SPECIAL_DONE.add(bi); special_detail(bi, T[fl], n0, t, parts[bi])
-                elif L > 2.5:
+                if bi not in SPECIAL and L > 2.5:
                     facade_detail(T[fl], n0, t, smin, smax, ybase, bi, ctr, parts[bi])
         rf = ~wall & ok
+        if tag == 'near' and (bi in SPECIAL or spec_of(bi) is HOUSE['111']): rf &= ~((np.abs(n[:, 1]) > 0.95) & (T[:, :, 1].max(1) < ybase + 0.3))
         for fi in np.where(rf)[0]:
             pass
         idx = np.where(rf)[0]
@@ -890,23 +904,6 @@ def facade_detail(Tw, n0, t, smin, smax, ybase, bi, ctr, mesh=None):
                 for yy in (yb_ + 0.05, G + 1.30): dadd(RED, obox(o, t, n0, a_ + 0.2, b_ - 0.2, yy, yy + 0.04, d0 - 0.02, d0 + 0.02))
                 for ss in np.arange(a_ + 0.3, b_ - 0.25, 0.13): dadd(RED if not gate else RED, obox(o, t, n0, ss, ss + 0.022, yb_, G + 1.36, d0 - 0.011, d0 + 0.011))
                 if gate: dadd(RED, obox(o, t, n0, a_ + 0.22, b_ - 0.22, G + 0.05, G + 0.55, d0 - 0.008, d0 + 0.008))
-        elif fs == "bila_cik":                                            # 111: white zig-zag bars on a concrete base, white posts
-            WH = col_mat((0.86, 0.86, 0.84))
-            dadd("plot_podhrab", obox(o, t, n0, smin, smax, G - 0.1, G + 0.3, d0 - 0.1, d0 + 0.1))
-            for pp in np.arange(smin + 0.1, smax, 2.4): dadd(WH, obox(o, t, n0, pp - 0.03, pp + 0.03, G + 0.3, G + 1.3, d0 - 0.03, d0 + 0.03))
-            for yy in (G + 0.38, G + 1.24): dadd(WH, obox(o, t, n0, smin, smax, yy, yy + 0.035, d0 - 0.012, d0 + 0.012))
-            for k, ss in enumerate(np.arange(smin + 0.05, smax - 0.1, 0.11)):
-                a_ = o + t * ss + n0 * d0; b_ = o + t * (ss + 0.11) + n0 * d0
-                a_[1] = G + (0.36 if k % 2 == 0 else 1.28); b_[1] = G + (1.28 if k % 2 == 0 else 0.36)
-                dadd(WH, cyl(a_, b_, 0.009, 6))
-    if sp.get("balcony") is not None:                                     # 111: balcony slab over the recessed entrance, railing with red lettering
-        bs = pos(sp["balcony"]); yb_ = G + 3.0
-        dadd("rimsa_det", obox(o, t, n0, bs - 1.3, bs + 1.3, yb_, yb_ + 0.18, 0, 1.4))
-        dadd(col_mat((0.50, 0.45, 0.38)), obox(o, t, n0, bs - 1.3, bs - 1.1, G, yb_, 1.2, 1.4))
-        RL = col_mat((0.12, 0.12, 0.12))
-        dadd(RL, obox(o, t, n0, bs - 1.3, bs + 1.3, yb_ + 1.0, yb_ + 1.04, 1.36, 1.4))
-        for ss in np.arange(bs - 1.28, bs + 1.3, 0.12): dadd(RL, obox(o, t, n0, ss, ss + 0.02, yb_ + 0.18, yb_ + 1.0, 1.37, 1.39))
-        dadd(col_mat((0.70, 0.14, 0.12)), obox(o, t, n0, bs - 0.9, bs + 0.9, yb_ + 0.45, yb_ + 0.75, 1.40, 1.415))
     if sp.get("garage") is not None and n0[2] > 0:                       # opposite side: garage door at the plinth + paved forecourt
         gs = pos(sp["garage"]); zf = o[2]
         dadd("garaz", obox(o, t, n0, gs - 1.2, gs + 1.2, G + 0.02, G + 1.28, -0.04, 0.03))
@@ -1000,7 +997,7 @@ def facade_detail(Tw, n0, t, smin, smax, ybase, bi, ctr, mesh=None):
 
 
 # ---------- neighbours 113 (+x, LOD2 part 36) and 117 (-x, part 6) after the user's street photos ----------
-def special_detail(bi, Tw, n0, t, mesh):
+def special_detail(bi, Tw, n0, t, mesh, nm_, D):
     o = Tw.reshape(-1, 3)[0].copy(); o = o - t * (o @ t); o[1] = 0
     d_w = (Tw.reshape(-1, 3)[0] - o) @ n0; o = o + n0 * d_w
     xa, xb = Tw[:, :, 0].min(), Tw[:, :, 0].max(); ytop = Tw[:, :, 1].max()
@@ -1010,18 +1007,20 @@ def special_detail(bi, Tw, n0, t, mesh):
         P = np.array([o + t * a + n0 * d0, o + t * b + n0 * d0, o + t * b + n0 * d1, o + t * a + n0 * d1]); P[:, 1] = y
         add(m, P, np.array([[0, 1, 2], [0, 2, 3]]))
     dfront = float(-5.3 - o[2]) * float(np.sign(n0[2]))   # distance wall -> sidewalk edge
-    nm_ = SPECIAL[bi]['name']
+    _T = mesh.vertices[mesh.faces]; nn = np.cross(_T[:, 1] - _T[:, 0], _T[:, 2] - _T[:, 0]); nn /= np.linalg.norm(nn, axis=1)[:, None] + 1e-12
+    _e = _T[(nn[:, 1] > 0.3) & (nn[:, 2] < -0.2)][:, :, 1]; eave = _e.min() if len(_e) else ytop
+    _q = _T.reshape(-1, 3); _q = _q[(np.abs(_q[:, 1] - eave) < 0.05)]; de = float(np.clip(((_q - o) @ n0).max(), 0.1, 0.8)) if len(_q) else 0.3; print('  okap', nm_, round(float(eave), 2), round(de, 2))     # roof overhang of the LOD2 shape
+    if nm_ == '113': sousede.d113(D, G, xa, xb, eave, mesh, de)
+    if nm_ == '117': sousede.d117(D, G, xa, xb, eave, dfront, de)
+    if nm_ == '111':
+        zem_ = lambda x_: float(np.interp(x_, xs, s_out1)); sousede.d111(D, G, xa, xb, eave, dfront, zem_, de)
+        for x0_, x1_ in ((16.8, 20.2), (20.2, 23.45)):                                                        # lawn behind the fence, paving only at the gate
+            P = np.array([o + t * x0_ + n0 * 0.1, o + t * x1_ + n0 * 0.1, o + t * x1_ + n0 * (dfront - 0.4), o + t * x0_ + n0 * (dfront - 0.4)]); P[:, 1] = [zem_(v_) + 0.045 for v_ in (x0_, x1_, x1_, x0_)]
+            add("trava", P, np.array([[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]]))
+    if nm_ == '111p': sousede.d111p(D, G, xa, xb, ytop); quad("dlazba", 26.5, 29.0, -0.0, dfront, G + 0.014)
     if nm_ == '113':   # 113: cream house, rubble-stone plinth, garage below street level, terracotta bay, stairs, flat dormer
-        zw = o[2]; xg0, xg1 = 14.0, xb                                   # ramp wider (owner #78)
-        T_ = mesh.vertices[mesh.faces]; nn = np.cross(T_[:, 1] - T_[:, 0], T_[:, 2] - T_[:, 0]); nn /= np.linalg.norm(nn, axis=1)[:, None] + 1e-12
-        eave = T_[(nn[:, 1] > 0.3) & (nn[:, 2] < -0.2)][:, :, 1].min()
+        zw = o[2]; xg0, xg1 = 13.9, xb                                   # ramp wider (owner #78)
         GR = G - 0.95                                                    # garage floor (below the street, like at no. 115)
-        XD0, XD1 = 14.3, 16.6
-        for (a_, b_, y0_, y1_, sd_) in ((xg0, XD0 - 0.1, GR, G + 2.05, 113), (XD1 + 0.1, xb, GR, G + 2.05, 114), (XD0 - 0.1, XD1 + 0.1, GR + 2.08, G + 2.05, 115), (xa + 0.2, xg0, G - 0.3, G + 1.2, 1131)):
-            if b_ - a_ > 0.05 and y1_ - y0_ > 0.05: stone_wall(o, t, n0, a_, b_, y0_, y1_, 0.07, sd_)
-        B("garaz", XD0, XD1, GR + 0.02, GR + 2.0, 0.005, 0.03)
-        for k in range(6): B("lampa", XD0 + 0.05, XD1 - 0.05, GR + 0.3 + 0.32 * k, GR + 0.31 + 0.32 * k, 0.03, 0.035)
-        B("sokl", XD0 - 0.1, XD0, GR, GR + 2.08, 0.0, 0.09); B("sokl", XD1, XD1 + 0.1, GR, GR + 2.08, 0.0, 0.09); B("sokl", XD0 - 0.1, XD1 + 0.1, GR + 2.0, GR + 2.08, 0.0, 0.09)
         for xx in (xg0 - 0.2, xg1 - 0.2):                               # low curbs along the ramp (photo)
             dadd("tvarnice", obox(o, t, n0, xx, xx + 0.2, GR - 0.1, G + 0.15, 0.09, dfront - 0.05))
         P = np.array([o + t * xg0 + n0 * 0.03, o + t * xg1 + n0 * 0.03, o + t * xg1 + n0 * dfront, o + t * xg0 + n0 * dfront])   # paved ramp down to the garage
@@ -1031,53 +1030,19 @@ def special_detail(bi, Tw, n0, t, mesh):
         XP = 11.6                                                        # owner #77: street-level parking bay between the yard and the ramp
         P = np.array([o + t * (xa + 0.02) + n0 * 0.0, o + t * XP + n0 * 0.0, o + t * XP + n0 * (dfront - 0.35), o + t * (xa + 0.02) + n0 * (dfront - 0.35)]); P[:, 1] = YD
         add("dlazba", P, np.array([[0, 2, 1], [0, 3, 2]]))
-        P = np.array([o + t * XP + n0 * 0.0, o + t * (xg0 - 0.2) + n0 * 0.0, o + t * (xg0 - 0.2) + n0 * dfront, o + t * XP + n0 * dfront]); P[:, 1] = G + 0.012
+        P = np.array([o + t * XP + n0 * 0.0, o + t * (xg0 - 0.2) + n0 * 0.0, o + t * (xg0 - 0.2) + n0 * dfront, o + t * XP + n0 * dfront]); P[:, 1] = [G + 0.13, G + 0.13, G + 0.012, G + 0.012]
         add("dlazba", P, np.array([[0, 2, 1], [0, 3, 2]]))
         dadd("tvarnice", obox(o, t, n0, XP, XP + 0.2, G - 0.15, YD + 0.05, 0.0, dfront - 0.05))      # side wall of the raised yard
-        SX0, SX1 = 9.05, 10.25                                           # owner #76: steps in line with the front door
+        SX0, SX1 = 9.62, 10.68                                           # owner #76: steps in line with the front door
         for (a_, b_) in ((xa + 0.02, SX0), (SX1, XP)):
             dadd("tvarnice", obox(o, t, n0, a_, b_, G - 0.15, YD + 0.05, dfront - 0.35, dfront - 0.05))
         for k in range(3): B("schody", SX0, SX1, G - 0.05, G + 0.18 * (k + 1), dfront - 0.35 - 0.3 * (k + 1), dfront - 0.05 - 0.3 * k)
-        B("terakota", 13.9, xb, G + 2.05, G + 4.9, 0, 0.7)
-        win(o + n0 * 0.7, t, n0, 14.3, 16.5, G + 2.75, G + 4.0, mull=2, surround=False)
-        B("lampa", 13.9, xb, G + 5.85, G + 5.92, 0.6, 0.68)
-        for xx in np.arange(13.95, xb, 0.9): B("lampa", xx, xx + 0.04, G + 4.9, G + 5.9, 0.62, 0.66)
-        win(o, t, n0, 14.6, 16.2, G + 5.0, G + 7.0, mull=1)
-        B("dvere_dub", 9.15, 10.15, G + 1.2, G + 3.4, -0.05, 0.03)
-        for (a, b, y0, y1) in ((9.05, 9.15, G + 1.2, G + 3.5), (10.15, 10.25, G + 1.2, G + 3.5), (9.05, 10.25, G + 3.4, G + 3.5)): B("okno_ram", a, b, y0, y1, 0, 0.05)
-        B("rimsa_det", 8.95, 10.75, G + 3.7, G + 3.82, 0, 0.9)
-        for k in range(4): B("schody", 9.0, 10.3, G + 0.5, G + 1.2 - 0.17 * k, 0, 0.3 + 0.28 * k)
-        for xx in (8.98, 10.32):
-            B("lampa", xx - 0.02, xx + 0.02, G + 1.2, G + 2.1, 0.0, 0.03); B("lampa", xx - 0.02, xx + 0.02, G + 2.05, G + 2.1, 0.0, 1.85)
-        win(o, t, n0, 11.3, 11.9, G + 2.2, G + 3.0, mull=0, sill=False)
-        win(o, t, n0, 9.35, 9.95, G + 4.3, G + 6.9, mull=0)
-        win(o, t, n0, 10.9, 12.5, G + 4.9, G + 6.4, mull=1)
-        B("tvarnice", SX1, SX1 + 0.6, G - 0.1, G + 1.35, dfront - 0.7, dfront - 0.05)          # one pillar; the magnolia stands left of the steps (#75)
-        for a in (SX1 + 0.15,): B("lampa", a, a + 0.3, G + 0.95, G + 1.2, dfront - 0.03, dfront - 0.01)        # mailboxes
-        B("zlab_tmavy", xa, xb, eave - 0.12, eave, 0.0, 0.25)
-        dadd("zlab_tmavy", cyl(o + t * 8.95 + n0 * 0.15 + np.array([0, eave, 0]), o + t * 8.95 + n0 * 0.15 + np.array([0, G, 0]), 0.05, 8))
-        # dormer: sits on the real roof plane, front 0.6 m behind the facade (photo: x from the 115 boundary ~5 m wide)
-        x0d, x1d = 8.75, 13.85; zf = zw + 0.05 * -n0[2]
-        rf = roof_at(mesh, (x0d + x1d) / 2, zf)
-        yb = (rf[0] if rf else eave) - 0.05; ytd = 10.72; ybk = 11.30
-        zb = zf
-        for k in range(1, 80):
-            zz = zf + 0.1 * k * -n0[2]; r_ = roof_at(mesh, (x0d + x1d) / 2, zz)
-            if r_ is None or r_[0] > ybk: zb = zz; break
-        dz = zb - zf; ex = np.array([x1d - x0d, 0, 0])
-        dadd("terakota", abox(np.array([x0d, yb, zf]), ex, np.array([0, ytd - yb, 0]), np.array([0, 0, dz])))
-        for xs_ in (x0d, x1d):                                   # side gussets under the shed roof
-            P_ = np.array([[xs_, ytd, zf], [xs_, ytd, zb], [xs_, ybk, zb]])
-            dadd("terakota", (P_, np.array([[0, 1, 2], [0, 2, 1]])))
-        sgn = -n0[2]; ov = 0.15
-        P_ = np.array([[x0d - ov, ytd, zf - ov * sgn], [x1d + ov, ytd, zf - ov * sgn], [x1d + ov, ybk + 0.05, zb + 0.2 * sgn], [x0d - ov, ybk + 0.05, zb + 0.2 * sgn]])
-        P_ = np.vstack([P_, P_ + np.array([0, 0.12, 0])])
-        dadd("zlab_tmavy", (P_, np.array([[0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6], [0, 4, 5], [0, 5, 1], [1, 5, 6], [1, 6, 2], [2, 6, 7], [2, 7, 3], [3, 7, 4], [3, 4, 0]])))
-        of = np.array([0.0, 0, zf]); ofo = of - t * (of @ t); ofo[1] = 0
-        for a, b in ((9.4, 11.0), (11.8, 13.4)):
-            win(ofo, t, n0, a, b, max(yb + 0.35, ytd - 1.35), ytd - 0.25, mull=1, sill=False, surround=False)
+        for a_, b_, h_ in ((SX1, SX1 + 0.36, 1.3), (xa + 0.35, SX0, 1.55)):                                   # gate pillars of sandstone blocks, the mailbox in the wider one
+            B("tvarnice", a_, b_, G - 0.1, G + h_, dfront - 0.45, dfront - 0.05); B(col_mat((0.62, 0.52, 0.36)), a_ - 0.03, b_ + 0.03, G + h_, G + h_ + 0.06, dfront - 0.48, dfront - 0.02)
+            for yy in np.arange(G + 0.19, G + h_ - 0.05, 0.2): B(col_mat((0.42, 0.34, 0.22)), a_ - 0.002, b_ + 0.002, yy, yy + 0.008, dfront - 0.452, dfront - 0.048)
+        B("lampa", 9.05, 9.42, G + 1.15, G + 1.42, dfront - 0.07, dfront - 0.03); B("zlab_tmavy", 9.07, 9.4, G + 1.37, G + 1.4, dfront - 0.03, dfront - 0.025)
         # two roof windows left of the dormer
-        for xc in (14.35, 15.15):
+        for xc in (14.55, 15.45):
             r_ = roof_at(mesh, xc, zw + 1.6 * -n0[2])
             if r_:
                 nr = r_[1]; sl = np.cross(nr, np.array([1.0, 0, 0])); sl = sl if sl[1] > 0 else -sl; sl /= np.linalg.norm(sl)
@@ -1085,38 +1050,9 @@ def special_detail(bi, Tw, n0, t, mesh):
                 dadd("okno_ram", abox(oo, np.array([0.72, 0, 0]), sl * 1.0, nr * 0.07))
                 dadd("okno_sklo", abox(oo + np.array([0.06, 0, 0]) + sl * 0.06 + nr * 0.02, np.array([0.6, 0, 0]), sl * 0.88, nr * 0.06))
     if nm_ == '117':    # 117: grey house, green copper trims, door with canopy and porthole, front garden with hedge
-        Z = "ram_zeleny"
-        DX = (xb - 0.02) + 0.85                                         # owner #74/#85: steps, path, door and gate right by the 115 boundary
-        print("117 entrance shift", round(DX, 2), "xb", round(xb, 2))
-        B("sokl", xa, xb, G - 0.3, G + 0.8, 0, 0.04)
-        B("dvere", -2.1 + DX, -1.0 + DX, G + 0.9, G + 3.0, -0.05, 0.03)
-        for (a, b, y0, y1) in ((-2.2, -2.1, G + 0.9, G + 3.1), (-1.0, -0.9, G + 0.9, G + 3.1), (-2.2, -0.9, G + 3.0, G + 3.1)): B(Z, a + DX, min(b + DX, xb), y0, y1, 0, 0.05)
-        B("rimsa_det", -2.9 + DX, min(-0.5 + DX, xb), G + 3.25, G + 3.37, 0, 1.0); B(Z, -2.9 + DX, min(-0.5 + DX, xb), G + 3.2, G + 3.4, 0.98, 1.03)
-        pc = o + t * (-2.575 + DX) + n0 * 0.02; pc[1] = G + 2.175
-        dadd(Z, cyl(pc, pc + n0 * 0.05, 0.2, 28)); dadd("okno_sklo", cyl(pc + n0 * 0.03, pc + n0 * 0.065, 0.15, 28))
-        tc = o + t * (-3.75) + n0 * 1.6; rk = np.random.default_rng(1170); icoT = trimesh.creation.icosphere(subdivisions=2)
-        for k in range(46):                                      # columnar thuja (Street View) left of the hedge
-            hh = rk.uniform(0.1, 1.0); yy = G + 0.2 + hh * 5.2; rr = 0.5 * (1 - hh) ** 0.8 + 0.08
-            cpt = tc + np.array([rk.uniform(-1, 1) * rr * 0.5, 0, rk.uniform(-1, 1) * rr * 0.5]); cpt[1] = yy
-            vv = icoT.vertices * rr * 0.75 * (1 + rk.uniform(-0.15, 0.15, (len(icoT.vertices), 1))) * np.array([1, 1.6, 1]) + cpt
-            dadd(rk.choice(["tuje", "tuje2"]), (vv, icoT.faces.copy()))
-        B("schody", -2.25 + DX, -0.85 + DX, G - 0.05, G + 0.9, 0, 1.1)                      # landing in front of the door
-        for k in range(3): B("schody", -2.25 + DX - 0.3 * (k + 1), -2.25 + DX - 0.3 * k, G - 0.05, G + 0.9 - 0.225 * (k + 1), 0, 1.0)
-        for (pa_, pb_) in (((-3.15 + DX, G + 0.95), (-2.25 + DX, G + 1.85)), ((-2.25 + DX, G + 1.85), (-0.85 + DX, G + 1.85))):
-            dadd(Z, cyl(o + t * pa_[0] + n0 * 1.05 + np.array([0, pa_[1], 0]), o + t * pb_[0] + n0 * 1.05 + np.array([0, pb_[1], 0]), 0.022, 8))
-        for (px_, py_) in ((-3.15 + DX, G + 0.225), (-2.25 + DX, G + 0.9), (-0.85 + DX, G + 0.9)):
-            dadd(Z, cyl(o + t * px_ + n0 * 1.05 + np.array([0, py_, 0]), o + t * px_ + n0 * 1.05 + np.array([0, py_ + 0.95, 0]), 0.022, 8))
-        P = np.array([o + t * (-2.05 + DX) + n0 * 1.1, o + t * (-1.1 + DX) + n0 * 1.1, o + t * (-1.1 + DX) + n0 * (dfront - 0.2), o + t * (-2.05 + DX) + n0 * (dfront - 0.2)]); P[:, 1] = G + 0.012
+        Z = "ram_zeleny"; DX = (xb - 0.02) + 0.85                         # owner #74/#85: steps, path, door and gate right by the 115 boundary
+        P = np.array([o + t * (-1.72) + n0 * 1.9, o + t * (xb - 0.06) + n0 * 1.9, o + t * (xb - 0.06) + n0 * (dfront - 0.1), o + t * (-1.72) + n0 * (dfront - 0.1)]); P[:, 1] = G + 0.012
         add("dlazba", P, np.array([[0, 2, 1], [0, 3, 2]]))
-        win(o, t, n0, -2.0, -0.9, G + 4.4, G + 5.0, mull=1)
-        win(o, t, n0, -5.7, -3.3, G + 1.6, G + 3.0, mull=2)
-        win(o, t, n0, -5.6, -3.4, G + 4.3, G + 5.8, ram=Z, mull=2)
-        B(Z, -6.15, -5.65, G + 4.3, G + 5.8, 0.02, 0.05); B(Z, -3.35, -2.85, G + 4.3, G + 5.8, 0.02, 0.05)
-        win(o, t, n0, -7.3, -6.4, G + 1.6, G + 3.0, mull=0); win(o, t, n0, -7.3, -6.4, G + 4.3, G + 5.8, mull=0)
-        T_ = mesh.vertices[mesh.faces]; nn = np.cross(T_[:, 1] - T_[:, 0], T_[:, 2] - T_[:, 0]); nn /= np.linalg.norm(nn, axis=1)[:, None] + 1e-12
-        eave = T_[(nn[:, 1] > 0.3) & (nn[:, 2] < -0.2)][:, :, 1].min(); ytop = eave
-        B("med", xa, xb, eave - 0.12, eave, 0.0, 0.25)
-        dadd("med", cyl(o + t * (xa + 0.15) + n0 * 0.15 + np.array([0, ytop, 0]), o + t * (xa + 0.15) + n0 * 0.15 + np.array([0, G, 0]), 0.05, 8))
         XG0, XG1 = xa, -4.95                                           # 117: garage below the street at its far end (owner's note)
         quad("trava", XG1 + 0.2, xb, 0.0, dfront, G - 0.02)
         GR = G - 0.95
@@ -1129,21 +1065,12 @@ def special_detail(bi, Tw, n0, t, mesh):
         for xx in (XG1, ):
             dadd("tvarnice", obox(o, t, n0, xx, xx + 0.2, GR - 0.1, G + 0.15, 0.06, dfront - 0.05))
         rh = np.random.default_rng(117); ico = trimesh.creation.icosphere(subdivisions=2)
-        for sx in np.arange(XG1 + 0.45, -2.07 + DX - 0.25, 0.32):          # living hedge right up to the gate (owner #85)
-            for dd in (dfront - 0.8, dfront - 0.55, dfront - 0.3):
-                for yy in (G + 0.2, G + 0.6, G + 1.0, G + 1.35):
+        for sx in np.arange(XG1 + 0.45, -1.95, 0.32):          # trimmed hedge behind the low wall, right up to the gate (owner #85)
+            for dd in (dfront - 1.15, dfront - 0.9, dfront - 0.62):
+                for yy in (G + 0.3, G + 0.7, G + 1.1, G + 1.5):
                     r_ = rh.uniform(0.26, 0.36); cpt = o + t * (sx + rh.uniform(-0.08, 0.08)) + n0 * (dd + rh.uniform(-0.05, 0.05)); cpt[1] = yy + rh.uniform(-0.08, 0.08)
                     vv = ico.vertices * r_ * (1 + rh.uniform(-0.12, 0.12, (len(ico.vertices), 1))) * np.array([1, 0.85, 1]) + cpt
                     dadd(rh.choice(["zivy_plot", "zivy_plot2", "zivy_plot3"]), (vv, ico.faces.copy()))
-        for (fa, fb) in ((-1.05 + DX, xb + 0.2),):                         # short fence between the gate and the 115 boundary
-            B("plot_podhrab", fa, fb, G - 0.1, G + 0.35, dfront - 0.3, dfront - 0.1)
-            B("plot_pletivo", fa, fb, G + 0.35, G + 1.35, dfront - 0.22, dfront - 0.18)
-        for xx in (-2.12 + DX, -1.08 + DX): B(Z, xx - 0.035, xx + 0.035, G, G + 1.45, dfront - 0.235, dfront - 0.165)
-        ga, gb = -2.07 + DX, -1.13 + DX                                            # gate leaf: green frame + mesh, in front of the steps
-        for (a_, b_, y0_, y1_) in ((ga, gb, G + 0.05, G + 0.1), (ga, gb, G + 1.3, G + 1.35), (ga, ga + 0.04, G + 0.05, G + 1.35), (gb - 0.04, gb, G + 0.05, G + 1.35), ((ga + gb) / 2 - 0.02, (ga + gb) / 2 + 0.02, G + 0.05, G + 1.35)):
-            B(Z, a_, b_, y0_, y1_, dfront - 0.225, dfront - 0.185)
-        B("plot_pletivo", ga + 0.04, gb - 0.04, G + 0.1, G + 1.3, dfront - 0.21, dfront - 0.2)
-        B("lampa", gb - 0.16, gb - 0.08, G + 0.95, G + 0.99, dfront - 0.26, dfront - 0.225)
 
 # ======================= assemble + export =======================
 def boxuv(T, tile):
@@ -1206,13 +1133,13 @@ DMAT = {"lampa": ((0.55, 0.57, 0.6), 0.6, 0.4), "poklop": ((0.10, 0.10, 0.10), 0
         "sokl": ((0.42, 0.38, 0.34), 0, 0.95), "rimsa_det": ((0.88, 0.86, 0.82), 0, 0.9), "dvere": ((0.30, 0.20, 0.13), 0, 0.6),
         "okno_sklo": ((0.10, 0.13, 0.16), 0.5, 0.05), "okno_ram": ((0.93, 0.93, 0.92), 0, 0.45),
         "okno_interier": ((0.07, 0.065, 0.06), 0, 0.95), "okno_zaclona": ((0.86, 0.85, 0.82), 0, 0.95), "okno_zaluzie": ((0.80, 0.79, 0.76), 0, 0.8),
-        "okno_zaluzie2": ((0.62, 0.61, 0.58), 0, 0.8), "okno_klika": ((0.85, 0.85, 0.85), 0.6, 0.35), "kamen_spara": ((0.70, 0.68, 0.64), 0, 0.95),
-        "kamen1": ((0.36, 0.35, 0.34), 0, 0.92), "kamen2": ((0.46, 0.44, 0.41), 0, 0.92), "kamen3": ((0.28, 0.28, 0.29), 0, 0.92), "kamen4": ((0.52, 0.47, 0.40), 0, 0.92),
+        "okno_zaluzie2": ((0.62, 0.61, 0.58), 0, 0.8), "okno_klika": ((0.85, 0.85, 0.85), 0.6, 0.35), "kamen_spara": ((0.52, 0.48, 0.41), 0, 0.95),
+        "kamen1": ((0.27, 0.235, 0.19), 0, 0.92), "kamen2": ((0.35, 0.305, 0.24), 0, 0.92), "kamen3": ((0.21, 0.19, 0.16), 0, 0.92), "kamen4": ((0.40, 0.34, 0.25), 0, 0.92),
         "tuje": ((0.10, 0.20, 0.09), 0, 1.0), "tuje2": ((0.14, 0.26, 0.11), 0, 1.0), "parapet": ((0.75, 0.75, 0.74), 0.3, 0.5),
         "ostenie": ((0.95, 0.94, 0.9), 0, 0.9), "kamen": ((0.50, 0.43, 0.35), 0, 0.95), "garaz": ((0.45, 0.25, 0.15), 0, 0.6), "garaz_117": ((0.30, 0.31, 0.30), 0.3, 0.5),
         "terakota": ((0.74, 0.47, 0.31), 0, 0.92), "dvere_dub": ((0.70, 0.42, 0.16), 0, 0.5), "schody": ((0.55, 0.55, 0.53), 0, 0.9),
-        "tvarnice": ((0.80, 0.68, 0.48), 0, 0.95), "zlab_tmavy": ((0.18, 0.18, 0.18), 0.5, 0.5), "ram_zeleny": ((0.12, 0.36, 0.30), 0.2, 0.5),
-        "med": ((0.27, 0.50, 0.42), 0.6, 0.45), "zivy_plot": ((0.20, 0.34, 0.15), 0, 1.0), "chodnik_det": ((0.58, 0.56, 0.53), 0, 0.95), "zivy_plot2": ((0.16, 0.29, 0.12), 0, 1.0), "zivy_plot3": ((0.25, 0.40, 0.17), 0, 1.0),
+        "tvarnice": ((0.66, 0.51, 0.31), 0, 0.95), "zlab_tmavy": ((0.18, 0.18, 0.18), 0.5, 0.5), "ram_zeleny": ((0.055, 0.16, 0.13), 0.2, 0.5),
+        "med": ((0.17, 0.32, 0.26), 0.6, 0.45), "zivy_plot": ((0.20, 0.34, 0.15), 0, 1.0), "chodnik_det": ((0.58, 0.56, 0.53), 0, 0.95), "zivy_plot2": ((0.16, 0.29, 0.12), 0, 1.0), "zivy_plot3": ((0.25, 0.40, 0.17), 0, 1.0),
         "plot_sloupek": ((0.10, 0.32, 0.22), 0.4, 0.5), "plot_podhrab": ((0.72, 0.72, 0.70), 0, 0.95), "plot_pletivo": ((0.12, 0.36, 0.25), 0.3, 0.7), "plot_prkna_zahr": ((0.42, 0.32, 0.22), 0, 0.9),
         "plot_drevo": ((0.36, 0.27, 0.19), 0, 0.9), "plot_sloupek_beton": ((0.62, 0.61, 0.58), 0, 0.95), "plot_prkna": ((0.52, 0.24, 0.17), 0, 0.85), "plot_rakos": ((0.48, 0.40, 0.30), 0, 0.95)}
 DMAT.update(PARK_MAT)
