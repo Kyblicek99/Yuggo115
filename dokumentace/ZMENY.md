@@ -2,6 +2,9 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.95 · 1. 1. 2027
+- Dokumentace: na štítech nástavby zůstává minerální vata 20 cm.
+
 ## 1.0.94 · 1. 1. 2027
 - Statická studie a postup stavby: zeď obýváku ve 3. NP do ulice stála v návrhu ve vzduchu, protože je předsazená před dnešní zdí. Nosníky jsou teď delší a na jejich koncích je příčný nosník HEB 180, který zeď nese. Betonová deska sahá až pod ni.
 - Okno Nosníky a panely: přibyl nosník 7 a vysvětlení uložení, ocel je celkem asi 5,9 tuny.

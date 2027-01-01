@@ -123,6 +123,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Postup stavby je bez stavebního oplocení před domem. Kontejner stojí před domem jen při bourání.
 - Předprostor před domem se také rekonstruuje. Nové opěrné zídky se postaví spolu s rozšířením základů, aby se kopalo jen jednou.
 - Dlažba před domem leží na vyztužené betonové desce, aby po ní mohlo jezdit auto. Dlažbu pokládá majitel.
+- Na štítech nástavby zůstává minerální vata 20 cm.
 - Povrchy v celé aplikaci mají mít fotorealistické textury. Vlastní fotky majitele ani snímky Google se nepoužívají, jen volné fotografie povrchů s licencí CC0. Barvy a skladby zůstávají, jak jsou vybrané.
 
 ## Interiér
