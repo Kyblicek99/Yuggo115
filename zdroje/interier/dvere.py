@@ -21,7 +21,7 @@ FUTRA = {1: (5144.8, 5845.), 4: (3570.6, 4270.5), 6: (2721., 3421.9)}
 D = []; POUZITO = set()
 def stred(T): b = T.reshape(-1, 3); a, c = b.min(0), b.max(0); return a[1], (a[0] + c[0]) / 2, (a[2] + c[2]) / 2
 def uhel(c, o): return float(np.arctan2(c[1] * o[0] - c[0] * o[1], c[0] * o[0] + c[1] * o[1]))
-def pridej(n, p, c, o, t0, casti, ven=None, posun=None): D.append(dict(n=n, p=p, a=uhel(c, o) if c else 0, t0=t0, m=casti, ven=ven, posun=posun, pevne={})); return D[-1]
+def pridej(n, p, c, o, t0, casti, ven=None, posun=None): D.append(dict(n=n, p=p, a=uhel(c, o) if c else 0, t0=t0, m=casti, ven=ven, posun=posun, pevne={}, **(dict(c=c, o=o) if c else {}))); return D[-1]
 def opacne(m, p, c, o, t0):
     """zavře křídlo a zrcadlově ho otočí podle středu, aby panty byly na druhé straně a klika na opačném konci"""
     a = -uhel(c, o) if t0 else 0; ca, sa = np.cos(a), np.sin(a); R = {}
@@ -54,7 +54,7 @@ def z_modelu(T, casti):
                 m = {('int_cerna' if k == 'int_bronz' else k): v for k, v in m.items()}; q = m['int_drevo'].reshape(-1, 3); m['int_drevo'] = trimesh.creation.box(bounds=[q.min(0) + [2, 4, 0], q.max(0) - [2, 2, 0]]).triangles      # vchod do bytu má tmavé kování, ostatní dveře bronzové (#241)
             if i in OPACNE: (m, p, c), t0 = opacne(m, p, c, o, t0), 0
             if i in FUTRA: m, p = do_futer(m, p, c, o, t0, *FUTRA[i])
-            pridej('Dveře', p, c, o, t0, m, posun=[0, 0, -.56] if n == 'posuv' else None); return
+            pridej('Dveře', p, c, o, t0, m, posun=[0, 0, -.56] if n == 'posuv' else None)['mi'] = i; return
 def ramove(a, c, s=85, d=95, h=90):
     """prosklené křídlo: rám místo plné desky z modelu"""
     B_ = [((a[0], a[1]), (a[0] + s, c[1])), ((c[0] - s, a[1]), (c[0], c[1])), ((a[0] + s, a[1]), (c[0] - s, a[1] + d)), ((a[0] + s, c[1] - h), (c[0] - s, c[1]))]
@@ -90,6 +90,7 @@ def hotovo():
     """[(název uzlu, materiál, trojúhelníky mm)], popis pro prohlížeč a zavřená křídla pro výpočet světla"""
     vrata()
     for y0, T, s in PEV: d = next(d for d in D if d.get('sy') == y0 and d['ven']); d['pevne'] = {'int_okno': T, 'int_sklo': s}
+    import kovani; print('kování', sum(kovani.dvere(d, d.get('mi')) for d in D))      # klika se zámkem na všech dveřích (#357, #359)
     U, L, zav = [], [], []
     for i, d in enumerate(D):
         for q in (d['m'], d['pevne'], d.get('obsah', {})):

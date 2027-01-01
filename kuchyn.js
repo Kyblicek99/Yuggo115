@@ -35,6 +35,7 @@ export function vytvorKuchyn(THREE,{zmena}={}){
   function pouzij(){K.on=false;for(const [k] of PLOCHY){const o=K.volba[k]?L(k)[K.volba[k]-1][1]:null,u=K.U[k];if(!o){u.uKuM.value=0;continue;}K.on=true;const t=o.t&&mapa(o.t);
       u.uKuM.value=t?2:1;u.uKuB.value.set(o.c||(o.t&&!t?'#b9a68c':'#ffffff'));u.uKuT.value=t||bila;u.uKuS.value=1/(o.s||1);u.uKuR.value=o.r??.4;u.uKuK.value=o.k||0;}
     try{K.on?localStorage.setItem('jug115_kuchyn',JSON.stringify(K.volba)):localStorage.removeItem('jug115_kuchyn');}catch(e){}zmena?.();}
+  K.mapa=mapa;
   // napojení na načtený byt; volá se po načtení interiéru
   K.navaz=obj=>{obj.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.map&&/^int_/.test(m.name)&&!MAPY[m.name])MAPY[m.name]=m.map;const k=/^int_kuchyn_([a-z])$/.exec(m.name)?.[1];if(!K.U[k]||M.has(m))return;M.add(m);
       const u=K.U[k],osa=PLOCHY.find(p=>p[0]===k)[3]==='z',pred=m.onBeforeCompile,klic=m.customProgramCacheKey;

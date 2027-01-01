@@ -232,8 +232,7 @@ def koupelna():
     zupan(2166, 10330, 7090, 0, -1, 'int_vafle', 900, 300)
 def koupelna4():
     """krémová koupelna ve 4. NP"""
-    f = licni(1250, 12330, 0, 2430, 3000, 1); 
-    y = top(f - 90, 1250, 12900, 12440); previslost(f - 95, 1090, y, (1, 0), 6, 260, 'int_keramika_p', 50, 76, 80); svicka(f - 90, 1270, y, 36, 70); rucniky('int_vafle', f - 105, 1430, y, 150, 170, 2)
+    import skrinky; f = skrinky.LIC; y = top(f - 90, 1250, 12800, 12405); previslost(f - 95, 1090, y, (1, 0), 6, 260, 'int_keramika_p', 50, 76, 80); svicka(f - 90, 1270, y, 36, 70); rucniky('int_vafle', f - 105, 1430, y, 150, 170, 2)
     y = top(2475, 2080, 12600); davkovac(2472, 2080, y, 0)
     y = top(4290, 1500, 12600, 11600); tacek('int_dub_m', 4290, 1150, y, 230, 260); svicka(4260, 1100, y + 6, 38, 80); miska('int_keramika_p', 4310, 1210, y + 6, 56, 38); D.vaza(4330, y, 1480, 190, 72, 360, 9); rucniky('int_vafle', 4290, 1850, y, 250, 330, 3); kos(4290, 2130, y, 250, 170, 130)
     D.box('int_koberec', 3230, 3830, N4 + 1, N4 + 15, 1300, 2200); zupan(4516, 13350, 2850, 0, -1, 'int_vafle', 850, 280)
@@ -284,6 +283,7 @@ def pokoj2():
     m = 'int_stena_k'; yd, yr, yh, z = N4 + 120, N4 + 900, 13620., 9749.
     for a, b in ((5780, 6830), (6945, 8900), (9000, 9660)): panel(0, 8327, -1, a, b, yr + 110, yh, m)
     for a, b in ((5780, 6830), (9000, 9660)): panel(0, 8327, -1, a, b, yd, yr - 90, m)
+    [panel(2, 4842, 1, a, b, yr + 110, yh, m) or panel(2, 4842, 1, a, b, yd, yr - 90, m) for a, b in ((5990, 7060), (7160, 8230))]; rimsa(2, 4842, 1, 5875, 8327, yr, m); panel(2, 4842, 1, 5010, 5840, 13580, 13770, m)      # stěna s dveřmi (#362)
     rimsa(0, 8327, -1, 4860, 9749, yr, m); [panel(2, z, -1, a, b, yd, 11810, m) for a, b in ((5290, 6350), (6450, 7530))]; zaves(4910, 5262, z - 95, N4 + 12, 13780); zaves(7560, 7960, z - 95, N4 + 12, 13780); D.tyc('int_mosaz', [4910, 13800, z - 95], [8000, 13800, z - 95], 11, 12)
     for u, i in ((7430, 10), (7920, 0), (8410, 11)): D.ram(0, 8327, u, 12950, 360, 480, -1, 'int_drevo', i)
     M = perina(D.CASTI_['MALM2'], 6165, 7660, 6915, 8930, N4 + 330); prehoz('int_prehoz_o', M, 6250, 6920, 6870, 8980, N4 + 60, 2); yb = top(7750, 7920, N4 + 900)

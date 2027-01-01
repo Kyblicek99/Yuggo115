@@ -46,7 +46,7 @@ def uvnitr(T, rez=True):
         g = lambda T, m, r: np.concatenate([T[~m], rozrez_vse(T[m], r)]) if m.any() else T
         T = g(T, (T[:, :, 2].min(1) < 3.24) & (T[:, :, 1].max(1) > 8.6), ((0, 2.25),)); T = g(T, T[:, :, 0].mean(1) < 2.25, ((2, 0.), (2, 3.24), (2, 1.6))); T = g(T, T[:, :, 1].max(1) > 12.9, ((2, .955), (2, 9.745)))
     c = T.mean(1); x, z = c[:, 0], c[:, 2]; y = T[..., 1]; r = f(y, UVN); s = lambda m, q: np.copyto(r, f(y, q), where=np.broadcast_to(m[:, None], r.shape))
-    s((z > 9.745) | (z < .955), UVF); sch = (x < 2.25) & (z < 3.24); s(sch, SCS); s(sch & (z > 1.6), SCH); s((x < 2.25) & (z < .002), VEZ); T = T.copy(); T[..., 1] = r; return T
+    s((z > 9.745) | (z < .955), UVF); sch = (x < 2.25) & ((z < 3.24) | (np.abs(T[:, :, 2] - 3.247) < .002).all(1) & (y.max(1) < 8.77)); s(sch, SCS); s(sch & (z > 1.6), SCH); s((x < 2.25) & (z < .002), VEZ); T = T.copy(); T[..., 1] = r; return T
 def spolecne(T):
     """stěny ve společném schodišti pod rameny bytu (nové výšky, z ve scéně): vrátí díly bytu a díly společné"""
     y0 = f(9.995, SCH); k1, k2 = (.6 * (N4 - N3) / 2.96, .66 * (N4 - N3) / 2.96)      # spodek podesty bytu a sklon obou ramen

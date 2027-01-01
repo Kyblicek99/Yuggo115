@@ -172,7 +172,8 @@ def classify(path, V, F):
             return m
         if "KOTVA" in nm and 42.8 < V[:, 2].mean() < 43.2 and V[:, 1].min() > 3.1: return one("_drop")      # post base left hanging in the air (#346)
         if len(path) > 3 and path[3] == "NAUO795": return one("kov_pozink" if "KOTVA" in nm else "drevo")
-        if "LAVICE" in nm or (len(path) > 3 and path[3] == "NAUO801"): return one("drevo")
+        if "LAVICE" in nm: return one("_drop")      # block bench by the fire, four log benches stand there instead (#374)
+        if len(path) > 3 and path[3] == "NAUO801": return one("drevo")
         if "OHNI" in nm: return one("kov_cerny")
         if "WORKER" in nm: return one("_drop")      # postavu kreslí prohlížeč z modely/clovek.glb
         return one("ostatni")
@@ -257,7 +258,7 @@ def drop_over(V, F, back=0.12):
             over |= k_
     return F[~over]
 # objects moved by the owner in the viewer (#128, #129, #130)
-POSUN = [(lambda n, p: len(p) > 3 and p[3] == "NAUO801", [.295, -.015, -.141]), (lambda n, p: "OHNI" in n, [.369, .039, .804]), (lambda n, p: "LAVICE" in n, [.358, .033, .628])]
+POSUN = [(lambda n, p: len(p) > 3 and p[3] == "NAUO801", [.295, -.015, -.141]), (lambda n, p: "OHNI" in n, [.369, .039, .804])]
 SLOUPY, SLOUP_Z, SLOUP_R = (.18, 4.65, 8.30), 9.575 + .30, .175                             # round concrete columns, the same axes as in konstrukce.js (model z = scene z + 0.30)
 def bok_zabradli(V, F):
     """side railing of a garden balcony divided anew: whole ornaments between the wall post, the column and the corner post, rails end in the concrete (#257)"""
@@ -584,6 +585,7 @@ extra.append(("tasky", _roofplane(41.2, 4.73, 46.12, 5.32, -0.05, 8.5)))
 _vx0, _vx1, _vz = pergola.VYREZ; _yv = float(np.interp(_vz + .3, [46.1, 47.6], [5.32, 4.84]))      # opening for the walnut (#351)
 extra += [("tasky", _roofplane(46.1, 5.32, 47.6, 4.84, -0.05, _vx0)), ("tasky", _roofplane(46.1, 5.32, _vz + .3, _yv, _vx0, _vx1)), ("tasky", _roofplane(46.1, 5.32, 47.6, 4.84, _vx1, 8.5))]
 _per, PER_T, PER_UV = pergola.vse(); MAT.update(pergola.MAT); PER_T = PER_T + [0, 0, .3]             # pergola furniture, walls and shed (#343 to #353), scene z = model z - 0.30
+import lavicky; _lt, _lu = lavicky.vse(); PER_T = np.concatenate([PER_T, _lt + [0, 0, .3]]); PER_UV = np.concatenate([PER_UV, _lu])      # log benches around the fire (#374)
 for _n, _m in _per: _m.apply_translation([0, 0, .3]); extra.append((_n, _m))
 extra.append(("drevo_per", trimesh.Trimesh(PER_T.reshape(-1, 3), np.arange(len(PER_T) * 3).reshape(-1, 3), process=False)))
 extra.append(("plech", box(-0.05, 8.5, 5.33, 5.40, 46.0, 46.22)))                       # ridge tile row
@@ -772,7 +774,9 @@ for name, parts in buckets.items():
                           metallicRoughnessTexture=rt, metallicFactor=(1.0 if rt is not None else met), roughnessFactor=(1.0 if rt is not None else rou), doubleSided=True)
         mesh.visual = TextureVisuals(uv=UV, material=mat)
     if name != "spz":                                   # house to the street line: facade with 20 cm ETICS on the KN line
-        vv = mesh.vertices.copy(); vv[:, 2] = house_dz(vv[:, 2]); mesh.vertices = vv
+        vv = mesh.vertices.copy(); vv[:, 2] = house_dz(vv[:, 2])
+        k_ = (vv[:, 1] > 14.33) & (vv[:, 0] > 2.58) & (vv[:, 0] < 5.2) & (vv[:, 2] > 3.0) & (vv[:, 2] < 4.45); vv[k_, 2] -= .102      # roof window moved to the middle of the corridor (#361), same shift as OKNO_S in interier/stav.py
+        mesh.vertices = vv
     if name == "ostatni": _r = rezy(mesh.triangles); mesh.update_faces(~_r); print("cuts in walls", _r.sum())
     if name in ("solar", "solar_ram"): continue          # panels are drawn by fotovoltaika.js, three variants (#159)
     sc.add_geometry(mesh, node_name=name, geom_name=name); stats[name] = len(mesh.faces)

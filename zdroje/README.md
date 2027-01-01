@@ -66,12 +66,15 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `lod_postavy.mjs` | jednodušší úrovně postav, zábradlí a vybavení do `modely/postavy_lod.bin` a `modely/dum_lod.bin`. Spouští se jako poslední po každé změně domu, interiéru nebo postav |
 | `../interier/gauc.py` | rozkládací gauč v pracovně 4. NP |
 | `../interier/kuchyn.py` | kuchyň 3. NP: skříňky s dutinou, spotřebiče, šuplíky a jejich obsah, mixér a robot |
+| `../interier/kovani.py` | kování všech dveří: kliky, rozety, zámky, štíty, kukátka, závěsy a mušle posuvných dveří |
+| `../interier/skrinky.py` | skříňky s dutinou a obsahem: noční stolky, chodba, televize, koupelna a WC ve 4. NP |
 | `../interier/doplnky3.py` | pračka se sušičkou, sušák, věšáková stěna, varianty konferenčního stolku |
 | `../interier/koupelna.py` | koupelna 3. NP: obezdívka vany, oblouky u okna, skříňky s obsahem |
 | `../interier/knihovna.py` | poklopy a přihrádky v knihovně, Nintendo Switch 2 |
 | `kamera.py` | jakou část předprostoru vidí kamera z různých míst fasády; čte `viz/house_v6.glb` |
 | `kamera_cely.py` | místo pro kameru Tapo C530WS, odkud je v jednom pevném záběru vidět celý prostor před domem |
 | `pergola.py` | vybavení pergoly: stěny, kuchyň, stůl, dřevo, křeslo, pisoár, kůlnička, kompost, výřez pro strom; volá ho `build_house_v6.py` |
+| `lavicky.py` | čtyři kládové lavičky u ohniště a místa k sezení pro `sezeni.js`; volá ho `build_house_v6.py` a `build_v4.py` |
 | `najezd.py` | světlá výška pod autem na nájezdu do garáže pro tvar v modelu a další varianty; parametr je cesta ke grafu |
 | `akustika.py` | akustika obýváku: úhly reproduktorů, dozvuk a basy podle místa subwooferu; parametr je cesta ke grafu |
 | `../interier/stolek.py` | toaletní stolek do L se zrcadlem, regálem, zásuvkou na fén a pufem v ložnici ve 3. NP |

@@ -93,5 +93,5 @@ def vse(B, schody):
     [stena('S', 0, 1, .9, z, 1600, 380) for z in (5.6, 7.3)]; stena('S', 0, -1, 3.0, .9, 1600, 350, 'koupelnove', kov='int_med')
     # ---- společné schodiště: nástěnná svítidla s čidlem pohybu
     for y0 in (2400., 5500.): stena('A', 2, -1, 1.15, 2.5, lm=800, hlavni=True, y=y0 + 1950); stena('A', 0, 1, .6, 1.2, lm=800, hlavni=True, y=schod(.5, 1.2, y0 + 1900))
-    stena('A', 0, 1, .6, .15, lm=800, hlavni=True, y=schod(.6, .15, 2600.)); stena('A', 0, 1, .6, 1.2, lm=800, hlavni=True, y=schod(.5, 1.2, 10300.))
+    stena('A', 0, 1, .6, .15, lm=800, hlavni=True, y=schod(.6, .15, 2600.)); [stena('A', 0, s, x, 1.2, lm=500, hlavni=True, y=12450.) for s, x in ((1, .6), (-1, 1.8))]
     print('svítidla', POCET)

@@ -2,7 +2,7 @@
 
 Stupně se dělí po výstupní čáře uprostřed ramene stejně široce, u vnitřní hrany se zužují plynule (tažené stupně).
 Mezi podlažími je 18 výšek: rovné rameno k oknu (6), v rohu u okna podesta, od ní kosé stupně v druhém rohu, rovné rameno zpět a čtvrtotáčka na podestu s dveřmi bytu (12).
-Stupně, podstupnice, podesty a soklíky mají stejnou dlažbu jako sklep: dekor dubu 15 x 60 cm podél hrany stupně, hrana spojená na pokos bez lišt. Schodnice u zrcadla je štuková.
+Stupně, podstupnice, podesty a soklíky mají vlastní materiál int_schod, jehož povrch jde v aplikaci přepínat (schodiste.js). Základ je stejná dlažba jako ve sklepě: dekor dubu 15 x 60 cm podél hrany stupně, hrana spojená na pokos bez lišt. Schodnice u zrcadla je štuková.
 Do 3. NP je výšek 20, protože podlaha leží nad nosníky, viz scripts/vysky.py. Dva stupně navíc jsou v točení: místo podesty u okna jdou kosé stupně celou půlotáčkou, konec i dveře bytu zůstávají na původním místě.
 """
 import numpy as np, shapely, trimesh
@@ -16,7 +16,7 @@ LM, RM = LI - 450, RI + 450                                           # výstupn
 PAS = 45.                                                             # stupňovitá schodnice u zrcadla
 NOS, RN = 14., 6.                                                     # dlaždice na stupni: přesah před podstupnici a poloměr hrany spojené na pokos
 SH, ST = 75., 10.                                                     # soklík ze stejné dlažby: výška a tloušťka
-TER = POD = SOK = 'int_dlazba'; SCHN = 'int_sklep_z'; DM = 1200.             # DM = velikost textury dlažby v mm (osm řad po 150 mm, dvě dlaždice 600 mm)
+TER = POD = SOK = 'int_schod'; SCHN = 'int_sklep_z'; DM = 1200.             # DM = velikost textury dlažby v mm (osm řad po 150 mm, dvě dlaždice 600 mm)
 OUT = {}
 def add(m, T, uv=None): OUT.setdefault(m, []).append((np.asarray(T, float).reshape(-1, 3, 3), None if uv is None else np.asarray(uv, float).reshape(-1, 3, 2)))
 def fan(P):

@@ -1,6 +1,6 @@
 // Sezení a ležení v chůzi (#227): židle, pohovky, postele a lavičky. Místa v domě jsou v modely/interier.glb (zdroje/interier/sezeni.py), venkovní níž.
 // Místo: název ve 4. pádě, sed/leh, bod na sedáku, směr pohledu; vleže navíc [oči, kyčle, sklon trupu, výška pat], ať hlava leží na polštáři a ne v něm.
-const VENKU=[...[4.35,5.25,6.15].flatMap(x=>[['lavici u stolu','sed',[x,2.857,42.78],[0,1]],['lavici u stolu','sed',[x,2.921,44.42],[0,-1]]]),['visící křeslo','sed',[7.335,2.905,42.13],[-.70,-.71]],['lavici u ohniště','sed',[5.35,2.59,38.62],[0,-1]],['lavici u ohniště','sed',[6.0,2.59,38.62],[0,-1]],['kládovou lavičku','sed',[1.77,1.78,18.95],[1,0]],['kládovou lavičku','sed',[1.77,1.78,19.75],[1,0]]];
+const VENKU=[...[4.35,5.25,6.15].flatMap(x=>[['lavici u stolu','sed',[x,2.857,42.78],[0,1]],['lavici u stolu','sed',[x,2.921,44.42],[0,-1]]]),['visící křeslo','sed',[7.335,2.905,42.13],[-.70,-.71]],['lavičku u ohniště','sed',[4.912,2.51,35.451],[-0.026,1]],['lavičku u ohniště','sed',[5.632,2.51,35.47],[-0.026,1]],['lavičku u ohniště','sed',[6.528,2.528,36.052],[-0.903,0.431]],['lavičku u ohniště','sed',[6.838,2.528,36.702],[-0.903,0.431]],['lavičku u ohniště','sed',[6.726,2.592,37.764],[-0.793,-0.609]],['lavičku u ohniště','sed',[6.288,2.592,38.336],[-0.793,-0.609]],['lavičku u ohniště','sed',[5.291,2.623,38.719],[0.182,-0.983]],['lavičku u ohniště','sed',[4.583,2.623,38.587],[0.182,-0.983]],['kládovou lavičku','sed',[1.77,1.78,18.95],[1,0]],['kládovou lavičku','sed',[1.77,1.78,19.75],[1,0]]];
 const DOSAH=2.2,SED=.76,LEH=.30;   // výška očí nad sedákem u člověka 175 cm, vleže s hlavou na polštáři
 export function vytvorSezeni(THREE){
   const I={M:[],ted:null,na:null},ODS=.22;const w=new THREE.Vector3();
@@ -13,7 +13,7 @@ export function vytvorSezeni(THREE){
   const nah=new THREE.Vector3(0,1,0),z=new THREE.Vector3();
   I.pred=(p,s,noha,dum,prvni)=>{I.ted=null;if(!I.M.some(m=>(!m.vDome||dum)&&w.copy(p).sub(m.p).lengthSq()<9))return null;const h=prvni(p,s,DOSAH);if(!h)return null;let best=null,bd=1e9;
     for(const m of I.M){if(m.vDome&&!dum||m.n==='rozložený gauč'&&!(I.gauc&&I.gauc())||Math.abs(m.p.y-noha-.5)>.7)continue;const L=m.druh==='leh',a=-m.yaw-Math.PI;
-      z.copy(p).sub(m.p).applyAxisAngle(nah,a);if(!L&&m.bz==null&&m.n!=='lavici u stolu'&&z.z<-.5)continue;                                             // zezadu přes opěradlo se nesedá, lavice u stolu ho nemá
+      z.copy(p).sub(m.p).applyAxisAngle(nah,a);if(!L&&m.bz==null&&m.n!=='lavici u stolu'&&m.n!=='lavičku u ohniště'&&z.z<-.5)continue;                                             // zezadu přes opěradlo se nesedá, lavice u stolu ho nemá
       w.copy(h).sub(m.p).applyAxisAngle(nah,a);if(Math.abs(w.x)>(L?.45:.36)||w.y<(L?-.32:-.40)||w.y>.5||w.z<(L?-.25:-.45)||w.z>(L?1.95:.42))continue;   // do souřadnic místa: z ve směru sezení
       const d=L?Math.abs(w.x)+.3:Math.hypot(w.x,w.z);if(d<bd){bd=d;best=m;}}
     return I.ted=best;};

@@ -86,6 +86,10 @@ def drez(k): c = k.mean(1); return (np.abs(c[:, 0] - 2656) < 232) & (np.abs(c[:,
 def kde_kuchyn(q):
     """skupina skříněk, do které patří bod: ostrůvek, spodní řada linky, vysoké a horní skříňky (#256)"""
     return 'int_kuchyn_o' if q[0] > 3500 else 'int_kuchyn_d' if q[1] < 8600 + 1300 and 350 < q[2] < 2050 else 'int_kuchyn_h'
+def zvednuta(T, h):
+    """závěsná skříňka: spodek uřízne ve výšce h a uzavře dnem, aby pod ní projel robotický vysavač (#366)"""
+    q = rez(T, 1, h); q = q[q.mean(1)[:, 1] > h]; p = q.reshape(-1, 3); p = p[np.abs(p[:, 1] - h) < .6][:, [0, 2]]; from scipy.spatial import ConvexHull
+    p = p[ConvexHull(p).vertices]; c = p.mean(0); v = lambda a: [a[0], h, a[1]]; t = np.array([[v(c), v(a), v(b)] for a, b in zip(p, np.roll(p, -1, 0))]); return np.concatenate([q, np.where((nor(t)[:, 1] > 0)[:, None, None], t[:, ::-1], t)])
 def deleni(n, full, T):
     n = ''.join(c for c in n if c.isprintable())
     # [(materiál, trojúhelníky)] pro díly složené z více materiálů, None = platí obecná pravidla
@@ -98,6 +102,8 @@ def deleni(n, full, T):
     if n.startswith('OBRAZ'): return [('int_papir', T)]
     if n.startswith('TALUZA') and hor: return []
     if re.search(r'KOUPELNOV', n): return []                                       # svítidla v koupelnách dělá doplnky()
+    if n.startswith('NONA'): return []                                            # noční stolky dělá skrinky.py (#358)
+    if n.startswith('BOTN'): q = rez(T, 0, 1166.); return [('int_drevo', q[q.mean(1)[:, 0] > 1166])]      # skříň vedle lavice dělá skrinky.py (#370)
     if n.startswith('OBLOKY'): return [] if b[:, 0].max() < 1200 and b[:, 2].max() < 4200 and 8500 < y0 < 8700 else [('int_drevo', T)]      # vchod do bytu č. 3 má hranatou zárubeň z byt_zaruben (#278)
     if n.startswith('DVE_'):
         o = []
@@ -111,8 +117,9 @@ def deleni(n, full, T):
         o = []
         for k in komp(T):
             if len(k) > 3000: k = k[~((k[:, :, 1].min(1) > y0 + 750) & (k[:, :, 1].max(1) < y0 + 780) & ((k[:, :, 2].max(1) < 7235) | (k[:, :, 2].min(1) > 8471)))]      # dubové tyče po stranách nahrazuje bronzový držák ručníku (#300)
+            if y0 > 11000 and len(k) > 2000: k = k[~((k[:, :, 1].min(1) > y0 + 745) & (k[:, :, 1].max(1) < y0 + 785) & (k[:, :, 2].min(1) > 2120))]                 # totéž ve 4. NP (#365)
             q = k.reshape(-1, 3)
-            if q[:, 1].max() - y0 < 910 and np.ptp(q[:, 1]) > 500: h = q[:, 1].max() - 120; s = k.mean(1)[:, 1] > h; o += [('int_keramika_b', k[s]), ('int_drevo', k[~s])]
+            if q[:, 1].max() - y0 < 910 and np.ptp(q[:, 1]) > 500: h = q[:, 1].max() - 120; s = k.mean(1)[:, 1] > h; o += [('int_keramika_b', k[s]), ('int_drevo', zvednuta(k[~s], y0 + 170))]
             elif len(k) != 224: o.append(('int_med', k))                          # tyč s ručníkem dělá dekorace.py
         return o
     if n.startswith('ZRCADLO'):
@@ -132,13 +139,14 @@ def deleni(n, full, T):
     if n.startswith('SPRCHOVKOUT'): T = np.concatenate([k for k in komp(T) if not (len(k) == 88 and k[:, :, 0].min() > 2800)]); sprcha_dvere(y0); s = np.ptp(T[:, :, 1], axis=1) > 90; return [('int_sklo', T[s]), ('int_keramika_b', T[~s])]
     if n.startswith('ZHOD') or n.startswith('ZACHOD'):
         zz = b[:, 2].min() + np.ptp(b[:, 2]) / 2; tl = (T[:, :, 1].min(1) > y0 + 766) & (T[:, :, 1].max(1) < y0 + 934) & (np.abs(T[:, :, 2] - zz).max(1) < 124); PL = T[tl]; T = T[~tl]; c = c[~tl]; N = N[~tl]      # splachovací tlačítko je z bronzu
+        if y0 > 11000: k = (T[:, :, 0].max(1) > 2570) | (T[:, :, 0].min(1) > 2560) & (T[:, :, 1].max(1) < y0 + 900) & (np.abs(N[:, 0]) < .9); return [('int_med', PL), ('int_keramika_b', T[k])]      # předezdívku a skříňku dělá skrinky.py (#367)
         s = (c[:, 1] < y0 + 1010); w = s & ((c[:, 0] > b[:, 0].min() + 300) | (np.abs(N[:, 0]) < .9) & (c[:, 0] > b[:, 0].min() + 200) & (c[:, 1] < y0 + 460)); return [('int_med', PL), ('int_keramika_b', T[w]), ('int_zelene' if n[1] == 'H' else 'int_obklad_v', T[s & ~w]), ('int_drevo', T[~s])]
     if n.startswith('SKIO KOUPELNA'):
         import vybaveni; 
         if b[:, 0].max() < 1100: UVO.extend(('int_drevo', t, u) for t, u in podel(vybaveni.celo_skrine(T))); return []
-        return [('int_drevo', T)]
+        return []                                                                       # skříně ve 4. NP dělá skrinky.py (#368)
     if n.startswith('VYSAV') and y0 > 9000: return []                                  # vysavač ve skříni dělá koupelna.py (#302)
-    if n.startswith('KNIHOVNA') and hor: import knihovna; UVO.extend(('int_drevo', t, u) for t, u in podel(knihovna.bez_poklopu(T))); return []      # poklopy přihrádek se otevírají (#307)
+    if n.startswith('KNIHOVNA') and hor: import knihovna, skrinky; UVO.extend(('int_drevo', t, u) for t, u in podel(skrinky.bez_cel_tv(knihovna.bez_poklopu(T)))); return []      # poklopy přihrádek se otevírají (#307)
     if n.startswith('WASHTOWER'): return []                                            # pračku a sušičku LG dělá doplnky3.py (#282)
     if n.startswith('PAX - MODULAR'): import vybaveni; vybaveni.PAXY.append((b.min(0), b.max(0))); return []      # skříně, spotřebiče a prkno dělá vybaveni.py (#191, #195, #197)
     if n.startswith('TROUBA') or n.startswith('EHLPRKNO'): return []
@@ -149,6 +157,7 @@ def deleni(n, full, T):
             linka = k.reshape(-1, 3)[:, 0].min() < 3500
             if linka:                                                    # skříň linky je jeden kus: rozřízne se na spodní, vysoké a horní skříňky (#256)
                 for osa, h in ((2, 350.), (2, 2050.), (1, y0 + 1300.)): k = rez(k, osa, h)
+            else: k = k.copy(); k[..., 0][k[..., 0] > 4860] += 150              # deska ostrůvku přesahuje skříňky o 29 cm, aby se u ní dalo pohodlně sedět (#373)
             t = k.mean(1)[:, 1] - y0; d = (t > 874) & (t < 925); s = drez(k); o += [('int_kuchyn_p' if linka else 'int_kuchyn_q', k[d]), ('int_kuchyn_s', k[~d & s])]
             z = np.array([kde_kuchyn(q) for q in k.mean(1)], object); import kuchyn; [kuchyn.BLOK.append((m, k[~d & ~s & (z == m)])) for m in ('int_kuchyn_d', 'int_kuchyn_h', 'int_kuchyn_o')]
         return o
@@ -334,7 +343,7 @@ def doplnky(casti):
     for u, i in ((2720, 4), (4700, 5)): ram(2, 3264, u, 12950, 430, 600, 1, 'int_mosaz', i)
     for w, s, L in ((4576, -1, (2280, 3850, 4880)), (3264, 1, (3080, 4180, 5500))):
         for u in L: svitnik(2, w, u, 13100, s)
-    svitnik(0, 182, 480, 11850, 1); svitnik(0, 182, 3700, 10350, 1); svitnik(0, 2150, 1500, 13100, -1)
+    svitnik(0, 182, 3700, 10350, 1); svitnik(0, 182, 480, 11900, 1); svitnik(0, 2150, 480, 11900, -1)      # po stranách schodů vždy dvojice proti sobě, horní dvojici dělá lampy.py (#369)
     # ---- pracovna v podkroví
     global POHOVKA; pohovka('int_textil_k', 4920, 5760, 1130, 3010, N4); POHOVKA = len(OUT['int_textil_k']); box('int_koberec', 5000, 7250, N4 + 1, N4 + 12, 1050, 3150)
     x, z = 6200., 2050.
@@ -352,7 +361,7 @@ def doplnky(casti):
         box('int_bila', 500, 1870, y - 26, y + 2, -205, 75)
         for x in (900, 1350): soust('int_zluta', x, -60, [(0, 0), (52, 0), (70, 125), (74, 125), (74, 140), (62, 140), (60, 110), (0, 108)], 24, y + 2); vaza_l = [[np.array([x, y + 105, -60]), np.array([x, y + 105, -60]) + d * RNG.uniform(120, 210), np.array([x, y + 105, -60]) + d * 90 + np.cross(d, [0, 1, 0]) * 16] for d in (lambda q: q / np.linalg.norm(q, axis=1)[:, None])(np.abs(RNG.normal(size=(26, 3))) * np.stack([RNG.choice([-1, 1], 26), np.ones(26) * 1.3, RNG.choice([-1, 1], 26)], 1))]; add('int_zelen', vaza_l)
     # ---- sklep: dveře s dubovým dekorem v černých zárubních
-    for a in ((0, 2240, 2400, 2165, 2965, 1, -1), (0, 2200, 2400, 3325, 4112, 1, -1), (0, 3297, 3397, 3435, 4230, 1, 1), (2, 2000, 2100, 2650, 3245, 0, -1), (2, 4712, 5012, 2410, 3138, 0, 1)): dvere(a[0], a[1], a[2], a[3], a[4], 0, 1975, 'int_dub_s', 'int_cerna', a[5], a[6])
+    for a in ((0, 2240, 2400, 2165, 2965, 1, -1), (0, 2200, 2400, 3325, 4112, 0, -1), (0, 3297, 3397, 3435, 4230, 1, 1), (2, 2000, 2100, 2650, 3245, 0, -1), (2, 4712, 5012, 2410, 3138, 0, 1)): dvere(a[0], a[1], a[2], a[3], a[4], 0, 1975, 'int_dub_s', 'int_cerna', a[5], a[6])
     box('int_rohoz', 6350, 7500, 1, 13, 8250, 8800)
 def sokl_sklep(T):
     """soklík 7 cm z dlaždic podél stěn sklepa"""

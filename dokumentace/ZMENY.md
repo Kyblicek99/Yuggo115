@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.99 · 1. 1. 2027
+- Společné schodiště: nová karta Povrch společného schodiště (Chůze → Interiér → Dveře a vybavení, nebo pravé tlačítko na schodech). Na výběr je terrazzo, stěrka, travertin, žula, dub, linoleum a koberec, nic z toho nemá na točitých stupních spáry. Svislé plochy jdou přepnout na bílé.
+- Přeparkování auta se už na začátku nesekne (#356).
+- Všechny dveře mají kování se zámkem podle skutečných výrobků: kliky na rozetách, klíče, WC zámky, bezpečnostní štíty s kukátkem u vchodů do bytů a mušle na posuvných dveřích (#357, #359).
+- Byt ve 3. NP: noční stolky ze dřeva se zásuvkami (#358), schody ze stejného vinylu jako podlaha (#360), skříňka v chodbě a pod televizí se otevírají a mají vybavení (#370, #371), deska ostrůvku má přesah 29 cm místo 14 cm (#373).
+- 4. NP: střešní okno je uprostřed chodby (#361), panelování je i na stěně pokoje k chodbě (#362), chodba má teplejší barvu (#363) a lampy na schodech jsou symetrické (#369).
+- Koupelna ve 4. NP: obklad na šikmině navazuje (#364), držák na ručníky je jen jeden (#365), předezdívka u záchodu lícuje se skříňkou (#367) a skříňky se otevírají, včetně kočičího záchodu a místa pro robotický vysavač (#368). Umyvadlové skříňky v obou koupelnách jsou výš nad podlahou (#366).
+- Kolem ohniště jsou čtyři kládové lavičky, dohromady pro osm lidí (#374).
+- Kotelna: přívod vody vede metr nad podlahou s uzávěrem, filtrem a redukčním ventilem, baterie je menší (asi 5 kWh) a stojí u stěny pod schody, dveře se otevírají na druhou stranu (#375, #376).
+
 ## 1.0.98 · 1. 1. 2027
 - Sousední domy č. 111, 113 a 117 mají uliční stranu odměřenou z pohledů z ulice: polohy a velikosti oken, dveře, arkýř a garáž, vikýř, přístřešky, schody se zábradlím, kamenný sokl, okapy, čísla domů a barvy omítek.
 - Před č. 113 jsou pískovcové pilíře se schránkou, zídky a rampa do garáže, před č. 111 trávník za plotem, před č. 117 živý plot a zerav u vchodu.

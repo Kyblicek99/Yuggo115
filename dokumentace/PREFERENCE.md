@@ -214,3 +214,14 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Zdrojem tepla má být plynový kotel ve sklepě pro celý dům, tepelné čerpadlo zůstává v aplikaci jen jako studie. Pro fotovoltaiku a klimatizaci se při stavbě udělá jen příprava.
 - Střídač a baterie mají být časem v kotelně. Sklep je zrekonstruovaný, v ostatních místnostech se kvůli fotovoltaice nemá nic měnit.
 - Podlaha v bytě ve 3. a 4. NP i schody v bytě budou z vinylu, ne z masivu. Dekor dubu je zatím jen podle dnešního modelu.
+- Umyvadlové skříňky v koupelnách visí 17 cm nad podlahou, aby pod ně zajel robotický vysavač a dalo se vytřít.
+- V koupelně ve 4. NP je ve skříňce vlevo dole kočičí záchod a vedle něj místo pro robotický vysavač.
+- Skříňky v bytě jsou funkční: otevírají se a mají uvnitř skutečné police, zásuvky a věci.
+- Všechny dveře mají kování se zámkem podle skutečných výrobků.
+- Schody v bytě jsou ze stejného vinylu jako podlaha.
+- Chodba ve 4. NP má mít teplejší barvu, nástěnné lampy na schodech jsou symetrické a střešní okno je nad středem chodby.
+- Deska ostrůvku má přesah kolem 29 cm, aby se u ní pohodlně sedělo.
+- Kolem ohniště jsou kládové lavičky jako v přední části zahrady.
+- Přívod vody v kotelně vede asi metr nad podlahou a dveře do kotelny se otevírají na druhou stranu.
+- Baterie k fotovoltaice má být jen tak velká, jak je potřeba.
+- Dlažba na společném schodišti asi nebude: na točitých stupních se nelíbí spárořez. Povrch se vybírá v aplikaci.
