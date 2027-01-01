@@ -3,7 +3,7 @@
 import {ETAPY,CELKEM} from './postup.js';
 import {postavPredek,ZIDKY} from './predek.js';
 import {postavStarou,dnesni,OTVORY,ZED_U,ZED_S,ZED_Z} from './starafasada.js';
-import {ZAHRADA,ZS,PUDA,NOS,DESKA,POD3,PAN0,PAN1,POD4,TRAM,NOSNIKY,N7,N6,PANELY,ZDI3,ZDI4,PRICKY3,PRICKY4,VENCE3,VENCE4,KLINY4,N8,sikma,vikyr,LOM,VIKYRE,OKNA3,OKNA4,PATKY,ULICE,PILIRE,kvadry} from './nastavba.js';
+import {ZAHRADA,ZS,PUDA,NOS,DESKA,POD3,PAN0,PAN1,POD4,TRAM,NOSNIKY,N7,N6,N9,PANELY,ZDI3,ZDI4,PRICKY3,PRICKY4,VENCE3,VENCE4,KLINY4,N8,sikma,vikyr,LOM,VIKYRE,OKNA3,OKNA4,PATKY,ULICE,PILIRE,kvadry} from './nastavba.js';
 const uprav=(v,a,b)=>Math.max(a,Math.min(b,v)),mek=k=>k*k*(3-2*k);
 
 const E=Object.fromEntries(ETAPY.map(e=>[e.k,e]));
@@ -108,20 +108,20 @@ export function vytvorStavbu(THREE,{scene,uPred,uRez,uRezS,mobil=false,zem=()=>.
    kv('beton',[2.2,8.30,PUDA,8.372,-.3,.13],cas(K,.62),cas(K,.72),'x');kv('beton',[7.08,7.58,PUDA-.05,8.376,8.35,8.72],cas(K,.74),cas(K,.8));for(const [a,b] of [[2.12,2.83],[4.03,4.43],[5.58,5.98]])kv('beton',[a,b,PUDA,8.36,-.28,.1],cas(K,.8),cas(K,.84));}
 
   // ---- 10 ocel ----
-  {const K='ocel',P=[0,1,2,3,4,5,6,7];P.forEach((n,i)=>nosnik('ocel',NOSNIKY[n],cas(K,.06+i*.09),cas(K,.06+i*.09+.085)));
+  {const K='ocel',P=[0,1,2,3,4,5,6,7];P.forEach((n,i)=>nosnik('ocel',NOSNIKY[n],cas(K,.06+i*.09),cas(K,.06+i*.09+.085)));nosnik('ocel',N9,cas(K,.73),cas(K,.79));
    for(const x of [7.33,5.78,4.23,2.63])kv('jerab',[x-.09,x+.09,8.18,8.37,.17,.35],cas(K,.8),cas(K,.82),'hned',cas(K,.93),cas(K,.95),'hned');
    const X=[8.24,7.33,5.78,4.23,2.63];for(let i=0;i<4;i++)kv('vata',[X[i+1]+.1,X[i]-(i?.1:0),8.40,8.50,-.1,9.4],cas(K,.8+i*.035),cas(K,.84+i*.035),'z');kv('vata',[.27,2.2,8.40,8.50,3.5,9.4],cas(K,.94),cas(K,.98),'z');}
 
   // ---- 11 deska ----
-  const PUD=[[2.44,8.21,-.33,9.69],[.27,2.44,3.05,9.69]];
-  {const K='deska';for(let i=0;i<9;i++){const z=-.33+i*1.113,a=z<2.95?2.44:.27;kv('plech',[a,8.21,NOS,NOS+.012,z,z+1.10],cas(K,.03+i*.03),cas(K,.05+i*.03),'x');for(let x=a+.1;x<8.15;x+=.4)kv('plech',[x,x+.12,NOS+.012,NOS+.05,z,z+1.10],cas(K,.05+i*.03),cas(K,.06+i*.03),'hned');}
+  const PUD=[[2.44,8.21,-.6,9.69],[.27,2.44,3.05,9.69]];
+  {const K='deska';for(let i=0;i<9;i++){const z=-.6+i*1.143,a=z<2.7?2.44:.27;kv('plech',[a,8.21,NOS,NOS+.012,z,z+1.13],cas(K,.03+i*.03),cas(K,.05+i*.03),'x');for(let x=a+.1;x<8.15;x+=.4)kv('plech',[x,x+.12,NOS+.012,NOS+.05,z,z+1.13],cas(K,.05+i*.03),cas(K,.06+i*.03),'hned');}
    for(const n of NOSNIKY)if(n[1]==='z')for(let z=n[3]+.3;z<n[4]-.1;z+=.5)kv('ocel',[n[2]-.012,n[2]+.012,NOS+.01,NOS+.085,z-.012,z+.012],cas(K,.32+z*.008),cas(K,.33+z*.008),'hned');
-   for(let z=-.2;z<9.6;z+=.3)tyc('vyztuz',[z<3?2.5:.32,NOS+.075,z],[8.18,NOS+.075,z],.012,.012,cas(K,.42+z*.012),cas(K,.43+z*.012));for(let x=.4;x<8.2;x+=.3)tyc('vyztuz',[x,NOS+.087,x<2.5?3.1:-.28],[x,NOS+.087,9.64],.012,.012,cas(K,.46+x*.012),cas(K,.47+x*.012));
-   for(const x of [8.205,.255])kv('modra',[x,x+.02,NOS,DESKA+.02,x<1?3.05:-.33,9.69],cas(K,.56),cas(K,.6),'z');
+   for(let z=-.5;z<9.6;z+=.3)tyc('vyztuz',[z<3?2.5:.32,NOS+.075,z],[8.18,NOS+.075,z],.012,.012,cas(K,.42+z*.012),cas(K,.43+z*.012));for(let x=.4;x<8.2;x+=.3)tyc('vyztuz',[x,NOS+.087,x<2.5?3.1:-.55],[x,NOS+.087,9.64],.012,.012,cas(K,.46+x*.012),cas(K,.47+x*.012));
+   for(const x of [8.205,.255])kv('modra',[x,x+.02,NOS,DESKA+.02,x<1?3.05:-.6,9.69],cas(K,.56),cas(K,.6),'z');
    for(const [a,b,c,d] of PUD)for(let i=0;i<5;i++){const z=c+(d-c)*i/5,q=c+(d-c)*(i+1)/5;kv('vlhky',[a,b,NOS+.013,DESKA-.0005,z,q],cas(K,.62+i*.06),cas(K,.69+i*.06),'z',cas(K,.985),cas(K,.986),'hned');kv('beton',[a,b,NOS+.012,DESKA,z,q],cas(K,.98),cas(K,.981),'hned');}}
 
   // ---- 12 až 14 zdivo a panely ----
-  {const K='zdi3';ZDI3.forEach((w,i)=>zed(w,K,w[0]==='aku'&&i<2?.02:i===5?.1:.12+(i%3)*.05,w[0]==='aku'&&i<2?.78:.8+(i%3)*.06));}
+  {const K='zdi3';ZDI3.forEach((w,i)=>zed(w,K,w[0]==='aku'&&(i<2||i>7)?.02:i===5?.1:.12+(i%3)*.05,w[0]==='aku'&&(i<2||i>7)?.78:.8+(i%3)*.06));}
   const vence=(V,Y0,Y1,K,f0,f1)=>V.forEach(([a,b,c,d,y0=Y0,y1=Y1],i)=>{const X=b-a>d-c,t=cas(K,f0+(f1-f0)*.35*i/V.length),L=X?[[a,b,y0-.02,y1,c-.03,c],[a,b,y0-.02,y1,d,d+.03]]:[[a-.03,a,y0-.02,y1,c,d],[b,b+.03,y0-.02,y1,c,d]];
     for(const q of L)kv('bedneni',q,t,t+.3,X?'x':'z',cas(K,f1),cas(K,f1)+.3,'hned');for(const u of [.06,.19])for(const y of [y0+.05,y1-.05])tyc('vyztuz',X?[a+.05,y,c+u]:[a+u,y,c+.05],X?[b-.05,y,c+u]:[a+u,y,d-.05],.018,.018,t+.25,t+.35);
     kv('beton',[a,b,y0,y1,c,d],cas(K,f0+(f1-f0)*(.5+.3*i/V.length)),cas(K,f0+(f1-f0)*(.7+.3*i/V.length)),X?'x':'z');});

@@ -1,9 +1,9 @@
 // Nosná konstrukce nástavby (úsporná verze): lehčí nosníky nad zachovaným stropem 2. NP, betonové panely nad 3. NP od zahrady k ulici, štíty jen samy pro sebe,
 // tři sloupy na zahradě procházející dnešními balkony, základy a uliční čára. Rozměry jsou v nastavba.js.
 // Je to předběžná představa, ne projekt. Části schované v domě a pod zemí prosvítají (druhý průchod s obrácenou hloubkou).
-import {ZAHRADA,ZS,NOSNIKY,N7,N6,N8,KLINY4,PILIRE,sikma,PANELY,ZDI3,ZDI4,VENCE3,PATKY,kvadry,NOS,DESKA,POD3,PAN0,PAN1,POD4} from './nastavba.js';
+import {ZAHRADA,ZS,NOSNIKY,N7,N6,N8,N9,KLINY4,PILIRE,sikma,PANELY,ZDI3,ZDI4,VENCE3,PATKY,kvadry,NOS,DESKA,POD3,PAN0,PAN1,POD4} from './nastavba.js';
 export const DILY={
-  rost:{b:'#2f7de1',t:'Ocelové nosníky',d:'Tři nosníky IPE 400 a dvojice IPE 400 pod stěnou u schodiště, od zahrady k ulici. Nesou podlahu a zdi 3. NP a přes ně i 4. NP. V ulici leží na dnešní zdi, na zahradě na sloupech, jen krajní u č. 113 na zahradní zdi. Ostatní procházejí nad zahradní zdí s mezerou 4 až 5 cm. U č. 117 je krátký nosník HEB 220, který končí před schodištěm. Dnešního stropu 2. NP se nedotýkají, opravený byt pod nimi zůstane. Další nosník HEB 220 je nahoře v místě, kde se střecha láme do ulice, zatím jako předpoklad.'},
+  rost:{b:'#2f7de1',t:'Ocelové nosníky',d:'Tři nosníky IPE 400 a dvojice IPE 400 pod stěnou u schodiště, od zahrady k ulici. Nesou podlahu a zdi 3. NP a přes ně i 4. NP. V ulici leží na dnešní zdi a o kousek ji přesahují. Na jejich koncích je příčný nosník HEB 180, který nese zeď obýváku předsazenou asi o 29 cm před dnešní zeď. Na zahradě leží na sloupech, jen krajní u č. 113 na zahradní zdi. Ostatní procházejí nad zahradní zdí s mezerou 4 až 5 cm. U č. 117 je krátký nosník HEB 220, který končí před schodištěm. Dnešního stropu 2. NP se nedotýkají, opravený byt pod nimi zůstane. Další nosník HEB 220 je nahoře v místě, kde se střecha láme do ulice, zatím jako předpoklad.'},
   podl3:{b:'#c9a06a',t:'Podlaha 3. NP',d:'Shora dolů: vinyl s lepidlem a stěrkou 5 mm, anhydrit s podlahovým topením 50 mm, vata proti kroku 35 mm, betonová deska na trapézovém plechu 100 mm, nosníky 400 mm s vatou 100 mm mezi nimi, mezera asi 65 mm. Pod tím zůstává dnešní strop, jen se z půdy odebere asi 15 cm mazaniny a násypu. Betonová deska je s nosníky spojená trny a ztužuje je.'},
   podl4:{b:'#8f9aa3',t:'Podlaha 4. NP',d:'Shora dolů: vinyl s lepidlem a stěrkou 5 mm, anhydrit s podlahovým topením 50 mm, vata proti kroku 35 mm. Leží na betonových panelech. Podlaha 4. NP je na +9,440, světlá výška 2,50 m.'},
   panely:{b:'#a9b3bb',t:'Betonové panely nad 3. NP',d:'Předpjaté betonové panely 200 mm silné a 1,2 m široké, položené od zahrady k ulici. Opírají se o obě průčelí a uprostřed o příčnou zeď mezi ložnicí a obývacím pokojem, u schodiště o blok šachet. Nejdelší mají asi 6,5 m. Na štítech neleží, boční zdi domu tak dostanou méně.'},
@@ -22,7 +22,7 @@ export function vytvorKonstrukci(THREE){
   const pridej=(k,g)=>{const s=G[k],o=s.p.length/3,P=g.attributes.position,N=g.attributes.normal;s.p.push(...P.array);s.n.push(...N.array);for(const i of g.index.array)s.i.push(i+o);g.dispose();};
   const kv=(k,x0,x1,y0,y1,z0,z1)=>{const g=new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0));g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);pridej(k,g);};
   const nosnik=(k,[,o,p,a,b,y1,h,w])=>{const q=(u,v,c,d)=>o==='z'?kv(k,p+u,p+v,c,d,a,b):kv(k,a,b,c,d,p+u,p+v),t=.018;q(-w/2,w/2,y1-t,y1);q(-w/2,w/2,y1-h,y1-h+t);q(-.007,.007,y1-h+t,y1-t);};
-  for(const n of [...NOSNIKY,N7,N6,N8])nosnik('rost',n);
+  for(const n of [...NOSNIKY,N7,N6,N8,N9])nosnik('rost',n);
   for(const [x,a] of [[.09,-.35],[8.39,-.06]])kv('bok',x-.09,x+.09,8.35,8.6,a,8.6);   // věnec pod štíty na bočních zdech
   for(const w of [...ZDI3,...ZDI4.filter(w=>w[0]==='aku')])for(const [a,b,c,d,e,f] of kvadry(w))kv(w[0]==='aku'?'bok':'zdi',a,b,c,d,e,f);   // ze 4. NP jen štíty a stěna ke schodišti
   for(const [a,b,zl,y0,y1] of PILIRE)kv('pilire',a,b,y0,y1,zl-.1,zl);
@@ -36,7 +36,7 @@ export function vytvorKonstrukci(THREE){
   for(const y of [2.4,5.5])for(const x of [ZAHRADA[1],ZAHRADA[0]]){const g=new THREE.CylinderGeometry(.225,.225,.26,40);g.translate(x,y-.11,ZS);pridej('balkon',g);}
   for(const [a,b,c,d] of PANELY)kv('panely',a,b,PAN0,PAN1,c,d);
   // podlahy: skladba nad deskou nebo panely, s otvorem pro schodiště
-  for(const [k,y0,y1,z0] of [['podl3',NOS,POD3,-.33],['podl4',PAN1,POD4,.68]]){kv(k,2.42,8.20,y0,y1,z0,9.43);kv(k,.27,2.42,y0,y1,3.05,9.43);}
+  for(const [k,y0,y1,z0] of [['podl3',NOS,POD3,-.6],['podl4',PAN1,POD4,.68]]){kv(k,2.42,8.20,y0,y1,z0,9.43);kv(k,.27,2.42,y0,y1,3.05,9.43);}
   kv('zaklad',2.56,8.48,-1.44,-.64,-.81,.24);kv('zaklad',0,2.56,-1.44,-.64,-1.10,.24);   // ulice: podbetonovaný a rozšířený základ
   kv('stary',2.56,8.48,-.64,-.1,-.3,.24);kv('stary',0,2.56,-.64,-.1,-.59,.24);kv('stary',0,8.48,-.64,-.1,8.2,8.75);
   // uliční čára: zalomená linka na zemi, pod roštem a nahoře, svislice na okrajích a v zalomení

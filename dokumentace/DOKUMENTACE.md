@@ -307,7 +307,7 @@ Od verze 1.0.92 mají povrchy kresbu, reliéf a drsnost z fotografií [Poly Have
 - V `modely/oslun_zahrady.json` jsou hodiny bez stromů přenásobené poměrem slunce před zvýšením domu a po něm. Trávník ztratil do 0,1 h denně.
 - Každý díl je dvakrát: normálně a průsvitně s obrácenou hloubkou, proto je vidět i skrz dům a zem. Vzdálenější díly slábnou.
 - Zapíná ji `konUkaz` ve Vrstvách. Při startu je vypnutá a vytvoří se až při prvním zapnutí. V modelu domu jsou z ní jen betonové sloupy na zahradě.
-- Dům v modelu už má 20 cm zateplení. V ulici sloupy nejsou, nosníky leží na zdi (zeď z −0,30 a −0,59, líc zateplení −0,50 a −0,78). Uliční čára je na zatepleném líci. Statický výpočet v repozitáři není a nepatří sem.
+- Dům v modelu už má 20 cm zateplení. V ulici sloupy nejsou, nosníky leží na zdi (zeď z −0,30 a −0,59, líc zateplení −0,50 a −0,78). Průčelí 3. NP do ulice (z −0,60 až −0,35) je u obýváku celé předsazené před dnešní zdí, nese ho příčný nosník `N9` na koncích hlavních nosníků. Při posunu průčelí posunout i ten. Uliční čára je na zatepleném líci. Statický výpočet v repozitáři není a nepatří sem.
 
 ## Postup stavby
 - `stavba.js` kreslí stavbu nástavby po etapách, `postup.js` má jejich pořadí, texty, odhady délky, přestávky a kamery. Modul se stáhne až při prvním otevření z nabídky Statická studie.

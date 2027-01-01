@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.94 · 1. 1. 2027
+- Statická studie a postup stavby: zeď obýváku ve 3. NP do ulice stála v návrhu ve vzduchu, protože je předsazená před dnešní zdí. Nosníky jsou teď delší a na jejich koncích je příčný nosník HEB 180, který zeď nese. Betonová deska sahá až pod ni.
+- Okno Nosníky a panely: přibyl nosník 7 a vysvětlení uložení, ocel je celkem asi 5,9 tuny.
+- Postup stavby: pod dlažbou před domem je vyztužená betonová deska, po které může jezdit auto.
+
 ## 1.0.93 · 1. 1. 2027
 - Střídač, rozvaděč a baterie jsou nově v kotelně místo skladu u garáže. Sklep je zrekonstruovaný, jinde se v něm kvůli fotovoltaice nic nemění.
 - Přístroje mají rozměry běžných výrobků. Střídač visí na zdi k č. 117, baterie stojí pod schody čelem do místnosti, kabely jdou volným průduchem ve střední zdi. Přibylo čidlo úniku vody.

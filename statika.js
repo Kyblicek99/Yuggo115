@@ -2,7 +2,7 @@
 // Aplikace je veřejná, proto jsou tu jen rozměry a popis. Síly, posudky a výpočet sem nepatří.
 import {DILY} from './konstrukce.js';
 import {ETAPY} from './postup.js';
-import {ZAHRADA,ZS,NOSNIKY,N7,PANELY,PATKY} from './nastavba.js';
+import {ZAHRADA,ZS,NOSNIKY,N7,N9,PANELY,PATKY} from './nastavba.js';
 const B=k=>DILY[k].b,INK='var(--ink)',MUT='var(--mute)',p=h=>`<p>${h}</p>`;
 const t=(x,y,s,e='')=>`<text x="${x}" y="${y}" font-size="11" fill="${INK}" ${e}>${s}</text>`;
 const tab=R=>`<div class="stT">${R.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>`;
@@ -28,8 +28,8 @@ const PS=26,PX=z=>30+(ZS-z+1)*PS,PY=x=>22+x*PS,PR=(x0,x1,z0,z1,f,e='')=>`<rect x
   PO=(o,a,b,l)=>`<svg viewBox="0 0 328 266" width="100%" role="img" aria-label="${l}">${o}${t(4,14,'zahrada')}${t(324,14,'ulice','text-anchor="end"')}${t(164,14,a,'text-anchor="middle"')}${t(164,260,b,'text-anchor="middle"')}</svg>`,
   SCH=PR(.18,2.17,-.3,3.05,'none',`stroke="${MUT}" stroke-dasharray="4 3"`)+t(PX(1.4),PY(1.05),'schodiště','text-anchor="middle"');
 function pudorys(){let o=PR(0,8.48,-.55,.02,B('stary'),'opacity=".5"')+PR(0,8.48,8.3,8.73,B('stary'),'opacity=".5"')+PR(0,.18,-.55,8.73,B('bok'))+PR(8.3,8.48,-.55,8.73,B('bok'))+SCH;
-  for(const [,s,q,a,b,,,w] of [...NOSNIKY,N7])o+=s==='z'?PR(q-w/2,q+w/2,a,b,B('rost')):PR(a,b,q-w/2,q+w/2,B('rost'));for(const x of ZAHRADA)o+=`<circle cx="${PX(ZS)}" cy="${PY(x)}" r="${.175*PS}" fill="${B('zahrada')}"/>`;
-  o+=[7.33,5.78,4.23].map(x=>PC(5.2,x,1)).join('')+PC(5.2,2.47,2)+PC(6.6,1.23,3)+PC(3.375,.75,4)+PC(ZS,6.4,5)+PC(-.17,6.55,6);return PO(o,'soused č. 117','soused č. 113','Schéma nosníků shora');}
+  for(const [,s,q,a,b,,,w] of [...NOSNIKY,N7,N9])o+=s==='z'?PR(q-w/2,q+w/2,a,b,B('rost')):PR(a,b,q-w/2,q+w/2,B('rost'));for(const x of ZAHRADA)o+=`<circle cx="${PX(ZS)}" cy="${PY(x)}" r="${.175*PS}" fill="${B('zahrada')}"/>`;
+  o+=[7.33,5.78,4.23].map(x=>PC(5.2,x,1)).join('')+PC(5.2,2.47,2)+PC(6.6,1.23,3)+PC(3.375,.75,4)+PC(ZS,6.4,5)+PC(-.1,6.55,6)+PC(-.62,5,7);return PO(o,'soused č. 117','soused č. 113','Schéma nosníků shora');}
 function pudorysPanelu(){let o=PR(0,.25,-.59,9.7,B('bok'))+PR(8.23,8.48,-.59,9.7,B('bok'));for(const [a,b,c,d] of PANELY)o+=PR(a,b,c,d,B('panely'),'stroke="var(--card)" stroke-width="1.5"');
   o+=PR(2.42,8.23,6,6.25,B('zdi'))+PR(.25,2.42,4.3,4.76,B('zdi'))+PR(.25,8.23,9.45,9.7,B('zdi'))+PR(.25,8.23,-.6,-.35,B('zdi'))+SCH+t(PX(7.9),PY(5.4),'3,5 m','text-anchor="middle" style="fill:#2b2622"')+t(PX(2.8),PY(5.4),'6,5 m','text-anchor="middle" style="fill:#2b2622"');
   return PO(o,'štít u č. 117','štít u č. 113','Betonové panely shora');}
@@ -73,9 +73,9 @@ export const OKNA={
     blok('Obklad v koupelně',stena([[10,'om','omítka'],[150,'yto','Ytong'],[10,'om','vyrovnání'],[8,'fol','hydroizolační stěrka a lepidlo'],[10,'dla','obklad']],'Stěna koupelny',['pokoj','sprcha']))]],
   stNos:['Nosníky a panely',()=>[
     `<div><h3>Nosníky pod podlahou 3. NP</h3>${pudorys()}</div>`,
-    `<div>${tab([['1 · Hlavní nosníky','3 × IPE 400, 9,9 m'],['2 · Dvojice u schodiště','2 × IPE 400, asi 10 m'],['3 · Krátký nosník','HEB 220, 6,2 m'],['4 · Výměna u schodiště','HEB 220, 2,1 m'],['5 · Kraj na zahradě','IPE 400, 8,5 m'],['6 · V koruně uliční zdi','HEB 220, 6,6 m']])}</div>`,
-    p('<b>Celkem</b> asi 5,5 tuny oceli S355. Další krátký HEB 220 je u schodiště pod panely nad 3. NP. Profily jsou předběžné, potvrdí je statik.'),
-    p('<b>Uložení:</b> v ulici leží nosníky na dnešní zdi, v zahradě na krajním nosníku a sloupech. Jen nosník u č. 113 leží na zahradní zdi. Ostatní nad ní procházejí s mezerou 4 až 5 cm.'),
+    `<div>${tab([['1 · Hlavní nosníky','3 × IPE 400, 9,9 m'],['2 · Dvojice u schodiště','2 × IPE 400, asi 10 m'],['3 · Krátký nosník','HEB 220, 6,2 m'],['4 · Výměna u schodiště','HEB 220, 2,1 m'],['5 · Kraj na zahradě','IPE 400, 8,5 m'],['6 · V koruně uliční zdi','HEB 220, 6,6 m'],['7 · Pod zdí obýváku do ulice','HEB 180, 6 m']])}</div>`,
+    p('<b>Celkem</b> asi 5,9 tuny oceli S355. Další krátký HEB 220 je u schodiště pod panely nad 3. NP. Profily jsou předběžné, potvrdí je statik.'),
+    p('<b>Uložení:</b> v ulici leží nosníky na dnešní zdi a asi o 16 cm ji přesahují. Zeď obýváku je celá předsazená před dnešní zeď, do líce části u schodiště. Stojí na příčném nosníku 7, který je připojený na jejich koncích. V zahradě leží na krajním nosníku a sloupech. Jen nosník u č. 113 leží na zahradní zdi. Ostatní nad ní procházejí s mezerou 4 až 5 cm.'),
     p('<b>Spolupráce s betonem:</b> deska podlahy 3. NP je s nosníky spojená trny. Bez toho by se prohýbaly víc, je to podmínka návrhu.'),
     p('<b>Skladba nosníku:</b> ocel, základní nátěr z dílny a požární nátěr nebo obklad. Tloušťku určí požární specialista. Na stavbě se opraví jen poškozená místa a spoje.'),
     `<div><h3>Panely nad 3. NP</h3>${pudorysPanelu()}${tab([['Tloušťka','200 mm'],['Šířka panelu','1,2 m'],['Nejdelší rozpětí','asi 6,5 m'],['Směr','od zahrady k ulici']])}</div>`,
@@ -92,7 +92,7 @@ export const OKNA={
   stZdi:['Zdivo nástavby',()=>[
     `<div>${tab([['Štíty','akustická cihla 25 cm'],['Stěna ke schodišti','akustická cihla 25 cm'],['Průčelí','Ytong 25 cm'],['Vnitřní nosné zdi','Ytong 25 cm'],['Příčky','Ytong 10 a 15 cm']])}</div>`,
     p('<b>Štíty</b> stojí přes betonový věnec na bočních zdech domu a nesou jen samy sebe. Podlahy se jich svisle nedotýkají, drží je jen vodorovné kotvy a mezi nimi je pružná spára.'),
-    p('<b>Průčelí a příčná zeď ve 3. NP</b> nesou betonové panely a přes ně 4. NP se střechou. Stojí na betonové desce s nosníky.'),
+    p('<b>Průčelí a příčná zeď ve 3. NP</b> nesou betonové panely a přes ně 4. NP se střechou. Stojí na betonové desce s nosníky. Průčelí do ulice má pod sebou příčný nosník, protože je předsazené před dnešní zeď.'),
     p('<b>Věnce:</b> železobeton po obvodu pod panely a pod střešními trámy. Zdi drží pohromadě a rozloží váhu.'),
     p('<b>Zeď mezi pokoji a chodbou ve 4. NP</b> podpírá střešní trámy uprostřed. Trámy vedou od zahrady k ulici.'),
     p('<b>Zateplení:</b> na průčelích šedý polystyren, na štítech a pod vyložením minerální vata. Polystyren potvrdí požární specialista.'),

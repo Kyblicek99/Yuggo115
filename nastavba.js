@@ -3,16 +3,19 @@
 export const ZAHRADA=[8.30,4.65,.18],ZS=9.575;                         // tři sloupy na zahradě
 export const PUDA=8.35,NOS=8.78,DESKA=8.88,POD3=8.98,PAN0=11.55,PAN1=11.75,POD4=11.84,TRAM=14.41;   // strop 2. NP bez násypu, horní líc nosníků, deska, podlaha 3. NP, panely, podlaha 4. NP, spodek trámů
 // ocelové nosníky: jméno, osa (z = od zahrady k ulici, x = napříč), poloha, od, do, horní líc, výška, šířka
-export const NOSNIKY=[['N5','x',ZS,.02,8.48,NOS,.40,.18],['N1a','z',7.33,-.365,9.46,NOS,.40,.18],['N1b','z',5.78,-.365,9.48,NOS,.40,.18],['N1c','z',4.23,-.365,9.48,NOS,.40,.18],
-  ['N2','z',2.63,-.365,9.48,NOS,.40,.18],['N2','z',2.32,-.64,9.48,NOS,.40,.18],['N4','x',3.375,.18,2.23,NOS,.22,.22],['N3','z',1.23,3.375,9.48,NOS,.22,.22]];
+export const NOSNIKY=[['N5','x',ZS,.02,8.48,NOS,.40,.18],['N1a','z',7.33,-.47,9.46,NOS,.40,.18],['N1b','z',5.78,-.47,9.48,NOS,.40,.18],['N1c','z',4.23,-.47,9.48,NOS,.40,.18],
+  ['N2','z',2.63,-.47,9.48,NOS,.40,.18],['N2','z',2.32,-.64,9.48,NOS,.40,.18],['N4','x',3.375,.18,2.23,NOS,.22,.22],['N3','z',1.23,3.375,9.48,NOS,.22,.22]];
 export const N7=['N7','x',-.17,1.92,8.48,8.36,.22,.22],N6=['N6','x',2.975,.10,2.50,PAN0,.22,.22];    // nosník v koruně uliční zdi, výměna panelů u schodiště
+// příčný nosník na koncích hlavních nosníků v ulici: průčelí 3. NP stojí celé před dnešní zdí (její líc je z −0,31), nese ho on
+export const N9=['N9','x',-.475,2.42,8.46,NOS,.18,.18];
 // předpjaté panely nad 3. NP od zahrady k ulici: x od, do, z od, do
 export const PANELY=[];{const X=[8.30,7.1,5.9,4.7,3.5,2.5];for(let i=0;i<5;i++){PANELY.push([X[i+1]+.008,X[i]-.008,6.135,9.69]);}for(let i=0;i<5;i++)PANELY.push([X[i+1]+.008,X[i]-.008,-.59,6.115]);
   for(const [a,b] of [[1.34,2.5],[.18,1.34]])PANELY.push([a+.008,b-.008,4.54,9.69]);for(const [a,b] of [[1.34,2.5],[.18,1.34]])PANELY.push([a+.008,b-.008,2.87,4.52]);}
 // zdi: materiál, x, z, y a otvory [od, do, spodek, vršek] po délce zdi
-export const ZDI3=[['aku',8.23,8.48,-.6,9.7,8.6,PAN0],['aku',0,.25,-.59,9.7,8.6,PAN0],['aku',2.17,2.42,-.35,3.05,DESKA,11.35],['blok',.25,2.42,4.30,4.76,DESKA,11.35],
+export const ZDI3=[['aku',8.23,8.48,-.3,9.7,8.6,PAN0],['aku',0,.25,-.59,9.7,8.6,PAN0],['aku',2.17,2.42,-.35,3.05,DESKA,11.35],['blok',.25,2.42,4.30,4.76,DESKA,11.35],
   ['ytong',2.42,8.22,-.6,-.35,DESKA,11.35,[[3.06,3.86,9.48,11.18],[5.18,7.58,9.48,11.18]]],['ytong',.26,2.42,-.59,-.35,8.42,PAN0,[[.54,1.84,8.42,9.41],[.54,1.84,10.84,PAN0]]],
-  ['ytong',.26,8.22,9.45,9.70,DESKA,11.35,[[.37,2.01,9.61,11.18],[3.82,6.22,9.48,11.18],[6.83,7.63,9.48,11.18]]],['ytong',2.42,8.22,6.0,6.25,DESKA,11.35,[[2.42,3.36,DESKA,11.05]]]];
+  ['ytong',.26,8.22,9.45,9.70,DESKA,11.35,[[.37,2.01,9.61,11.18],[3.82,6.22,9.48,11.18],[6.83,7.63,9.48,11.18]]],['ytong',2.42,8.22,6.0,6.25,DESKA,11.35,[[2.42,3.36,DESKA,11.05]]],
+  ['aku',8.23,8.48,-.6,-.3,NOS,PAN0]];   // konec štítu před dnešní zdí leží na příčném nosníku N9
 // šikmá část střechy do ulice: vnější líc plechu ve výšce sikma(z), nad vikýři mírnější vikyr(z); LOM = kde přechází do ploché střechy
 export const sikma=z=>13.68+1.065*z,vikyr=z=>14.2+.31*z,LOM=1.22,VIKYRE=[[2.98,4.05],[5.1,7.77]];
 export const ZDI4=[['aku',8.23,8.48,.69,9.7,PAN0,14.31],['aku',0,.25,.69,9.7,PAN0,14.31],['aku',2.17,2.42,.76,2.95,PAN1,14.21],['blok',.26,2.17,4.55,4.75,PAN1,14.9],

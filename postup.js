@@ -21,7 +21,7 @@ export const ETAPY=[
  {k:'vence',t:'Uložení na dnešních zdech',s:8.8,kryt:1.8,d:'2 týdny',z:'Beton věnců zraje asi týden, než se na něj uloží ocel.',o:'stZdi',c:[[-7,16.5,-12],[4.2,8.2,3.5]],
   p:'Koruny zdí se srovnají. Do uliční zdi se osadí nosník HEB 220, který roznese váhu na zeď mezi okny. Na boční zdi se vybetonuje věnec pro štíty a na zahradní zeď podkladek pro krajní nosník.'},
  {k:'ocel',t:'Ocelové nosníky',s:15.8,kryt:1.8,d:'1 týden',o:'stNos',jerab:1,c:[[-10,20,-15],[4.2,8.6,4.2]],
-  p:'Plachta se odkryje jen na dny, kdy jeřáb zvedá. První jde krajní nosník na sloupy, pak nosníky u č. 113 a dvojice u schodiště, nakonec krátké. Nátěr proti ohni mají z dílny a vata se mezi ně vloží hned, zespodu už k nim přístup nebude. Lisy nosníky postupně zatíží, aby se zdi a sousedé nehnuli skokem.'},
+  p:'Plachta se odkryje jen na dny, kdy jeřáb zvedá. První jde krajní nosník na sloupy, pak nosníky u č. 113 a dvojice u schodiště, potom krátké. Nakonec se na konce nosníků v ulici připojí příčný nosník pod budoucí zeď obýváku. Nátěr proti ohni mají z dílny a vata se mezi ně vloží hned, zespodu už k nim přístup nebude. Lisy nosníky postupně zatíží, aby se zdi a sousedé nehnuli skokem.'},
  {k:'deska',t:'Plech a betonová deska pod 3. NP',s:9,d:'2 týdny',z:'Pochozí za 2 dny, zdít se smí asi za týden podle zkoušky betonu.',o:'stSkl',c:[[-7,18.5,-11],[4.2,8.8,4.4]],
   p:'Trapézový plech leží jen na nosnících, nic se neopírá o dnešní strop. Skrz plech se přivaří trny, položí výztuž a čerpadlem se vylije 10 cm betonu. Po obvodu u štítů zůstane pružná spára.'},
  {k:'zdi3',t:'Zdivo 3. NP',s:13.8,kryt:1.8,d:'3 týdny',o:'stZdi',c:[[-8,18,-12],[4.2,9.6,4.4]],
@@ -47,6 +47,6 @@ export const ETAPY=[
  {k:'uvnitr',t:'Dokončení uvnitř',s:9,d:'6 týdnů',o:'stSkl',vnitrek:1,c:[[4.2,26.5,15.5],[4.2,11.8,4.3]],
   p:'Hydroizolace a obklady v koupelnách, malování, vinyl, dveře, zábradlí, zařizovací předměty a kuchyň. Vinyl se lepí až na suchý anhydrit a po topné zkoušce.'},
  {k:'konec',t:'Zkoušky a kolaudace',s:7,d:'4 týdny',o:'stPos',c:[[-9.5,9.5,-18],[4.2,7.5,1]],
-  p:'Zídky před domem dostanou cihelný obklad a plot, položí se nový vjezd a dlažba. Revize elektřiny, plynu, komína a hromosvodu, zkoušky těsnosti a topení, energetický průkaz, zaměření stavby. Opraví se praskliny na schodišti, porovná se měření sedání a stavba se zkolauduje.'}];
+  p:'Zídky před domem dostanou cihelný obklad a plot. Na štěrk se vybetonuje vyztužená deska asi 15 cm silná, po které může jezdit auto, a na ni se nalepí dlažba. Revize elektřiny, plynu, komína a hromosvodu, zkoušky těsnosti a topení, energetický průkaz, zaměření stavby. Opraví se praskliny na schodišti, porovná se měření sedání a stavba se zkolauduje.'}];
 {let a=0;for(const e of ETAPY){e.a=a;a+=e.s;e.b=a;}}
 export const CELKEM=ETAPY.at(-1).b;
