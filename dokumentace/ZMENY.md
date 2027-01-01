@@ -2,6 +2,9 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.96 · 1. 1. 2027
+- Dokumentace: venkovní žaluzie nástavby jen do zahrady, do ulice příprava.
+
 ## 1.0.95 · 1. 1. 2027
 - Dokumentace: na štítech nástavby zůstává minerální vata 20 cm.
 

@@ -124,6 +124,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Předprostor před domem se také rekonstruuje. Nové opěrné zídky se postaví spolu s rozšířením základů, aby se kopalo jen jednou.
 - Dlažba před domem leží na vyztužené betonové desce, aby po ní mohlo jezdit auto. Dlažbu pokládá majitel.
 - Na štítech nástavby zůstává minerální vata 20 cm.
+- Venkovní žaluzie nástavby jsou jen do zahrady. Do ulice se udělá příprava: kapsa nad okny a kabel.
 - Povrchy v celé aplikaci mají mít fotorealistické textury. Vlastní fotky majitele ani snímky Google se nepoužívají, jen volné fotografie povrchů s licencí CC0. Barvy a skladby zůstávají, jak jsou vybrané.
 
 ## Interiér
