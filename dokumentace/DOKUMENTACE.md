@@ -315,7 +315,7 @@ Od verze 1.0.92 mají povrchy kresbu, reliéf a drsnost z fotografií [Poly Have
 - Dnešní dům se bere ze skutečného modelu (`uPred`), dnešní střechu si modul kreslí vlastní. Při zateplení se zespodu odkrývá hotový dům (`uRezS` pro stín, `uRez` pro dům), v etapě uvnitř se použije řez 4. NP.
 - `cas(etapa, podíl)` převádí místo v etapě na čas. Když se změní délka etapy (`s`), díly se posunou samy.
 - Pořadí je běžný technologický postup, délky jsou odhad. Lešení, plachty, jeřáb a pažení jsou jen znázorněné, nejsou to návrhy.
-- Zkosení do ulice popisují v `nastavba.js` funkce `sikma` a `vikyr` a konstanta `LOM`. Zdi pod ním jsou v `KLINY4` a v animaci se skládají z úzkých sloupců. Nosník v lomu je `N8`.
+- Zkosení do ulice popisují v `nastavba.js` funkce `sikma` a `vikyr` a konstanta `LOM`. Zdi pod ním jsou v `KLINY4` a v animaci se skládají z úzkých sloupců. Nosník v lomu je `N8`. Nad krokvemi je dřevovláknitá deska 6 cm (druh `dvlak`).
 - Pole `kryt` u etapy v `postup.js` jsou vteřiny na jejím konci, kdy dům leží pod plachtou. Lešení má tři přidávaná patra: na začátku zdiva 3. NP, zdiva 4. NP a střechy (jen u zahrady).
 - Zapnutí vypne chůzi, řezy, srovnání a studie. Lišta je v `vytvorPrehravac`, styl `#stavba` v `index.html`.
 

@@ -2,6 +2,9 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.97 · 1. 1. 2027
+- Zkosená střecha do ulice má nad krokvemi dřevovláknitou desku 6 cm. Je vidět v animaci stavby, v řezu střechou i v popisu postupu.
+
 ## 1.0.96 · 1. 1. 2027
 - Dokumentace: venkovní žaluzie nástavby jen do zahrady, do ulice příprava.
 
