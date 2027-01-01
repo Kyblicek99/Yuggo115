@@ -48,6 +48,7 @@ a otevři http://localhost:8000.
 | `postup.js`, `stavba.js` | postup stavby nástavby krok za krokem: etapy a jejich kreslení |
 | `statika.js` | okna nabídky Statická studie: nosníky a panely, sloupy a základy, zdivo, skladby všech konstrukcí, postup stavby, co ověřit |
 | `pohled.js` | srovnání dnešního domu s nástavbou, přehrání dne, průlet i do videa, odkaz na přesný pohled |
+| `starafasada.js` | dnešní průčelí se starou fasádou pro srovnání a pro začátek stavby |
 | `sw.js`, `aplikace.webmanifest`, `ikony/` | instalace na plochu, rychlejší druhé otevření a provoz bez připojení |
 | `destovka.js`, `modely/destovka.json` | návrh nádrže na dešťovku a ceny závlahy, popis v [DESTOVKA.md](dokumentace/DESTOVKA.md) |
 | `pruhledy.js` | uvnitř domu kreslí okolí jen skrz okna a z domu jen potřebná patra |

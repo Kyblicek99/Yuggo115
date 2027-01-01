@@ -119,6 +119,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Závěsy v oknech visí rovně, okna nesmí působit zaobleně.
 - V zimě má být sníh. Na podzim napadané listí na zemi a listí poletující ve vzduchu.
 - Dešťovka: svod od okapu na zahradní straně musí obejít nosný sloup nástavby.
+- Stav před nástavbou ukazuje starou fasádu, tedy hnědou škrábanou omítku, šedé rámy kolem oken, bílá okna a původní balkony.
+- Postup stavby je bez stavebního oplocení před domem. Kontejner stojí před domem jen při bourání.
+- Povrchy v celé aplikaci mají mít fotorealistické textury. Vlastní fotky majitele ani snímky Google se nepoužívají.
 
 ## Interiér
 - Stěny a stropy v bytech: sádrová omítka a Primalex Plus, hladké a bez fleků.

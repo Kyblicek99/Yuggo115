@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.89 · 1. 1. 2027
+- Srovnání Dnes a potom: vlevo je nově dům se starou fasádou podle pasportu, tedy hnědá omítka, šedé rámy kolem oken, bílá okna a vchod, stará vrata, stříšky a dnešní balkony. Dosud tam byla i před nástavbou nová fasáda.
+- Stará střecha má i druhý komín.
+- Postup stavby začíná domem se starou fasádou. V etapě Fasáda na ni přijdou desky zateplení a pak hotová fasáda.
+- Postup stavby je bez oplocení před domem a kontejner tam stojí jen při bourání.
+
 ## 1.0.88 · 31. 12. 2026
 - Zpevnění dnešní uliční zdi je nově jen zvenku: 10 cm vyztuženého betonu schovaného v zateplení místo ocelových úhelníků z obou stran. Do bytů ani do sklepa se nezasahuje. Upravené je zobrazení konstrukce, postup stavby i texty.
 

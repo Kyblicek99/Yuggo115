@@ -3,7 +3,7 @@
 // etapa: nadpis, text, délka (odhad), přestávka, karta se skladbou, sekundy přehrávání, kamera [poloha, cíl], rez = výška vodorovného řezu
 export const ETAPY=[
  {k:'priprava',t:'Příprava a zařízení staveniště',s:7,d:'2 týdny',o:'stOver',c:[[-7,9,-19],[4.2,4.5,0]],
-  p:'Hotový projekt a povolení, výsledky zkoušek cihel a zeminy. Zdokumentuje se stav sousedních domů a osadí body pro měření sedání. Zábor chodníku, oplocení, kontejner. Nový kotel ve sklepě se dělá ještě před stavbou.'},
+  p:'Hotový projekt a povolení, výsledky zkoušek cihel a zeminy. Zdokumentuje se stav sousedních domů a osadí body pro měření sedání. Nový kotel ve sklepě se dělá ještě před stavbou.'},
  {k:'ulice',t:'Rozšíření základu v ulici',s:13,d:'4 týdny',z:'Každý úsek musí několik dní zrát, než se smí kopat vedle něj.',o:'stZak',c:[[-3.5,5.5,-11.5],[4.2,-.6,-.4]],
   p:'Kope se zvenku po úsecích asi 1 m a nikdy dva vedle sebe. V každém úseku výkop s pažením, výztuž, beton a opření o podlahu sklepa. Do sklepa se nezasahuje. Mezera pod starým základem se vyplní maltou, která se nesmršťuje.'},
  {k:'pilire',t:'Zpevnění uliční zdi zvenku',s:6,d:'1 týden',o:'stZdi',c:[[-1.5,6,-11],[3.2,4.6,-.4]],
@@ -15,7 +15,7 @@ export const ETAPY=[
  {k:'leseni',t:'Lešení po okap dnešní střechy',s:7,d:'1 týden',o:'stPos',c:[[-11,12,-18],[4.2,6,2]],
   p:'Lešení před oběma průčelími s výtahem na materiál, kotvené do zdi. Zatím jen po okap, další patra přibudou až se zdivem. Připraví se pevné plachty, latě, které jim dají spád, a lana. Návrh lešení dodá jeho dodavatel.'},
  {k:'bourani',t:'Rozebrání dnešní střechy',s:12,kryt:1.8,d:'1 týden',z:'Začíná se jen při předpovědi několika suchých dnů.',o:'stPos',c:[[-9,19.5,-13],[4.2,10,4]],
-  p:'Shora dolů: krytina a latě, vikýř, krov, komíny a nakonec štíty po vrstvách. Nic nesmí spadnout na strop nad 2. NP ani se na něm skladovat. Suť jde shozem rovnou do kontejneru. Na konci každého dne a před deštěm se dům přikryje plachtou. Komín smí pryč až po odpojení starých spotřebičů.'},
+  p:'Shora dolů: krytina a latě, vikýř, krov, komíny a nakonec štíty po vrstvách. Nic nesmí spadnout na strop nad 2. NP ani se na něm skladovat. Suť jde shozem rovnou do kontejneru, který se podle potřeby vyměňuje. Na konci každého dne a před deštěm se dům přikryje plachtou. Komín smí pryč až po odpojení starých spotřebičů.'},
  {k:'puda',t:'Odlehčení a ochrana stropu nad 2. NP',s:8.8,kryt:1.8,d:'1 týden',o:'stSkl',c:[[-5,18.5,-9],[4.2,8,4.4]],
   p:'Po pásech se odstraní mazanina a násyp, asi 15 cm. Nosný strop zůstane a zakryje se dočasnou hydroizolací s odtokem ven, pod ním je opravený byt. Tahle vrstva je hlavní pojistka, plachta nad ní první ochrana. Otvor schodiště se zabední. Teď se změří skutečná výška stropu a podle ní se upřesní uložení nosníků.'},
  {k:'vence',t:'Uložení na dnešních zdech',s:8.8,kryt:1.8,d:'2 týdny',z:'Beton věnců zraje asi týden, než se na něj uloží ocel.',o:'stZdi',c:[[-7,16.5,-12],[4.2,8.2,3.5]],
