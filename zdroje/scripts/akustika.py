@@ -2,7 +2,7 @@
 Je to výpočet na zjednodušeném kvádru, ne měření. Míry z modelu domu (m): x od kuchyňské stěny ke knihovně, y od podlahy, z od ulice k televizi."""
 import numpy as np, sys
 L = np.array([6.01, 2.50, 6.35]); O = np.array([2.32, 8.60, -.06]); m = lambda x, y, z: np.array([x, y, z]) - O; c = 343.
-UCHO = m(6.28, 9.66, 3.62); BAR = m(6.276, 9.13, 5.983); SAT = [m(5.25, 9.37, 3.07), m(7.677, 9.37, 3.05)]
+UCHO = m(6.28, 9.66, 3.62); BAR = m(6.276, 9.13, 5.983); SAT = [m(5.50, 9.75, 3.00), m(7.677, 9.75, 3.01)]
 SUB = {'původně: za pohovkou u knihovny': m(8.185, 8.80, 2.85), 'teď: roh za jídelním stolem u okna do ulice': m(8.195, 8.80, .28), 'vedle televizní skříňky, dál od knihovny': m(4.20, 8.80, 6.05), 'za středem pohovky': m(6.40, 8.80, 2.90)}
 # plocha (m2) a pohltivost v pásmech 125, 250, 500, 1000, 2000, 4000 Hz (běžné tabulkové hodnoty)
 PLO = [('malba na zdivu, bez panelů a skříní', 34, (.02, .02, .03, .03, .04, .05)), ('strop', 38, (.02, .02, .03, .03, .04, .05)), ('parkety', 32, (.04, .04, .07, .06, .06, .07)), ('koberec', 5.3, (.05, .10, .25, .40, .50, .55)), ('závěsy', 7.5, (.10, .30, .50, .60, .65, .65)),

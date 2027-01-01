@@ -86,10 +86,19 @@ def drez(k): c = k.mean(1); return (np.abs(c[:, 0] - 2656) < 232) & (np.abs(c[:,
 def kde_kuchyn(q):
     """skupina skříněk, do které patří bod: ostrůvek, spodní řada linky, vysoké a horní skříňky (#256)"""
     return 'int_kuchyn_o' if q[0] > 3500 else 'int_kuchyn_d' if q[1] < 8600 + 1300 and 350 < q[2] < 2050 else 'int_kuchyn_h'
-def zvednuta(T, h):
-    """závěsná skříňka: spodek uřízne ve výšce h a uzavře dnem, aby pod ní projel robotický vysavač (#366)"""
-    q = rez(T, 1, h); q = q[q.mean(1)[:, 1] > h]; p = q.reshape(-1, 3); p = p[np.abs(p[:, 1] - h) < .6][:, [0, 2]]; from scipy.spatial import ConvexHull
-    p = p[ConvexHull(p).vertices]; c = p.mean(0); v = lambda a: [a[0], h, a[1]]; t = np.array([[v(c), v(a), v(b)] for a, b in zip(p, np.roll(p, -1, 0))]); return np.concatenate([q, np.where((nor(t)[:, 1] > 0)[:, None, None], t[:, ::-1], t)])
+def skrinka_um(T, y0):
+    """skříňka pod umyvadlem nově podle svého obrysu: v modelu z ní trčely dubové tyče a na bocích byla kresba dřeva roztažená (#382); dno je 17 cm nad zemí pro robotický vysavač (#366)"""
+    import shapely.geometry as sg
+    m = trimesh.Trimesh(T.reshape(-1, 3), np.arange(len(T) * 3).reshape(-1, 3), process=True); P = max((sg.Polygon(l[:, [0, 2]]).buffer(0) for l in m.section([0, 1, 0], [0, y0 + 700, 0]).discrete), key=lambda p: p.area).simplify(.15)
+    if P.geom_type != 'Polygon': P = max(P.geoms, key=lambda p: p.area)
+    def plast(P, a, b):
+        g = np.array(sg.polygon.orient(P).exterior.coords)[:, :2]; l = np.r_[0, np.cumsum(np.hypot(*np.diff(g, axis=0).T))]; t, u = [], []
+        for (p, q), (s, e) in zip(zip(g, g[1:]), zip(l, l[1:])): A, B, C, D_ = [p[0], a, p[1]], [q[0], a, q[1]], [q[0], b, q[1]], [p[0], b, p[1]]; t += [[A, C, B], [A, D_, C]]; w = lambda y, k: [y / 1200, k / 1200]; u += [[w(a, s), w(b, e), w(a, e)], [w(a, s), w(b, s), w(b, e)]]
+        c = trimesh.creation.extrude_polygon(P, 1.).triangles; c = c[np.ptp(c[:, :, 2], axis=1) < .5]; h = c[:, :, 2] > .5; c = np.stack([c[:, :, 0], np.where(h, b, a), c[:, :, 1]], -1); d = nor(c)[:, 1]; z = (d > 0) != h[:, 0]; c[z] = c[z][:, ::-1]
+        return np.concatenate([np.array(t, float), c]), np.concatenate([np.array(u, float), c[:, :, [0, 2]] / 1200])
+    for a, b in ((170, 278), (281, 576), (579, 812)) if P.bounds[3] - P.bounds[1] > 1000 else ((170, 812),): t, u = plast(P, y0 + a, y0 + b); UVO.append(('int_drevo', t, u))      # u velkého umyvadla jsou spáry zásuvek
+    if P.bounds[3] - P.bounds[1] > 1000: t, u = plast(P.buffer(-9), y0 + 200, y0 + 800); UVO.append(('int_drevo', t, u))
+SAT_Y = 380.
 def deleni(n, full, T):
     n = ''.join(c for c in n if c.isprintable())
     # [(materiál, trojúhelníky)] pro díly složené z více materiálů, None = platí obecná pravidla
@@ -116,10 +125,8 @@ def deleni(n, full, T):
     if re.match(r'UMYVADLO - (NEW|ZHOD)', n):
         o = []
         for k in komp(T):
-            if len(k) > 3000: k = k[~((k[:, :, 1].min(1) > y0 + 750) & (k[:, :, 1].max(1) < y0 + 780) & ((k[:, :, 2].max(1) < 7235) | (k[:, :, 2].min(1) > 8471)))]      # dubové tyče po stranách nahrazuje bronzový držák ručníku (#300)
-            if y0 > 11000 and len(k) > 2000: k = k[~((k[:, :, 1].min(1) > y0 + 745) & (k[:, :, 1].max(1) < y0 + 785) & (k[:, :, 2].min(1) > 2120))]                 # totéž ve 4. NP (#365)
             q = k.reshape(-1, 3)
-            if q[:, 1].max() - y0 < 910 and np.ptp(q[:, 1]) > 500: h = q[:, 1].max() - 120; s = k.mean(1)[:, 1] > h; o += [('int_keramika_b', k[s]), ('int_drevo', zvednuta(k[~s], y0 + 170))]
+            if q[:, 1].max() - y0 < 910 and np.ptp(q[:, 1]) > 500: o.append(('int_keramika_b', k[k[:, :, 1].min(1) > y0 + 808])); skrinka_um(k, y0)
             elif len(k) != 224: o.append(('int_med', k))                          # tyč s ručníkem dělá dekorace.py
         return o
     if n.startswith('ZRCADLO'):
@@ -157,10 +164,14 @@ def deleni(n, full, T):
             linka = k.reshape(-1, 3)[:, 0].min() < 3500
             if linka:                                                    # skříň linky je jeden kus: rozřízne se na spodní, vysoké a horní skříňky (#256)
                 for osa, h in ((2, 350.), (2, 2050.), (1, y0 + 1300.)): k = rez(k, osa, h)
-            else: k = k.copy(); k[..., 0][k[..., 0] > 4860] += 150              # deska ostrůvku přesahuje skříňky o 29 cm, aby se u ní dalo pohodlně sedět (#373)
+            else: import jidelna, kuchyn; k, q = jidelna.ostruvek(k); kuchyn.BLOK.append(('int_kuchyn_o', k)); UVO.extend(('int_kuchyn_q', t_, u_) for t_, u_ in podel(q)); continue      # deska přesahuje skříňky o 29 cm, aby se u ní dalo pohodlně sedět (#373)
             t = k.mean(1)[:, 1] - y0; d = (t > 874) & (t < 925); s = drez(k); o += [('int_kuchyn_p' if linka else 'int_kuchyn_q', k[d]), ('int_kuchyn_s', k[~d & s])]
             z = np.array([kde_kuchyn(q) for q in k.mean(1)], object); import kuchyn; [kuchyn.BLOK.append((m, k[~d & ~s & (z == m)])) for m in ('int_kuchyn_d', 'int_kuchyn_h', 'int_kuchyn_o')]
         return o
+    if n.startswith('CHAIR') and y0 < 9000: import jidelna; jidelna.zidle(T, c, y0); return []      # u jídelního stolu (#378)
+    if n.startswith('ST') and 'TIMBER' in n and y0 < 9000: return []               # rozkládací stůl dělá jidelna.py (#378)
+    if n.startswith('ZADN') and 'REPRODUKTOR' in n:                                # satelity: ozvučnice ve výšce uší nad opěradlem (#379), levý dál od průchodu kolem ostrůvku (#380)
+        T = T.copy(); T[..., 1][T[..., 1] > y0 + 200] += SAT_Y; T += [250. if b[:, 0].mean() < 6000 else 0., 0, -72. if b[:, 0].mean() < 6000 else -40.]; return [('int_cerna', T)]
     if n.startswith('CHAIR'): s = c[:, 1] > y0 + 330; return [('int_textil_t', T[s]), ('int_drevo', T[~s])]
     if n.startswith('BAROVA'): i = int(round((b[:, 2].min() - 144) / 665)); return [(f'bz{i}~int_kuchyn_' + ('n' if len(k) > 2500 else 'k'), k) for k in komp(T)]      # samostatné díly: při sednutí se židle odsune od ostrůvku (#337)
     if n.startswith('Dvoul'): return [('int_textil_w', T)]      # postel v ložnici je celá bíle čalouněná (#249)
@@ -335,7 +346,7 @@ def doplnky(casti):
     for u, i in ((806, 2), (1206, 0), (1606, 5)): ram(2, 5936, u, 10012, 300, 420, -1, 'int_drevo', i)
     # ---- koupelna a WC 3NP
     box('int_koberec', 900, 1550, N3 + 1, N3 + 16, 7350, 8350); vaza(2040, N3 + 905, 7820, 170, 55, 220, 6); [svitnik_k(0, w, u, y, sm) for w, u, y, sm in ((2166, 8433, 9935, -1), (2166, 7263, 9935, -1), (166, 9222, 10233, 1))]; svitnik_k(2, 5045, 1168, 10165, 1, 'int_med', 'int_sklo_z')
-    for a, b, c, d, y, sm in ((1800, 2140, 7208, 7208, 9385, -1), (1800, 2140, 8498, 8498, 9385, 1), (2440, 2790, 2224, 2224, 12185, 1)): tyc('int_med', [a, y, c], [b, y, d], 8, 12); [tyc('int_med', [q, y, c], [q, y, c - sm * 46], 7, 10) for q in (a + 8, b - 8)]; DK.rucnik('int_vafle', [a + 40, y + 8, c], [b - 45, y + 8, c], 330, 2, .85, sm)
+    for a, b, c, d, y, sm in ((1800, 2140, 7208, 7208, 9385, -1), (1800, 2140, 8498, 8498, 9385, 1), (2440, 2790, 2224, 2224, 12185, 1)): tyc('int_med', [a, y, c], [b, y, d], 8, 12); [tyc('int_med', [q, y, c], [q, y, {7208: 7266, 8498: 8440, 2224: 2127}[c]], 7, 10) for q in (a + 8, b - 8)]; DK.rucnik('int_vafle', [a + 40, y + 8, c], [b - 45, y + 8, c], 330, 2, .85, sm)
     vaza(420, 9238, 9860, 200, 75, 300, 8)
     # ---- 4NP: chodba
     box('int_koberec', 600, 5750, N4 + 1, N4 + 11, 3560, 4260)

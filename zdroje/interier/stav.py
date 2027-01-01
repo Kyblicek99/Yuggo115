@@ -83,7 +83,7 @@ for path,T in P:
     d=D_.deleni(n,full,T)
     for k,T in ([(k,T)] if d is None else d):
         if not len(T): continue
-        if len(T)>160 and not(k=='int_drevo' and n.startswith('UMYVADLO')):      # skříňka uříznutá ve výšce dna by po zjednodušení měla díry v obloucích
+        if len(T)>160 and not n.startswith('UMYVADLO'):      # umyvadla zůstávají v plném tvaru, zjednodušené rohy házely skvrnité odlesky (#382)
             V,F=trimesh.grouping.unique_rows(np.round(T.reshape(-1,3),2))[0:2];Vv=T.reshape(-1,3)[V];Ff=F.reshape(-1,3);Ff=Ff[(Ff[:,0]!=Ff[:,1])&(Ff[:,1]!=Ff[:,2])&(Ff[:,0]!=Ff[:,2])];ext=np.ptp(T.reshape(-1,3),axis=0)
             cil=int(max(120,min(5200,len(Ff)*(.05 if re.search('STEP|stp',full) else .20 if len(Ff)>900 else .45),ext.max()*(3 if ext.max()>300 else 1.6))))
             if len(Ff)>cil: v2,f2=fs.simplify(Vv.astype('f'),Ff.astype('i4'),target_count=cil,agg=5);T=v2[f2].astype(float)
@@ -110,7 +110,7 @@ for f in (schody.dum,schody.horni):
             else: UVN[k].append((T,uv))
 D_.doplnky(CASTI)
 import vybaveni;vybaveni.vse();import kotelna;kotelna.vse();import lampy;lampy.vse(B,[t for L in NOVE.values() for t in L]+[t for L in UVN.values() for t,_ in L])
-import dekorace;dekorace.vse(B,UV);import doplnky3;doplnky3.vse();import stolek;stolek.vse();import gauc;gauc.vse()
+import jidelna;jidelna.vse();import dekorace;dekorace.vse(B,UV);import doplnky3;doplnky3.vse();import stolek;stolek.vse();import gauc;gauc.vse()
 NIKA=lambda T:(T[:,:,0].min(1)>5338)&(T[:,:,0].max(1)<8066)&(T[:,:,1].max(1)<1870)&(T[:,:,2].max(1)<452)   # výklenek před garážovými vraty kreslí model domu (#222)
 vyrad(NIKA)
 PRAH=lambda T:(np.abs(T[:,:,1]-11400)<4).all(1)&(T[:,:,0].min(1)>2300)   # podlaha 4. NP končí u oken na balkon, dál je dlažba (#216, #218)
@@ -151,7 +151,7 @@ for k in [k for k in B if k.startswith(('lv0~','bz'))]: B[k]=[vysky.uvnitr(np.co
 for i,q in doplnky3.VAR.items():
     for k,t in q.items(): B[f'st{i}~{k}']=[vysky.uvnitr(t/1000)*1000]      # varianty konferenčního stolku (#283)
 for u,k,t in UZ:
-    if k=='int_mahagon' or k=='int_drevo' and u[1]=='v' and (DVL[int(u[2:].split('~')[0])]['n'] in('Žehlicí prkno','Sušák') or DV_.D[int(u[2:].split('~')[0])].get('kresba')): B[u]=[];UVN[u]+=D_.podel(t)      # čela přihrádek mají kresbu dřeva stejně jako skříň
+    if k in('int_mahagon','int_stul') or k=='int_drevo' and u[1]=='v' and (DVL[int(u[2:].split('~')[0])]['n'] in('Žehlicí prkno','Sušák') or DV_.D[int(u[2:].split('~')[0])].get('kresba')): B[u]=[];UVN[u]+=D_.podel(t)      # čela přihrádek mají kresbu dřeva stejně jako skříň
 for k in (*UV,*UVN,*NOVE): B.setdefault(k,[])
 def hladke(T):
     """normály vyhlazené přes sousední trojúhelníky, aniž by se změnilo jejich pořadí (kvůli uv)"""
@@ -235,7 +235,7 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
         if E: T=np.concatenate([T]+[t for t,_ in E]);uv=np.concatenate([uv]+[u for _,u in E])
         if not len(T): continue
         uv=uv-np.floor(uv.mean(1,keepdims=True)*0);uv[...,1]=1-uv[...,1]
-    if '~' not in k0 or k0.startswith(('st0~','lv0~','bz')): PEC.append((k0.split('~')[-1],T.astype('f4'),textury.prumer(k) if k in textury.VSE else np.array(c)))
+    if '~' not in k0 or k0.startswith(('st0~','lv0~','bz')) or k0.startswith('dv') and DV_.D[int(k0[2:].split('~')[0])].get('pec'): PEC.append((k0.split('~')[-1],T.astype('f4'),textury.prumer(k) if k in textury.VSE else np.array(c)))
     if ROVNE: m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False,vertex_normals=hladke(T) if k=='int_vzor' else obly(T) if k=='int_mahagon' else None)
     else:
         m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False);m.merge_vertices(digits_vertex=5);m.update_faces(m.nondegenerate_faces());m=trimesh.graph.smooth_shade(m,angle=np.radians(32))
@@ -264,6 +264,7 @@ for q in extra['voda']['nadoby']: q['o']=sirka.bod([q['o'][0],q['y'][0],q['o'][2
 for q in extra['voda']['vytoky']: q['p']=sirka.bod(q['p'])
 import sezeni;_tv=next(T.reshape(-1,3) for p,T in P if 'Televize' in str(p[-1]) and T[:,:,1].min()>8600);_a,_c=_tv.min(0)/1000,_tv.max(0)/1000;_p=[sirka.bod([x,vysky.bod(x,y,_a[2]-.3),_a[2]-.3]) for x,y in ((_a[0]+.008,_a[1]+.012),(_c[0]-.008,_c[1]-.008))]
 extra['tv']=[round(float(v),4) for v in (_p[0][0],_p[0][1],_p[1][0],_p[1][1],_a[2]-.3-.0025)]      # obrazovka televize v obýváku (tv.js)
+extra['stul']=jidelna.SEZ
 extra['sezeni']=sezeni.doloz(sezeni.seznam(P,norm),PEC)
 sc.metadata.update(extra);sc.export('i0.glb',extras=None) if 0 else open('i0.glb','wb').write(trimesh.exchange.gltf.export_glb(sc,include_normals=True))
 pickle.dump(dict(dily=PEC,zav=[sirka.uvnitr(t/1000.-[0,0,.3],False).astype('f4') for t in ZAV],body=extra['svetla'],lampy=[dict(l,p=sirka.bod(_b([l['p'][0]/1000,l['p'][1]/1000,l['p'][2]/1000-.3]))) for l in lampy.LAMPY]),open('pec.pkl','wb'));json.dump(extra,open('extra.json','w'),ensure_ascii=False)

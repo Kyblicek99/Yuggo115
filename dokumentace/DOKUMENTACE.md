@@ -65,6 +65,7 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | `jug115_chodec` | výška chodce, objektiv venku (`mm`) a v domě (`mmIn`) |
 | `jug115_tuzka` | poslední barva a tloušťka tužky |
 | `jug115_stolek` | vybraný konferenční stolek v obýváku |
+| `jug115_stul` | jídelní stůl rozložený pro šest (1) |
 
 Hlášení a doplnění rostlin se odesílají do Issues, ostatní zůstává jen v daném prohlížeči.
 
@@ -199,6 +200,7 @@ Vše je v `grafika.js`, vypíná se ve Vrstvách. Na telefonu nejsou měkké st�
 - Kráječ ritter AES 62 SL potřebuje 116–161 mm mezi dnem šuplíku a horní hranou desky. V modelu je to 188 mm, proto stojí na 30mm podložce. Varianta SL-H je na 165–210 mm a chce šuplík široký aspoň 392 mm.
 - Názvy sítí: `dv{i}~` se pohybuje, `dp{i}~` je pevná, `do{i}~` je obsah, který jede s dílem a kreslí se jen otevřený, `st{k}~` je varianta konferenčního stolku. Volby dveří: `za` = schované za jinými dvířky, `nebo` = nesmí být otevřené zároveň, `jen` = pevná část jen při otevření, šestý prvek `preklop` rovný `'x'` = otáčení kolem osy x.
 - Vybraný stolek si prohlížeč pamatuje v `jug115_stolek`.
+- Rozkládací jídelní stůl a konec ostrůvku staví `zdroje/interier/jidelna.py`. Rám, přídavná deska, židle a talíře jsou díly v `dvere.js` s příznakem `vzdy` (nezavírá je „Zavřít skříňky“): `pak` je druhý pohyb (zvednutí desky), `otoc` natočení židle. Polohy židlí pro obě polohy stolu jsou v extras `stul`, místa k sezení přepíná `SEZ.stul`.
 
 ### Přeparkování auta (`parkovani.js`)
 - Trasa je jedna dráha středu zadní nápravy: vycouvání ze stání do ulice, popojetí za vjezd a zacouvání po rampě před vrata nebo do garáže. Ven jede předkem stejnou trasou opačně. Místa, kde se mění směr, jsou v `T.zlom`. V garáži se během couvání posune o 28 cm ke stěně: zrcátko je od ní 5 cm (`STENA`), předek je asi 25 cm od zavřených vrat (`GZ`), za autem zbývá kolem 60 cm k regálu. Poloměr otáčení 4,2 m odpovídá Superbu, výšky pod nápravami se berou z terénu, vyhladí se a kde terén chybí (škvíra před vraty), doplní se z okolí. Přední kola se natáčejí kolem vlastního středu.
@@ -257,7 +259,7 @@ Od verze 1.0.92 mají povrchy kresbu, reliéf a drsnost z fotografií [Poly Have
 ## Fotovoltaika
 - `zdroje/scripts/fotovoltaika.py` rozmístí panely na střechu, spočítá stín a výrobu a napíše `modely/fotovoltaika.json`. Sluneční data jsou v `zdroje/slunce_brno.json` (NASA POWER, dlouhodobý průměr). Spustit po změně střechy nebo okolních výšek.
 - Panely kreslí `fotovoltaika.js`, v modelu domu nejsou.
-- Techniku v kotelně kreslí `fvtechnika.js` (texty dílů `DILY`, stránkované okno `OKNO`). Načte se až při zapnutí položky a kvůli poloze ve sklepě otevře řez `S`. Materiály mají světlo z interiéru, ale řez je neuřízne: v shaderu nemají podmínku `uRez` a geometrie má `aVnitrni` = 2. Rozměry střídače a baterie odpovídají běžným výrobkům (415 × 516 × 180 mm, 670 × 150 × 600 mm). Baterie stojí v pruhu pod schody, kde je světlá výška od 1,67 m; po změně schodiště nebo kotelny (`kotelna.py`) polohy zkontrolovat.
+- Techniku v kotelně kreslí `fvtechnika.js` (texty dílů `DILY`, stránkované okno `OKNO`). Načte se až při zapnutí položky a kvůli poloze ve sklepě otevře řez `S`. Materiály mají světlo z interiéru, ale řez je neuřízne: v shaderu nemají podmínku `uRez` a geometrie má `aVnitrni` = 2. Rozměry střídače a baterie odpovídají běžným výrobkům (415 × 516 × 180 mm, 670 × 150 × 600 mm). Baterie, nad ní střídač a vedle něj rozvaděč jsou v pruhu pod schody (#381), kde je světlá výška od 1,67 m; po změně schodiště nebo kotelny (`kotelna.py`) polohy zkontrolovat.
 
 ## Práce s pohledem
 - Dnes a nástavba: `vytvorSrovnani()` v `pohled.js` kreslí snímek dvakrát a každou polovinu ořízne. Co patří nástavbě, vyřadí shader podle polohy (`PRED`, `uPred`), platí to i pro stíny domu (`STIN_PRED`). Střecha s vikýřem je zjednodušená podle modelu města. Obě poloviny mají vlastní mapu stínů, protože se liší. Po změně úrovní nebo sloupů uprav i `PRED`.
@@ -283,6 +285,13 @@ Od verze 1.0.92 mají povrchy kresbu, reliéf a drsnost z fotografií [Poly Have
 - Návrh počítá `zdroje/scripts/topeni.py` do `modely/topeni.json`, zásady a čísla jsou v [TOPENI.md](TOPENI.md). `topeni.js` kreslí díly dvakrát (normálně a slabě přes zdi) a skládá okna nabídky Topení. Data se stáhnou až při prvním zapnutí nebo otevření okna.
 - Jen topení: `topSam()` přepne kameru na vrstvu 6 stejně jako Jen konstrukce, navíc ukáže půdorysy místností. Oba pohledy se navzájem vypínají.
 - Skutečný kotel, zásobník, rozdělovač a nádoby jsou v interiéru, staví je `zdroje/interier/kotelna.py`. Polohy musí souhlasit s `topeni.py`.
+
+## Stěhování nábytku
+- Cesty počítá `zdroje/scripts/stehovani/` z hotového modelu interiéru (`i0.glb`): stavba, zábradlí a zárubně zůstanou, křídla dveří v bytě jsou vysazená a nábytek je pryč. V oknech jsou zarážky, aby se předmět nevykláněl ven.
+- Předmět je kvádr, zvětšený na každé straně o vůli. Cestu hledají dva stromy náhodných poloh, které rostou proti sobě (RRT), po etapách: vchod, 1. NP, 2. NP, byt, pokoj. Nalezená cesta se zkrátí a zkontroluje po centimetru.
+- Postup: `python3 prekazky.py <složka interiéru>`, potom pro každý řádek z `predmety.txt` `python3 studie.py KLÍČ "(rozměry)" CÍL VŮLE SEKUND` s vůlí 0.01, 0.03 a 0.05, nakonec `python3 sloz.py ../../../modely/stehovani.json`. Po změně schodiště, dveří nebo zábradlí se musí spočítat znovu.
+- Nenalezená cesta není důkaz, že předmět neprojde. U cest s malou vůlí rozhodne přeměření po stavbě.
+- `stehovani.js` kreslí krabici a lištu s přehráváním, stáhne se až při zapnutí. Řez domem jede plynule s krabicí (`REZ.plynule`), nábytek bytu schová uniforma `uPraz` v materiálech interiéru (`INT.prazdny`), stavební povrchy jsou vyjmenované v `STAVBA`.
 
 ## Klimatizace
 - Postup výpočtu, výsledky a nejistoty jsou v [KLIMATIZACE.md](KLIMATIZACE.md). `klima.js` z `modely/klima.json` kreslí teploty 1,1 m nad podlahou, dráhy vzduchu a jednotky, a skládá okna nabídky.

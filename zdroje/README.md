@@ -77,6 +77,8 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `lavicky.py` | čtyři kládové lavičky u ohniště a místa k sezení pro `sezeni.js`; volá ho `build_house_v6.py` a `build_v4.py` |
 | `najezd.py` | světlá výška pod autem na nájezdu do garáže pro tvar v modelu a další varianty; parametr je cesta ke grafu |
 | `akustika.py` | akustika obýváku: úhly reproduktorů, dozvuk a basy podle místa subwooferu; parametr je cesta ke grafu |
+| `stehovani/` | studie stěhování: překážky z modelu, hledání cesty předmětu domem a složení `modely/stehovani.json`; postup je v `dokumentace/DOKUMENTACE.md` |
+| `../interier/jidelna.py` | rozkládací jídelní stůl, šest židlí, prostírání a zaoblený konec ostrůvku ve 3. NP |
 | `../interier/stolek.py` | toaletní stolek do L se zrcadlem, regálem, zásuvkou na fén a pufem v ložnici ve 3. NP |
 | `../interier/lampy.py` | stropní svítidla do místností, které je v modelu nemají |
 | `../interier/lampy.py` | návrh svítidel: typy, místa, světelný tok a skupina; skládá se do interiéru a čte ho `svetlo.py`, které zapíše i `modely/osvetleni.json` |

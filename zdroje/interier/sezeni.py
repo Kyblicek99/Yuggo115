@@ -12,6 +12,7 @@ def seznam(P, norm):
         if np.ptp(b, axis=0).max() < 350: continue
         if 'zitting' in n:                                              # kancelářské židle: opěradlo je samostatný díl
             q = min(zada, key=lambda a: np.linalg.norm(a - c)); s = c - q; dej('židli', 'sed', c[0], hi[1], c[2], s[0], s[2])
+        elif 'CHAIR' in n and lo[1] < 9000: continue                    # židle u jídelního stolu má na starosti jidelna.py
         elif 'CHAIR' in n or 'BAROVA' in n:
             k = b[b[:, 1] > lo[1] + .75 * (hi[1] - lo[1])].mean(0); s = c - k; dej('barovou židli' if 'BAROVA' in n else 'židli', 'sed', c[0], lo[1] + (647 if 'BAROVA' in n else 490), c[2], s[0], s[2])
     # pohovky, postele a lavice: opěradla podle modelu

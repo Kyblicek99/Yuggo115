@@ -225,3 +225,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Přívod vody v kotelně vede asi metr nad podlahou a dveře do kotelny se otevírají na druhou stranu.
 - Baterie k fotovoltaice má být jen tak velká, jak je potřeba.
 - Dlažba na společném schodišti asi nebude: na točitých stupních se nelíbí spárořez. Povrch se vybírá v aplikaci.
+- Jídelní stůl je rozkládací, po rozložení se k němu vejde šest židlí.
+- Kolem zaobleného konce ostrůvku se musí dát pohodlně projít. Oblouk desky je plynulý, bez zlomu.
+- Zadní reproduktory stojí na stojanech ve výšce uší.
+- V kotelně je všechna technika k fotovoltaice na jedné straně, ulička zůstává volná.

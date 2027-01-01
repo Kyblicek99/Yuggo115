@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.100 · 2. 1. 2027
+- Nová studie Stěhování v hlavním menu: 11 předmětů projede domem od vchodu až do pokoje a u každého je vidět, kolik místa v nejužším bodě zbývá. Okna pod „i“ říkají, co projde, co ne, jak věci nést a co ověřit (#372).
+- Ostrůvek v kuchyni má nový konec: plynulý oblouk desky a stejně tvarované police (#377). Je o 20 cm kratší, takže mezi ním a rohem pohovky zbývá asi 75 cm (#380).
+- Jídelní stůl je rozkládací z 2,0 na 2,4 m. Po rozložení se k němu postaví šest židlí, přibude prostírání a na všechny židle se dá sednout. Dřevo na nohách jde po délce (#378).
+- Stojany zadních reproduktorů jsou o 38 cm vyšší, levý stojí za pohovkou dál od průchodu (#379, #380).
+- Kotelna: střídač a rozvaděč visí na stejné straně jako baterie, zeď s přívodem vody je volná (#381).
+- Skříňky pod umyvadly jsou nakreslené znovu: bez děr a zbytků tyčí, dřevo na bocích není roztažené a umyvadla mají hladké rohy (#382).
+
 ## 1.0.99 · 1. 1. 2027
 - Společné schodiště: nová karta Povrch společného schodiště (Chůze → Interiér → Dveře a vybavení, nebo pravé tlačítko na schodech). Na výběr je terrazzo, stěrka, travertin, žula, dub, linoleum a koberec, nic z toho nemá na točitých stupních spáry. Svislé plochy jdou přepnout na bílé.
 - Přeparkování auta se už na začátku nesekne (#356).

@@ -9,6 +9,8 @@ export function vytvorSezeni(THREE){
   I.nastav=L=>{I.M=I.M.filter(m=>!m.vDome).concat((L||[]).filter(q=>Array.isArray(q)&&(q.length===4||q.length===5)).map(q=>misto(q,true)));
     // barová židle se při sednutí odsune dozadu, sedí se tedy o kus dál od ostrůvku (#337)
     I.M.filter(m=>m.n==='barovou židli').sort((a,b)=>a.p.z-b.p.z).forEach((m,i)=>{m.bz=i;m.ps=m.p.clone().addScaledVector(m.dir,-ODS);});};
+  // židle u rozkládacího stolu: u složeného čtyři, u rozloženého šest, každá má dvě polohy (#378)
+  I.stul=(L,on)=>{I.M=I.M.filter(m=>!m.stul);for(const q of L||[]){const p=q[on?1:0];if(p)I.M.push(Object.assign(misto(['židli','sed',p[0],p[1]],true),{stul:true}));}};
   // místo, na které člověk opravdu míří: první plocha, kterou protne paprsek pohledu, musí být sám sedák, opěradlo nebo lůžko. Stůl, zeď ani podlaha před ním nestačí.
   const nah=new THREE.Vector3(0,1,0),z=new THREE.Vector3();
   I.pred=(p,s,noha,dum,prvni)=>{I.ted=null;if(!I.M.some(m=>(!m.vDome||dum)&&w.copy(p).sub(m.p).lengthSq()<9))return null;const h=prvni(p,s,DOSAH);if(!h)return null;let best=null,bd=1e9;

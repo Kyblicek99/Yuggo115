@@ -184,20 +184,18 @@ def obyvak():
     S = D.CASTI_['Rohova']; prehoz('int_prehoz_o', S, 5075, 5520, 3090, 4330, N3 + 40, 2)
     for px, pz, m, r in ((5720, 3480, 'int_oliva_h', 10), (6140, 3480, 'int_textil_s', -8), (6950, 3480, 'int_oliva', 9), (7330, 3510, 'int_textil_s', -14)):
         h = D.nahore(S, px, pz + 260) or N3 + 430; polstar2(m, px, h + 215, pz + 55, 460, 460, 170, r, -16)
-    # jídelní stůl
-    xs, zs = 7280., 1510.; y = top(xs - 550, zs, N3 + 900)
-    for px, pz in ((6700, 1330), (6700, 1700), (7700, 1330), (7700, 1700)): valec('int_keramika_p', px, y, pz, 132, 9, 32, 136); valec('int_keramika_p', px, y + 9, pz, 100, 8, 30, 104); miska('int_keramika_p', px, pz, y + 17, 74, 44)
-    svicka(7170, 1470, y, 36, 78); valec('int_keramika_c', 7170, y, 1590, 30, 58, 18)
+    # jídelní stůl (prostírání dělá jidelna.py)
+    y = N3 + 770; svicka(7450, 1460, y, 36, 78); valec('int_keramika_c', 7460, y, 1580, 30, 58, 18)
     # ostrůvek
-    y = top(4450, 2100, N3 + 1000); D.soust('int_stul_m', 4640, 2300, [(0, 0), (58, 0), (105, 22), (152, 66), (145, 68), (98, 30), (0, 14)], 30, y)
-    for i in range(9): a = i * 2.4; r = 0 if i == 0 else 52 + 22 * (i % 2); px, pz = 4640 + r * np.cos(a), 2300 + r * np.sin(a); q = y + (52 if i else 84); koule('int_hruska', px, q, pz, 31, 1, .96, 1); D.soust('int_hruska', px, pz, [(24, 0), (15, 26), (9, 38), (0, 41)], 10, q + 14); D.tyc('int_kura', [px, q + 52, pz], [px + 5, q + 70, pz + 3], 1.6, 4)
+    y = top(4450, 2100, N3 + 1000); D.soust('int_stul_m', 4640, 2140, [(0, 0), (58, 0), (105, 22), (152, 66), (145, 68), (98, 30), (0, 14)], 30, y)
+    for i in range(9): a = i * 2.4; r = 0 if i == 0 else 52 + 22 * (i % 2); px, pz = 4640 + r * np.cos(a), 2140 + r * np.sin(a); q = y + (52 if i else 84); koule('int_hruska', px, q, pz, 31, 1, .96, 1); D.soust('int_hruska', px, pz, [(24, 0), (15, 26), (9, 38), (0, 41)], 10, q + 14); D.tyc('int_kura', [px, q + 52, pz], [px + 5, q + 70, pz + 3], 1.6, 4)
     for i, (px, pz) in enumerate(((4300, 420), (4370, 360))): D.soust('int_sklo_o' if i else 'int_keramika_p', px, pz, [(0, 0), (29, 0), (29, 118), (12, 150), (10, 196), (14, 200), (0, 200)], 18, y); valec('int_mosaz', px, y + 200, pz, 6, 26, 10)
     # otevřené police na konci ostrůvku
-    P = sorted({round(top(4450, 2520, q, 8640) / 6) * 6 for q in (8900, 9130, 9300, 9440)}); print('police ostrůvku', P)
+    P = sorted({round(top(4450, 2370, q, 8640) / 6) * 6 for q in (8900, 9130, 9300, 9440)}); print('police ostrůvku', P)
     for y, co in zip(P, ('miska', 'knihy', 'kvet')):
-        if co == 'miska': D.soust('int_stul_m', 4480, 2480, [(0, 0), (52, 0), (100, 40), (118, 78), (111, 78), (90, 40), (0, 12)], 28, y); bylinka(4610, 2470, y, 26, 46, 40, 'int_keramika_p', 8)
-        elif co == 'knihy': stoh(4420, 2530, y, 3, 200, 230, 12, (0, 4, 0)); D.soust('int_sklo_h', 4620, 2470, [(0, 0), (26, 0), (26, 58), (12, 68), (12, 76), (0, 76)], 14, y); [D.tyc('int_kura', [4620, y + 60, 2470], [4620 + 24 * np.cos(i * 1.7), y + 150, 2470 + 24 * np.sin(i * 1.7)], 1.3, 4) for i in range(5)]
-        else: bylinka(4440, 2540, y, 62, 88, 95, 'int_keramika_p', 30); koule('int_keramika_c', 4610, y + 26, 2480, 26, 1.2, 1, 1)
+        if co == 'miska': D.soust('int_stul_m', 4400, 2380, [(0, 0), (52, 0), (100, 40), (118, 78), (111, 78), (90, 40), (0, 12)], 28, y); bylinka(4600, 2370, y, 26, 46, 40, 'int_keramika_p', 8)
+        elif co == 'knihy': stoh(4390, 2375, y, 3, 230, 160, 6, (0, 4, 0)); D.soust('int_sklo_h', 4620, 2370, [(0, 0), (26, 0), (26, 58), (12, 68), (12, 76), (0, 76)], 14, y); [D.tyc('int_kura', [4620, y + 60, 2370], [4620 + 24 * np.cos(i * 1.7), y + 150, 2370 + 24 * np.sin(i * 1.7)], 1.3, 4) for i in range(5)]
+        else: bylinka(4420, 2372, y, 62, 88, 95, 'int_keramika_p', 30); koule('int_keramika_c', 4610, y + 26, 2370, 26, 1.2, 1, 1)
     # kuchyňská linka: prkénka opřená o obklad, bylinky, košík, váza u okna
     y = top(2560, 1700, 9700); q = 2329.
     for i, (zz, s, v) in enumerate(((1900, 210, 330), (1760, 160, 270))):

@@ -62,6 +62,7 @@ a otevři http://localhost:8000.
 | `schodiste.js` | povrchy společného schodiště (pravé tlačítko na schodech) |
 | `topeni.js`, `modely/topeni.json` | návrh vytápění celého domu a okna nabídky Topení, popis v [TOPENI.md](dokumentace/TOPENI.md) |
 | `klima.js`, `modely/klima.json` | studie klimatizace bytů: teploty, proudění vzduchu a okna nabídky Klimatizace, popis v [KLIMATIZACE.md](dokumentace/KLIMATIZACE.md) |
+| `stehovani.js`, `stehovani.texty.js`, `modely/stehovani.json` | studie stěhování: které předměty projdou od vchodu do bytu č. 3 a po jaké cestě |
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |
 | `dvere.js` | otevírání dveří, vrat, skříní, šuplíků a spotřebičů, žehlicího prkna a sušáku |
@@ -126,6 +127,8 @@ Interiér a sklep se načtou samy chvíli po hlavním modelu. Položka Interiér
 Dveře, vchod i garážová vrata se při chůzi otevírají: přijdi blíž a klikni levým tlačítkem (na telefonu klepni, na klávesnici E). Dveře, které se otevřou, mají po obvodu jemnou bílou záři. Přes zavřené dveře se nedá na nic klikat. Všechny najednou jde otevřít nebo zavřít v nabídce, i při pohledu zvenku.
 Na gauč, křesla, židle a lavičky v domě i na zahradě se dá sednout a na postele lehnout: zamiř přímo na sedák nebo lůžko a klikni. Krokem, mezerníkem nebo dalším kliknutím zase vstaneš.
 Gauč v pracovně ve 4. NP se dá rozložit na spaní: při chůzi klikni dole na jeho čelo, nebo použij tlačítko v nabídce interiéru. Na rozložený se dá lehnout.
+
+Jídelní stůl ve 3. NP se dá rozložit pro šest lidí: při chůzi klikni na stůl, nebo použij položku Jídelní stůl rozložený pro šest v nabídce interiéru. Prohlížeč si volbu pamatuje.
 Světlo v místnostech je spočítané z oken a svítidel. Ve sklepě a v místnostech bez oken se svítí pořád, jinde večer.
 
 ## Trávník a závlaha
