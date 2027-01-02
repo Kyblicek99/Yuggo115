@@ -63,7 +63,7 @@ a otevři http://localhost:8000.
 | `topeni.js`, `modely/topeni.json` | návrh vytápění celého domu a okna nabídky Topení, popis v [TOPENI.md](dokumentace/TOPENI.md) |
 | `klima.js`, `modely/klima.json` | studie klimatizace bytů: teploty, proudění vzduchu a okna nabídky Klimatizace, popis v [KLIMATIZACE.md](dokumentace/KLIMATIZACE.md) |
 | `stehovani.js`, `stehovani.texty.js`, `modely/stehovani.json` | studie stěhování: které předměty projdou od vchodu do bytu č. 3 a po jaké cestě |
-| `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy a filmové barvy |
+| `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy, expozice, záře, rozmazání pohybu a filmové barvy |
 | `interier.js` | interiér: světlo uvnitř, pohledy |
 | `dvere.js` | otevírání dveří, vrat, skříní, šuplíků a spotřebičů, žehlicího prkna a sušáku |
 | `pocasi.js` | déšť a bouřka: kapky, dopady, blesky |
@@ -72,7 +72,7 @@ a otevři http://localhost:8000.
 | `sezona.js` | roční období: sníh, podzimní barvy, spadané a poletující listí |
 | `sezeni.js` | sezení a ležení na nábytku a lavičkách při chůzi |
 | `panacek.js` | panáček tažený za krk z tlačítka Chůze |
-| `telo.js` | vlastní tělo při chůzi, sezení a ležení |
+| `telo.js` | vlastní tělo při chůzi, běhu, přikrčení, sezení a ležení |
 | `tv.js` | televize v obývacím pokoji |
 | `kamera.js` | pohled z kamery před domem s datem a časem |
 | `kulna.js` | posuvná vrata kůlničky pod pergolou |
@@ -152,7 +152,7 @@ Nabídka Fotovoltaika zapne a vypne panely na střeše. V úpravách se vybírá
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.
 Panáčka jde i vzít za krk a přetáhnout na konkrétní místo, dopadne na kroužek pod nohama. Na počítači se rovnou zapne myš jako ve hře, Esc ji uvolní a další klik na Chůzi ji zase zapne.
 Nabídka chůze má místa venku (Exteriér), místnosti v domě (Interiér) a výšku a objektiv zvlášť pro venek a dům. Chůzi ukončí tlačítko Pohledy, kamera zase vyjede nahoru.
-Klávesy: W A S D, Shift běh, mezerník skok, E dveře, skříně a voda, B hlášení chyby, Esc konec.
+Klávesy: W A S D, Shift běh, Ctrl přikrčení po dobu držení, C přikrčení a zase narovnání, mezerník skok, E dveře, skříně a voda, B hlášení chyby, Esc konec.
 
 ## Hlášení chyb
 Okno s broučkem (i při chůzi) má tři karty: **Kreslení** (12 barev, 3 tloušťky), **Napsat** a **Testování**

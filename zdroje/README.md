@@ -91,7 +91,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `klima_zatez.py`, `klima_proud.py`, `proudeni.c`, `klima_data.py` | tepelná zátěž bytů, proudění vzduchu a výsledky do `modely/klima.json`; `proudeni.c` se přeloží příkazem `gcc -Ofast -march=native -fopenmp proudeni.c -o proudeni -lm` |
 | `provoz.py` | trasy chodců a aut do `modely/provoz.json`, volitelný parametr je název kontrolní mapy |
 | `pes.py` | pes do `modely/pes.bin` |
-| `clovek.py` | postavy v zahradě (`muz`, `kluk`, `holka`) a kolemjdoucí (`pan1`–`pan3`, `pani1`–`pani3`) z dat MakeHuman (CC0; data nejsou v repozitáři, stáhnou se z projektu a z npm balíčku `makehuman-data`; pohyb ze souborů `139_02`, `113_21`, `07_04`, `08_04`, `16_35`, `49_02` a `79_69` z github.com/una-dinosauria/cmu-mocap), pak `clovek_min.mjs` |
+| `clovek.py` | postavy v zahradě (`muz`, `kluk`, `holka`) a kolemjdoucí (`pan1`–`pan3`, `pani1`–`pani3`) z dat MakeHuman (CC0; data nejsou v repozitáři, stáhnou se z projektu a z npm balíčku `makehuman-data`; pohyb ze souborů `139_02`, `113_21`, `07_04`, `08_04`, `09_01`, `16_35`, `49_02` a `79_69` z github.com/una-dinosauria/cmu-mocap), pak `clovek_min.mjs` |
 | `chuze.py` | výšky povrchu a osa cesty pro postavy, spouští se po domu |
 | `trava_ulice.py` | plochy 3D trávy v ulici, spouští se po `build_v4.py` |
 | `../cislo115.json` | obrysy číslic 115 z písma Gelasio SemiBold (licence SIL OFL 1.1), vysazuje je `build_house_v6.py` |

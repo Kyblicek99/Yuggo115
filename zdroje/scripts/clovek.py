@@ -3,7 +3,7 @@
 python3 clovek.py <makehuman/data> <makehuman-data balíček/public/data> <složka s bvh> <výstup.glb> [muz|kluk|holka|pan1..3|pani1..3]
 Základní tělo + tvar (muž, střední věk) → oblečení a vlasy podle těla → kostra a pohyb → výška 1,75 m → GLB s jedním atlasem.
 Pohyb je skutečné postávání a přenášení váhy ze záznamů mocap.cs.cmu.edu (139_02.bvh, 113_21.bvh v převodu github.com/una-dinosauria/cmu-mocap).
-Chůze 08_04 a 07_04, běh 16_35, poskakování 49_02, radost 79_69. Animace chodí na místě, rychlost v m/s je v extras animace.
+Chůze 08_04 a 07_04, běh 16_35 (děti) a 09_01 (vlastní tělo), poskakování 49_02, radost 79_69. Animace chodí na místě, rychlost v m/s je v extras animace.
 """
 import sys, json, struct, io, re, os
 import numpy as np

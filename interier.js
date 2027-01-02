@@ -1,6 +1,7 @@
 // Interiér domu z modely/interier.glb (vyrábí zdroje/interier/). Značku, dveře (kreslí je dvere.js)
 // a místa pro pohledy čte z extras scény.
 import {VYCH} from './vychozi.js';
+import {zKresby} from './grafika.js';
 try{indexedDB.deleteDatabase('jug115_soubory');}catch(e){}   // do verze 1.0.17 byl interiér soukromý soubor uložený v prohlížeči
 const cislo=a=>Array.isArray(a)&&a.every(Number.isFinite);
 
@@ -70,7 +71,7 @@ outgoingLight=reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEm
     const D={vnitrek:cislo(x.vnitrek)&&x.vnitrek.length===6?x.vnitrek:null,dvere:x.dvere||[],sezeni:x.sezeni||[],stul:x.stul||[],tv:x.tv||null,pohledy:(x.pohledy||[]).filter(p=>cislo(p[1])&&cislo(p[2])).slice(0,12)};
     const grp=new THREE.Group(),L=[],DV=[];g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh)L.push(o);});
     for(const o of L){o.matrix.copy(o.matrixWorld);o.matrixAutoUpdate=false;const m=o.material;m.side=THREE.DoubleSide;o.geometry.setAttribute('aVnitrni',new THREE.BufferAttribute(new Uint8Array(o.geometry.attributes.position.count).fill(1),1));o.receiveShadow=true;o.castShadow=!/^dup_/.test(m.name)&&/omitka|strop|podlaha|dlazba|sklep|stena|lino$|dub|zelene|kremove|travertin|obklad|kasmir|kuchyn|drevo/.test(m.name);
-      svit(m,/zrcadlo/.test(m.name)?1:/rakev/.test(m.name)?2:0);if(m.map)m.map.anisotropy=4;else if(povrch)povrch(m);
+      svit(m,/zrcadlo/.test(m.name)?1:/rakev/.test(m.name)?2:0);if(m.map){m.map.anisotropy=4;if(!/kuchyn|schod|obraz|tablet|stuk/.test(m.name))zKresby(m);}else if(povrch)povrch(m);
       if(/zrcadlo/.test(m.name)&&zrcadla){zrcadla.sklo(m);zrcadla.pridej(o);zrcadla.hotovo();}
       if(/displej|plamen/.test(m.name)){m.emissive.copy(m.color);m.emissiveIntensity=/plamen/.test(m.name)?2.2:.9;}if(!LESK.includes(m)&&/med|mosaz|bronz|kov|ocel|zrcadlo|keramika|sklo|mramor|hlinik|kuze|cerna|zelene|kremove|travertin|antracit|obklad|terazo|teraco|beton|stul|kasmir|kuchyn|bila|okno|drevo|dub|podlaha|lino|dlazba|rakev|box_p|nerez|pracka|robot|lednice/.test(m.name))LESK.push(m);
       if(m.name==='int_tablet'){m.emissive.setRGB(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=.55;m.color.setScalar(.25);}

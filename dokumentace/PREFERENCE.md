@@ -240,3 +240,6 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Panelování má být souměrné a geometricky čisté: stejně široká pole, na schodech jediný sklon, žádné šikmé trojúhelníky ani úzké zbytky v rozích.
 - Závěsy na schodišti jsou neprůsvitné, v neoklasicistním stylu svázané k bokům.
 - Ikonky myši a výšky patří do jedné bubliny s Chůzí, oddělené od Pohledů.
+- Obraz má mít převod ACES, automatickou expozici, záři kolem světel a jemné rozmazání pohybu. Na telefonu může být jednodušší.
+- Běh má vlastní animaci, není to jen rychlejší chůze. Přikrčit se jde klávesou Ctrl.
+- Všechny materiály mají být PBR: barva, reliéf, drsnost a kovovost. Textury jen CC0.

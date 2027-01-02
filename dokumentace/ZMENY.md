@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.102 · 2. 1. 2027
+- **Expozice:** obraz se sám přizpůsobuje světlu jako oko, například po příchodu ze slunce do domu. Noc zůstává nocí. Převod barev je dál ACES, běží až po expozici.
+- **Záře:** nový výpočet v pěti velikostech, měkčí a širší kolem lamp, ohně a slunce. V noci je citlivější. Na telefonu není.
+- **Rozmazání pohybu:** jemné, jen při chůzi, běhu a průletech. Vlastní tělo zůstává ostré. Na telefonu je vypnuté.
+- Všechny tři věci se dají vypnout ve Vrstvách → Vzhled obrazu.
+- **Běh:** vlastní animace z pohybového záznamu, postupné rozbíhání a doběh. Kamera se nehoupe.
+- **Přikrčení:** Ctrl po dobu držení, C přepne. Pohled i postava klesnou, kolena se ohnou a chodidla zůstanou na zemi. Pod nízkým stropem se člověk nenarovná. Ctrl+W zavírá kartu, proto se prohlížeč při přikrčení nejdřív zeptá.
+- **Vlastní tělo:** při pohledu dolů už není v triku díra.
+- **Materiály PBR:** korten, kůže, kůra, kartáčovaný kov, plast a guma mají reliéf a proměnlivou drsnost. Dřevo, obklady a dlažby v domě mají drsnost a reliéf odvozené z vlastní kresby a spár.
+
 ## 1.0.101 · 2. 1. 2027
 - Lavičky kolem ohniště jsou přesné kopie kládové lavičky z přední části zahrady: stejný tvar, délka 2 m, výška i dřevo. Vejdou se čtyři, vstup od dlažby zůstal volný (#374).
 - Na vstupní podestě je v označené zdi zapuštěný hlavní rozvaděč s elektroměry a jističi. Dvířka jdou otevřít. Hloubku výklenku 12 cm musí potvrdit statik. (#383)

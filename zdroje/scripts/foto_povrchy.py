@@ -9,7 +9,8 @@ from foto import *
 K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'modely'); N = 512
 # druh: fotografie, otočit, výřez, síla reliéfu, drsnosti a kresby; None = zůstane výpočet v grafika.js (kov, pletenina)
 DRUHY = [('drevo', 'oak_veneer_01', '2k', False, (.05, .05, .60, .60), 1.3, 2.0, 2.0), ('kov', None), ('beton', 'granular_concrete', '2k', False, (.1, .1, .45, .45), 1.1, 1.5, 1.2), ('latka', 'rough_linen', '1k', False, None, .9, 1.5, 1.6),
-    ('omitka', 'white_stucco', '1k', False, (.1, .1, .45, .45), 1.5, 2., 1.5), ('malba', 'white_stucco', '1k', False, (.5, .5, .85, .85), .6, 1., .6), ('pletenina', None), ('vafle', 'waffle_pique_cotton', '1k', False, None, .9, 1.5, 1.6), ('plys', 'curly_teddy_natural', '1k', False, None, .8, 1.5, 1.4)]
+    ('omitka', 'white_stucco', '1k', False, (.1, .1, .45, .45), 1.5, 2., 1.5), ('malba', 'white_stucco', '1k', False, (.5, .5, .85, .85), .6, 1., .6), ('pletenina', None), ('vafle', 'waffle_pique_cotton', '1k', False, None, .9, 1.5, 1.6), ('plys', 'curly_teddy_natural', '1k', False, None, .8, 1.5, 1.4),
+    ('rez', 'rust_coarse_01', '1k', False, None, 1.1, 1.6, 1.8), ('kuze', 'leather_white', '1k', False, (.1, .1, .6, .6), 1.1, 1.4, 1.), ('kura', 'bark_brown_01', '1k', False, None, 1.5, 1.4, 1.8)]   # dál jsou v grafika.js jen počítané druhy
 P = np.full((2 * N, N * len(DRUHY), 3), .5, f32)
 for i, d in enumerate(DRUHY):
     if not d[1]: continue
