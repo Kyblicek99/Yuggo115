@@ -32,10 +32,10 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Počasí i roční období mají vlastní nabídku. Zvuky okolí jsou úplně bokem jako ikona reproduktoru.
 - Každá studie a návrh má jeden hlavní vypínač. Upravit jde až zapnutá, a to přes malou ikonku úprav, nabídka úprav se sama nevysouvá. Podrobnosti jsou schované pod ikonkou „i“, také jen u zapnuté studie.
 - Topení má u hlavního vypínače volbu kotel, nebo čerpadlo.
-- Pohledy patří jen do nabídky Pohledy, ne do Zahrady.
+- Pohledy patří jen do nabídky Z výšky → Pohledy, ne do Zahrady.
 - Vrstvy a O modelu zůstávají, jak jsou.
 - Vše k chůzi patří k ikoně panáčka, ne do hlavního menu. Patří tam i místnosti uvnitř domu.
-- Dole jsou vedle sebe dvě možnosti: Pohledy shora, nebo Chůze.
+- Dole jsou vedle sebe dvě možnosti: Z výšky (ikonka izometrického domu), nebo Chůze. Ta zvolená stojí vpravo, při přepnutí si místo vymění.
 - Chůze zapne rovnou myš jako ve hře.
 - Pravítko má vlastní tlačítko, měřit se dá kdykoliv, při chůzi i shora.
 - Prohlížeč načítá jen to, co je v záběru, a používá úrovně detailu.
@@ -236,7 +236,9 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Spodní stěny celého společného schodiště mají obložení s omyvatelnou matnou barvou, na okně do ulice jsou závěsy.
 - Všechno, co se dá vybírat, je v jednom menu Konfigurátor, ne v nabídce chůze. Výběr jde uložit jako výchozí i do budoucna. Pro schodiště má být na výběr víc odstínů terrazza.
 - Myš jako ve hře a výška s výhledem jsou jen ikonky vysunuté z bublinky Chůze a stejně vysoké. Musí být jasné, že patří k chůzi, a ne k Pohledům.
-- Exteriér a Interiér jsou nad sebou a odsunou se, když je vedle nich otevřená nabídka.
+- Exteriér a Interiér jsou vždy vpravo a podmenu z nich vyjíždí doleva. Nabídka Z výšky má stejnou logiku jako nabídka chůze.
+- Podmenu je vždy jedna bublina s podnadpisy, ne několik oddělených.
+- Kde stojí auto, patří do Konfigurátoru.
 - Panelování má být souměrné a geometricky čisté: stejně široká pole, na schodech jediný sklon, žádné šikmé trojúhelníky ani úzké zbytky v rozích.
 - Závěsy na schodišti jsou neprůsvitné, v neoklasicistním stylu svázané k bokům.
 - Ikonky myši a výšky patří do jedné bubliny s Chůzí, oddělené od Pohledů.

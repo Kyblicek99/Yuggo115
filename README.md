@@ -110,11 +110,11 @@ stejné jako z broučka: přijde do Issues i se snímkem a současnými údaji r
 Do té doby je doplnění vidět na kartě v tvém prohlížeči se stavem „čeká na zapracování“. Hlášení je v seznamu na kartě Testování.
 
 ## Nabídka
-Dole vpravo se volí Pohledy shora, nebo Chůze. Obě nabídky vyjedou po najetí myší. Dole vlevo je brouček pro hlášení, pravítko a reproduktor, který zapne zvuky okolí.
+Dole vpravo se volí Z výšky, nebo Chůze. Co zrovna platí, stojí úplně vpravo, druhá bublinka vlevo vedle. Nad nimi jsou vpravo bublinky nabídek: Z výšky má Pohledy a Řez a průlet, Chůze má Exteriér a Interiér. Podmenu z nich vyjede doleva jako jedna bublina s podnadpisy. Dole vlevo je brouček pro hlášení, pravítko a reproduktor, který zapne zvuky okolí.
 Na počítači je hlavní nabídka vpravo nahoře stále vidět, na telefonu ji vysune tlačítko. Je v ní: denní doba, roční období, počasí, osvětlení, konfigurátor, studie oslunění, zahrada, fotovoltaika, statická studie, topení, klimatizace, vrstvy a o modelu.
 V Osvětlení se volí scéna pro dům, patro nebo místnost, pod Návrhem svítidel je přehled. V chůzi přepíná místnost klávesa L.
 V Konfigurátoru je všechno, co jde v domě přebarvit nebo vyměnit: fasáda, povrch a obložení společného schodiště, kuchyň, konferenční stolek, jídelní stůl, gauč na spaní a lampa nebo vánoční stromeček u televize. Tlačítkem „Uložit výběr jako výchozí“ si prohlížeč výběr zapamatuje pro příště. Zpátky vede „Vrátit uložený výchozí výběr“ a „Vrátit původní podobu domu“. Počítač a telefon si výběr pamatují každý zvlášť.
-Nastavení výšky a výhledu a myš jako ve hře jsou ikonky ve stejné bublině jako Chůze. Exteriér a Interiér jsou nad ní pod sebou a odsunou se, když se vedle otevře jejich nabídka.
+Nastavení výšky a výhledu a myš jako ve hře jsou ikonky ve stejné bublině jako Chůze. Exteriér a Interiér zůstávají nad ní vždy vpravo. Kde stojí auto, se volí v Konfigurátoru.
 Studie a návrhy mají jeden hlavní vypínač. Když je studie zapnutá, objeví se u něj dvě ikonky: posuvníky otevřou úpravy (díly, varianty, okolí), „i“ podrobnosti.
 Když na položku najedeš myší (na telefonu klepneš), vysunou se z ní další. Vrstvy jsou ve čtyřech skupinách s přepínači. Kliknutím zůstanou otevřené. Okna mají jen věci, které ikonou nejdou, a vejdou se celá na obrazovku; delší obsah se listuje po stránkách.
 Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Tečka u položky znamená, že je její výsledek zobrazený ve scéně.
@@ -151,7 +151,7 @@ Nabídka Fotovoltaika zapne a vypne panely na střeše. V úpravách se vybírá
 ## Chůze
 Klikni na panáčka vpravo dole: kamera sjede kolmo dolů na zem pod sebou. Když je pod ní střecha, auto nebo zeď, vybere nejbližší volné místo.
 Panáčka jde i vzít za krk a přetáhnout na konkrétní místo, dopadne na kroužek pod nohama. Na počítači se rovnou zapne myš jako ve hře, Esc ji uvolní a další klik na Chůzi ji zase zapne.
-Nabídka chůze má místa venku (Exteriér), místnosti v domě (Interiér) a výšku a objektiv zvlášť pro venek a dům. Chůzi ukončí tlačítko Pohledy, kamera zase vyjede nahoru.
+Nabídka chůze má místa venku (Exteriér), místnosti v domě (Interiér) a výšku a objektiv zvlášť pro venek a dům. Chůzi ukončí tlačítko Z výšky, kamera zase vyjede nahoru.
 Klávesy: W A S D, Shift běh, Ctrl přikrčení po dobu držení, C přikrčení a zase narovnání, mezerník skok, E dveře, skříně a voda, B hlášení chyby, Esc konec.
 
 ## Hlášení chyb

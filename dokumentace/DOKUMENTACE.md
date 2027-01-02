@@ -41,12 +41,13 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | chůze, skok, kolize | `walk`, `walkStep`, `wJump` |
 | přelet kamery mezi pohledem a chůzí | `fly`, `flyStep`, `walkTo`, `viewTo` |
 | volné místo na zemi pod kamerou | `walkDown`, `groundUnder`, `freeGround` |
-| volba dole: Pohledy, nebo Chůze | `#rezim`, `#phBtn` (podmenu `SUB.pohled`), `#svBtn`; tlačítka mimo hlavní nabídku dostane `vytvorMenu` v poli `dole` |
+| volba dole: Z výšky, nebo Chůze | `#rezim`, `#phBtn`, `#svBtn`; pořadí řídí třída `walking` na `body`, výměnu místa animuje `prohodit()`, přepíná `rezimNastav()` hned na začátku přeletu |
 | zvuky okolí | `#zvuBtn`, `zvuUI` |
 | kam člověk míří | `mir()`: střed obrazu, s volnou myší kurzor (`KUR`) |
-| nabídka chůze | `#wkMenu`, `wkOpen`, najetí myší u `svBtn`, místnosti `#wkIn` (podmenu `SUB.uvnitr`) |
+| nabídka chůze | `#wkMenu`, `wkOpen(zap, mod)`, najetí myší u `svBtn`, místnosti `#wkIn` (podmenu `SUB.uvnitr`) |
 | ikonky myši a výšky | `#wkGrp` je společná bublina s `#wkIk` (`#wkGear`, `#walkLock`) a `#svBtn`, vysouvá je třída `wkon` na `body` |
-| posun bublinek Exteriér a Interiér | proměnná `--pos` na `#wkMenu`, nastavuje ji `usad()` v `menu.js` |
+| bublinky nad volbou dole | `#wkMenu` s `data-mod`: `vysky` ukáže `.pv` (`#phPo` = `SUB.pohled`, `#phRe` = `SUB.rez`), `chuze` ukáže `.pc` (`#wkEx`, `#wkIn`); `vytvorMenu` je dostane v poli `dole` a podmenu k nim staví vlevo (`usad()`) |
+| skupiny v podmenu | jedna bublina `.bub`, skupiny `.sk` s podnadpisem `b` |
 | konfigurátor | `SUB.konfig` v `index.html`, karty `fasC`, `scC`, `obC`, `kuC`; volitelné věci patří jen sem, ne do nabídky chůze; výchozí výběr drží `vychozi.js`: moduly zapisují stav přes `VYCH.pis(klíč, hodnota)`, do localStorage ho uloží až `VYCH.uloz()`, návrat řeší `konfVrat()` |
 | herní myš | `zamkni()` se volá přímo z kliknutí, prohlížeč to jinak nedovolí |
 | pravítko | `#merBtn` |

@@ -67,7 +67,7 @@ export const IK={
   bourka:S('<path d="M7 13.500a4 4 0 0 1 .3-8 5.500 5.500 0 0 1 10.500 1.300A3.500 3.500 0 0 1 17 13.500"/><path d="M13 11.500l-3 4.500h4l-3 4.500"/>'),
   zvuk:S('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>'),
   bezZvuku:S('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="m15.500 9.500 5 5M20.500 9.500l-5 5"/>'),
-auto:'<path d="M3 16.500v-3.200c0-.8.500-1.400 1.300-1.600L6.500 11l2.300-3.400c.4-.6 1-.9 1.700-.9h4.100c.6 0 1.200.3 1.600.8L18.800 11l1.300.3c.8.200 1.400.9 1.400 1.700v3.500h-2M9 16.500h6M3 16.500h1.500"/><circle cx="6.800" cy="16.700" r="2.100"/><circle cx="17.200" cy="16.700" r="2.100"/>',
+  auto:S('<path d="M3 16.500v-3.200c0-.8.500-1.400 1.300-1.600L6.500 11l2.300-3.400c.4-.6 1-.9 1.700-.9h4.100c.6 0 1.200.3 1.600.8L18.800 11l1.300.3c.8.200 1.400.9 1.400 1.700v3.500h-2M9 16.500h6M3 16.500h1.500"/><circle cx="6.800" cy="16.700" r="2.100"/><circle cx="17.200" cy="16.700" r="2.100"/>'),
   uloz:S('<path d="M5 4h11l3 3v13H5z"/><path d="M8.500 4v5h6V4M8 20v-6.500h8V20"/>'),vratit:S('<path d="M5 9.500h9a5 5 0 0 1 0 10H8"/><path d="M8.500 6 5 9.500 8.500 13"/>'),schody:S('<path d="M3 20h4.500v-4.500H12V11h4.500V6.500H21"/><path d="M3 20h18V6.500"/>'),stulR:S('<path d="M2 9h20M4.500 9v10M19.500 9v10M9 9V6.500h6V9M7 13.500h-1.500M17 13.500h1.500"/>'),stolek:S('<ellipse cx="12" cy="8" rx="9" ry="3"/><path d="M5 10v9M19 10v9M12 11v9"/>'),  jasno:S('<circle cx="9" cy="8.500" r="3"/><path d="M9 2.500V3.500M3 8.500h1M4.800 4.300l.7.7M13.200 4.300l-.7.7M4.800 12.700l.7-.7"/><path d="M10.500 19.500a3.300 3.300 0 0 1-.4-6.550 4.500 4.500 0 0 1 8.600-1A3.800 3.800 0 0 1 18.500 19.500Z"/>'),
   snih:S('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>'),
   zarovka:S('<path d="M9 17h6M10 20h4M8.500 14a5.500 5.500 0 1 1 7 0c-.7.6-1 1.500-1 3h-5c0-1.500-.3-2.400-1-3z"/>'),
@@ -100,7 +100,7 @@ export function strankuj(el,H,strana=0){
 // on() stav, f() akce, card okno, vol výběr jedné možnosti (fajfka místo přepínače), dis() nedostupné, vid() vidět jen někdy, zavri na telefonu nabídku zavře,
 // seg přepínač několika možností vedle sebe. Studie a návrhy mají jeden hlavní vypínač a po zapnutí dvě ikonky:
 // uprav (název okna, pole skupin nebo funkce) a info (název okna nebo pole oken). dal = funkce se skupinami, které se otevřou místo seznamu.
-export function vytvorMenu({menuEl,panelBtn,cards,SUB,AKT={},priOtevreni,rusit,dole=[],predDole}){
+export function vytvorMenu({menuEl,panelBtn,cards,SUB,AKT={},priOtevreni,rusit,dole=[]}){
   const PCM=matchMedia('(hover:hover) and (pointer:fine)'),RADA=matchMedia('(max-width:760px),(max-height:460px)');
   const sub=document.createElement('div');sub.id='sub';sub.setAttribute('role','toolbar');menuEl.after(sub);
   let kde=null,karta=null,drzi=false,zavri=0,vnor=null,cur=[],posl='';const hl=[...menuEl.querySelectorAll('button')],najdi=k=>hl.find(b=>b.dataset.m===k)||dole.find(b=>b.dataset.m===k);
@@ -115,7 +115,7 @@ export function vytvorMenu({menuEl,panelBtn,cards,SUB,AKT={},priOtevreni,rusit,d
     if(vnor){const x=SUB[kde][vnor.r]?.[vnor.i];if(!x||x.on&&!x.on()){vnor=null;return kresli();}
       zpet=nazev(kde);const L=seznam(x[vnor.a]);cur=vnor.a==='info'?[Object.assign([...L],{n:'Podrobně'})]:L;}
     else{cur=SUB[kde];if(RADA.matches&&!jeDole(kde))zpet='Nabídka';}
-    const kr=RADA.matches&&cur.length>2,h=(zpet?`<button type="button" class="zpet glass" data-z aria-label="Zpět: ${zpet}"><b>‹</b>${zpet}</button>`:'')+cur.map((r,j)=>{const o=r.map((x,i)=>radek(x,j,i,kr)).join('');return o&&`<div class="sk glass${r.length>8?' dva':''}">${r.n?`<b>${r.n}</b>`:''}${o}</div>`;}).join('');
+    const kr=RADA.matches&&(cur.length>2||jeDole(kde)),h=(zpet?`<button type="button" class="zpet glass" data-z aria-label="Zpět: ${zpet}"><b>‹</b>${zpet}</button>`:'')+`<div class="bub glass">`+cur.map((r,j)=>{const o=r.map((x,i)=>radek(x,j,i,kr)).join('');return o&&`<div class="sk${r.length>8?' dva':''}">${r.n?`<b>${r.n}</b>`:''}${o}</div>`;}).join('')+'</div>';
     if(h===posl)return false;const f=sub.contains(document.activeElement)&&document.activeElement.outerHTML.match(/data-[riqa]="[^"]*"/g);posl=h;sub.innerHTML=h;
     if(f)sub.querySelector('button'+f.map(q=>`[${q}]`).join('')+(f.some(q=>q.startsWith('data-a'))?'':':not([data-a])'))?.focus({preventScroll:true});return true;}
   const pol=b=>{const x=cur[+b.dataset.r]?.[+b.dataset.i];return x&&b.dataset.q?x.seg[+b.dataset.q]:x;};
@@ -125,16 +125,16 @@ export function vytvorMenu({menuEl,panelBtn,cards,SUB,AKT={},priOtevreni,rusit,d
     if(x.on)b.setAttribute(b.dataset.q?'aria-checked':'aria-pressed',String(!!x.on()));if(x.dis)b.disabled=!!x.dis();if(x.card)b.setAttribute('aria-expanded',String(karta===x.card));});};
   const stav=()=>{document.body.classList.toggle('subdole',!!kde&&jeDole(kde));[...hl,...dole].forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.m===kde)));document.body.classList.toggle('mopen',RADA.matches&&(!!karta||!!kde)||!!karta);tecky();};
   // místo a počet sloupců: přibírají se, dokud se nabídka nevejde na výšku
-  // bublinky Exteriér a Interiér uhnou nabídce, která se otevře u pravého okraje (#395)
-  const wk=document.getElementById('wkMenu'),uhni=px=>wk?.style.setProperty('--pos',px+'px');let otev=0;
-  function usad(){if(!kde||!SUB[kde])return;const D=jeDole(kde),R=RADA.matches,b=najdi(kde).getBoundingClientRect();sub.classList.toggle('dole',D);sub.style.cssText='';
-    const max=innerHeight-(R?D?142:74:D?88:24),mc=R?(innerHeight<=460?4:2):5;let c=Math.min(mc,cur.length,D?R?2:3:cur.length>2?2:1);sub.style.setProperty('--c',c);
+  // bublinky nad Z výšky a Chůzí stojí pořád vpravo, jejich nabídka vyjede vlevo od nich
+  const wk=document.getElementById('wkMenu');
+  function usad(){if(!kde||!SUB[kde])return;const D=jeDole(kde),R=RADA.matches,b=najdi(kde).getBoundingClientRect(),W=D&&wk.getBoundingClientRect();sub.classList.toggle('dole',D);sub.style.cssText='';
+    const max=innerHeight-(W?innerHeight-W.bottom+14:R?74:24),mc=R?(innerHeight<=460?4:2):5;let c=Math.min(mc,cur.length,D?1:cur.length>2?2:1);sub.style.setProperty('--c',c);
     while(sub.offsetHeight>max&&c<Math.min(mc,cur.length))sub.style.setProperty('--c',++c);
     if(sub.offsetHeight>max){sub.style.maxHeight=max+'px';sub.style.overflowY='auto';}
+    if(W){sub.style.right=innerWidth-W.left+(R?8:0)+'px';sub.style.bottom=innerHeight-W.bottom+'px';return;}
     if(R)return;
-    if(D){sub.style.bottom='74px';sub.style.right='14px';uhni(sub.offsetWidth+10);}
-    else{sub.style.right=innerWidth-menuEl.getBoundingClientRect().left+'px';sub.style.top=Math.max(12,Math.min(b.top-6,innerHeight-sub.offsetHeight-12))+'px';}}
-  function podmenu(k){if(k===kde&&!vnor)return;kde=k;vnor=null;posl='';uhni(0);otev=performance.now();
+    {sub.style.right=innerWidth-menuEl.getBoundingClientRect().left+'px';sub.style.top=Math.max(12,Math.min(b.top-6,innerHeight-sub.offsetHeight-12))+'px';}}
+  function podmenu(k){if(k===kde&&!vnor)return;kde=k;vnor=null;posl='';
     if(!k||!SUB[k]){sub.classList.remove('on');sub.innerHTML='';stav();return;}
     kresli();stav();usad();sub.classList.remove('on');sub.offsetWidth;sub.classList.add('on');sync();}
   // okno: vždy celé na obrazovce, bez posuvníku
@@ -153,8 +153,8 @@ export function vytvorMenu({menuEl,panelBtn,cards,SUB,AKT={},priOtevreni,rusit,d
   const klik=k=>{clearTimeout(zavri);if(!SUB[k]){const on=karta===k;drzi=false;podmenu(null);if(on)menuCard(null);else{kde=k;menuCard(k);}return;}
     if(kde===k&&drzi){drzi=false;if(karta)menuCard(null);podmenu(null);return;}drzi=true;if(karta)menuCard(null);priOtevreni(k);podmenu(k);};
   menuEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)klik(b.dataset.m);});
-  dole.forEach(b=>b.addEventListener('click',()=>{predDole?.(b.dataset.m);klik(b.dataset.m);}));
-  sub.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(kde&&jeDole(kde)&&kde!=='pohled'&&!RADA.matches&&performance.now()-otev<450){drzi=true;return;}      // nabídka vyjela pod kurzorem, klik patřil ještě bublince
+  dole.forEach(b=>b.addEventListener('click',()=>klik(b.dataset.m)));
+  sub.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if('z' in b.dataset){if(karta)menuCard(null);if(vnor){drzi=true;vnor=null;sync();}else{drzi=false;podmenu(null);}return;}
     const x=pol(b);if(!x)return;const a=b.dataset.a;
     if(a){drzi=true;const v=x[a];if(typeof v==='string')menuCard(karta===v?null:v);else{if(karta)menuCard(null);vnor={r:+b.dataset.r,i:+b.dataset.i,a};sync();}return;}
@@ -163,7 +163,7 @@ export function vytvorMenu({menuEl,panelBtn,cards,SUB,AKT={},priOtevreni,rusit,d
     x.f();sync();tecky();setTimeout(()=>{if(kde&&SUB[kde])sync();tecky();},350);if(RADA.matches&&x.zavri)menuOpen(false);});
   // najetí myší: přechod z ikony na podmenu má malou rezervu, aby se nezavřelo pod rukou
   const mys=e=>e.pointerType==='mouse';
-  for(const b of [...hl,...dole])b.addEventListener('pointerenter',e=>{if(!mys(e)||RADA.matches||karta||e.buttons||(b.dataset.m==='pohled'&&document.body.classList.contains('walking')))return;clearTimeout(zavri);if(!SUB[b.dataset.m]){if(!drzi)podmenu(null);return;}if(kde!==b.dataset.m){const jdi=()=>{drzi=false;podmenu(b.dataset.m);};if(kde)zavri=setTimeout(jdi,110);else jdi();}});
+  for(const b of [...hl,...dole])b.addEventListener('pointerenter',e=>{if(!mys(e)||RADA.matches||karta||e.buttons)return;clearTimeout(zavri);if(!SUB[b.dataset.m]){if(!drzi)podmenu(null);return;}if(kde!==b.dataset.m){const jdi=()=>{drzi=false;podmenu(b.dataset.m);};if(kde)zavri=setTimeout(jdi,110);else jdi();}});
   for(const el of [menuEl,sub,...dole]){el.addEventListener('pointerleave',e=>{if(!mys(e)||karta||drzi)return;clearTimeout(zavri);zavri=setTimeout(()=>{if(!karta&&!drzi)podmenu(null);},320);});}
   sub.addEventListener('pointerenter',()=>clearTimeout(zavri));
   cards.addEventListener('click',e=>{if(karta&&e.target.closest('.pgn'))poloha();if(e.target.closest('.mx'))menuCard(null);const g=e.target.closest('[data-okno]');if(g)menuCard(g.dataset.okno);});

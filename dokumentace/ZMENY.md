@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.104 · 2. 1. 2027
+- Bublinka Pohledy se jmenuje **Z výšky** a má ikonku izometrického domu. Zvolený režim stojí vždy vpravo: Z výšky a Chůze si při přepnutí plynule vymění místo.
+- Z výšky má stejnou logiku jako Chůze: nad ní jsou vpravo bublinky Pohledy a Řez a průlet.
+- Exteriér a Interiér zůstávají vždy vpravo a podmenu z nich vyjede doleva.
+- Každé podmenu je jedna bublina s podnadpisy. Pohledy před domem a na zahradě jsou spolu, stejně tak místnosti a dveře s vybavením. Platí to i pro hlavní nabídku.
+- Volba, kde stojí auto, je v Konfigurátoru.
+- Na nízkém okně se bublinky nepřekrývají s hlavní nabídkou.
+
 ## 1.0.103 · 2. 1. 2027
 - Okna okolních domů mají stejné sklo jako dům 115. Zrcadlí protější stranu ulice a oblohu (#400).
 - Koupelna ve 3. NP: dvířka úklidu a skříňky pod ním mají panty vpravo, takže se vedlejší skříně otevírají od středu (#401).
