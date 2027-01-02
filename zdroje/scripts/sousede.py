@@ -13,7 +13,7 @@ SKLEP = .95
 # okna a dveře: (s0, s1, y0, y1)
 D113 = dict(dvere=(9.8, 10.8, 2.02, 4.0), vysoke=(9.9, 10.6, 5.25, 7.5), horni=(11.2, 11.54, 7.0, 7.52), dolni=(11.3, 11.63, 3.5, 4.0), loznice=(13.4, 15.35, 6.16, 7.72), garaz=(13.95, 16.1, -.14, 1.75), sklep=(11.75, 12.3, 1.0, 1.42))
 D117 = dict(dvere=(-1.55, -.3, 2.05, 4.4), horni=(-1.95, -.8, 7.05, 7.72), velke2=(-5.7, -3.15, 6.32, 7.72), velke1=(-5.7, -3.15, 3.08, 4.45)); PURUZ = (-2.14, 4.12, .17)
-V111 = [(a, b, c, d) for a, b in ((17.35, 18.95), (22.75, 24.35)) for c, d in ((2.58, 4.22), (5.78, 7.42))]; M111 = (20.2, 20.95, 3.5, 4.25); S111 = [(17.6, 18.55, .98, 1.4), (22.9, 24.0, .98, 1.4)]
+V111 = [(a, b, c, d) for a, b in ((17.55, 19.3), (22.7, 24.5)) for c, d in ((2.6, 4.3), (5.84, 7.54))]; M111 = (20.5, 21.2, 3.58, 4.33); S111 = [(17.9, 19.0, .98, 1.4), (22.9, 24.0, .98, 1.4)]
 V111P = (26.62, 28.6, 1.86, 4.35)                                                  # kryté závětří se vchodem pod terasou
 
 class Dum:
@@ -54,7 +54,7 @@ class Dum:
                 for m, x in enumerate(np.arange(p + .03, q - .05, .06)): B("okno_zaclona", x, x + .06, y0 + F, y1 - F, D - .1 - .008 * (m % 2), D - .097 - .008 * (m % 2))
         if parapet: B(parapet, a - .04, b + .04, y0 - .03, y0 + .002, D, d + .05); B(parapet, a - .04, b + .04, y0 - .05, y0 - .03, d + .035, d + .05)
     def cislo(s, txt, a, y, h, m, d=.012):                                        # číslo domu, a = levý okraj při pohledu z ulice (větší s)
-        w = h * .5; e = h * .13; SEG = {"1": "bc", "3": "abcdg", "7": "abc", "6": "acdefg"}
+        w = h * .5; e = h * .13; SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abcdg", "4": "fgbc", "5": "afgcd", "6": "acdefg", "7": "abc", "8": "abcdefg", "9": "abcdfg"}
         for z in txt:
             for q in SEG[z]:
                 x0, x1, v0, v1 = dict(a=(0, w, h - e, h), b=(w - e, w, h / 2, h), c=(w - e, w, 0, h / 2), d=(0, w, 0, e), e=(0, e, 0, h / 2), f=(0, e, h / 2, h), g=(0, w, h / 2 - e / 2, h / 2 + e / 2))[q]
@@ -78,10 +78,11 @@ def _diry(jm):
     if jm == "113": return O(*D113.values())
     if jm == "117": return O(*D117.values()) + [Polygon([(PURUZ[0] + PURUZ[2] * np.cos(f), PURUZ[1] + PURUZ[2] * np.sin(f)) for f in np.linspace(0, 2 * np.pi, 28, False)])]
     return O(*V111, M111, *S111) if jm == "111" else O(V111P)
-def otvory(jm, T, o, t, n):
+def otvory(jm, T, o, t, n, diry=None):
     """stěna (k,3,3) bez otvorů -> trojúhelníky s otvory; o leží v rovině stěny"""
     P = [Polygon(np.c_[q @ t, q[:, 1]]) for q in T]; g = shapely.union_all([p.buffer(1e-4, join_style=2) for p in P if p.area > 1e-5])
-    for q in _diry(jm): g = g.difference(q)
+    X = lambda x: (x - o[0]) / t[0]
+    for q in (_diry(jm) if diry is None else [box(min(X(a), X(b)), c, max(X(a), X(b)), d) for a, b, c, d in diry]): g = g.difference(q)
     R = np.array([[o + t * x + np.array([0, y, 0]) for x, y in tr.exterior.coords[:3]] for tr in trojuhelniky(g)])
     z = np.cross(R[:, 1] - R[:, 0], R[:, 2] - R[:, 0]) @ n < 0; R[z] = R[z][:, ::-1]; return R
 
@@ -201,7 +202,7 @@ def d111(D, G, xa, xb, eave, dfront, zem, de):
     for w in S111:
         D.osteni(L(110, 102, 92), *w, .05, .22); b("okno_interier", *w, -.17, -.16); m = D.barva(L(60, 84, 66)) if w[0] < 19 else ce
         for x in np.arange(w[0] + .06, w[1] - .02, .09): D.tyc(m, (x, w[2], -.03), (x, w[3], -.03), .008, 6)
-    b(D.barva(L(206, 206, 200)), 20.55, 20.95, 1.05, 1.68, .06, .1)                # elektroměr v soklu
+    b(D.barva(L(206, 206, 200)), 21.05, 21.45, 1.05, 1.68, .06, .1)                # elektroměr v soklu
     bi = D.barva(L(226, 222, 206)); b(ce, 25.35, 25.65, 3.24, 3.44, 0, .012); D.cislo("666", 25.615, 3.29, .1, bi, .016); b(bi, 25.35, 25.65, 3.0, 3.2, 0, .012); D.cislo("111", 25.59, 3.05, .1, ce, .016)
     okap(D, zi, xa, xb + .05, eave, de, L(120, 110, 96), xb - .12, .05)
     # plot: kamenná zídka, bílé šikmé tyče, dvojité sloupky; vlevo dvoukřídlá vrata s plným spodkem

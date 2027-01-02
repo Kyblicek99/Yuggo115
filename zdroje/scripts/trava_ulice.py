@@ -6,10 +6,10 @@ T = []
 for n in ("ulice_trava", "teren_near_pas_zelene"):
     g = s.geometry[n]; t = g.vertices[g.faces]; c = t.mean(1); T.append(t[(np.abs(c[:, 0]) < R) & (c[:, 2] < 0) & (c[:, 2] > -26) & (np.abs(g.face_normals[:, 1]) > .6)])
 T = np.concatenate(T)
-big = np.ptp(T, axis=1).max(1) > 1.5
+big = np.ptp(T, axis=1).max(1) > .8
 while big.any():                                                      # split long triangles so that the test of cover works
     t = T[big]; L = np.linalg.norm(t - np.roll(t, -1, 1), axis=2); i = L.argmax(1); k = np.arange(len(t)); a, b, c = t[k, i], t[k, (i + 1) % 3], t[k, (i + 2) % 3]; m = (a + b) / 2
-    T = np.concatenate([T[~big], np.stack([a, m, c], 1), np.stack([m, b, c], 1)]); big = np.ptp(T, axis=1).max(1) > 1.5
+    T = np.concatenate([T[~big], np.stack([a, m, c], 1), np.stack([m, b, c], 1)]); big = np.ptp(T, axis=1).max(1) > .8
 A = trimesh.util.concatenate([trimesh.Trimesh(g.vertices, g.faces, process=False) for n, g in s.geometry.items() if not n.startswith(("teren_far", "teren_lo", "lo_"))])
 c = T.mean(1); loc, ray, _ = rp.RayMeshIntersector(A).intersects_location(c + [0, .012, 0], np.tile([0, 1., 0], (len(c), 1)), multiple_hits=False)
 hid = np.zeros(len(c), bool); hid[ray] = loc[:, 1] - c[ray, 1] < .35; T = T[~hid]

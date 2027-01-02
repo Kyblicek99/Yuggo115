@@ -47,6 +47,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 |---|---|
 | `build_v4.py` | okolí: budovy, fasády, ulice, ploty, terén. Většina oprav z hlášení je tady |
 | `sousede.py` | uliční průčelí domů č. 111, 113 a 117 podle pohledů z ulice: okna, dveře, arkýř, garáž, schody, okapy. Volá ho `build_v4.py` |
+| `rada.py` | zbytek řady: č. 103, 105, 107, 109, 109a a naproti 132 až 148. Tabulka `DUM` drží odměřená okna, dveře, garáže, stříšky, arkýře a barvy, `dvory()` staví předzahrádky, ploty a sjezdy. Volá ho `build_v4.py` |
 | `build_house_v6.py` | dům a zahrada: materiály, trvalky, okna |
 | `vysky.py` | výšky podlah 3. a 4. NP, podle nich se zvedá dům i interiér |
 | `povrchy.py`, `teren.py` | rozdělení okolí na plochy a síť terénu s obrubníky |

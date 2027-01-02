@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.105 · 2. 1. 2027
+- **Domy v ulici podle skutečnosti:** průčelí č. 103, 105, 107, 109 a 109a a naproti č. 132 až 148 mají okna, dveře, garáže, stříšky, arkýře, okapy, sokly a barvy odměřené z pohledů z ulice. Dosud byly rozmístěné odhadem.
+- Č. 109a má stěny zasunuté pod přesah střechy, podezdívku z lomového kamene a vstup z boku.
+- Č. 138 a 140 mají arkýře, vikýře naproti mají každý své okno a barvu obkladu.
+- **Předzahrádky:** skutečné ploty, pilíře a branky. Dvory a sjezdy ke garážím u č. 138 až 144 klesají k vratům mezi opěrnými zídkami, před č. 109 je otevřená dlážděná plocha.
+- Č. 111 má opravenou polohu oken.
+
 ## 1.0.104 · 2. 1. 2027
 - Bublinka Pohledy se jmenuje **Z výšky** a má ikonku izometrického domu. Zvolený režim stojí vždy vpravo: Z výšky a Chůze si při přepnutí plynule vymění místo.
 - Z výšky má stejnou logiku jako Chůze: nad ní jsou vpravo bublinky Pohledy a Řez a průlet.

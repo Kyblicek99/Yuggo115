@@ -134,7 +134,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - U zrcadla v koupelně ve 4. NP jsou po stranách dvě úzká bronzová svítidla s rýhovaným sklem.
 - V rohu ložnice ve 3. NP mezi závěsem a stěnou ke koupelně je toaletní stolek do L: mahagon s rámečky a mosaznými knoflíky, mramorová deska, trojdílné zrcadlo s vlnitým vrškem, skříňka se zásuvkami u zahradní stěny, vysoký otevřený regál z druhé strany a pruhovaný puf.
 - Jedna zásuvka stolku má vestavěné elektrické zásuvky a držák, do kterého se fén jen odloží. Fén v ní zůstává zapojený.
-- Sousední domy č. 111, 113 a 117 mají odpovídat skutečnosti podle pohledů z ulice. Snímky slouží jen k odměření, v modelu ani v repozitáři nejsou.
+- Sousední domy č. 111, 113 a 117 i ostatní domy v ulici mají odpovídat skutečnosti podle pohledů z ulice. Snímky slouží jen k odměření, v modelu ani v repozitáři nejsou.
 - V horním šuplíku ostrůvku je vestavný kráječ ritter AES 62 SL, vedle něj příbory.
 - Vnitřní parapety z masivu, venkovní z materiálu římsy.
 - Zrcadla mají zrcadlit.

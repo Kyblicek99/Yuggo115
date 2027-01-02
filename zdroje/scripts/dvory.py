@@ -60,6 +60,7 @@ def strechy(V, O, preskoc, R=299):
     for p, q, H, h in O["zdi"]:
         p, q = np.array(p), np.array(q); m = (p + q) / 2
         if 8 < m[0] < 18 and abs(m[1]) < 2: continue      # hrana vikýře domu 113 čtená jako zídka (#144)
+        if 33 < m[0] < 78 and -4 < m[1] < 13: continue    # č. 109a–103: střechy na fotkách navazují bez zídek
         if preskoc(m[0], m[1], 3) or np.hypot(m[0] - 4, m[1]) > R: continue
         k = len(H); X = p + (q - p) * np.linspace(0, 1, k)[:, None]; e = (q - p) / np.linalg.norm(q - p); f = np.array([-e[1], e[0]]) * .16; T = []
         ok = np.array([v is not None for v in H]); y = np.interp(np.arange(k), np.where(ok)[0], np.array([v for v in H if v is not None])); keep = [0]          # jen body, kde se sklon mění

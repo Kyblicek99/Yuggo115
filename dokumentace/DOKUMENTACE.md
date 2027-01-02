@@ -25,6 +25,9 @@ Související: [seznam změn](ZMENY.md) · [preference a rozhodnutí](PREFERENCE
 
 Barvy, okna, vstupy a vikýře sousedních domů jsou odhadnuté z fotek, nejsou zaměřené. Uliční průčelí č. 111, 113 a 117 (`zdroje/scripts/sousede.py`) jsou z pohledů z ulice odměřená s přesností asi 10 cm, strany do zahrad a výšky dvorků jsou odhad.
 
+- Uliční průčelí č. 103 až 109a a naproti 132 až 148 (`zdroje/scripts/rada.py`) jsou odměřená ze stejných pohledů z ulice a srovnaná na hranice domů z LOD2. Přesnost oken a dveří je asi 10 až 25 cm, u č. 103, 105, 132 a 148 horší. Hloubka arkýřů, předzahrádky za ploty a části zakryté stromy a auty jsou odhad. Snímky jsou z let 2019 a 2020.
+- Detaily těchto domů jdou do `DET_PRIMO`, protože stěny budov se neposouvají se srovnáním ulice (`_wd`), kdežto ploty a dvory ano. Stěny č. 109a jsou odsunuté pod přesah střechy (`uprav_109a`), LOD2 je má na hraně okapu.
+
 ## Prohlížeč (`index.html`)
 Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 se načítají z CDN jsDelivr.
 
