@@ -311,6 +311,8 @@ for path, V, F in P:
     if "FERI" in nmU: continue                                                      # old lamps under the hoods, the viewer draws the new ones (#164, #165)
     if len(path) == 3 and path[1] in ("NAUO84", "NAUO91") and "RADL" in nmU: V, F = bok_zabradli(V, F)
     if g_ and len(path) > 3 and path[3] == "NAUO795" and "KOTVA" not in nmU: V, F = pergola.vyrez_drevo(V, F)      # battens and rafters end at the opening for the walnut (#351)
+    if nmU.startswith("PL") and "EK" in nmU and len(nmU) < 8 and mx[2] < -.7 and mx[0] - mn[0] < .1:      # fences on the side walls in front stand in the middle of the wall head (#403)
+        V = V + [(.02 if mx[0] < 4 else 8.48) - (mn[0] + mx[0]) / 2, 0, 0]
     if nmU.startswith("SLOUPEK"): continue                                          # posts under the balcony removed (#131)
     for q_, d_ in POSUN: 
         if g_ and q_(nmU, path): V = V + d_

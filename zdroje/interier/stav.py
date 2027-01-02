@@ -138,7 +138,7 @@ for k in('int_sklep_z','int_omitka','int_dlazba','int_schod'):
     if k in NOVE: NOVE[k]=[srovnej(t) if len(t) else t for t in NOVE[k]]
     for D in(UV,UVN):
         if k in D: D[k]=[(srovnej(t),u) for t,u in D[k]]
-B['int_dlazba'].append(D_.sokl_sklep(np.concatenate(B['int_sklep_z'])))
+_s=D_.sokl_sklep(np.concatenate(B['int_sklep_z']));_c=_s.mean(1);B['int_dlazba'].append(_s[~((_c[:,0]>1150)&(_c[:,0]<2180)&(_c[:,2]>2015)&(_c[:,2]<3025))])   # u paty schodů je soklík ze stejného materiálu jako schody (#405)
 OT=[[.54,1.08,-.75,1.83,3.12,-.2],[5.50,.03,-.70,7.875,1.785,.14],[6.20,.03,8.60,7.63,1.95,9.22]]
 UZ,DVL,ZAV=DV_.hotovo()
 sc=trimesh.Scene();cel=0;PEC=[]

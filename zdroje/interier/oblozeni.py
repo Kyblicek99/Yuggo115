@@ -1,11 +1,12 @@
 """Obložení spodní části zdí na společném schodišti (#392): deska s rámečky a římsou podél všech ramen a podest, omyvatelný matný nátěr.
 Kreslí se na rozvinuté zdi: u běží po obvodu šachty po směru výstupu (schody.obvod), y je výška scény. Horní hrana je kolem metru nad stupni.
-Rozvržení: každá boční zeď má nad rameny jediný sklon a stejně široká pole, uliční stěna a podesty mají jen vodorovné a svislé hrany, kolem okna souměrně.
+Rozvržení: každá boční zeď má nad rameny jediný sklon římsy a pod ní stejně velké stojaté obdélníky, které stoupají se schody (#404). Všechny rámečky mají jen vodorovné a svislé hrany, kolem okna jsou souměrné.
 Materiál int_oblozeni přebarvuje v aplikaci schodiste.js. Deska je silná 14 mm, aby zakryla i plochy veřejného modelu, které stojí 5 mm před omítkou."""
 import numpy as np
 from shapely.geometry import Polygon, box
 import schody as S
 MAT = 'int_oblozeni'; H, TL = 1000., 14.; LAT, DOLE, NAHORE = 42., 148., 112.      # výška, síla desky; půl lišty mezi rámečky, rámeček nad hranami stupňů a pod horní hranou
+VYS = 540.                                                            # výška obdélníků nad šikmými rameny
 A, B = S.ZD - S.ZU, S.XR - S.XL
 ROHY = (0., A, A + B, 2 * A + B, 2 * A + 2 * B)
 RAM = [(0, 0), (9, 2), (13, 9), (9, 15), (11, 21), (4, 29), (0, 30)]               # profil rámečku: výška nad deskou, vzdálenost od kraje dovnitř
@@ -44,20 +45,26 @@ def kresli(f, n, kraje, L, schody, okna=(), dno=S.SH, rimsa=True, pole=None):
         if min(ta, tb) <= d + 5: continue
         Z.quad(f(a, d, TL), f(b, d, TL), f(b, tb, TL), f(a, ta, TL), n); Z.quad(f(a, ta, 0), f(b, tb, 0), f(b, tb, TL), f(a, ta, TL), np.array([0, 1., 0]))
         for u, s_, t_ in ((a, -1, ta), (b, 1, tb)):
-            if u in (u0, u1) or any(abs(u - v) < .1 for o in okna for v in o[:2] if o[2] < L(u) + H): e = np.array(f(u + s_ * .01, 0, 0)) - np.array(f(u, 0, 0)); Z.quad(f(u, d, 0), f(u, d, TL), f(u, t_, TL), f(u, t_, 0), e / np.linalg.norm(e))
+            if u in (u0, u1) or abs(L(u + s_) - L(u)) > 50 or any(abs(u - v) < .1 for o in okna for v in o[:2] if o[2] < L(u) + H): e = np.array(f(u + s_ * .01, 0, 0)) - np.array(f(u, 0, 0)); Z.quad(f(u, d, 0), f(u, d, TL), f(u, t_, TL), f(u, t_, 0), e / np.linalg.norm(e))
         if rimsa and not k:
             for (h0, v0), (h1, v1) in zip(RIM[:-1], RIM[1:]): Z.quad(f(a, ta + v0, TL + h0), f(b, tb + v0, TL + h0), f(b, tb + v1, TL + h1), f(a, ta + v1, TL + h1), n + [0, .6 if v0 > -10 else -.6, 0])
             for u, s_, t_ in ((a, -1, ta), (b, 1, tb)):
-                if u in (u0, u1) or any(abs(u - v) < .1 for o in okna for v in o[:2] if o[2] < L(u) + H):
+                if u in (u0, u1) or abs(L(u + s_) - L(u)) > 50 or any(abs(u - v) < .1 for o in okna for v in o[:2] if o[2] < L(u) + H):
                     e = np.array(f(u + s_ * .01, 0, 0)) - np.array(f(u, 0, 0)); e /= np.linalg.norm(e); c = f(u, t_ - 10, TL); q = [f(u, t_ + v, TL + h) for h, v in RIM]
                     for p, r in zip(q[:-1], q[1:]): w = np.array([c, p, r], float); Z.T.append(w if np.cross(w[1] - w[0], w[2] - w[0]) @ e > 0 else w[::-1])
-    # rámečky: mezi zlomy stejně široké, kolem 56 cm, spodní hrana rovnoběžná s horní a všude nad stupni
+    # rámečky: mezi zlomy stejně široké, jen s vodorovnými a svislými hranami a všude nad stupni
     Q = [[(p, c), (q, c), (q, d), (p, d)] for p, q, c, d in pole or ()]
     for a, b in zip(kraje[:-1], kraje[1:]) if pole is None else ():
         if b - a < 2 * LAT + 110: continue
-        k = max(1, round((b - a) / 560)); kr = [(a + (b - a) * i / k + LAT, a + (b - a) * (i + 1) / k - LAT) for i in range(k)]
-        nad = max([y - min(L(max(p, c - dno)), L(min(q, d))) for p, q in kr for c, d, y in schody if c - dno < q and d > p] + [0.]); z = max(DOLE, nad + 90.)
-        Q += [[(p, L(p) + z), (q, L(q) + z), (q, L(q) + H - NAHORE), (p, L(p) + H - NAHORE)] for p, q in kr]; print('obložení: pole', k, 'x', round((b - a) / k - 2 * LAT), 'výška', round(H - NAHORE - z), 'sklon', round(float(np.degrees(np.arctan2(L(b) - L(a), b - a))), 1))
+        sikmo = abs(L(b) - L(a)) > 1; k = max(1, round((b - a) / (420 if sikmo else 500))); kr = [(a + (b - a) * i / k + LAT, a + (b - a) * (i + 1) / k - LAT) for i in range(k)]
+        if sikmo:                                                     # šikmé rameno (#404): stojaté obdélníky jedné velikosti, stoupají spolu se schody; šikmá je jen římsa
+            s_ = lambda p, q: (p + q) / 2; top = min(min(L(p), L(q)) - L(s_(p, q)) for p, q in kr) + H - NAHORE
+            nad = max([y - L(s_(p, q)) for p, q in kr for c, d, y in schody if c - dno < q and d > p] + [-1e3]) + 90.; v = min(top - nad, VYS)
+            Q += [[(p, L(s_(p, q)) + top - v), (q, L(s_(p, q)) + top - v), (q, L(s_(p, q)) + top), (p, L(s_(p, q)) + top)] for p, q in kr]
+        else:
+            nad = max([y - L(p) for p, q in kr for c, d, y in schody if c - dno < q and d > p] + [0.]); z = max(DOLE, nad + 90.); v = H - NAHORE - z
+            Q += [[(p, L(p) + z), (q, L(p) + z), (q, L(p) + z + v), (p, L(p) + z + v)] for p, q in kr]
+        print('obložení: pole', k, 'x', round((b - a) / k - 2 * LAT), 'výška', round(v), 'sklon', round(float(np.degrees(np.arctan2(L(b) - L(a), b - a))), 1))
     for P in Q:
         C = ccw(P); O = [odsad(C, d) for _, d in RAM]
         for (h0, _), (h1, _), c0, c1 in zip(RAM[:-1], RAM[1:], O[:-1], O[1:]):
@@ -67,7 +74,7 @@ NORM = ([-1, 0, 0], [0, 0, 1], [1, 0, 0], [0, 0, -1])
 def okenni(a, b, L, sch):
     """pravoúhlá pole na uliční stěně: po stranách okna stejné úzké rámečky, pod oknem dva pod křídly"""
     yo = [o for o in OKNA if o[2] < L(a) + H + 400 and o[3] > L(a) + H][0]; dno = lambda p, q: max(y for c, d, y in sch if c - S.SH < q and d > p); w = 240.; R = []; kus = [(c + d) / 2 for c, d in ((a, yo[0]), (yo[1], b)) if d - c > w + 40 and c >= a - 1]
-    if yo[2] > L(a) + H and yo[0] > a: m = (yo[0] + yo[1]) / 2; kr = [(kus[0] - w / 2, kus[0] + w / 2), (yo[0] + LAT, m - LAT), (m + LAT, yo[1] - LAT), (kus[1] - w / 2, kus[1] + w / 2)]; d = max(dno(*k) for k in kr) + 110; return [(*k, d, L(a) + H - NAHORE) for k in kr]      # podesta: všechna čtyři pole stejně vysoká
+    if yo[2] > L(a) + H and yo[0] > a: m = (yo[0] + yo[1]) / 2; kr = [(kus[0] - w / 2, kus[0] + w / 2), (yo[0] + LAT, m - LAT), (m + LAT, yo[1] - LAT), (kus[1] - w / 2, kus[1] + w / 2)]; d = max(dno(*k) for k in kr[:3]) + 110; v = L(a) + H - NAHORE - d; return [(*k, L(k[0]) + H - NAHORE - v, L(k[0]) + H - NAHORE) for k in kr]      # podesta: všechna čtyři pole stejně velká
     return [(c - w / 2, c + w / 2, dno(c - w / 2, c + w / 2) + DOLE, L(c) + H - NAHORE) for c in kus]
 def trasa(nosy, zac, kon, y0, y1, body, posun=0., roh3=True):
     """jedno rameno: nosy = [(u, y)] hrany stupňů, zac a kon = začátek a konec i s podestami, y0 a y1 = výšky podest, body = [(u, y)] lomená čára, metr nad ní je horní hrana"""
@@ -84,7 +91,8 @@ def vse():
     # vchod a rameno do 1. NP, vlevo i vpravo od vchodových dveří
     N = O(F[0]); T.append(trasa(N, o1, R4, 1052.5, 2400., [(o1, 1052.5), (N[0][0] - 260., 1052.5), (R3, 2400.), (R4, 2400.)]))
     # do 2. NP: podesta u okna má římsu po celé stěně těsně pod parapetem
-    n0, n1 = O(F[1]), O(F[2]); p = n0[-1][1]; sk = (p - n0[0][1]) / (n0[-1][0] - n0[0][0]); T.append(trasa(n0 + n1, dv, R4, 2400., 5500., [(dv, p - sk * (n0[-1][0] - dv)), (n0[-1][0], p), (R2, p), (R3, 5500.), (R4, 5500.)]))
+    n0, n1 = O(F[1]), O(F[2]); p = n0[-1][1]; v3 = max(y for v, y in n1 if v - S.SH < R2)      # za oknem jsou už kosé stupně, tam římsa začíná o dva stupně výš
+    sk = (p - n0[0][1]) / (n0[-1][0] - n0[0][0]); T.append(trasa(n0 + n1, dv, R4, 2400., 5500., [(dv, p - sk * (n0[-1][0] - dv)), (n0[-1][0], p), (o1, p), (o1 + .2, v3), (R2, v3), (R3, 5500.), (R4, 5500.)]))
     # do 3. NP: kolem okna jsou kosé stupně, pole po jeho stranách jsou stejná a stojí o tři stupně výš
     N = O(F[3]); po = lambda u: max(y for v, y in N if v - S.SH < u); a, b = po(o0 - LAT), po(R2 - 90.); kon = A + B + 3176.; T.append(trasa(N, dv, kon, 5500., S.N3, [(dv, N[0][1]), (R1, a), (o0, a), (o1, b), (R2, b), (N[-1][0], S.N3), (kon, S.N3)], 35., False))
     # zeď vpravo od vchodu a podél schodů do sklepa, od ulice dolů; u tu běží opačně, od dveří do sklepa k ulici

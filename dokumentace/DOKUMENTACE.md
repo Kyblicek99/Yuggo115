@@ -109,6 +109,8 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 ### Výkon (`vykon.js`)
 - Podklad pro stíny v koutech kreslí `podkladAO`: vlastní kamera s dohledem 95 m, bez malých, průhledných a vzdálených věcí. Co do něj nepatří, dostane `userData.bezAO`.
 - Postavy, kočky, pes, zábradlí a velké vybavení mají jednodušší úrovně (`vytvorLod`). Jsou to jen kratší seznamy trojúhelníků nad stejnými vrcholy v `modely/postavy_lod.bin` a `modely/dum_lod.bin`, k síti se přiřadí podle otisku. **Po každé změně domu, interiéru nebo postav spusť `zdroje/scripts/lod_postavy.mjs`,** jinak se síť kreslí pořád celá.
+- Hladký plech (`plech`) se zjednodušuje i podle normál, jinak by velké trojúhelníky převzaly stín sousedních hran a střecha by z dálky vypadala pomačkaně. Stejně vzniká lak vzdálenějších aut v `auta_lo.glb` (`zdroje/scripts/auta_lo.mjs`), ten je navíc o něco matnější.
+- Hlídač nových programů překládá každý druh dílu jen jednou, ostatní kusy se ukážou hned po prvním.
 - Římsy, stěny a podlahy úrovně nemají, zjednodušení na nich bylo vidět.
 - Od 9 m se zvenku nekreslí ani vnitřní dveře, vybavení má jednodušší tvar (`intStav`).
 - Matice se počítají jednou za snímek (`jednouZaSnimek`), skryté části vůbec (`spiSkryte`).
@@ -117,6 +119,12 @@ Dlaždice a úrovně detailu z hotového modelu vyrábějí skripty v `nastroje/
 - Srážky pro chůzi se skládají po kouskách mezi snímky (`walkSloz`), předchozí stav platí do dokončení. Test, který chce hotové srážky, čeká na `!WS.busy && !WS.znovu`.
 - Zrcadlo se překresluje, jen když je z místa kamery vidět (`zrcVidet`).
 - Stíny v koutech se v chůzi vypnou jako první, když počítač nestíhá (`aoTick`).
+- **Co není vidět, se nekreslí:** `vytvorZakryt` (`plynule.js`) počítá z `modely/zakryt.bin` obzor kolem oka a části okolí schované za domy vynechá (`zakDavky`). Uvnitř domu, při otevřených dveřích a ve studiích je to vypnuté (`zakZap`). Vzdálené stromy a keře mimo záběr nebo za domy vynechá `farTick`. Síť výšek dělá `zdroje/scripts/zakryt.py`, **spusť ho po každé změně okolí.**
+- Domy v okolí mají tři stupně: detail zblízka, od 62 m bez drobností u oken (`DROBNE`), dál hrubý tvar ze `zaklad.glb`.
+- Stíny jsou rozdělené (`vytvorStiny`): nehybná část se uloží a překreslí jen při změně slunce nebo místa, pohyblivé věci se kreslí přes ni. Květiny vrhají stín zjednodušeným tvarem.
+- Nový materiál nebo obrázek se ukáže, až když je připravený (`vytvorHlidace`), do té doby je síť skrytá. Obrázky se rozbalují mimo hlavní vlákno (`nactiObraz`) a do grafické karty jde jeden za snímek.
+- Ke každému hlášení chyby se ukládá i plynulost (`plynulost`): doba snímku a nejdelší seknutí, grafická karta a rozlišení.
+- Kontrola chyb v programech grafiky běží jen s `?ladeni` v adrese, jinak by brzdila.
 - `opravSloucene` obchází chybu three.js r170, kvůli které se u dávek stále znovu skládal klíč programu.
 
 ## Okolí
@@ -275,6 +283,7 @@ Od verze 1.0.92 mají povrchy kresbu, reliéf a drsnost z fotografií [Poly Have
 - `zdroje/scripts/fotovoltaika.py` rozmístí panely na střechu, spočítá stín a výrobu a napíše `modely/fotovoltaika.json`. Sluneční data jsou v `zdroje/slunce_brno.json` (NASA POWER, dlouhodobý průměr). Spustit po změně střechy nebo okolních výšek.
 - Panely kreslí `fotovoltaika.js`, v modelu domu nejsou.
 - Techniku v kotelně kreslí `fvtechnika.js` (texty dílů `DILY`, stránkované okno `OKNO`). Načte se až při zapnutí položky a kvůli poloze ve sklepě otevře řez `S`. Materiály mají světlo z interiéru, ale řez je neuřízne: v shaderu nemají podmínku `uRez` a geometrie má `aVnitrni` = 2. Rozměry střídače a baterie odpovídají běžným výrobkům (415 × 516 × 180 mm, 670 × 150 × 600 mm). Baterie, nad ní střídač a vedle něj rozvaděč jsou v pruhu pod schody (#381), kde je světlá výška od 1,67 m; po změně schodiště nebo kotelny (`kotelna.py`) polohy zkontrolovat.
+- Kabel ze střídače vede přes rozvaděč fotovoltaiky do hlavního rozvaděče za vchodovými dveřmi. Baterie je připojená stejnosměrně přímo ke střídači. Ochranná přípojnice je pod rozvaděčem, uzemňovací vodič jde skrz uliční zeď. Na střeše ho kreslí `fotovoltaika.js` (`fv_zem`). Trasa je návrh, průřezy a ochrany určí projektant.
 
 ## Práce s pohledem
 - Dnes a nástavba: `vytvorSrovnani()` v `pohled.js` kreslí snímek dvakrát a každou polovinu ořízne. Co patří nástavbě, vyřadí shader podle polohy (`PRED`, `uPred`), platí to i pro stíny domu (`STIN_PRED`). Střecha s vikýřem je zjednodušená podle modelu města. Obě poloviny mají vlastní mapu stínů, protože se liší. Po změně úrovní nebo sloupů uprav i `PRED`.

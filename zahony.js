@@ -26,9 +26,14 @@ export function vytvorZahony(THREE,data,{near:N0=5,stred:S0=17,mobil=false,vitr=
   // rozdělí rostliny na blízké a vzdálené; podrobné modely se vyrábějí postupně, aby se obraz nesekal
   // kam (telefon): rostliny mimo záběr se nekreslí, zbyde tak výkon na podrobnější květy; přepočet po otočení o 9°
   // z domu (Z.dal) stačí přepočet po dvou metrech a podrobné modely jen poblíž okna
-  Z.tick=(p,all,kam)=>{const near=Z.dal?N0*.55:N0,stred=Z.dal?S0*.55:S0;let uh=-1;if(kam){kam.getWorldDirection(fw);const t=Math.tan(kam.fov*Math.PI/360);uh=Math.cos(Math.min(3,Math.atan(t*Math.hypot(1,kam.aspect))+.3));}
-    const mv=Math.hypot(p.x-px,p.y-py,p.z-pz);if(mv<(Z.dal?2:.5)&&Z.ready&&!all&&(!kam||fw.dot(fp)>.9877))return;fp.copy(fw);let made=0,wait=false;
-    for(const s of Object.values(S)){if(!s.lo)s.lo=mk(s,0);const nI=[],mI=[],fI=[];const far2=dosah(s.k)**2;if(s.vid)for(const i of s.I){const dx=i.x-p.x,dy=i.y+.3-p.y,dz=i.z-p.z,d2=dx*dx+dy*dy+dz*dz;if(uh>-1&&d2>6&&dx*fw.x+dy*fw.y+dz*fw.z<uh*Math.sqrt(d2))continue;if(d2<near*near)nI.push(i);else if(d2<stred*stred)mI.push(i);else if(d2<far2)fI.push(i);}
+  // pro stín stačí u všech rostlin nejjednodušší tvar; do obrazu se nekreslí
+  Z.vZaberu=()=>{for(const s of Object.values(S))for(const o of [s.hi,s.md,s.lo])if(o&&o.visible&&o.count)return true;return false;};
+  Z.stin=on=>{if(on)Z.ss=Z.vZaberu();if(!Z.ss)return;for(const s of Object.values(S)){if(!s.lo)continue;if(!s.st){const im=s.st=new THREE.InstancedMesh(s.lo.geometry,mat,s.I.length);im.name='zahon_stin';im.castShadow=true;im.visible=false;im.frustumCulled=false;im.raycast=()=>{};im.userData.lo=true;s.stV=-1;grp.add(im);}
+    if(on){if(s.stV!==Z.posun){s.stV=Z.posun;s.I.forEach((i,j)=>s.st.setMatrixAt(j,i.m));s.st.instanceMatrix.needsUpdate=true;}s.vi=[s.hi,s.md,s.lo].filter(o=>o&&o.visible);for(const o of s.vi)o.visible=false;s.st.visible=!!s.vid;}else{for(const o of s.vi||[])o.visible=true;s.vi=null;s.st.visible=false;}}};
+  Z.posun=0;let zkv=-1;
+  Z.tick=(p,all,kam,zak)=>{const near=Z.dal?N0*.55:N0,stred=Z.dal?S0*.55:S0;let uh=-1;if(kam){kam.getWorldDirection(fw);const t=Math.tan(kam.fov*Math.PI/360);uh=Math.cos(Math.min(3,Math.atan(t*Math.hypot(1,kam.aspect))+.3));}
+    const mv=Math.hypot(p.x-px,p.y-py,p.z-pz);if(mv<(Z.dal?2:.5)&&Z.ready&&!all&&(!zak||zkv===zak.on)&&(!kam||fw.dot(fp)>.9877))return;fp.copy(fw);if(zak)zkv=zak.on;let made=0,wait=false;
+    for(const s of Object.values(S)){if(!s.lo)s.lo=mk(s,0);const nI=[],mI=[],fI=[];const far2=dosah(s.k)**2;if(s.vid)for(const i of s.I){const dx=i.x-p.x,dy=i.y+.3-p.y,dz=i.z-p.z,d2=dx*dx+dy*dy+dz*dz;if(uh>-1&&d2>6&&dx*fw.x+dy*fw.y+dz*fw.z<uh*Math.sqrt(d2))continue;if(zak&&zak.on&&d2>36&&zak.skryto(i.x,i.z,.5,i.y+DRUHY[s.k].h*1.2+.1,1))continue;if(d2<near*near)nI.push(i);else if(d2<stred*stred)mI.push(i);else if(d2<far2)fI.push(i);}
       if(nI.length&&!s.hi){if(made<2||all){s.hi=mk(s,1);made++;}else{wait=true;mI.push(...nI.splice(0));}}
       if(mI.length&&!s.md){if(made<4||all){s.md=mk(s,.5);made++;}else{wait=true;fI.push(...mI.splice(0));}}
       const kl=L=>L.map(i=>i.bi+'.'+i.ri).join(),sig=kl(nI)+'|'+kl(mI)+'|'+fI.length+'|'+(fI.length?fI.reduce((a,i)=>a+i.bi*131+i.ri,0):0);if(sig===s.sig)continue;s.sig=sig;
@@ -44,7 +49,7 @@ export function vytvorZahony(THREE,data,{near:N0=5,stred:S0=17,mobil=false,vitr=
   const najdi=(bi,ri)=>{const r=beds[bi]&&beds[bi].rostliny[ri],s=r&&S[r[0]];return s&&s.I.find(i=>i.bi===bi&&i.ri===ri);};
   Z.druh=(bi,ri)=>{const r=beds[bi]&&beds[bi].rostliny[ri];return r?r[0]:null;};
   Z.puvodni=(bi,ri)=>{const i=najdi(bi,ri);return i?i.p0||[i.x,i.y,i.z]:null;};
-  Z.presun=(bi,ri,[x,y,z])=>{const i=najdi(bi,ri);if(!i)return;if(!i.p0)i.p0=[i.x,i.y,i.z];i.x=x;i.y=y;i.z=z;i.m.setPosition(x,y-.008,z);S[beds[bi].rostliny[ri][0]].sig='';px=1e9;};
+  Z.presun=(bi,ri,[x,y,z])=>{const i=najdi(bi,ri);if(!i)return;if(!i.p0)i.p0=[i.x,i.y,i.z];i.x=x;i.y=y;i.z=z;i.m.setPosition(x,y-.008,z);Z.posun++;S[beds[bi].rostliny[ri][0]].sig='';px=1e9;};
   const inside=(L,x,z)=>{let c=false;for(let i=0,j=L.length-1;i<L.length;j=i++){const a=L[i],b=L[j];if((a[2]>z)!==(b[2]>z)&&x<(b[0]-a[0])*(z-a[2])/(b[2]-a[2])+a[0])c=!c;}return c;};
   Z.at=(x,z)=>{let i=beds.findIndex(b=>b.okraj.some(l=>inside(l,x,z)));if(i<0){let bd=.25;beds.forEach((b,k)=>b.okraj.forEach(l=>l.forEach(p=>{const d=Math.hypot(p[0]-x,p[2]-z);if(d<bd){bd=d;i=k;}})));}return i;};
   // zvýrazněný okraj: jasná linka viditelná i přes rostliny a svislý průsvitný pás

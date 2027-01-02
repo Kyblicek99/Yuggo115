@@ -16,7 +16,7 @@ LM, RM = LI - 450, RI + 450                                           # výstupn
 PAS = 45.                                                             # stupňovitá schodnice u zrcadla
 NOS, RN = 14., 6.                                                     # dlaždice na stupni: přesah před podstupnici a poloměr hrany spojené na pokos
 SH, ST = 75., 10.                                                     # soklík ze stejné dlažby: výška a tloušťka
-TER = POD = SOK = 'int_schod'; SCHN = 'int_sklep_z'; DM = 1200.             # DM = velikost textury dlažby v mm (osm řad po 150 mm, dvě dlaždice 600 mm)
+TER = POD = SOK = 'int_schod'; SCHN = 'int_sklep_z'; DM = 1200.; SK_DV = 3017.; SK_X = 1164.4             # DM = velikost textury dlažby v mm (osm řad po 150 mm, dvě dlaždice 600 mm)
 OUT = {}; RAMENA = []                                                  # RAMENA = hrany stupňů u stěny pro obložení (oblozeni.py)
 def add(m, T, uv=None): OUT.setdefault(m, []).append((np.asarray(T, float).reshape(-1, 3, 3), None if uv is None else np.asarray(uv, float).reshape(-1, 3, 2)))
 def fan(P):
@@ -99,10 +99,11 @@ def rameno(casti, y0, y1, n, zd=ZD, desk=130., plyn=215):
         W = shapely.box(XL, ZU, XR, zd); kl = klad(q[k] - f * (NOS + 2), e[k], f, y, k); hor(TER, P.buffer(4, join_style=2).union(pas(RN - NOS, 1).intersection(W)).difference(PB), y, True, kl); nos(vn[k], e[k], f, y, zd, None, kl); zed(POD, vn[k], o[k], y - h - 5, y - 2 * RN, y - h - 5, y - 2 * RN, -f, kl)
         b0, b1 = y0 + k * h - desk, y0 + (k + 1) * h - desk
         # schodnice: stoupá se stupni, přesahuje o 12 mm
-        PBx = PB.union(Polygon([q[k] - f * (NOS + 4), vn[k] - f * (NOS + 4), vn[k], q[k]]).buffer(0)) if PB.area > 1 else PB; PBx = PBx.convex_hull
+        ui = q[k + 1] - q[k]; ui = ui / np.linalg.norm(ui) if np.linalg.norm(ui) > 1 else f; qp = q[k] - ui * (NOS + 4)      # přední roh leží v přímce vnitřní hrany, u kosých stupňů jinak mezi čelem a soklíkem zbyla mezera
+        PBx = PB.union(Polygon([qp, vn[k] - f * (NOS + 4), vn[k], q[k]]).buffer(0)) if PB.area > 1 else PB; PBx = PBx.convex_hull
         if PBx.area > 1:
-            hor(SCHN, PBx, y + 14); zed(SCHN, q[k] - f * (NOS + 4), vn[k] - f * (NOS + 4), y - h - 5, y + 14, y - h - 5, y + 14, -f); m_ = e[k] + e[k + 1]
-            zed(SCHN, q[k] - f * (NOS + 4), q[k + 1], b0 - 14, y + 14, b1 - 14, y + 14, -m_); zed(SCHN, vn[k] - f * (NOS + 4), vn[k + 1], y - 5, y + 14, y - 5, y + 14, m_)
+            hor(TER, PBx, y + 14, True, kl); zed(TER, qp, vn[k] - f * (NOS + 4), y - h - 5, y + 14, y - h - 5, y + 14, -f, kl); m_ = e[k] + e[k + 1]
+            zed(SCHN, qp, q[k + 1], b0 - 14, y + 14, b1 - 14, y + 14, -m_); zed(TER, vn[k] - f * (NOS + 4), vn[k + 1], y - 5, y + 14, y - 5, y + 14, m_, kl); zed(TER, vn[k] - f * (NOS + 4), vn[k], y - h - 5, y - 5, y - h - 5, y - 5, m_, kl)      # bok okrajové plošky před podstupnicí
         # podhled: plynulá plocha pod stupni
         ob = [o[k], *r, o[k + 1]]; L = np.r_[0, np.cumsum([np.linalg.norm(b - a) for a, b in zip(ob[:-1], ob[1:])])]; yb = b0 + (b1 - b0) * L / L[-1]; p3 = [np.array([p[0], v, p[1]]) for p, v in zip(ob, yb)]; i0, i1 = np.array([q[k][0], b0, q[k][1]]), np.array([q[k + 1][0], b1, q[k + 1][1]])
         for a, b in zip(p3[:-1], p3[1:]):
@@ -115,11 +116,31 @@ def rameno(casti, y0, y1, n, zd=ZD, desk=130., plyn=215):
             u = (b - a) / L_; nv = np.array([-u[1], u[0]]); c = np.array([(XL + XR) / 2, 1500.]); nv = nv if nv @ (c - a) > 0 else -nv; sokl(a, b, nv, y, y + SH, k)
         u = ob[-1] - ob[-2]; L_ = np.linalg.norm(u)
         if L_ > 80: u = u / L_; nv = np.array([-u[1], u[0]]); nv = nv if nv @ (np.array([(XL + XR) / 2, 1500.]) - ob[-1]) > 0 else -nv; a = ob[-1] - u * SH; sokl(a, ob[-1], nv, y + SH, y + h + SH, k)
+    soklik_zrcadlo(q, [lad(k) + 14 for k in range(n)], h, lambda k: -e[k], [y0 + k * h - desk for k in range(n)])
     # hrana podesty nahoře
     k = n - 1; y = y1; f = np.array([-e[k][1], e[k][0]]); f = f if f @ (s[k] - s[k - 1]) > 0 else -f; P = Polygon([q[k] + f * (RN - NOS), o[k] + f * (RN - NOS), o[k] + f * 1, q[k] + f * 1])
     kl = klad(q[k] - f * (NOS + 2), e[k], f, y, k); hor(TER, P.intersection(shapely.box(XL, ZU, XR, zd)), y, True, kl); nos(q[k], e[k], f, y, zd, None, kl); zed(POD, q[k], o[k], y - h - 5, y - 2 * RN, y - h - 5, y - 2 * RN, -f, kl)
     print('rameno', y0, y1, 'výška', round(h, 1), 'šířka na výstupní čáře', round(sirka, 1), 'u hrany', [round(float(np.linalg.norm(b - a))) for a, b in zip(q[:-1], q[1:])])
     global OKRAJ; OKRAJ = o; RAMENA.append([(p, lad(k)) for k, p in enumerate(o)]); return q, [lad(k) for k in range(n)]
+
+def soklik_zrcadlo(q, Y, h, ven, dno):
+    """stupňovitý soklík na boku schodnice do zrcadla (#407): kopíruje stupně, výška i šířka SH, před líc vystupuje o ST"""
+    s = np.r_[0, np.cumsum([np.linalg.norm(b - a) for a, b in zip(q[:-1], q[1:])])]; d0 = NOS + 4; n = len(q) - 1
+    prof = [(s[0] - d0, Y[0] - h)]                                    # obrys stupňů v rozvinuté vnitřní hraně
+    for k in range(n): prof += [(s[k] - d0, Y[k]), (s[k + 1] - d0, Y[k])]
+    hl = Polygon([*prof, (s[n] - d0, Y[0] - 3000), (s[0] - d0, Y[0] - 3000)]); pas = hl.difference(shapely.affinity.translate(hl, SH, -SH)).intersection(Polygon([(s[0] - d0, dno[0] - 14), *[(s[k] - d0, dno[k] - 14) for k in range(1, n + 1)], (s[n] - d0, 1e5), (s[0] - d0, 1e5)]))
+    pas = pas.intersection(shapely.box(s[0] - d0, Y[0] - h, s[n] - d0, 1e5))
+    for k in range(n):
+        a, b = q[k], q[k + 1]; L = np.linalg.norm(b - a)
+        if L < 1: continue
+        u = (b - a) / L; N = np.array([-u[1], u[0]]); N = N if N @ (ven(k) + ven(k + 1)) > 0 else -N; x0 = s[k] - (d0 if k == 0 else 0); K = pas.intersection(shapely.box(x0, -1e5, s[k + 1] - (d0 if k == n - 1 else 0), 1e5)); kl = klad(a, u, N, Y[k], k)
+        pt = lambda v, w, o: np.array([*(a + u * (v - s[k]) + N * o), w])[[0, 2, 1]]
+        for p in getattr(K, 'geoms', [K]):
+            if p.area < 1: continue
+            f = fan(p); T = np.array([[pt(v, w, ST) for v, w in t] for t in f]); m = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); g = m[:, 0] * N[0] + m[:, 2] * N[1] < 0; T[g] = T[g][:, ::-1]; add(TER, T, kl(T)); c = np.array(shapely.geometry.polygon.orient(p, 1).exterior.coords)
+            for (v0, w0), (v1, w1) in zip(c[:-1], c[1:]):             # hrany soklíku
+                if abs(v0 - v1) < .01 and (abs(v0 - x0) < .01 or abs(v0 - s[k + 1]) < .01) and 0 < k < n - 1: continue
+                A, B, C, D = pt(v0, w0, 0), pt(v1, w1, 0), pt(v1, w1, ST), pt(v0, w0, ST); T = np.array([[A, B, C], [A, C, D]]); o = np.array([u[0] * (w1 - w0), v0 - v1, u[1] * (w1 - w0)]); m = np.cross(T[0, 1] - T[0, 0], T[0, 2] - T[0, 0]); T = T if m @ o > 0 else T[:, ::-1]; add(TER, T, kl(T))
 
 OCEL = 'int_ocel'
 def zabradli(x, noses, z0, z1, konec0, konec1):                       # rovný kus z trubek: madlo, spodní tyč rovnoběžně se stupni, svislé pruty
@@ -131,6 +152,9 @@ def zabradli(x, noses, z0, z1, konec0, konec1):                       # rovný k
         koule(OCEL, [x, f(z) + H, z], 21); koule(OCEL, [x, f(z), z], 13); trubka(OCEL, [x, kon, z], [x, f(z) + H, z], 19, 12)
     return a + H, b + H
 
+def blok(P, y0, y1):
+    """zakončení schodnice u podesty: nahoře a v pásu soklíku materiál schodů, pod ním omítka"""
+    k = klad((LI, ZT), np.array([1., 0]), np.array([0, 1.]), y1, 3); hranol('int_omitka', P, y0, y1 - SH - 14); hranol(TER, P, y1 - SH - 14, y1, True, k)
 def dum():
     """Celé domovní schodiště od vchodu po 3. NP."""
     R = []
@@ -140,11 +164,11 @@ def dum():
         L6 = a + 6 * 3100 / 18; qa, ya = rameno([('P', ZP, ZT)], a, L6, 6)
         qb, yb = rameno([('okno',), ('L', ZT, ZP), ('ctvrt',)], L6, a + 3100, 12); R.append((np.concatenate([qa, qb]), ya + yb))
         P = shapely.box(xs, ZU, XR, ZT); podesta(P, L6); hor('int_strop', P, L6 - 302, False); zed('int_omitka', (xs, ZU), (xs, ZT), L6 - 305, L6 - 125, L6 - 305, L6 - 125, (-1, 0))
-        sokl((xs, ZU), (XR, ZU), np.array([0, 1.]), L6, L6 + SH); sokl((XR, ZU), (XR, ZT), np.array([-1., 0]), L6, L6 + SH); hranol('int_omitka', shapely.box(LI - 5, ZT - 45, RI + PAS, ZT + 12), L6 - 302, L6 + 14)
+        sokl((xs, ZU), (XR, ZU), np.array([0, 1.]), L6, L6 + SH); sokl((XR, ZU), (XR, ZT), np.array([-1., 0]), L6, L6 + SH); blok(shapely.box(LI - 5, ZT - 45, RI + PAS, ZT + 12), L6 - 302, L6 + 14)
     q, y = rameno([('P', ZP, ZT), ('pul',), ('L', ZT, Z3)], 5500, N3, V3, ZK, plyn=300); R.append((q, y))      # do 3. NP bez podesty, točí se celá půlotáčka
     for i, y in ((0, 2400), (1, 5500)):                               # podesty u bytů
         P = shapely.box(LI, ZP, XR, ZD); podesta(P, y); hor('int_strop', P, y - 300, False); zed('int_omitka', (LI, ZP), (LI, ZD), y - 300, y - 35, y - 300, y - 35, (-1, 0)); zed('int_omitka', (LI, ZP), (XR, ZP), y - 300, y, y - 300, y, (0, -1))
-        sokl((LI, ZD), (XR, ZD), np.array([0, -1.]), y, y + SH); hranol('int_omitka', shapely.box(LI - 5, ZP - 40, RI + PAS, ZP + 45), y - 300, y + 14)
+        sokl((LI, ZD), (XR, ZD), np.array([0, -1.]), y, y + SH); blok(shapely.box(LI - 5, ZP - 40, RI + PAS, ZP + 45), y - 300, y + 14)
     P = shapely.box(XL, Z3, LI, ZK); podesta(P, N3); hor('int_strop', P, 8300, False); zed('int_omitka', (XL, Z3), (LI, Z3), 8300, N3 - 180, 8300, N3 - 180, (0, -1)); zed('int_omitka', (LI, Z3), (LI, ZK), 8300, N3 + 12, 8300, N3 + 12, (1, 0)); sokl((XL, Z3), (XL, ZK), np.array([1., 0]), N3, N3 + SH)
     hranol('int_omitka', shapely.box(LI + 2, 3063, XR, 3213), 8295, 8640)      # stěna u bytu č. 2 dotažená až pod schody do 3. NP (#279)
     for x, v in ((537, 1), (1842, -1)): zed('int_omitka', (x, -215), (x, ZU), 1050, 3152, 1050, 3152, (v, 0))      # ostění vchodu mezi rámem dveří a zdí (#221)
@@ -156,7 +180,10 @@ def dum():
         z = ZT + 248.5 * k; y = 1050 - 210 * k; kl = klad((x0, z + 2 + NOS), np.array([1., 0]), -f, y + 2.5, k + 2); nos(np.array([x0, z + 2]), np.array([1., 0]), -f, y + 2.5, 0, x1 - x0, kl); zed(POD, (x0, z + 2), (x1, z + 2), y - 210, y + 2.5 - 2 * RN, y - 210, y + 2.5 - 2 * RN, (0, 1), kl)
         hor(TER, shapely.box(x0, z - (248.5 if k else 1), x1, z + 2 + NOS - RN), y + 2.5, True, kl)
         if k: sokl((XR, z - 248.5), (XR, z), np.array([-1., 0]), y, y + SH, k); sokl((XR, z - SH), (XR, z), np.array([-1., 0]), y - 210 + SH, y, k)
-    # zábradlí: pro každé rameno rovný kus na bílé hraně
+    # podlaha u paty schodů do sklepa až ke dveřím (#405): navazuje na poslední stupeň
+    z = ZT + 248.5 * 4; hor(TER, shapely.box(SK_X, z, XR, SK_DV).union(shapely.box(XR - 1, 2200, 2300, 2930)), 3.5, True, klad((x0, z + 2 + NOS), np.array([1., 0]), -f, 3.5, 6))
+    for a, b, nv in (((SK_X, z), (SK_X, SK_DV), (1., 0)), ((SK_X, SK_DV), (XR, SK_DV), (0, -1.)), ((XR, z), (XR, 2200), (-1., 0)), ((XR, 2930), (XR, SK_DV), (-1., 0))): sokl(a, b, np.array(nv), 3.5, 3.5 + SH)
+    # zábradlí: pro každé rameno rovný kus na hraně stupňů
     q, y = R[0]; xl, xr = LI - 22, RI + 22; nl = [(p[1], v) for p, v in zip(q, y)]; a0, a1 = zabradli(xl, nl, ZT + 15, ZP - 10, 1050, 2400)
     for i in (1, 2):
         q, y = R[i]; j = 6 if i == 1 else sum(p[0] > (LI + RI) / 2 for p in q); nr = [(p[1], v) for p, v in zip(q[:j], y[:j])]; nl = [(p[1], v) for p, v in zip(q[j:], y[j:])]
@@ -165,8 +192,12 @@ def dum():
         trubka(OCEL, [xl, (a1 if i == 1 else dd), ZP - 10], [xr, (a1 if i == 1 else dd), ZP - 14], 17); dd = d
     # stěna mezi rameny ve sklepě, nahoře zakončená podle stupňů
     q, y = R[0]; h = 1350 / 8; Z = [ZT, *[p[1] for p in q[1:]], ZP + 20, 3017.]; V = [1050 - 120, *[1050 + h * k - 120 for k in range(1, 8)], 2105., 2105.]
-    for z0, z1, v0, v1 in zip(Z[:-1], Z[1:], V[:-1], V[1:]):
-        if z1 - z0 > 1: zed('int_sklep_z', (1200, z0), (1200, z1), 0, v0, 0, v1, (1, 0)); zed('int_sklep_z', (1080, z0), (1080, z1), 0, v0, 0, v1, (-1, 0)); add('int_omitka', [[[1080, v0, z0], [1200, v0, z0], [1200, v1, z1]], [[1080, v0, z0], [1200, v1, z1], [1080, v1, z1]]])
+    # na levé straně leží kosé stupně níž než u zrcadla, koruna zdi proto klesá pod ně a nečouhá skrz
+    ZL = [float(a[1] + (a[0] - 1045) / max(a[0] - c[0], 1) * (c[1] - a[1])) for a, (c, _) in zip(q, RAMENA[0])]; ZL = list(np.maximum.accumulate(ZL)); VL = [1050 + h * k - 130 for k in range(len(ZL))]
+    vp = lambda z: float(np.interp(z, Z, V)); vl = lambda z: min(vp(z), float(np.interp(z, ZL, VL)))
+    ZZ = sorted({*Z, *[z for z in ZL if Z[0] < z < Z[-1]]})
+    for z0, z1 in zip(ZZ[:-1], ZZ[1:]):
+        if z1 - z0 > 1: v0, v1, w0, w1 = vp(z0), vp(z1), vl(z0), vl(z1); zed('int_sklep_z', (1200, z0), (1200, z1), 0, v0, 0, v1, (1, 0)); zed('int_sklep_z', (1080, z0), (1080, z1), 0, w0, 0, w1, (-1, 0)); add('int_omitka', [[[1080, w0, z0], [1200, v1, z1], [1200, v0, z0]], [[1080, w0, z0], [1080, w1, z1], [1200, v1, z1]]])
     zed('int_sklep_z', (1080, 3017), (1080, 3221), 0, 2105, 0, 2105, (-1, 0)); zed('int_sklep_z', (1080, 3017), (1200, 3017), 0, 2105, 0, 2105, (0, 1)); zed('int_sklep_z', (337, ZU), (337, ZT), 0, 850, 0, 850, (1, 0)); zed('int_sklep_z', (337, ZD), (337, 4546), 0, 2100, 0, 2100, (1, 0))
     L = [(ZT, 930.)] + [(p[1], 1050 + h * i - 110) for i, p in enumerate(ob) if i and p[0] < XL + 1] + [(ZD, 2100.)]
     for (z0, v0), (z1, v1) in zip(L[:-1], L[1:]): zed('int_sklep_z', (337, z0), (337, z1), 0, v0, 0, v1, (1, 0))

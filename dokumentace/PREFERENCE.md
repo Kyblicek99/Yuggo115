@@ -114,6 +114,10 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Statická studie má vlastní nabídku s podrobnostmi.
 - Za domem není souvislý betonový pás, sloupy mají samostatné patky. Základy opěrných zídek jsou všechny ve stejné rovině, 40 cm široké a 80 cm hluboké.
 - Společné schodiště: stejná dlažba jako ve sklepě (dekor dubu 15 × 60 cm) na stupních, podstupnicích, podestách i soklech, bez hranových lišt. Teraco bylo dřívější volba. Zábradlí kovářská černá. U okna zábradlí nebude.
+- Okrajové plošky schodiště, soklíky u zrcadla a podlaha u paty schodů ve sklepě mají vždy stejný povrch jako schodiště, například teraco (#405–#407).
+- Plot na zídce stojí vždy v jejím středu (#403).
+- Co není vidět, nemusí být načtené ani nakreslené. Plynulost má přednost před detaily v dálce.
+- Kabely ze střídače vedou do hlavního rozvaděče za vchodovými dveřmi.
 - Garážová vrata jsou až uvnitř za zdí, aby se vešla konstrukce. Výklenek před nimi má omítku říms. Jsou sekční: díly zůstávají rovné a lámou se jen ve spárách, co nejméně.
 - Dveře jdou v chůzi otevřít i s uvolněnou myší. Sklo oken a dveří se chová stejně, otevřené i zavřené.
 - Závěsy v oknech visí rovně, okna nesmí působit zaobleně.
@@ -239,7 +243,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Exteriér a Interiér jsou vždy vpravo a podmenu z nich vyjíždí doleva. Nabídka Z výšky má stejnou logiku jako nabídka chůze.
 - Podmenu je vždy jedna bublina s podnadpisy, ne několik oddělených.
 - Kde stojí auto, patří do Konfigurátoru.
-- Panelování má být souměrné a geometricky čisté: stejně široká pole, na schodech jediný sklon, žádné šikmé trojúhelníky ani úzké zbytky v rozích.
+- Panelování má být souměrné a geometricky čisté: stejně široká pole jako svislé obdélníky, žádná šikmá pole, trojúhelníky ani úzké zbytky v rozích. Na schodech stoupá po stupních (#404).
 - Závěsy na schodišti jsou neprůsvitné, v neoklasicistním stylu svázané k bokům.
 - Ikonky myši a výšky patří do jedné bubliny s Chůzí, oddělené od Pohledů.
 - Obraz má mít převod ACES, automatickou expozici, záři kolem světel a jemné rozmazání pohybu. Na telefonu může být jednodušší.

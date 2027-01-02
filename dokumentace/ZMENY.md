@@ -2,6 +2,18 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.106 · 2. 1. 2027
+- **Plynulost:** domy, auta a zeleň schované za jinými domy se nekreslí. Domy v ulici mají o stupeň detailu víc: od 62 m bez drobností u oken, dál hrubý tvar. Vzdálené stromy mimo záběr se vynechají.
+- Stíny nehybných věcí se počítají jen při změně, každý snímek se kreslí jen to, co se hýbe.
+- Nové části se připraví na pozadí a ukážou se, až jsou hotové. Obrázky povrchů se rozbalují mimo hlavní vlákno.
+- Každé hlášení nese i naměřenou plynulost, aby šlo poznat, kde se model seká.
+- **Zázemí fotovoltaiky:** kabel ze střídače vede pod schody a ve zdi do hlavního rozvaděče za vchodovými dveřmi. Přibyla ochranná přípojnice, uzemnění přístrojů i panelů a vývod do země. V okně jsou nové stránky o kabelech, ochranách, uzemnění a hromosvodu.
+- Ploty před domem stojí přesně ve středu zídek (#403).
+- Panelování na schodišti je jen ze svislých obdélníků, bez šikmých polí (#404).
+- Povrch zvolený pro schodiště, například teraco, mají i okrajové plošky, soklíky u zrcadla a podlaha u paty schodů ve sklepě (#405, #406, #407).
+- Auta ve větší vzdálenosti už nevypadají pomačkaně. Plechová střecha nástavby je hladká i z dálky.
+- Ze schodů do 1. NP už nečouhá koruna sklepní zdi a mezi podstupnicí a okrajem nezůstává bílý proužek.
+
 ## 1.0.105 · 2. 1. 2027
 - **Domy v ulici podle skutečnosti:** průčelí č. 103, 105, 107, 109 a 109a a naproti č. 132 až 148 mají okna, dveře, garáže, stříšky, arkýře, okapy, sokly a barvy odměřené z pohledů z ulice. Dosud byly rozmístěné odhadem.
 - Č. 109a má stěny zasunuté pod přesah střechy, podezdívku z lomového kamene a vstup z boku.

@@ -65,6 +65,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `stromy_textury.py` | listí a kůra stromů: `python3 scripts/stromy_textury.py ../modely` |
 | `kvety_stromu.py` | jarní květy stromů do `modely/kvety.webp` |
 | `lod_postavy.mjs` | jednodušší úrovně postav, zábradlí a vybavení do `modely/postavy_lod.bin` a `modely/dum_lod.bin`. Spouští se jako poslední po každé změně domu, interiéru nebo postav |
+| `auta_lo.mjs` | lak vzdálenějších aut v `modely/auta_lo.glb` z podrobných aut v `modely/auta.glb`, hladký i při zjednodušení. Spouští se po změně aut |
 | `../interier/gauc.py` | rozkládací gauč v pracovně 4. NP |
 | `../interier/kuchyn.py` | kuchyň 3. NP: skříňky s dutinou, spotřebiče, šuplíky a jejich obsah, mixér a robot |
 | `../interier/kovani.py` | kování všech dveří: kliky, rozety, zámky, štíty, kukátka, závěsy a mušle posuvných dveří |
@@ -95,6 +96,7 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `clovek.py` | postavy v zahradě (`muz`, `kluk`, `holka`) a kolemjdoucí (`pan1`–`pan3`, `pani1`–`pani3`) z dat MakeHuman (CC0; data nejsou v repozitáři, stáhnou se z projektu a z npm balíčku `makehuman-data`; pohyb ze souborů `139_02`, `113_21`, `07_04`, `08_04`, `09_01`, `16_35`, `49_02` a `79_69` z github.com/una-dinosauria/cmu-mocap), pak `clovek_min.mjs` |
 | `chuze.py` | výšky povrchu a osa cesty pro postavy, spouští se po domu |
 | `trava_ulice.py` | plochy 3D trávy v ulici, spouští se po `build_v4.py` |
+| `zakryt.py` | výšky domů v síti 0,5 m do `modely/zakryt.bin`, podle nich prohlížeč pozná, co je schované za domy. Spouští se po každém `build_v4.py` |
 | `../cislo115.json` | obrysy číslic 115 z písma Gelasio SemiBold (licence SIL OFL 1.1), vysazuje je `build_house_v6.py` |
 | `car_v4.py`, `parked_cars.py` | auta |
 | `fetch_i3s.py`, `build_buildings.py` | stažení budov z 3D modelu Brna |

@@ -105,7 +105,7 @@ if(uM>.01&&d.y>.035){float mu=dot(d,uS),vol=smoothstep(.985,.90,mu);
   float w=smoothstep(.035,.20,d.y)*uM*vol;vec3 dal=mix(uH*(1.-T),s,smoothstep(.05,.32,d.y));c=mix(c,c*T+dal,w);}
 gl_FragColor=vec4(c,1.);}`});
   const sc=new THREE.Scene();sc.add(new THREE.Mesh(new THREE.BoxGeometry(10,10,10),mat));
-  const cil=n=>new THREE.WebGLCubeRenderTarget(n,{type:THREE.HalfFloatType,generateMipmaps:false,minFilter:THREE.LinearFilter,depthBuffer:false}),mala=cil(128);let velka=null;
+  const cil=n=>new THREE.WebGLCubeRenderTarget(n,{type:THREE.HalfFloatType,generateMipmaps:false,minFilter:THREE.LinearFilter,depthBuffer:false}),mala=cil(mobil?128:256);let velka=null;
   const kam=t=>{const k=new THREE.CubeCamera(.1,20,t);k.update(renderer,sc);};
   // zaklad: rovnoúhlá mapa barev oblohy bez mraků; vrátí krychli pro světlo, pozadí se dokreslí do velké krychle
   return {mrak:1,bezKarty,vel,kresli(zaklad,S,{slunce,okoli,obzor,mraky}){if(!U.tS.value&&mraky)U.tS.value=sum3();U.tB.value=zaklad;U.uS.value.copy(S);U.uC.value.setRGB(...slunce);U.uA.value.setRGB(...okoli);U.uH.value.setRGB(...obzor);U.uM.value=mraky;
