@@ -3,7 +3,7 @@ Spouští se z adresáře zdroje/ po build_v4.py, píše ../modely/trava_ulice.b
 import numpy as np, trimesh, trimesh.ray.ray_pyembree as rp
 s = trimesh.load("viz/context_v4.glb"); R = 45
 T = []
-for n in ("ulice_trava", "teren_near_pas_zelene"):
+for n in ("ulice_trava", "teren_near_pas_zelene", "teren_near_trava"):
     g = s.geometry[n]; t = g.vertices[g.faces]; c = t.mean(1); T.append(t[(np.abs(c[:, 0]) < R) & (c[:, 2] < 0) & (c[:, 2] > -26) & (np.abs(g.face_normals[:, 1]) > .6)])
 T = np.concatenate(T)
 big = np.ptp(T, axis=1).max(1) > .8

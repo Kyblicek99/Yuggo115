@@ -74,7 +74,7 @@ NORM = ([-1, 0, 0], [0, 0, 1], [1, 0, 0], [0, 0, -1])
 def okenni(a, b, L, sch):
     """pravoúhlá pole na uliční stěně: po stranách okna stejné úzké rámečky, pod oknem dva pod křídly"""
     yo = [o for o in OKNA if o[2] < L(a) + H + 400 and o[3] > L(a) + H][0]; dno = lambda p, q: max(y for c, d, y in sch if c - S.SH < q and d > p); w = 240.; R = []; kus = [(c + d) / 2 for c, d in ((a, yo[0]), (yo[1], b)) if d - c > w + 40 and c >= a - 1]
-    if yo[2] > L(a) + H and yo[0] > a: m = (yo[0] + yo[1]) / 2; kr = [(kus[0] - w / 2, kus[0] + w / 2), (yo[0] + LAT, m - LAT), (m + LAT, yo[1] - LAT), (kus[1] - w / 2, kus[1] + w / 2)]; d = max(dno(*k) for k in kr[:3]) + 110; v = L(a) + H - NAHORE - d; return [(*k, L(k[0]) + H - NAHORE - v, L(k[0]) + H - NAHORE) for k in kr]      # podesta: všechna čtyři pole stejně velká
+    if yo[2] > L(a) + H and yo[0] > a: m = (yo[0] + yo[1]) / 2; kr = [(kus[0] - w / 2, kus[0] + w / 2), (yo[0] + LAT, m - LAT), (m + LAT, yo[1] - LAT), (kus[1] - w / 2, kus[1] + w / 2)]; return [(*k, dno(*k) + 110, L(k[0]) + H - NAHORE) for k in kr]      # podesta: společná horní hrana, dole jde každé pole až ke svému stupni (#408)
     return [(c - w / 2, c + w / 2, dno(c - w / 2, c + w / 2) + DOLE, L(c) + H - NAHORE) for c in kus]
 def trasa(nosy, zac, kon, y0, y1, body, posun=0., roh3=True):
     """jedno rameno: nosy = [(u, y)] hrany stupňů, zac a kon = začátek a konec i s podestami, y0 a y1 = výšky podest, body = [(u, y)] lomená čára, metr nad ní je horní hrana"""

@@ -1,8 +1,9 @@
 // 3D trávník v zahradě: směs VV-3/2 (Agrostis), tedy jen kostřava červená a drsnolistá.
 // Jemná jehlicovitá stébla, tmavě zelený stejnoměrný porost, posekaný na 3–4 cm. Dál od kamery stébla plynule zmizí v textuře.
+// divoka = nesečená tráva na veřejné zeleni v ulici: trsy 5–15 cm, širší ohnuté listy, sem tam suchá stébla s klasem, vidět je z větší dálky.
 // Plocha a výška se berou ze sítí trávníku v modelu, takže tráva končí přesně na okraji.
 import {prosvit} from './grafika.js';
-export function vytvorTravnik(THREE,site,{mobil=false,vitr=null,krok=.03,tri=null}={}){
+export function vytvorTravnik(THREE,site,{mobil=false,vitr=null,krok=.03,tri=null,divoka=false}={}){
   // ---- maska plochy: výška povrchu a příznak trávníku po 3 cm ----
   const T=krok,box=new THREE.Box3();const TR=[];const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
   for(const o of site){o.updateWorldMatrix(true,false);const P=o.geometry.attributes.position,I=o.geometry.index,m=I?I.count:P.count;for(let i=0;i<m;i+=3){const g=k=>I?I.getX(i+k):i+k;a.fromBufferAttribute(P,g(0)).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(P,g(1)).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(P,g(2)).applyMatrix4(o.matrixWorld);
@@ -32,16 +33,16 @@ ${vitr?vitr.glsl:''}float gH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*
 float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}
 `+s.vertexShader.replace('#include <beginnormal_vertex>',`vec2 gc=aB.xy;if(aP.z>.75)gc=vec2(${S}-gc.y,gc.x);else if(aP.z>.5)gc=${S}-gc;else if(aP.z>.25)gc=vec2(gc.y,${S}-gc.x);
 vec2 gw=aP.xy+gc;vec4 gM=texture2D(uMask,(gw-uO)*uS);vec3 g0=vec3(gw.x,gM.r,gw.y);vec3 gv=cameraPosition-g0;float gd=length(gv),g1=fract(aB.w*7.13+aP.z*3.7),g2=fract(aB.w*23.7+aP.z);
-float gf=gM.g*smoothstep(uR.x,uR.y,gd)*(1.-smoothstep(uR.z,uR.w,gd));float gh=(.026+.017*g1)*gf,ga=aB.z+aP.z*40.,gl=.25+.75*g2;vec2 gd2=vec2(cos(ga),sin(ga));
-vec3 gs=normalize(vec3(gv.z,0.,-gv.x)+1e-5);float gb=aV.y;vec3 gp=g0+vec3(0.,gh*gb*(1.-.18*gl*gb),0.)+vec3(gd2.x,0.,gd2.y)*gh*gl*gb*gb+gs*aV.x*(.00042+.00046*gd)*smoothstep(.02,.45,gf);
+float gf=gM.g*smoothstep(uR.x,uR.y,gd)*(1.-smoothstep(uR.z,uR.w,gd));${divoka?'float gk=gN(gw*1.3+3.1)*.6+gN(gw*4.7)*.4,gz=step(.972,g1);float gh=mix((.045+.05*g1)*(.55+1.1*gk),.15+.09*g2,gz)*gf,':'float gh=(.026+.017*g1)*gf,'}ga=aB.z+aP.z*40.,gl=${divoka?'.35+.95*g2':'.25+.75*g2'};vec2 gd2=vec2(cos(ga),sin(ga));
+vec3 gs=normalize(vec3(gv.z,0.,-gv.x)+1e-5);float gb=aV.y;vec3 gp=g0+vec3(0.,gh*gb*(1.-.18*gl*gb),0.)+vec3(gd2.x,0.,gd2.y)*gh*gl*gb*gb+gs*aV.x*(${divoka?'(gz>.5?.0007+(gb>.5?.0012:0.):.0013+.0011*g2)+.00050*gd':'.00042+.00046*gd'})*smoothstep(.02,.45,gf);
 ${vitr?'{float gq=vPoryv(gw)*uVsila;gp.xz+=uVsmer*gh*gb*gb*gq*(.22+.16*sin(uVcas*5.+g1*30.+gw.x*3.));}':''}
 vec3 objectNormal=normalize(vec3(gd2.x*.45*gl*gb,1.,gd2.y*.45*gl*gb)+normalize(gv)*.12);
-float gn=gN(gw*1.7)*.6+gN(gw*6.)*.4;vec3 gt=mix(vec3(.082,.150,.040),vec3(.105,.182,.074),step(.7,g2));gt*=.78+.5*gn;gt=mix(gt,vec3(.36,.31,.14),step(.965,g1)*.75);vT=gt*mix(mix(1.,.34,gf),1.28,pow(gb,.8));`)
+float gn=gN(gw*1.7)*.6+gN(gw*6.)*.4;vec3 gt=${divoka?'mix(vec3(.088,.150,.036),vec3(.128,.196,.058),g2)':'mix(vec3(.082,.150,.040),vec3(.105,.182,.074),step(.7,g2))'};gt*=.78+.5*gn;gt=mix(gt,vec3(.36,.31,.14),${divoka?'max(gz*.9,step(.9,g2)*.35)':'step(.965,g1)*.75'});vT=gt*mix(mix(1.,.34,gf),1.28,pow(gb,.8));`)
         .replace('#include <begin_vertex>','vec3 transformed=gp;');
       s.uniforms.uDen=vitr?vitr.uni.uDen:{value:1};s.fragmentShader='varying vec3 vT;uniform float uDen;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vT;').replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*.07*uDen;\n#include <opaque_fragment>');prosvit(s,{sila:.5});};
-    m.customProgramCacheKey=()=>'travnik'+(near?1:0);
+    m.customProgramCacheKey=()=>'travnik'+(near?1:0)+(divoka?'d':'');
     const o=new THREE.Mesh(g,m);o.name='travnik3d';o.frustumCulled=false;o.receiveShadow=true;o.castShadow=false;o.matrixAutoUpdate=false;o.raycast=()=>{};o.userData.lo=true;return {o,g,A,max,near:r0-S,far:r3+S};};
-  const R=mobil?[ring(420,true,-2,-1,1.8,2.6,60),ring(210,false,1.8,2.6,4.2,7,260)]:[ring(1500,true,-2,-1,3,4.4,140),ring(640,false,3,4.4,9,15,900)];
+  const R=mobil?[ring(420,true,-2,-1,1.8,2.6,60),ring(210,false,1.8,2.6,4.2,7,260)]:divoka?[ring(760,true,-2,-1,4.4,6,300),ring(300,false,4.4,6,16,26,1500)]:[ring(1500,true,-2,-1,3,4.4,140),ring(640,false,3,4.4,9,15,900)];
   const grp=new THREE.Group();grp.name='travnik';R.forEach(r=>grp.add(r.o));
   const F=new THREE.Frustum(),M=new THREE.Matrix4(),sp=new THREE.Sphere(new THREE.Vector3(),S*.75),L=new THREE.Matrix4();
   // každý snímek jen vybere čtverce v dosahu a v záběru

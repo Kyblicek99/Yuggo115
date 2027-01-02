@@ -3,12 +3,15 @@
 const VENKU=[...[4.35,5.25,6.15].flatMap(x=>[['lavici u stolu','sed',[x,2.857,42.78],[0,1]],['lavici u stolu','sed',[x,2.921,44.42],[0,-1]]]),['visící křeslo','sed',[7.335,2.905,42.13],[-.70,-.71]],['lavičku u ohniště','sed',[4.545,2.29,35.57],[0.182,0.983]],['lavičku u ohniště','sed',[5.332,2.276,35.424],[0.182,0.983]],['lavičku u ohniště','sed',[6.426,2.281,35.934],[-0.87,0.492]],['lavičku u ohniště','sed',[6.82,2.301,36.63],[-0.87,0.492]],['lavičku u ohniště','sed',[6.693,2.344,37.831],[-0.749,-0.663]],['lavičku u ohniště','sed',[6.163,2.371,38.43],[-0.749,-0.663]],['lavičku u ohniště','sed',[4.987,2.393,38.701],[0.383,-0.924]],['lavičku u ohniště','sed',[4.248,2.391,38.395],[0.383,-0.924]],['kládovou lavičku','sed',[1.77,1.78,18.95],[1,0]],['kládovou lavičku','sed',[1.77,1.78,19.75],[1,0]]];
 const DOSAH=2.2,SED=.76,LEH=.30;   // výška očí nad sedákem u člověka 175 cm, vleže s hlavou na polštáři
 export function vytvorSezeni(THREE){
-  const I={M:[],ted:null,na:null},ODS=.22;const w=new THREE.Vector3();
-  const misto=(q,vDome)=>({n:q[0],druh:q[1],tv:vDome&&q[0]==='pohovku'&&q[2][1]>8.9&&q[2][1]<10.5,p:new THREE.Vector3(...q[2]),yaw:Math.atan2(-q[3][0],-q[3][1]),dir:new THREE.Vector3(q[3][0],0,q[3][1]).normalize(),vDome,leh:q[4]?{oko:new THREE.Vector3(...q[4][0]),kyc:new THREE.Vector3(...q[4][1]),beta:q[4][2],pata:q[4][3]}:null});
+  const I={M:[],ted:null,na:null},ODS=.22,ODSK=.42;const w=new THREE.Vector3();
+  const misto=(q,vDome)=>({n:q[0],druh:q[1],tv:vDome&&q[0]==='pohovku'&&q[2][1]>8.9&&q[2][1]<10.5,p:new THREE.Vector3(...q[2]),yaw:Math.atan2(-q[3][0],-q[3][1]),dir:new THREE.Vector3(q[3][0],0,q[3][1]).normalize(),vDome,kr:q.kr,leh:q[4]?{oko:new THREE.Vector3(...q[4][0]),kyc:new THREE.Vector3(...q[4][1]),beta:q[4][2],pata:q[4][3]}:null});
   I.M=VENKU.map(q=>misto(q,false));
   I.nastav=L=>{I.M=I.M.filter(m=>!m.vDome).concat((L||[]).filter(q=>Array.isArray(q)&&(q.length===4||q.length===5)).map(q=>misto(q,true)));
     // barová židle se při sednutí odsune dozadu, sedí se tedy o kus dál od ostrůvku (#337)
-    I.M.filter(m=>m.n==='barovou židli').sort((a,b)=>a.p.z-b.p.z).forEach((m,i)=>{m.bz=i;m.ps=m.p.clone().addScaledVector(m.dir,-ODS);});};
+    I.M.filter(m=>m.n==='barovou židli').sort((a,b)=>a.p.z-b.p.z).forEach((m,i)=>{m.bz=i;m.ps=m.p.clone().addScaledVector(m.dir,-ODS);});
+    // křeslo u stolu se také odsune, ale zůstane tak i po vstání, ať je vidět, jestli nepřekáží dveřím (#411)
+    for(const m of I.M)if(m.kr!=null){m.p0=m.p.clone();m.ps=m.p.clone().addScaledVector(m.dir,-ODSK);}};
+  I.kresla=ven=>{for(const m of I.M)if(m.p0&&m!==I.ted)m.p.copy(ven(m.kr)?m.ps:m.p0);};
   // židle u rozkládacího stolu: u složeného čtyři, u rozloženého šest, každá má dvě polohy (#378)
   I.stul=(L,on)=>{I.M=I.M.filter(m=>!m.stul);for(const q of L||[]){const p=q[on?1:0];if(p)I.M.push(Object.assign(misto(['židli','sed',p[0],p[1]],true),{stul:true}));}};
   // místo, na které člověk opravdu míří: první plocha, kterou protne paprsek pohledu, musí být sám sedák, opěradlo nebo lůžko. Stůl, zeď ani podlaha před ním nestačí.

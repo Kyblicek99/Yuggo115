@@ -85,7 +85,7 @@ def nos(c, e, f, y, zd, konec=None, uv=None):                                  #
     T = np.array(T); add(TER, T, None if uv is None else uv(T))
 def podesta(P, y, vyrez=None): hor(TER, P, y)                          # dlažba podesty navazuje na síť dlažby ve sklepě
 
-def rameno(casti, y0, y1, n, zd=ZD, desk=130., plyn=215):
+def rameno(casti, y0, y1, n, zd=ZD, desk=130., plyn=215, podhled=True):
     S, d, Q = cara(casti, plyn); h = (y1 - y0) / n; ks = np.linspace(0, d[-1], n); ii = np.clip(np.searchsorted(d, ks), 0, len(d) - 1); s, q = S[ii], Q[ii]
     o = [paprsek(a, b, zd) for a, b in zip(q, s)]; sirka = d[-1] / (n - 1); noh = []
     e = [(b - a) / np.linalg.norm(b - a) for a, b in zip(q, o)]; vn = []
@@ -106,9 +106,9 @@ def rameno(casti, y0, y1, n, zd=ZD, desk=130., plyn=215):
             zed(SCHN, qp, q[k + 1], b0 - 14, y + 14, b1 - 14, y + 14, -m_); zed(TER, vn[k] - f * (NOS + 4), vn[k + 1], y - 5, y + 14, y - 5, y + 14, m_, kl); zed(TER, vn[k] - f * (NOS + 4), vn[k], y - h - 5, y - 5, y - h - 5, y - 5, m_, kl)      # bok okrajové plošky před podstupnicí
         # podhled: plynulá plocha pod stupni
         ob = [o[k], *r, o[k + 1]]; L = np.r_[0, np.cumsum([np.linalg.norm(b - a) for a, b in zip(ob[:-1], ob[1:])])]; yb = b0 + (b1 - b0) * L / L[-1]; p3 = [np.array([p[0], v, p[1]]) for p, v in zip(ob, yb)]; i0, i1 = np.array([q[k][0], b0, q[k][1]]), np.array([q[k + 1][0], b1, q[k + 1][1]])
-        for a, b in zip(p3[:-1], p3[1:]):
+        for a, b in zip(p3[:-1], p3[1:]) if podhled else ():
             t = np.array([i0, a, b]); nn = np.cross(t[1] - t[0], t[2] - t[0]); add('int_strop', t if nn[1] < 0 else t[::-1])
-        t = np.array([i0, p3[-1], i1]); nn = np.cross(t[1] - t[0], t[2] - t[0]); add('int_strop', t if nn[1] < 0 else t[::-1])
+        if podhled: t = np.array([i0, p3[-1], i1]); nn = np.cross(t[1] - t[0], t[2] - t[0]); add('int_strop', t if nn[1] < 0 else t[::-1])
         # soklík u stěny, stupňovitý
         for a, b in zip(ob[:-1], ob[1:]):
             L_ = np.linalg.norm(b - a)
@@ -155,10 +155,14 @@ def zabradli(x, noses, z0, z1, konec0, konec1):                       # rovný k
 def blok(P, y0, y1):
     """zakončení schodnice u podesty: nahoře a v pásu soklíku materiál schodů, pod ním omítka"""
     k = klad((LI, ZT), np.array([1., 0]), np.array([0, 1.]), y1, 3); hranol('int_omitka', P, y0, y1 - SH - 14); hranol(TER, P, y1 - SH - 14, y1, True, k)
+ROH = 3221.                                                            # roh zdi pod schody v kotelně, za ním hned začíná zkosení
+def sikmo(z): return 850 + (2100 - 850) * (z - ZT) / (ROH - ZT)
 def dum():
     """Celé domovní schodiště od vchodu po 3. NP."""
     R = []
-    q, y = rameno([('L', ZT, ZP), ('ctvrt',)], 1050, 2400, 8); R.append((q, y)); ob = [OKRAJ[0], *OKRAJ[1:]]
+    q, y = rameno([('L', ZT, ZP), ('ctvrt',)], 1050, 2400, 8, podhled=False); R.append((q, y)); ob = [OKRAJ[0], *OKRAJ[1:]]
+    # zkosený strop kotelny pod ramenem: jedna hladká rovina od rohu zdi ke spodku vstupní podesty
+    a, b, c, d = [[x, sikmo(z), z] for x, z in ((300, ZT), (1130, ZT), (1130, ROH), (300, ROH))]; add('int_strop', [[a, b, c], [a, c, d]])
     xs = (LI + RI) / 2
     for a in (2400,):
         L6 = a + 6 * 3100 / 18; qa, ya = rameno([('P', ZP, ZT)], a, L6, 6)
@@ -199,11 +203,12 @@ def dum():
     for z0, z1 in zip(ZZ[:-1], ZZ[1:]):
         if z1 - z0 > 1: v0, v1, w0, w1 = vp(z0), vp(z1), vl(z0), vl(z1); zed('int_sklep_z', (1200, z0), (1200, z1), 0, v0, 0, v1, (1, 0)); zed('int_sklep_z', (1080, z0), (1080, z1), 0, w0, 0, w1, (-1, 0)); add('int_omitka', [[[1080, w0, z0], [1200, v1, z1], [1200, v0, z0]], [[1080, w0, z0], [1080, w1, z1], [1200, v1, z1]]])
     zed('int_sklep_z', (1080, 3017), (1080, 3221), 0, 2105, 0, 2105, (-1, 0)); zed('int_sklep_z', (1080, 3017), (1200, 3017), 0, 2105, 0, 2105, (0, 1)); zed('int_sklep_z', (337, ZU), (337, ZT), 0, 850, 0, 850, (1, 0)); zed('int_sklep_z', (337, ZD), (337, 4546), 0, 2100, 0, 2100, (1, 0))
-    L = [(ZT, 930.)] + [(p[1], 1050 + h * i - 110) for i, p in enumerate(ob) if i and p[0] < XL + 1] + [(ZD, 2100.)]
+    add('int_dlazba', [[[346, -3, 0], [950, -3, 1025], [1290, -3, 1025]]])      # úzká mezera v podlaze kotelny pod podestou
+    L = [(ZT, sikmo(ZT)), (ROH, sikmo(ROH))]
     for (z0, v0), (z1, v1) in zip(L[:-1], L[1:]): zed('int_sklep_z', (337, z0), (337, z1), 0, v0, 0, v1, (1, 0))
     zed('int_sklep_z', (1080, ZT), (1200, ZT), 0, 930, 0, 930, (0, -1))
     # severní stěna nad vstupem zarovnaná s horní stěnou šachty
-    zed('int_omitka', (XL, ZU), (XL, ZD), 1050, 2105, 1050, 2105, (1, 0)); zed('int_omitka', (XL, ZU), (537, ZU), 1050, 2105, 1050, 2105, (0, 1)); zed('int_omitka', (XL, ZD), (LI, ZD), 1700, 2105, 1700, 2105, (0, -1))
+    zed('int_omitka', (XL, ZU), (XL, ZD), 1050, 2105, 1050, 2105, (1, 0)); zed('int_omitka', (XL, ZU), (537, ZU), 1050, 2105, 1050, 2105, (0, 1)); zed('int_omitka', (XL, ZD), (LI, ZD), sikmo(ZD), 2105, sikmo(ZD), 2105, (0, -1))
     import oblozeni; oblozeni.vse()
     return OUT
 

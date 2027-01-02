@@ -1,12 +1,13 @@
 // Grafika: obloha s mraky ve vysokém rozsahu jasu, měkké stíny, rovinné odrazy ve skle, prosvítání listů a květů,
 // drobný povrch materiálů bez textury, odraz ulice na autech, záře a filmové barvy.
+import {MRAKY,uniMraku,sumMraku,vytvorMraky} from './mraky.js';
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 const svet='(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz)';   // místo ve světě z pohledových souřadnic
 
 // ---- měkké stíny ----
 // Čím dál je předmět, který stíní, tím širší je polostín, jako u skutečného slunce. Zapíná se záporným shadow.radius,
 // kladný nechá původní filtr. Úzký polostín (pod 3 body mapy) kreslí taky původní filtr, protože nemá zrno.
-const SLUNCE_T=.0075,HLOUBKA=899;   // poloměr polostínu na metr vzdálenosti (skutečné slunce 0,0047, trochu víc působí přirozeněji); rozsah stínové kamery
+const SLUNCE_T=.0075,HLOUBKA=600;   // poloměr polostínu na metr vzdálenosti (skutečné slunce 0,0047, trochu víc působí přirozeněji); rozsah stínové kamery
 export function mekkeStiny(THREE,mobil){if(mobil)return;const k='shadowmap_pars_fragment',C=THREE.ShaderChunk;
   C[k]=C[k].replace('float getShadow(',`vec2 mkV(int i,float n,float a){float r=sqrt((float(i)+.5)/n),t=float(i)*2.3999632+a;return r*vec2(cos(t),sin(t));}
 	float mekky(sampler2D m,vec2 vel,float R,vec3 c,vec3 dx,vec3 dy){float tx=1./vel.x,S=max(R*${(24/HLOUBKA).toFixed(6)},2.*tx),a=6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
@@ -81,35 +82,18 @@ vec3 g=sign(de)*(hx*R1+hy*R2)*${relief.toFixed(5)}*zkF,q=abs(de)*normal-g;if(dot
 // ---- obloha: přechod barev z výpočtu, mraky jako skutečný objem nasvícený sluncem ----
 export function vytvorOblohu(THREE,renderer,{mobil=false}={}){
   const dbg=renderer.getContext().getExtension('WEBGL_debug_renderer_info'),bezKarty=!!dbg&&/swiftshader|llvmpipe|software|basic render/i.test(renderer.getContext().getParameter(dbg.UNMASKED_RENDERER_WEBGL));
-  const vel=window.__obloha||(bezKarty?256:mobil?512:1024);let sum=null;
-  function sum3(){const N=48,d=new Uint8Array(N*N*N),o=[];let sd=77;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};for(const f of [4,8,16])o.push([f,new Float32Array(f*f*f).map(rnd)]);
-    const S=(f,G,x,y,z)=>{const u=x/N*f,v=y/N*f,w=z/N*f,i=u|0,j=v|0,k=w|0,e=t=>t*t*(3-2*t),a=e(u-i),b=e(v-j),c=e(w-k),g=(p,q,r)=>G[((r%f)*f+q%f)*f+p%f],l=(p,q,t)=>p+(q-p)*t;return l(l(l(g(i,j,k),g(i+1,j,k),a),l(g(i,j+1,k),g(i+1,j+1,k),a),b),l(l(g(i,j,k+1),g(i+1,j,k+1),a),l(g(i,j+1,k+1),g(i+1,j+1,k+1),a),b),c);};
-    for(let z=0,q=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++)d[q++]=255*(.55*S(...o[0],x,y,z)+.29*S(...o[1],x,y,z)+.16*S(...o[2],x,y,z));
-    const t=new THREE.Data3DTexture(d,N,N,N);t.format=THREE.RedFormat;t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping;t.magFilter=t.minFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t;}
-  const U={tB:{value:null},tS:{value:null},uS:{value:new THREE.Vector3()},uC:{value:new THREE.Color()},uA:{value:new THREE.Color()},uH:{value:new THREE.Color()},uM:{value:1}};
-  const mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthTest:false,depthWrite:false,uniforms:U,defines:{K:mobil||bezKarty?22:44},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:`precision highp sampler3D;uniform sampler2D tB;uniform sampler3D tS;uniform vec3 uS,uC,uA,uH;uniform float uM;varying vec3 p;
-const float A0=1.,TL=.62;
-float hu(vec3 q,bool j){float h=(q.y-A0)/TL;if(h<0.||h>1.)return 0.;float v=texture(tS,vec3(q.x*.052+.31,.17,q.z*.052)).r,b=texture(tS,q*vec3(.23,.33,.23)).r;
-float t=mix(.66,.42,smoothstep(.40,.62,v));t+=.30*h*h+.16*smoothstep(.12,0.,h);float d=b-t;if(d<=-.08)return 0.;if(j){d-=.17*(texture(tS,q*1.13).r-.42)+.075*(texture(tS,q*3.1).r-.42);}return clamp(d*7.,0.,1.);}
-float hg(float m,float g){return (1.-g*g)/pow(1.+g*g-2.*g*m,1.5);}
-void main(){vec3 d=normalize(p);vec2 u=vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 c=textureLod(tB,u,0.).rgb;
-if(uM>.01&&d.y>.035){float mu=dot(d,uS),vol=smoothstep(.985,.90,mu);
-  // řasy vysoko
-  vec2 q=d.xz/(d.y+.12);float r1=texture(tS,vec3(q.x*.09+q.y*.05,.5,q.y*.16-q.x*.03)).r,r2=texture(tS,vec3(q.x*.9+q.y*.42,.2,q.y*.21-q.x*.1)).r;float ci=smoothstep(.50,.72,r1)*smoothstep(.34,.72,r2)*.42*smoothstep(.06,.3,d.y);c=mix(c,uA*.55+uC*.62,ci*uM*mix(.5,1.,vol));
-  // kupy: krokování vrstvou, světlo se v každém kroku zeslabí cestou ke slunci
-  float t0=A0/d.y,t1=min((A0+TL)/d.y,t0+3.2),dt=(t1-t0)/float(K),T=1.;vec3 s=vec3(0.);float j=fract(sin(dot(d.xz,vec2(127.1,311.7)))*43758.5453)*.6;
-  float f=mix(hg(mu,.55),hg(mu,-.15),.6)*.55+.35;
-  for(int i=0;i<K;i++){vec3 x=d*(t0+dt*(float(i)+j));float a=hu(x,true);if(a>.004){float o=0.;for(int k=1;k<=4;k++)o+=hu(x+uS*float(k*k)*.028,k<3)*float(k)*.6;float h=(x.y-A0)/TL;
-    vec3 l=uC*(exp(-o*1.05)+.28*exp(-o*.28))*f*(1.-.45*exp(-a*7.))+uA*(.34+.50*h);float e=exp(-a*dt*15.);s+=T*(1.-e)*l;T*=e;if(T<.02)break;}}
-  float w=smoothstep(.035,.20,d.y)*uM*vol;vec3 dal=mix(uH*(1.-T),s,smoothstep(.05,.32,d.y));c=mix(c,c*T+dal,w);}
-gl_FragColor=vec4(c,1.);}`});
+  const vel=window.__obloha||(bezKarty||mobil?256:512),U={tB:{value:null},...uniMraku(THREE)};
+  // krychle: do světla se mraky počítají, pozadí je jen přechod barev a mraky přes něj kreslí mraky.js
+  const mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthTest:false,depthWrite:false,uniforms:U,defines:{K:22},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`precision highp sampler3D;uniform sampler2D tB;varying vec3 p;${MRAKY}
+void main(){vec3 d=normalize(p);vec2 u=vec2(atan(d.z,d.x)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 c=textureLod(tB,u,0.).rgb;vec4 m=mraky(d,fract(sin(dot(d.xz,vec2(127.1,311.7)))*43758.5453)*.6);gl_FragColor=vec4(c*m.a+m.rgb,1.);}`});
   const sc=new THREE.Scene();sc.add(new THREE.Mesh(new THREE.BoxGeometry(10,10,10),mat));
   const cil=n=>new THREE.WebGLCubeRenderTarget(n,{type:THREE.HalfFloatType,generateMipmaps:false,minFilter:THREE.LinearFilter,depthBuffer:false}),mala=cil(mobil?128:256);let velka=null;
   const kam=t=>{const k=new THREE.CubeCamera(.1,20,t);k.update(renderer,sc);};
   // zaklad: rovnoúhlá mapa barev oblohy bez mraků; vrátí krychli pro světlo, pozadí se dokreslí do velké krychle
-  return {mrak:1,bezKarty,vel,kresli(zaklad,S,{slunce,okoli,obzor,mraky}){if(!U.tS.value&&mraky)U.tS.value=sum3();U.tB.value=zaklad;U.uS.value.copy(S);U.uC.value.setRGB(...slunce);U.uA.value.setRGB(...okoli);U.uH.value.setRGB(...obzor);U.uM.value=mraky;
-      if(!velka)velka=cil(vel);kam(mala);kam(velka);return {svetlo:mala.texture,pozadi:velka.texture};}};}
+  const M=vytvorMraky(THREE,renderer,{U,mobil,bezKarty});
+  return {mrak:1,bezKarty,vel,M,sum:()=>U.tS.value,kresli(zaklad,S,{slunce,okoli,obzor,mraky,pokryti=0}){if(!U.tS.value)U.tS.value=sumMraku(THREE);U.tB.value=zaklad;U.uS.value.copy(S);U.uC.value.setRGB(...slunce);U.uA.value.setRGB(...okoli);U.uH.value.setRGB(...obzor);U.uPok.value=pokryti;U.uPos.value.copy(M.pos);
+      if(!velka)velka=cil(vel);U.uM.value=mraky;kam(mala);M.nastav(mraky>.01);U.uM.value=0;kam(velka);U.uM.value=mraky;return {svetlo:mala.texture,pozadi:velka.texture};}};}
 
 // ---- rovinné odrazy v oknech domu ----
 // Okna sousedů do 35 m se přidávají po domech (soused = střed), ostatní sklo odráží oblohu se stejnou silou.
@@ -181,9 +165,10 @@ c+=st*vec3(-.012,.002,.020)*(1.-.6*uNocF)*smoothstep(0.,.10,L);c*=mix(vec3(1.),v
 c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.20*(1.-.6*uNocF));c=c*.985+.008;            // filmová křivka, černá není úplně černá
 L=dot(c,vec3(.2126,.7152,.0722));float s=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));c=mix(vec3(L),c,1.06-.20*s);
 vec2 q=(vUv-.5)*vec2(min(uPom,1.9)/1.6,1.);c*=1.-.22*smoothstep(.32,.95,length(q));
-float n=fract(sin(dot(gl_FragCoord.xy+uZrno,vec2(12.9898,78.233)))*43758.5453)-.5;c+=n*.018*(1.-.7*L);return mix(z,c,uFilm);}`.replace('cameraStred()','uRs')).replace('uniform mat4 uRi,uRm;','uniform mat4 uRi,uRm;uniform vec3 uRs;').replace('gl_FragColor = texture2D( tDiffuse, vUv );','gl_FragColor = pohyb( tDiffuse );')
+float n=fract(sin(dot(gl_FragCoord.xy+uZrno,vec2(12.9898,78.233)))*43758.5453)-.5;c+=n*.018*(1.-.7*L);return mix(z,c,uFilm);}`.replace('cameraStred()','uRs')).replace('uniform mat4 uRi,uRm;','uniform mat4 uRi,uRm;uniform vec3 uRs;').replace('gl_FragColor = texture2D( tDiffuse, vUv );','gl_FragColor = pohyb( tDiffuse );if(uFilm>.01){vec2 q=vUv-.5,o=q*dot(q,q)*.0042;vec3 b0=min(texture2D(tDiffuse,vUv).rgb,vec3(20.));gl_FragColor.r+=min(texture2D(tDiffuse,vUv+o).r,20.)-b0.r;gl_FragColor.b+=min(texture2D(tDiffuse,vUv-o).b,20.)-b0.b;}')      // barevná vada objektivu: uprostřed nic, v rozích asi 3 body
+    
     .replace('// tone mapping','gl_FragColor.rgb*=texture2D(tEx,vec2(.5)).r;if(uZare>0.)gl_FragColor.rgb+=texture2D(tZa,vUv).rgb*uZare;\n// tone mapping').replace(/#ifdef SRGB_TRANSFER[\s\S]*?#endif/,'$&\nif(uFilm>.01)gl_FragColor.rgb=film(clamp(gl_FragColor.rgb,0.,1.));');U.uRs={value:new THREE.Vector3()};om.needsUpdate=true;
-  const F={on:true,zare:true,expo:true,roz:0,ref:-3.2,EX,LUM,U,E,skok(){novy=true;}},puv=output.render.bind(output);let noci=0,novy=true,te=0,tp=0;const PV=new THREE.Matrix4(),M=new THREE.Matrix4(),p0=new THREE.Vector3(1e9,0,0);
+  const F={on:true,zare:true,expo:true,roz:0,ref:-3.5,EX,LUM,U,E,skok(){novy=true;}},puv=output.render.bind(output);let noci=0,novy=true,te=0,tp=0;const PV=new THREE.Matrix4(),M=new THREE.Matrix4(),p0=new THREE.Vector3(1e9,0,0);
   output.render=function(re,wb,rb,...x){const W=rb.width,H=rb.height,ted=performance.now(),ac=re.autoClear;U.uFilm.value=F.on?1:0;U.uPom.value=W/Math.max(1,H);re.autoClear=false;const k=(m,t,px,py,c)=>{m.uniforms.t.value=t;m.uniforms.px.value.set(px,py);q.material=m;re.setRenderTarget(c);q.render(re);};
     // oči: do tmy si zvykají pomaleji než na světlo
     if(F.expo){const dt=(ted-te)/1000;if(novy||dt>.004){const u=E.uniforms,d=Math.min(dt,.1);te=ted;u.uK.value=novy||dt>1.5?1:0;u.uRy.value.set(1-Math.exp(-d*3.2),1-Math.exp(-d*1.5));u.uRef.value=F.ref;u.tM.value=EX[ei].texture;k(L,rb.texture,1/128,1/72,LUM);k(E,LUM.texture,0,0,EX[1-ei]);ei=1-ei;novy=false;}U.tEx.value=EX[ei].texture;}else{U.tEx.value=jedna;novy=true;}
@@ -194,4 +179,4 @@ float n=fract(sin(dot(gl_FragCoord.xy+uZrno,vec2(12.9898,78.233)))*43758.5453)-.
     // rozmazání: jen plynulý pohyb, po skoku na jiné místo nebo po zaseknutí ne
     U.uRoz.value=0;if(cam){const dt=(ted-tp)/1000;if(dt>.004){M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(F.roz>0&&U.tHl.value&&dt<.12&&p0.distanceToSquared(cam.position)<1){U.uRoz.value=F.roz/60/dt;U.uRm.value.copy(PV);U.uRi.value.copy(M).invert();U.uRs.value.copy(cam.position);}PV.copy(M);p0.copy(cam.position);tp=ted;}}
     puv(re,wb,rb,...x);};
-  F.tick=(cas,noc)=>{U.uZrno.value=cas;U.uNocF.value=noc;noci=noc;F.ref=-3.2-1.2*noc;E.uniforms.uMez.value.set(-.6+.1*noc,1.3-1.0*noc);};return F;}
+  F.tick=(cas,noc)=>{U.uZrno.value=cas;U.uNocF.value=noc;noci=noc;F.ref=-3.5-.9*noc;E.uniforms.uMez.value.set(-.6+.1*noc,1.3-1.0*noc);};return F;}

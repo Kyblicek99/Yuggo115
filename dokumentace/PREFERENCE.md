@@ -249,3 +249,10 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Obraz má mít převod ACES, automatickou expozici, záři kolem světel a jemné rozmazání pohybu. Na telefonu může být jednodušší.
 - Běh má vlastní animaci, není to jen rychlejší chůze. Přikrčit se jde klávesou Ctrl.
 - Všechny materiály mají být PBR: barva, reliéf, drsnost a kovovost. Textury jen CC0.
+- Strop v kotelně (spodek schodiště) je jedna hladká šikmina, začíná hned za rohem a klesá až pod podestu.
+- Mraky, mlha i světlo mají být objemové. Mraky se hýbou s větrem.
+- Uložit výběr jako výchozí jde i přímo z karty s povrchy, tlačítko nesmí být bez vysvětlení zašedlé.
+- Světlo má být filmové a fyzikálně správné: ACES, expozice 1,1, světlo z vlastní oblohy, měkké stíny s těsnou stínovou kamerou. Záře jen na jasných světlech a lesku, u okrajů obrazu jemná barevná vada, vinětace a skoro neznatelné zrno.
+- Tráva v ulici je 3D a vzrostlejší než trávník v zahradě: nestejně vysoká, v trsech, s občasným suchým stéblem.
+- Židle u stolu zůstane po vstání odsunutá, aby bylo vidět, jak vychází otevírání dveří.
+- Obložení schodiště vyplňuje i místa pod oknem a pod horním ramenem, jen svislými obdélníky.

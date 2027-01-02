@@ -2,6 +2,21 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.107 · 2. 1. 2027
+- **Kotelna:** šikmý spodek schodů je jedna hladká plocha. Začíná hned za rohem a plynule klesá až pod podestu, bez schodků a zlomů. Trubka přívodu vody a rozvaděč fotovoltaiky jsou podle toho posunuté níž.
+- V kotelně už zdí neprosakuje světlo ze schodiště a v podlaze pod podestou není mezera.
+- **Objemové mraky:** plují po větru, pomalu mění tvar a slunce je nasvěcuje v celé hloubce. V dešti, bouřce a při sněžení je obloha zatažená.
+- **Objemová mlha:** v Počasí je nová volba Mlha. Převaluje se po větru, prochází jí sluneční paprsky a večer v ní září lampy. Brzy ráno leží tenká vrstva nad zemí i bez ní.
+- **Uložení povrchů:** tlačítko Uložit jako výchozí je přímo v kartách povrchů schodiště, obložení, kuchyně a fasády. Když je výběr už uložený, aplikace to napíše a tlačítko není zašedlé.
+- **Světlo:** základní expozice je 1,1 a automatická expozice je podle ní přeladěná. Stínová kamera má o třetinu menší hloubku a menší posun, takže stíny těsněji navazují na věci, které je vrhají.
+- **Film:** u okrajů obrazu je jemná barevná vada jako u skutečného objektivu. Vypíná se spolu s filmovým obrazem ve Vrstvách.
+- **Tráva v ulici:** je 3D, vyšší a méně sečená než trávník v zahradě, v trsech a s občasným suchým stéblem. Roste i na plochách, kde dřív byla jen textura.
+- Obložení na schodišti vyplňuje i místo pod oknem na podestě (#408) a stěnu chodby ve 3. NP pod horním ramenem (#409). Lampy jsou níž a o panel dál (#410).
+- Židle u stolu zůstane po vstání odsunutá, takže je vidět, jak se vejdou dveře (#411).
+- Ohniště je na novém místě a polena, oheň i světlo se posouvají s ním (#412).
+- Ploty před domem stojí opravdu uprostřed zídek, v minulé verzi byly posunuté ke kraji (#403).
+- Bundy na věšáku v chodbě mají hladké prošívání a zipy i kapsy kopírují látku, zblízka už nejsou zubaté.
+
 ## 1.0.106 · 2. 1. 2027
 - **Plynulost:** domy, auta a zeleň schované za jinými domy se nekreslí. Domy v ulici mají o stupeň detailu víc: od 62 m bez drobností u oken, dál hrubý tvar. Vzdálené stromy mimo záběr se vynechají.
 - Stíny nehybných věcí se počítají jen při změně, každý snímek se kreslí jen to, co se hýbe.

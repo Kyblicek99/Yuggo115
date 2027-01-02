@@ -69,7 +69,8 @@ def susak():
 # ---------------------------------------------------------------- chodba: věšáková stěna
 def bunda(x, y, delka, mat, w=205., kapuce=True, prosiv=0, zip_='int_kov', rukav=590, s0=0., zed=4568.):
     """bunda pověšená za poutko: ramena spadlá, tělo se záhyby, rukávy volně podél těla; záda ke zdi, směr do chodby = −z"""
-    q = A(34); H = np.concatenate([[0, 14, 34, 70, 120, 190], np.linspace(260, delka, 14 if prosiv else 8)]); P = []
+    q = A(34); H = np.concatenate([[0, 14, 34, 70, 120, 190], np.linspace(260, delka, 8)]); P = []
+    if prosiv: k = (np.arange(int(delka / prosiv) + 1)[:, None] + [0, .07, .15, .28, .5, .72, .85, .93]).ravel() * prosiv; H = np.concatenate([H[:6], k[(k > 200) & (k < delka - 6)], [delka]])   # řádky u každého prošití, jinak je obrys z boku zubatý
     for h in H:
         t = h / delka; hw = np.interp(h, [0, 14, 34, 70, 120, 190, 400, delka], [46, 62, 74, .62 * w, .84 * w, .96 * w, w, 1.07 * w]); hd = np.interp(h, [0, 34, 120, 300, delka], [26, 40, 56, 70, 76]) * (1.14 if prosiv else 1); hd *= 1 - .16 * (np.cos(np.pi * h / prosiv) ** 8) if prosiv else 1
         f = 1 + min(1, h / 300) * (.05 if prosiv else .12) * np.sin(6 * q + s0 + h * .003) + .03 * np.sin(11 * q + h * .006 + s0); c, s = np.cos(q), np.sin(q)
@@ -80,7 +81,11 @@ def bunda(x, y, delka, mat, w=205., kapuce=True, prosiv=0, zip_='int_kov', rukav
         R = []
         for h, o, rr in [(74, .60 * w, 40), (110, .84 * w, 54), (170, .98 * w, 60)] + [(170 + k * (rukav - 170) / 9, (1.03 + .02 * k / 9) * w + 6 * np.sin(k * .9 + s0), 59 - 1.7 * k) for k in range(1, 10)] + [(rukav + 4, 1.04 * w, 36)]: v = rr * (1 + .06 * np.sin(h * .045 + s0) + (-.13 * (np.cos(np.pi * h / prosiv) ** 8) if prosiv else 0)); R.append(np.stack([x + e * o + v * .82 * np.cos(b), y - h + 0 * b, zed - 72 - .05 * h * .3 - v * np.sin(b)], 1))
         R = np.array(R); D.add(mat, V.plast(R if e < 0 else R, (True, True)))
-    zf = zed - 146 * (1.08 if prosiv else 1); D.box(zip_, x - 3, x + 3, y - delka + 12, y - 60, zf - 5, zf + 26); [D.box('int_cerna', x + e * 92 - 3, x + e * 92 + 3, y - delka * .74, y - delka * .74 + 130, zf - 2, zf + 30) for e in (-1, 1)]
+    R = np.array(P); p = np.sin(q) >= -1e-9                             # zip a kapsy kopírují povrch, u prošívané bundy by se rovná destička zařezávala do záhybů
+    def pasek(m, xs, h0, h1, s=3.):
+        zc = [np.interp(xs, r[p, 0][::-1], r[p, 2][::-1]) for r in R]; h = np.unique(np.concatenate([[h0, h1], H[(H > h0) & (H < h1)]])); z = np.interp(h, H, zc)
+        D.add(m, V.plast(np.array([[[xs + s, y - a, c - 3], [xs - s, y - a, c - 3], [xs - s, y - a, c + 4], [xs + s, y - a, c + 4]] for a, c in zip(h, z)]), (True, True)))
+    pasek(zip_, x, 60, delka - 12); [pasek('int_cerna', x + e * 92, delka * .74 - 130, delka * .74) for e in (-1, 1)]
     if kapuce: k = A(26); D.add(mat, V.plast(np.array([np.stack([x + a * np.cos(k), y - h + 14 * np.sin(k), zed - 74 - c - d * np.sin(k)], 1) for h, a, d, c in ((-26, 62, 26, 0), (-14, 92, 44, 0), (20, 112, 56, 6), (70, 108, 54, 22), (118, 74, 34, 36), (134, 20, 10, 40))]), (True, True)))
     D.tyc(mat, [x, y - 4, zed - 30], [x, y + 26, zed - 26], 3, 6)
 def bota(x, y, z, m, kot=0., pod='int_papir', L=268.):

@@ -39,8 +39,9 @@ def nadoba(x, z, r, h, m):
     a = np.linspace(-1.35, 1.35, 9); D.soust(m, x, z, [(0, 0)] + [(r * np.cos(t) ** .6, h / 2 + (h / 2) * np.sin(t) / np.sin(1.35)) for t in a] + [(0, h)], 32, 70); D.soust(m, x, z, [(r, 0), (r + 5, 4), (r + 5, 12), (r, 16)], 32, 62 + h / 2)
 def privod(x=377., y=1000., r=14):
     """hlavní přívod studené vody na zdi k č. 117 metr nad podlahou (#375): uzávěr, filtr s odkalením a redukcí, odbočka k zásobníku a stoupačka pod strop k dalším místnostem"""
-    trubka('int_kov', (x, y, 305), (x, y, 3850), (x, 2036, 3850), (2140, 2036, 3850), (2140, 2036, 3330), (2215, 2036, 3330), r=r); trubka('int_kov', (x, y, 3850), (x, 420, 3850), (590, 420, 3920), r=11)
-    for z in range(700, 3800, 600): D.box('int_kov', 337, x - r, y - 6, y + 6, z - 10, z + 10); D.tyc('int_cerna', (x, y, z - 11), (x, y, z + 11), r + 4, 14)
+    trubka('int_kov', (x, 700, 305), (x, 700, 1330), (x, y, 1530), (x, y, 3850),      # pod vstupní podestou klesne pod zkosený strop
+            (x, 2036, 3850), (2140, 2036, 3850), (2140, 2036, 3330), (2215, 2036, 3330), r=r); trubka('int_kov', (x, y, 3850), (x, 420, 3850), (590, 420, 3920), r=11)
+    for z in range(700, 3800, 600): v = 700 if z < 1400 else y; D.box('int_kov', 337, x - r, v - 6, v + 6, z - 10, z + 10); D.tyc('int_cerna', (x, v, z - 11), (x, v, z + 11), r + 4, 14)
     for px in (800, 1300, 1800): D.box('int_kov', px - 10, px + 10, 2036 + r, 2100, 3844, 3856); D.tyc('int_cerna', (px - 11, 2036, 3850), (px + 11, 2036, 3850), r + 4, 14)
     for z in (1980, 2420): D.tyc('int_mosaz', (x, y, z - 34), (x, y, z + 34), r + 7, 6); D.tyc('int_mosaz', (x, y, z), (x + 34, y, z), 8, 8); D.box('int_hneda', x + 32, x + 40, y - 9, y + 9, z - 62, z + 12)      # uzávěry před filtrem a za ním
     z = 2210.; D.tyc('int_mosaz', (x, y, z - 62), (x, y, z + 62), r + 9, 8); D.soust('int_mosaz', x + 6, z, [(0, -44), (34, -44), (38, -30), (38, 26), (26, 44), (0, 44)], 28, y); D.soust('int_sklo_r', x + 6, z, [(0, -190), (20, -188), (31, -172), (32, -44), (0, -44)], 28, y); D.soust('int_cerna', x + 6, z, [(0, -222), (11, -222), (13, -190), (0, -188)], 16, y)

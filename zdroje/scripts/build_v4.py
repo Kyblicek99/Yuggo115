@@ -1225,7 +1225,7 @@ def _hd(x, z, r):
 dvory.predmety(VECI, _hm, _hd)
 import lavicky
 # movable objects for the viewer (#119): name, foot x y z, box min, box max, mesh names, source; the owner's garden pieces come from the STEP (z - 0.30)
-_own = [["Kládová lavička", 1.773, 1.57, 19.354, [1.483, 1.57, 18.364], [2.063, 1.78, 20.344], ["drevo"]], *lavicky.objekty(), ["Ohniště", 5.365, 2.14, 37.0, [4.97, 2.14, 36.6], [5.76, 2.44, 37.4], ["kov_cerny"]]]
+_own = [["Kládová lavička", 1.773, 1.57, 19.354, [1.483, 1.57, 18.364], [2.063, 1.78, 20.344], ["drevo"]], *lavicky.objekty(), ["Ohniště", 5.077, 2.145, 37.087, [4.682, 2.145, 36.687], [5.472, 2.445, 37.487], ["kov_cerny"]]]
 json.dump([o + ["tvůj model"] for o in _own] + VECI.obj, open(os.path.join(W, "../modely/objekty.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 import povrchy_ras
 _cars = veci.auta(ndimage.median_filter(_dp - _dt, 3), _dt, povrchy_ras.ras(_pv["plochy"]["vozovka"].buffer(-.2)), povrchy_ras.ras(_pv["plochy"]["asfalt_dvur"].union(_pv["plochy"]["sterk"]).buffer(-.4)), -597230.0, -1158535.0, .25, _scn)

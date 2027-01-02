@@ -26,7 +26,7 @@ export function vytvorTechniku(THREE,INT){
     const g=new THREE.ExtrudeGeometry(s,{depth:hl-.016,bevelEnabled:true,bevelSize:.006,bevelThickness:.008,bevelSegments:3,curveSegments:6}).translate(0,0,.008);if(na==='x')g.rotateY(Math.PI/2);const q=new THREE.Mesh(g,M[m]);if(na==='-x')g.rotateY(-Math.PI/2);na==='x'?q.position.set(X+o,(y0+y1)/2,(a0+a1)/2):q.position.set(BX-o,(y0+y1)/2,(a0+a1)/2);q.name='fvt_'+d;q.receiveShadow=true;G.add(q);return q;};
   // střídač i rozvaděč visí na stejné stěně jako baterie (#381): kx zrcadlí vzdálenost od stěny pod schody
   const kx=(d,m,a,b,...q)=>kv(d,m,BX-b,BX-a,...q);
-  skrin('rozvadec','bila',.11,1.25,1.58,1.95,2.24,0,'-x');kx('rozvadec','tmava',.108,.113,1.31,1.52,1.98,2.21);for(const y of [1.365,1.465]){kx('rozvadec','bila',.11,.118,y-.036,y+.036,1.99,2.20);for(let i=0;i<6;i++)kx('rozvadec',i===1?'cervena':'seda',.116,.124,y-.014,y+.014,2.005+i*.032,2.023+i*.032);}
+  skrin('rozvadec','bila',.11,1.15,1.48,1.95,2.24,0,'-x');kx('rozvadec','tmava',.108,.113,1.21,1.42,1.98,2.21);for(const y of [1.265,1.365]){kx('rozvadec','bila',.11,.118,y-.036,y+.036,1.99,2.20);for(let i=0;i<6;i++)kx('rozvadec',i===1?'cervena':'seda',.116,.124,y-.014,y+.014,2.005+i*.032,2.023+i*.032);}
   // střídač se žebry chladiče, displejem a konektory
   kx('stridac','kov',0,.03,1.17,1.55,SA+.07,SB-.07);skrin('stridac','bila',.15,1.10,1.616,SA,SB,.03,'-x');for(let i=0;i<13;i++)kx('stridac','seda',.03,.16,1.616,1.632,SA+.028+i*.029,SA+.035+i*.029);kx('stridac','tmava',.179,.183,1.45,1.52,SA+.113,SB-.113);kx('stridac','zelena',.1825,.185,1.472,1.479,SA+.14,SB-.14);for(let i=0;i<5;i++)kx('stridac','tmava',.08,.12,1.065,1.10,SA+.043+i*.075,SA+.073+i*.075);
   // baterie na soklu: jeden modul s řídicí jednotkou nahoře, kotvený ke stěně; vedle vyznačené volné místo
@@ -34,19 +34,20 @@ export function vytvorTechniku(THREE,INT){
   for(const q of [[BX-.20,BX-.18,1.55,2.22],[BX-.02,BX,1.55,2.22],[BX-.20,BX,1.55,1.57],[BX-.20,BX,2.20,2.22]])kv('rezerva','zluta',q[0],q[1],.001,.004,q[2],q[3]);
   // kabely: pod stropem od průduchu ke stěně pod schody, dolů k rozvaděči a střídači, pod ním k baterii
   const s=.022,trasa=P=>{for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];kv('lista','kov',...[0,1,2].flatMap(k=>[Math.min(a[k],b[k])-s,Math.max(a[k],b[k])+s]));}},P=BX-s,T=Y-s-.004;
-  trasa([[1.67,T,4.245-s],[1.67,T,3.42],[P,T,3.42],[P,T,2.88],[P,1.70,2.88],[P,1.70,2.095],[P,1.58+s,2.095]]);                              // ze střechy k rozvaděči
-  trasa([[P,1.25-s,2.095],[P,1.01,2.095],[P,1.01,SA+.058],[BX-.1,1.01,SA+.058],[BX-.1,1.065,SA+.058]]);trasa([[P,1.01,SA+.058],[P,.70,SA+.058]]);   // k střídači a k baterii
+  trasa([[1.67,T,4.245-s],[1.67,T,3.42],[P,T,3.42],[P,T,2.93]]);                              // ze střechy k rozvaděči
+  trasa([[P,1.15-s,2.095],[P,1.01,2.095],[P,1.01,SA+.058],[BX-.1,1.01,SA+.058],[BX-.1,1.065,SA+.058]]);trasa([[P,1.01,SA+.058],[P,.70,SA+.058]]);   // k střídači a k baterii
   kv('lista','cervena',1.615,1.725,2.03,2.098,4.232,4.243);
   // hotové napětí z rozvaděče fotovoltaiky do hlavního rozvaděče domu: podél schodů, pod vstupní podestou ke zdi k č. 117 a tou nahoru
   const tah=(d,m,a,b,w,kul)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B),g=kul?new THREE.CylinderGeometry(w,w,L,10,1,true):new THREE.BoxGeometry(2*w,L+2*w,2*w);if(kul){const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i),u.getY(i)*L/.05);}
     const o=new THREE.Mesh(g,M[m]);o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize());o.name='fvt_'+d;o.receiveShadow=true;G.add(o);if(kul){const k=new THREE.Mesh(new THREE.SphereGeometry(w,10,8),M[m]);k.position.set(...a);k.name=o.name;G.add(k);}};
   const cesta=(d,m,w,kul,P)=>{for(let i=1;i<P.length;i++)tah(d,m,P[i-1],P[i],w,kul);},XZ=.17,ZH=.25;
+  cesta('lista','kov',s,false,[[P,T,2.93],[P,1.594,2.095],[P,1.48,2.095]]);   // souběžně se zkoseným stropem
   cesta('ac','kov',.018,false,[[P,1.40,1.95],[P,1.40,1.86],[P,.826,.82],[P,.826,.69],[X+.02,.826,.69],[X+.02,.826,ZH]]);kv('ac','cervena',X,X+.045,.80,.85,ZH-.04,ZH+.04);
   kv('zed','zluta',XZ+.027,XZ+.030,1.06,2.09,ZH-.014,ZH+.014);
   {const a=-.085,b=.595,c=2.085,e=2.915,w=.012,x0=XZ+.016,x1=XZ+.022;kv('hlavni','zluta',x0,x1,c-w,c,a-w,b+w);kv('hlavni','zluta',x0,x1,e,e+w,a-w,b+w);kv('hlavni','zluta',x0,x1,c,e,a-w,a);kv('hlavni','zluta',x0,x1,c,e,b,b+w);}
   // ochranná přípojnice a uzemnění: od panelů průduchem, sem a pod podestou skrz uliční zeď do země
   kx('hop','bila',0,.012,.845,.915,1.96,2.23);kx('hop','med',.016,.022,.868,.892,1.97,2.22);for(let i=0;i<7;i++)kx('hop','kov',.022,.03,.874,.886,1.985+i*.033,1.997+i*.033);
-  cesta('zem','zz',.0065,true,[[1.73,T+.01,4.245],[1.73,T+.01,3.36],[BX-.012,T+.01,3.36],[BX-.012,T-.06,2.94],[BX-.012,1.655,2.94],[BX-.012,1.655,2.32],[BX-.055,1.60,2.32],[BX-.055,.88,2.32],[BX-.026,.88,2.20]]);
+  cesta('zem','zz',.0065,true,[[1.73,T+.01,4.245],[1.73,T+.01,3.36],[BX-.012,T+.01,3.36],[BX-.012,T-.034,3.36],[BX-.012,T-.034,2.93],[BX-.012,1.685,2.32],[BX-.055,1.64,2.32],[BX-.055,.88,2.32],[BX-.026,.88,2.20]]);
   cesta('zem','zz',.0065,true,[[BX-.026,.88,1.99],[BX-.012,.88,1.90],[BX-.012,.74,.80],[BX-.012,.79,.64],[X+.012,.79,.64],[X+.012,.79,-.30]]);
   {const o=new THREE.Mesh(new THREE.CylinderGeometry(.055,.06,.035,28),M.bila);o.position.set(1.15,Y-.018,3.2);o.name='fvt_hlasic';G.add(o);}
   {const o=new THREE.Mesh(new THREE.CylinderGeometry(.036,.04,.022,28),M.bila);o.position.set(.44,.012,1.93);o.name='fvt_voda';G.add(o);}

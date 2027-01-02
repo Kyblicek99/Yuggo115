@@ -258,7 +258,7 @@ def drop_over(V, F, back=0.12):
             over |= k_
     return F[~over]
 # objects moved by the owner in the viewer (#128, #129, #130)
-POSUN = [(lambda n, p: len(p) > 3 and p[3] == "NAUO801", [.295, -.015, -.141]), (lambda n, p: "OHNI" in n, [.369, .039, .804])]
+POSUN = [(lambda n, p: len(p) > 3 and p[3] == "NAUO801", [.295, -.015, -.141]), (lambda n, p: "OHNI" in n, [.081, .044, .891])]
 SLOUPY, SLOUP_Z, SLOUP_R = (.18, 4.65, 8.30), 9.575 + .30, .175                             # round concrete columns, the same axes as in konstrukce.js (model z = scene z + 0.30)
 def bok_zabradli(V, F):
     """side railing of a garden balcony divided anew: whole ornaments between the wall post, the column and the corner post, rails end in the concrete (#257)"""
@@ -311,8 +311,9 @@ for path, V, F in P:
     if "FERI" in nmU: continue                                                      # old lamps under the hoods, the viewer draws the new ones (#164, #165)
     if len(path) == 3 and path[1] in ("NAUO84", "NAUO91") and "RADL" in nmU: V, F = bok_zabradli(V, F)
     if g_ and len(path) > 3 and path[3] == "NAUO795" and "KOTVA" not in nmU: V, F = pergola.vyrez_drevo(V, F)      # battens and rafters end at the opening for the walnut (#351)
+    plot_ = False
     if nmU.startswith("PL") and "EK" in nmU and len(nmU) < 8 and mx[2] < -.7 and mx[0] - mn[0] < .1:      # fences on the side walls in front stand in the middle of the wall head (#403)
-        V = V + [(.02 if mx[0] < 4 else 8.48) - (mn[0] + mx[0]) / 2, 0, 0]
+        V = V + [(.016 if mx[0] < 4 else 8.477) - (mn[0] + mx[0]) / 2, 0, 0]; plot_ = True      # the walls keep their place, so the fence must not go through sirka.venku either
     if nmU.startswith("SLOUPEK"): continue                                          # posts under the balcony removed (#131)
     for q_, d_ in POSUN: 
         if g_ and q_(nmU, path): V = V + d_
@@ -360,7 +361,7 @@ for path, V, F in P:
     if len(path) > 2 and nmU.startswith("ZAHRADA"): ZAHR = (V, F, m); _kt = V[F[(m == "kacirek") & (tri_info(V, F)[1][:, 1] > 0.5)]]
     for name in np.unique(m):
         if name == "_drop": continue
-        dum_ = not g_ and not any(k in nmU for k in ("EDDOM", "POPELNICE", "STROMEK"))
+        dum_ = not g_ and not plot_ and not any(k in nmU for k in ("EDDOM", "POPELNICE", "STROMEK"))
         buckets.setdefault(name, []).append((sirka.venku(V) if dum_ else V, F[m == name]))      # width of the house from the survey
         if name.startswith("cihla_kus"): CIH.append((V.min(0), V.max(0)))
     if "OKNO" in nmU:                                             # explicit dark pane: never see into the building

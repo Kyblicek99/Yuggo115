@@ -152,6 +152,11 @@ def fado(x, y, z):
     """stolní lampa IKEA FADO: opálová skleněná koule na bílé patce, průměr 25 a výška 24 cm (#340)"""
     import lampy; w = np.linspace(-1.06, np.pi / 2, 20); D.soust('int_bila', x, z, [(0, 0), (58, 0), (62, 3), (62, 14), (0, 14)], 32, y); D.soust('int_svetlo', x, z, [(max(.01, 125 * np.cos(t)), 115 + 125 * np.sin(t)) for t in w], 40, y); D.tyc('int_bila', [x + 40, y + 5, z + 40], [x + 70, y + 4, z + 125], 3, 8)
     lampy.zapis('stolni', [x, y + 160, z], 470, R=125); lampy.pocitej('stolni')
+def psaci(i, *a, **k):
+    """křeslo u stolu jako samostatný díl bz{i}: po sednutí se odsune a zůstane odsunuté (#411)"""
+    n = {q: len(v) for q, v in D.OUT.items()}; kreslo(*a, **k)
+    for q in list(D.OUT):
+        if '~' not in q and len(D.OUT[q]) > n.get(q, 0): L = D.OUT[q]; D.OUT.setdefault(f'bz{i}~{q}', []).extend(L[n.get(q, 0):]); del L[n.get(q, 0):]
 def kreslo(x, z, st, y, m='int_textil_k', kov='int_mosaz', opery=False):
     """otočné čalouněné křeslo; st = natočení, při 0 kouká k +z"""
     with Otocene(x, z, st):
@@ -277,7 +282,7 @@ def pokoj():
     with Otocene(1080, 5560, 8): kniha('int_kniha4', 1080 - 150, 1080 + 150, 5560 - 110, 5560 + 110, y, 14); D.box('int_papir', 938, 1222, y + 14, y + 15.5, 5458, 5662); D.tyc('int_dub_m', [1150, y + 20, 5520], [1230, y + 20, 5640], 3.5, 6)
     yy = stoh(1390, 5240, y, 3, 220, 160, 4, (0, 2, 4)); ptacek(1390, 5240, yy, 200)
     D.UVO.append(('int_koberec_p', *obdelnik(720, 3200, N4 + 13, 5960, 6880))); hrana('int_textil_s', 720, 3200, N4 + 1, N4 + 12.4, 5960, 6880, 4)
-    kreslo(1020, 5990, 152, N4 + 14)
+    psaci(5, 1020, 5990, 152, N4 + 14)
 def obdelnik(x0, x1, y, z0, z1): q = np.array([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], float); T = q[[[0, 2, 1], [0, 3, 2]]]; return T, T[:, :, [0, 2]] / 1000
 def zajic(x, z, y, st, v=1.):
     with Otocene(x, z, st):
@@ -300,7 +305,7 @@ def pokoj2():
     for u, i in ((7430, 10), (7920, 0), (8410, 11)): D.ram(0, 8327, u, 12950, 360, 480, -1, 'int_drevo', i)
     M = perina(D.CASTI_['MALM2'], 6165, 7660, 6915, 8930, N4 + 330); prehoz('int_prehoz_o', M, 6250, 6920, 6870, 8980, N4 + 60, 2); yb = top(7750, 7920, N4 + 900)
     for u, q in ((7450, 'int_textil_s'), (8380, 'int_textil_s')): polstar2(q, 8080, yb + 200, u, 640, 420, 190, -80, -14)
-    polstar2('int_oliva_h', 7910, yb + 200, 7560, 430, 430, 160, -84, -22); polstar2('int_textil_k', 7910, yb + 190, 8280, 430, 430, 160, -78, -22); y = top(7300, 5200, N4 + 900); lampa(8080, 5080, y); D.vaza(6800, y, 5060, 180, 68, 300, 8); stoh(7850, 5120, y, 3, 220, 160, 5); kreslo(7450, 5790, 180, N4 + 2, 'int_textil_t')
+    polstar2('int_oliva_h', 7910, yb + 200, 7560, 430, 430, 160, -84, -22); polstar2('int_textil_k', 7910, yb + 190, 8280, 430, 430, 160, -78, -22); y = top(7300, 5200, N4 + 900); lampa(8080, 5080, y); D.vaza(6800, y, 5060, 180, 68, 300, 8); stoh(7850, 5120, y, 3, 220, 160, 5); psaci(6, 7450, 5790, 180, N4 + 2, 'int_textil_t')
 def pracovna():
     m = 'int_stena_k'; yd, yr, yh = N4 + 120, N4 + 900, 13500.
     panel(0, 8327, -1, 1250, 2750, yr + 110, yh, m); panel(0, 8327, -1, 2870, 4420, yr + 110, yh, m); rimsa(0, 8327, -1, 1000, 4554, yr, m)
@@ -316,10 +321,11 @@ def pracovna():
     P = np.array([[7800, y + 13, 3545], [7800, y + 13, 3875]]); e = np.array([-np.cos(a) * 225, np.sin(a) * 225, 0]); D.add('int_hlinik', [[P[0], P[1] + e, P[1]], [P[0], P[0] + e, P[1] + e]]); q = np.array([-2., .5, 0]); i = np.array([0, 0, 9.]); D.add('int_sklo_c', [[P[0] + q + i + e * .05, P[1] + q - i + e * .05, P[1] + q - i + e * .95], [P[0] + q + i + e * .05, P[1] + q - i + e * .95, P[0] + q + i + e * .95]]); D.box('int_cerna', 7690, 7780, y + 13, y + 13.8, 3570, 3850)
     D.soust('int_mramor', 7900, 3230, [(0, 0), (52, 0), (52, 30), (0, 30)], 30, y); D.soust('int_mosaz', 7900, 3230, [(0, 30), (53, 30), (53, 36), (0, 36)], 30, y); D.soust('int_mramor', 7900, 3230, [(0, 36), (52, 36), (52, 58), (46, 62), (0, 62)], 30, y); stoh(8100, 4260, y, 3, 220, 170, 3, (4, 0, 2))
     y = top(7850, 1900, N4 + 900); lampa(8080, 2480, y, 1.1); stoh(7900, 2200, y, 2, 270, 200, -8, (2, 5)); D.soust('int_mosaz', 7950, 2020, [(0, 0), (36, 0), (36, 100), (33, 100), (33, 6), (0, 6)], 22, y); [D.tyc(q, [7950 + 8 * np.cos(i * 1.3), y + 10, 2020 + 8 * np.sin(i * 1.3)], [7950 + 26 * np.cos(i * 1.3), y + 170, 2020 + 26 * np.sin(i * 1.3)], 3.4, 6) for i, q in enumerate(('int_dub_m', 'int_cerna', 'int_mosaz', 'int_kuze_h', 'int_dub_m'))]; D.vaza(8040, y, 1330, 280, 105, 480, 13)
-    kreslo(7540, 3760, 90 + 7, N4 + 2, 'int_textil_t', opery=True); kreslo(7570, 1510, 90 + 13, N4 + 2, 'int_textil_t', opery=True)
+    psaci(7, 7540, 3760, 90 + 7, N4 + 2, 'int_textil_t', opery=True); psaci(8, 7570, 1510, 90 + 13, N4 + 2, 'int_textil_t', opery=True)
 def schody():
     """okno na schodišti: váza s větvičkami, knihy a hrnek"""
     y = top(700, -120, 10900, 10200); D.soust('int_keramika_p', 760, -120, [(0, 0), (52, 0), (84, 70), (88, 130), (56, 195), (38, 222), (46, 248), (34, 248), (28, 222)], 26, y); vetve(760, -120, y + 235, 430, 11); ys = stoh(1430, -120, y, 2, 220, 150, 6, (0, 4)); valec('int_keramika_c', 1450, ys, -115, 36, 74, 22, 40)
+    for z0, z1, a, b in ((1250, 1730, 10100, 10870), (1820, 2300, 9770, 11200), (2390, 2870, 9430, 11540)): panel(0, 1221, 1, z0 + 300, z1 + 300, a - 380, b - 380, 'int_stena_s')      # stěna v chodbě 3. NP pod ramenem do 4. NP (#409)
 def loznice():
     P = perina(D.CASTI_['Mija'], 4115, 5965, 7330, 8720, N3 + 330); prehoz('int_prehoz_o', P, 3960, 6130, 7850, 8560, N3 + 60, 0); yb = top(4600, 7300, N3 + 900)
     for u, q in ((4560, 'int_textil_s'), (5540, 'int_textil_s')): polstar2(q, u, yb + 185, 6930, 660, 430, 190, 0, -18)

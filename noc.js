@@ -54,8 +54,8 @@ oR=max(oR*max(s.x,.35),max((1.-smoothstep(.02,.02+e.x,q.x))*s.x,(1.-smoothstep(.
       g.setAttribute('aO',new THREE.BufferAttribute(A,3));}}
 
   // ---- lampy v posledním průchodu ----
-  const V4=()=>Array.from({length:N},()=>new THREE.Vector4()),om=output.material,U=om.uniforms;Object.assign(U,{tHl:{value:null},uNoc:{value:0},uPoc:{value:0},uLP:{value:V4()},uLC:{value:V4()},uAmb:{value:new THREE.Color(.03,.04,.06)},uIPV:{value:new THREE.Matrix4()},uKam:{value:new THREE.Vector3()},uPxN:{value:new THREE.Vector2()},uMS:{value:new THREE.Vector3(0,1,0)},uMB:{value:new THREE.Color(0,0,0)},...stin});
-  om.fragmentShader=om.fragmentShader.replace('varying vec2 vUv;',`varying vec2 vUv;uniform highp sampler2D tHl;uniform float uNoc;uniform int uPoc;uniform vec4 uLP[${N}],uLC[${N}];uniform vec3 uAmb,uKam;uniform mat4 uIPV;uniform vec2 uPxN;uniform vec3 uMS,uMB;
+  const V4=()=>Array.from({length:N},()=>new THREE.Vector4()),om=output.material,U=om.uniforms;Object.assign(U,{tHl:U.tHl||{value:null},uGl:{value:.0022},uNoc:{value:0},uPoc:{value:0},uLP:{value:V4()},uLC:{value:V4()},uAmb:{value:new THREE.Color(.03,.04,.06)},uIPV:{value:new THREE.Matrix4()},uKam:{value:new THREE.Vector3()},uPxN:{value:new THREE.Vector2()},uMS:{value:new THREE.Vector3(0,1,0)},uMB:{value:new THREE.Color(0,0,0)},...stin});
+  om.fragmentShader=om.fragmentShader.replace('varying vec2 vUv;',`varying vec2 vUv;${/sampler2D tHl;/.test(om.fragmentShader)?'':'uniform highp sampler2D tHl;'}uniform float uNoc,uGl;uniform int uPoc;uniform vec4 uLP[${N}],uLC[${N}];uniform vec3 uAmb,uKam;uniform mat4 uIPV;uniform vec2 uPxN;uniform vec3 uMS,uMB;
 float unpackRGBAToDepth(vec4 v){return dot(v,vec4(vec3(255./256.)/vec3(1.,256.,65536.),1./16777216.));}
 ${STIN.replace('#include <packing>','')/* vDome: venkovní lampy nesvítí skrz zdi do domu, uvnitř je světlo spočítané (#313) */}vec3 nP(vec2 u,float d){vec4 v=uIPV*vec4(vec3(u,d)*2.-1.,1.);return v.xyz/v.w;}
 bool vDome(vec3 p){return p.x>.1&&p.x<8.42&&p.y>-.1&&p.y<14.8&&(p.y<8.7?p.z>(p.x<2.3?-.35:.17)&&p.z<8.6:p.y<11.6?p.z>-.4&&p.z<9.6:p.z>.5&&p.z<9.6);}
@@ -66,7 +66,7 @@ vec3 X=abs(a-d)<abs(b-d)?Xa-P:P-Xb,Y=abs(e-d)<abs(f-d)?Ya-P:P-Yb;n=normalize(cro
 bool vd=!nebe&&vDome(P);vec3 s=vec3(0.),g=vec3(0.);for(int i=0;i<${N};i++){if(i>=uPoc)break;vec3 l=uLP[i].xyz-P;float R=uLP[i].w,q=dot(l,l),t=uLC[i].w;
 if(!nebe&&!vd&&q<R*R){float r=sqrt(q);l/=r;float w=1.-q*q/(R*R*R*R);float k=w*w/(q+(t>1.5?.40:.12))*mix(max(dot(n,l)*.72+.28,0.),.55,li);if(t>1.5){if(P.y<uLP[i].y-.36)k*=1.-.75*smoothstep(.58,.82,l.y);}else if(t>.5)k*=smoothstep(-.12,.45,l.y);s+=uLC[i].rgb*k;}
 vec3 o=uKam-uLP[i].xyz;float b=dot(o,D),h=sqrt(max(dot(o,o)-b*b,1e-4))+.03;if(h<R*.6)g+=uLC[i].rgb*(atan((b+L)/h)-atan(b/h))/h*(1.-h/(R*.6));}
-return c+(al*s+g*.0022)*uNoc;}`).replace('gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;','if(uNoc>.004)gl_FragColor.rgb=lampy(gl_FragColor.rgb);gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;');om.needsUpdate=true;
+return c+(al*s+g*uGl)*uNoc;}`).replace('gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;','if(uNoc>.004)gl_FragColor.rgb=lampy(gl_FragColor.rgb);gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;');om.needsUpdate=true;
 
   // ---- svítidla ----
   const grp=new THREE.Group();grp.name='svetla';const L=[];const lampa=(x,y,z,R,[r,g,b],I,dolu=0,x2)=>{const l={p:new THREE.Vector3(x,y,z),R,c:[r*I,g*I,b*I],dolu,k:1,...x2};L.push(l);return l;};
@@ -96,7 +96,7 @@ gl_Position=projectionMatrix*modelViewMatrix*p;}`,fragmentShader:'uniform vec3 b
     ohen();nebe();}
 
   // ---- oheň v ohništi ----
-  let OHEN=null,JISKRY=null,plam=null;const O=new THREE.Vector3(5.364,2.31,37.004);
+  let OHEN=null,JISKRY=null,plam=null;const O=new THREE.Vector3(5.076,2.315,37.091);
   function ohen(){OHEN=new THREE.Group();OHEN.position.copy(O);OHEN.name='ohen';const lm=new THREE.MeshStandardMaterial({color:0x2a1c12,roughness:1});lm.onBeforeCompile=s=>{Object.assign(s.uniforms,uni);s.vertexShader='varying vec3 vL;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');s.fragmentShader='varying vec3 vL;uniform float uN,uCasN;\n'+s.fragmentShader.replace('#include <opaque_fragment>','{float k=sin(vL.y*31.+sin(vL.x*90.)*2.)*sin(vL.y*13.+vL.z*70.);outgoingLight+=vec3(1.,.20,.03)*smoothstep(.1,.9,k)*(1.1+.5*sin(uCasN*2.3+vL.y*20.))*uN*.55;}\n#include <opaque_fragment>');};
     for(let i=0;i<6;i++){const o=new THREE.Mesh(new THREE.CylinderGeometry(.032+.008*(i%3),.04,.46,9),lm),a=i*1.05+.3;o.position.set(Math.cos(a)*.10,.07+.03*(i%2),Math.sin(a)*.10);o.rotation.set(Math.sin(a)*.9,0,-Math.cos(a)*.9);o.castShadow=true;OHEN.add(quiet(o));}
     const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{...uni,uF:{value:0}},vertexShader:'varying vec2 v;attribute float aF;varying float vF;void main(){v=uv;vF=aF;vec3 c=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;vec3 d=normalize(vec3(cameraPosition.x-c.x,0.,cameraPosition.z-c.z)),r=vec3(d.z,0.,-d.x);vec3 p=c+r*position.x+vec3(0.,position.y,0.)+d*position.z;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
@@ -108,17 +108,19 @@ float f=smoothstep(0.,.42,w-abs(p.x)+(a-.55)*.75*(.25+p.y));f*=1.-smoothstep(.62
     plam=new THREE.Mesh(g,m);plam.position.y=.06;plam.frustumCulled=false;plam.renderOrder=3;OHEN.add(quiet(plam));
     const n=mobil?22:46,R=new Float32Array(n*3);for(let i=0;i<n*3;i++)R[i]=(Math.sin(i*91.7)*43758.5%1+1)%1;const jg=new THREE.BufferGeometry();jg.setAttribute('position',new THREE.BufferAttribute(R,3));
     JISKRY=new THREE.Points(jg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...uni,uPx:{value:900}},vertexShader:'uniform float uCasN,uPx;varying float a;void main(){float T=1.6+position.y*1.8,t=fract(uCasN/T+position.x),y=t*(1.1+1.3*position.z);float w=position.x*40.;vec3 p=vec3(sin(w)*.12+sin(uCasN*2.+w)*.16*y,y+.25,cos(w)*.12+cos(uCasN*1.7+w)*.16*y);p.x+=y*y*.10;vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(.012*uPx/-m.z,1.5,7.);a=(1.-t)*smoothstep(0.,.08,t);}',fragmentShader:'uniform float uN;varying float a;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;gl_FragColor=vec4(vec3(1.,.42,.08)*a*(1.-r*r)*5.*uN,1.);}'}));JISKRY.frustumCulled=false;OHEN.add(quiet(JISKRY));grp.add(OHEN);
-    lampa(O.x,O.y+.42,O.z,9.5,[1,.40,.11],2.1,2,{ohen:1});}
+    OL=lampa(O.x,O.y+.42,O.z,9.5,[1,.40,.11],2.1,2,{ohen:1});}
+  // polena, plameny i světlo jdou s ohništěm, když ho někdo v prohlížeči přesune (#412)
+  let OL=null;const O0=O.clone();function presunOhen(x,y,z){a_.set(O0.x+x,O0.y+y,O0.z+z);if(a_.distanceToSquared(O)<1e-8)return;O.copy(a_);if(OHEN){OHEN.position.copy(O);OHEN.updateMatrixWorld(true);}if(OL)OL.p.set(O.x,O.y+.42,O.z);}const a_=new THREE.Vector3();
 
   // ---- hvězdy a měsíc ----
   let HV=null,MES=null;const nebo=new THREE.Group();function nebe(){const n=1300,P=new Float32Array(n*3),R=new Float32Array(n);let s=5;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};for(let i=0;i<n;i++){const y=.03+.97*r(),a=r()*6.2832,q=Math.sqrt(1-y*y);P[i*3]=q*Math.cos(a)*2300;P[i*3+1]=y*2300;P[i*3+2]=q*Math.sin(a)*2300;R[i]=Math.pow(r(),5);}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aR',new THREE.BufferAttribute(R,1));HV=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...uni,uH:{value:0},uD:{value:1}},vertexShader:'attribute float aR;uniform float uCasN,uD;varying float a;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=(1.3+1.5*aR)*uD;a=(.10+.9*aR)*(.85+.15*sin(uCasN*3.+position.x))*smoothstep(60.,700.,position.y);}',fragmentShader:'uniform float uH;varying float a;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.85,.92,1.)*a*uH*(1.-r*r*.7),1.);}'}));
     MES=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uH:{value:0},s:{value:new THREE.Vector3(0,0,1)}},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'uniform float uH;uniform vec3 s;varying vec2 v;void main(){vec2 q=v*6.;float r=length(q);vec3 c=vec3(0.);float o=smoothstep(1.,.94,r);if(r<1.){vec3 n=vec3(q,sqrt(1.-r*r));float l=smoothstep(-.03,.18,dot(n,s));float m=.80+.20*sin(q.x*3.1+1.)*sin(q.y*4.3+q.x*2.)-.12*smoothstep(.35,.1,length(q-vec2(-.25,.3)));c=vec3(1.,.96,.86)*l*m*1.5;}c=c*o+vec3(.55,.68,1.)*.10*exp(-dot(v,v)*7.)*(1.-smoothstep(.7,1.,length(v)))*(.5+.5*s.z);gl_FragColor=vec4(c*uH,1.);}'}));
-    MES.scale.setScalar(2300*.0052*6*2*1.7);for(const o of [HV,MES]){o.frustumCulled=false;o.renderOrder=-1;nebo.add(quiet(o));}nebo.name='nocni_nebe';}
+    MES.scale.setScalar(2300*.0052*6*2*1.7);for(const o of [HV,MES]){o.frustumCulled=false;o.renderOrder=-7;nebo.add(quiet(o));}nebo.name='nocni_nebe';}
 
   const F=new THREE.Frustum(),PM=new THREE.Matrix4(),sp=new THREE.Sphere(),qi=new THREE.Quaternion();
-  return {uni,grp,nebo,lampy:L,okno,druhOkna,priprav,postav,
+  return {uni,grp,nebo,sila(k){U.uGl.value=.0022*k;},lampy:L,okno,druhOkna,priprav,postav,presunOhen,
     tick(dt,{n,cam,hlb,px,hod,mes,stup,mv,mk,sv,amb,mb}){       // n = kolik se svítí, stup = výška slunce ve stupních, mv = směr k měsíci, sv = směr ke slunci
       uni.uCasN.value=(uni.uCasN.value+dt)%3600;uni.uN.value=n;uni.uPodil.value=hod>=17&&hod<21.5?.62:hod>=21.5&&hod<22.5?.5:hod>=22.5?.32:hod<5?.07:.38;const t=uni.uCasN.value;
       if(HV){const noc=THREE.MathUtils.smoothstep(-stup,5,13);HV.visible=noc>.01;HV.material.uniforms.uH.value=noc*.9;HV.material.uniforms.uD.value=Math.max(1,px/750);nebo.position.copy(cam.position);const so=THREE.MathUtils.smoothstep(-stup,-1,7);MES.visible=so>.01&&mv.y>-.02;if(MES.visible){MES.position.copy(mv).multiplyScalar(2300);MES.quaternion.copy(cam.quaternion);MES.material.uniforms.uH.value=so;MES.material.uniforms.s.value.copy(sv).applyQuaternion(qi.copy(cam.quaternion).invert()).normalize();}}

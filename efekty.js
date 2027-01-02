@@ -23,17 +23,37 @@ gl_FragColor=vec4(uB*vec3(1.,.93,.80)*(s*ds*f*uSila),min(L,200.));}`});
   // vyhlazení zrna, které nepřetéká přes hrany předmětů
   const F=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:A.texture},px:{value:new THREE.Vector2()}},vertexShader:vs,fragmentShader:`uniform sampler2D t;uniform vec2 px;varying vec2 vUv;
 void main(){vec4 c=texture2D(t,vUv);vec3 s=vec3(0.);float w=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 a=texture2D(t,vUv+vec2(float(x),float(y))*px);float k=exp(-abs(a.a-c.a)/(.25+.06*c.a));s+=a.rgb*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`});
-  const q=new FullScreenQuad(M);const om=output.material;om.uniforms.tPaprsky={value:black};
-  om.fragmentShader=om.fragmentShader.replace('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;uniform sampler2D tPaprsky;').replace('gl_FragColor = texture2D( tDiffuse, vUv );','gl_FragColor = texture2D( tDiffuse, vUv );gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;');om.needsUpdate=true;
+  // objemová mlha: hustota je 3D šum hnaný větrem, dole nejhustší. V každém kroku se zeslabí obraz za ní a přičte světlo slunce (se stínem domu a stromů) a oblohy. Do domu nejde.
+  const MH=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,defines:{N:mobil?16:36},uniforms:{...M.uniforms,tS:{value:null},uH:{value:0},uV:{value:9},uP:{value:new THREE.Vector3()},uA:{value:new THREE.Color()}},vertexShader:vs,
+    fragmentShader:'precision highp sampler3D;\n'+STIN+`uniform sampler2D tHloub;uniform sampler3D tS;uniform mat4 uPI,uW;uniform vec3 uS,uB,uP,uA;uniform float uH,uV;varying vec2 vUv;
+bool vDome(vec3 p){return p.x>.1&&p.x<8.42&&p.y>-.1&&p.y<14.8&&(p.y<8.7?p.z>(p.x<2.3?-.35:.17)&&p.z<8.6:p.y<11.6?p.z>-.4&&p.z<9.6:p.z>.5&&p.z<9.6);}
+float hust(vec3 p){if(vDome(p))return 0.;float h=max(p.y,0.),a=textureLod(tS,vec3(p.x*.016+uP.x,p.y*.03+uP.z,p.z*.016+uP.y),0.).r,b=textureLod(tS,vec3(p.x*.055+uP.x*2.4,p.y*.09-uP.z*2.,p.z*.055+uP.y*2.4),0.).r;
+return uH*(exp(-h/uV)+.16*exp(-h/45.))*clamp(1.+5.*(a*.65+b*.35-.47),.12,2.4);}
+void main(){float d=texture2D(tHloub,vUv).x;vec4 v=uPI*vec4(vec3(vUv,d)*2.-1.,1.);v.xyz/=v.w;float D=min(length(v.xyz),240.);vec3 o=uW[3].xyz,r=normalize(mat3(uW)*v.xyz);
+float mu=dot(r,uS),g=.72,f=.11+.20*min((1.-g*g)/(pow(1.+g*g-2.*g*mu,1.5)),6.);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),T=1.,t0=0.;vec3 s=vec3(0.);
+for(int i=0;i<N;i++){float x=float(i+1)/float(N),t1=D*x*x;float ds=t1-t0;vec3 p=o+r*(t0+ds*j);t0=t1;float a=hust(p);if(a<1e-5)continue;float e=exp(-a*ds);s+=T*(1.-e)*(uB*f*svetlo(p)+uA);T*=e;}
+if(d>.99999){float e=exp(-max(0.,uH-.006)*75./max(r.y,.3));s+=T*(1.-e)*(uB*f*.55+uA*1.1);T*=e;}   // za hustou mlhou není vidět modrá obloha ani okraje mraků
+gl_FragColor=vec4(s,T);}`});
+  const FH=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:null},tHloub:M.uniforms.tHloub,px:F.uniforms.px,uNF:{value:new THREE.Vector2(.1,3000)}},vertexShader:vs,fragmentShader:`uniform sampler2D t,tHloub;uniform vec2 px,uNF;varying vec2 vUv;float z(vec2 u){float d=texture2D(tHloub,u).x;return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x));}
+void main(){float c=z(vUv);vec4 s=vec4(0.);float w=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec2 u=vUv+vec2(float(x),float(y))*px;float k=exp(-abs(z(u)-c)/(.15+.05*c));s+=texture2D(t,u)*k;w+=k;}gl_FragColor=s/w;}`});
+  const q=new FullScreenQuad(M);const om=output.material;om.uniforms.tPaprsky={value:black};if(!om.uniforms.tHl)om.uniforms.tHl={value:null};Object.assign(om.uniforms,{tMlha:{value:black},uMlO:{value:0},uMlP:{value:new THREE.Vector4()},uMlN:FH.uniforms.uNF});
+  om.fragmentShader=om.fragmentShader.replace('varying vec2 vUv;','uniform highp sampler2D tHl;varying vec2 vUv;').replace('uniform sampler2D tDiffuse;','uniform sampler2D tDiffuse;uniform sampler2D tPaprsky;').replace('gl_FragColor = texture2D( tDiffuse, vUv );','gl_FragColor = texture2D( tDiffuse, vUv );gl_FragColor.rgb+=texture2D(tPaprsky,vUv).rgb;if(uMlO>.5)gl_FragColor.rgb=objem(gl_FragColor.rgb);').replace(/void main\s*\(\s*\)\s*\{/,`uniform sampler2D tMlha;uniform float uMlO;uniform vec4 uMlP;uniform vec2 uMlN;
+vec3 objem(vec3 c){vec2 g=vUv*uMlP.zw-.5,b=floor(g),f=g-b;float z0=uMlN.x*uMlN.y/(uMlN.y-texture2D(tHl,vUv).x*(uMlN.y-uMlN.x)),w=0.;vec4 s=vec4(0.);for(int i=0;i<4;i++){vec2 o=vec2(mod(float(i),2.),floor(float(i)*.5)),u=(b+o+.5)*uMlP.xy;float z=uMlN.x*uMlN.y/(uMlN.y-texture2D(tHl,u).x*(uMlN.y-uMlN.x)),k=mix(1.-f.x,f.x,o.x)*mix(1.-f.y,f.y,o.y)*exp(-abs(z-z0)/(.1+.04*z0))+1e-5;s+=texture2D(tMlha,u)*k;w+=k;}s/=w;return c*s.a+s.rgb;}
+void main(){`);om.needsUpdate=true;
   let mam=false;const hloubka=()=>{mam=true;for(const r of [composer.renderTarget1,composer.renderTarget2]){r.dispose();r.depthTexture=new THREE.DepthTexture(r.width,r.height,THREE.UnsignedIntType);}};
-  const Z={sila:0,uniStin:{uStin:{value:bila},uStinM:{value:new THREE.Matrix4()}},
+  const Z={sila:0,mlha:0,uniStin:{uStin:{value:bila},uStinM:{value:new THREE.Matrix4()}},
     stiny(){const s=sun.shadow,t=s.map&&s.map.texture;Z.uniStin.uStin.value=t&&sun.castShadow?t:bila;Z.uniStin.uStinM.value=s.matrix;return !!t;},
     hloubka(){if(!mam)hloubka();return composer.readBuffer.depthTexture;},
-    tick(sila){Z.sila=sila>0&&sun.shadow.map?sila:0;if(Z.sila&&!mam)hloubka();if(!Z.sila)om.uniforms.tPaprsky.value=black;}};
-  const rp=renderPass.render.bind(renderPass);renderPass.render=function(re,wb,rb,...a){rp(re,wb,rb,...a);if(om.uniforms.tHl)om.uniforms.tHl.value=rb.depthTexture||null;if(!Z.sila||!sun.shadow.map||!rb.depthTexture)return;
+    tick(sila){Z.sila=sila>0&&sun.shadow.map?sila:0;if(Z.sila&&!mam)hloubka();if(!Z.sila)om.uniforms.tPaprsky.value=black;},
+    // h = hustota u země (1/m), vyska = jak rychle nahoru řídne, sum = 3D šum mraků, amb = světlo oblohy
+    objem(dt,{h,vyska=9,sum,amb,smer,vitr}){Z.mlha=sum&&h>1e-5?h:0;om.uniforms.uMlO.value=0;if(!Z.mlha)return;if(!mam)hloubka();const u=MH.uniforms;u.uH.value=h;u.uV.value=vyska;u.tS.value=sum;u.uA.value.copy(amb);const r=.016*(.35+vitr)*dt;u.uP.value.x-=smer.x*r;u.uP.value.y-=smer.y*r;u.uP.value.z+=.004*dt;}};
+  const rp=renderPass.render.bind(renderPass);renderPass.render=function(re,wb,rb,...a){rp(re,wb,rb,...a);if(om.uniforms.tHl)om.uniforms.tHl.value=rb.depthTexture||null;if(!Z.sila&&!Z.mlha||!rb.depthTexture)return;const ms=!!sun.shadow.map;
     const w=Math.max(4,Math.round(Math.min(rb.width/2,mobil?420:960))),h=Math.max(4,Math.round(w*rb.height/rb.width));if(A.width!==w||A.height!==h){A.setSize(w,h);B.setSize(w,h);F.uniforms.px.value.set(1/w,1/h);}
-    const u=M.uniforms;u.tHloub.value=rb.depthTexture;u.uStin.value=sun.shadow.map.texture;u.uStinM.value=sun.shadow.matrix;u.uPI.value.copy(cam.projectionMatrixInverse);u.uW.value.copy(cam.matrixWorld);u.uS.value.copy(sun.position).sub(sun.target.position).normalize();u.uB.value.copy(sun.color).multiplyScalar(sun.intensity);u.uSila.value=Z.sila;u.uCas.value=performance.now()/1000%3600;
-    const ac=re.autoClear;re.autoClear=false;q.material=M;re.setRenderTarget(A);q.render(re);q.material=F;re.setRenderTarget(B);q.render(re);re.autoClear=ac;om.uniforms.tPaprsky.value=B.texture;};
+    const u=M.uniforms;u.tHloub.value=rb.depthTexture;u.uStin.value=ms&&sun.castShadow?sun.shadow.map.texture:bila;u.uStinM.value=sun.shadow.matrix;u.uPI.value.copy(cam.projectionMatrixInverse);u.uW.value.copy(cam.matrixWorld);u.uS.value.copy(sun.position).sub(sun.target.position).normalize();u.uB.value.copy(sun.color).multiplyScalar(sun.intensity);u.uSila.value=Z.sila;u.uCas.value=performance.now()/1000%3600;
+    const ac=re.autoClear;re.autoClear=false;if(Z.sila&&!Z.mlha){q.material=M;re.setRenderTarget(A);q.render(re);q.material=F;re.setRenderTarget(B);q.render(re);om.uniforms.tPaprsky.value=B.texture;}
+    // v mlze jsou paprsky její součástí, počítají se spolu
+    else{om.uniforms.tPaprsky.value=black;if(!sun.visible)u.uB.value.setRGB(0,0,0);FH.uniforms.uNF.value.set(cam.near,cam.far);q.material=MH;re.setRenderTarget(A);q.render(re);FH.uniforms.t.value=A.texture;q.material=FH;re.setRenderTarget(B);q.render(re);om.uniforms.tMlha.value=B.texture;om.uniforms.uMlO.value=1;om.uniforms.uMlP.value.set(1/w,1/h,w,h);}
+    re.autoClear=ac;};
   return Z;}
 
 export function vytvorCastice(THREE,{stin,stromy,kvety,mobil=false}){

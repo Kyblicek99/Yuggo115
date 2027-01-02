@@ -64,6 +64,7 @@ a otevři http://localhost:8000.
 | `klima.js`, `modely/klima.json` | studie klimatizace bytů: teploty, proudění vzduchu a okna nabídky Klimatizace, popis v [KLIMATIZACE.md](dokumentace/KLIMATIZACE.md) |
 | `stehovani.js`, `stehovani.texty.js`, `modely/stehovani.json` | studie stěhování: které předměty projdou od vchodu do bytu č. 3 a po jaké cestě |
 | `grafika.js` | obloha s mraky, měkké stíny, odrazy, prosvítání listů, povrchy, expozice, záře, rozmazání pohybu a filmové barvy |
+| `mraky.js` | objemové mraky, které plují po větru |
 | `interier.js` | interiér: světlo uvnitř, pohledy |
 | `dvere.js` | otevírání dveří, vrat, skříní, šuplíků a spotřebičů, žehlicího prkna a sušáku |
 | `pocasi.js` | déšť a bouřka: kapky, dopady, blesky |
