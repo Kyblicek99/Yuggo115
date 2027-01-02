@@ -997,6 +997,7 @@ def facade_detail(Tw, n0, t, smin, smax, ybase, bi, ctr, mesh=None):
 
 
 # ---------- neighbours 113 (+x, LOD2 part 36) and 117 (-x, part 6) after the user's street photos ----------
+AUTA113 = []
 def special_detail(bi, Tw, n0, t, mesh, nm_, D):
     o = Tw.reshape(-1, 3)[0].copy(); o = o - t * (o @ t); o[1] = 0
     d_w = (Tw.reshape(-1, 3)[0] - o) @ n0; o = o + n0 * d_w
@@ -1027,7 +1028,8 @@ def special_detail(bi, Tw, n0, t, mesh, nm_, D):
         P[:2, 1] = GR; P[2:, 1] = G
         add("dlazba", P, np.array([[0, 2, 1], [0, 3, 2]]))
         YD = G + 0.55                                                    # raised front yard
-        XP = 11.6                                                        # owner #77: street-level parking bay between the yard and the ramp
+        XP = 11.06                                                       # owner #77, #398: street-level parking bay between the yard and the ramp, its wall runs right by the gate pillar; the neighbour's Octavia is parked there
+        AUTA113.append([0, round((XP + .2 + xg0 - .2) / 2, 2), round(G + .07, 3), -2.9, 1, 2, 1.571])
         P = np.array([o + t * (xa + 0.02) + n0 * 0.0, o + t * XP + n0 * 0.0, o + t * XP + n0 * (dfront - 0.35), o + t * (xa + 0.02) + n0 * (dfront - 0.35)]); P[:, 1] = YD
         add("dlazba", P, np.array([[0, 2, 1], [0, 3, 2]]))
         P = np.array([o + t * XP + n0 * 0.0, o + t * (xg0 - 0.2) + n0 * 0.0, o + t * (xg0 - 0.2) + n0 * dfront, o + t * XP + n0 * dfront]); P[:, 1] = [G + 0.13, G + 0.13, G + 0.012, G + 0.012]
@@ -1172,7 +1174,7 @@ import povrchy_ras
 _cars = veci.auta(ndimage.median_filter(_dp - _dt, 3), _dt, povrchy_ras.ras(_pv["plochy"]["vozovka"].buffer(-.2)), povrchy_ras.ras(_pv["plochy"]["asfalt_dvur"].union(_pv["plochy"]["sterk"]).buffer(-.4)), -597230.0, -1158535.0, .25, _scn)
 _cars = [c for c in _cars if not (XS0 - 8 < c[1] < XS1 + 8 and -26 < c[2] < 0)]                   # Jugoslavska has its own cars
 _cars = dvory.auta(_cars, world)
-json.dump([[c[4], round(c[1], 2), round(float(ter_h(*c[0])) - Y0 - teren.DROP * bool(_pv["plochy"]["vozovka"].contains(_Pt(c[0]))), 3), round(c[2], 2), 1, c[5], round(c[3], 3)] for c in _cars], open(os.path.join(W, "../modely/auta_dal.json"), "w"), separators=(",", ":"))
+json.dump([[c[4], round(c[1], 2), round(float(ter_h(*c[0])) - Y0 - teren.DROP * bool(_pv["plochy"]["vozovka"].contains(_Pt(c[0]))), 3), round(c[2], 2), 1, c[5], round(c[3], 3)] for c in _cars] + AUTA113, open(os.path.join(W, "../modely/auta_dal.json"), "w"), separators=(",", ":"))
 print("windows", NWIN[0], "cars", len(_cars), {k: sum(len(a) for a in v_) for k, v_ in VECI.T.items()})
 for _k, _L in VECI.T.items():
     _T = np.concatenate(_L); c, met, rou = veci.MAT[_k]; _nm = ("budovy_" if _k.startswith(("okna", "lo_")) else "veci_") + _k

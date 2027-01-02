@@ -45,6 +45,9 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | zvuky okolí | `#zvuBtn`, `zvuUI` |
 | kam člověk míří | `mir()`: střed obrazu, s volnou myší kurzor (`KUR`) |
 | nabídka chůze | `#wkMenu`, `wkOpen`, najetí myší u `svBtn`, místnosti `#wkIn` (podmenu `SUB.uvnitr`) |
+| ikonky myši a výšky | `#wkGrp` je společná bublina s `#wkIk` (`#wkGear`, `#walkLock`) a `#svBtn`, vysouvá je třída `wkon` na `body` |
+| posun bublinek Exteriér a Interiér | proměnná `--pos` na `#wkMenu`, nastavuje ji `usad()` v `menu.js` |
+| konfigurátor | `SUB.konfig` v `index.html`, karty `fasC`, `scC`, `obC`, `kuC`; volitelné věci patří jen sem, ne do nabídky chůze; výchozí výběr drží `vychozi.js`: moduly zapisují stav přes `VYCH.pis(klíč, hodnota)`, do localStorage ho uloží až `VYCH.uloz()`, návrat řeší `konfVrat()` |
 | herní myš | `zamkni()` se volá přímo z kliknutí, prohlížeč to jinak nedovolí |
 | pravítko | `#merBtn` |
 | Vrstvy ve skupinách | `sk(název, položky)` v `SUB.vrstvy`, vzhled `#sub.skup` |
@@ -66,6 +69,10 @@ Jeden soubor bez sestavování. Knihovny three.js 0.170 a three-mesh-bvh 0.8.3 s
 | `jug115_tuzka` | poslední barva a tloušťka tužky |
 | `jug115_stolek` | vybraný konferenční stolek v obýváku |
 | `jug115_stul` | jídelní stůl rozložený pro šest (1) |
+| `jug115_gauc`, `jug115_stromek` | gauč na spaní (1), stromeček místo lampy (1) |
+| `jug115_fasada`, `jug115_schody`, `jug115_oblozeni`, `jug115_kuchyn` | vybrané barvy a povrchy |
+
+Posledních osm klíčů je výchozí výběr Konfigurátoru, zapíší se jen tlačítkem „Uložit výběr jako výchozí“ (`vychozi.js`).
 
 Hlášení a doplnění rostlin se odesílají do Issues, ostatní zůstává jen v daném prohlížeči.
 
@@ -275,7 +282,8 @@ Od verze 1.0.92 mají povrchy kresbu, reliéf a drsnost z fotografií [Poly Have
 - Vánoční stromeček: `stromecek.js` ho vyrobí až při prvním zapnutí. Stojí místo stojací lampy (uzel `lv0~`), svítí ve stejné skupině a volba se pamatuje v prohlížeči.
 - Řez: `rez.js` nastaví `uRez`, shadery domu (`PRED`) i interiéru nad touto výškou nic nekreslí, stíny zůstávají jako u celého domu. Řezané zdivo je maska `modely/rez.png`, po změně stěn ji přepočítej (`zdroje/interier/rez.mjs` a `rez.py`).
 - Fasáda: `fasada.js` mění barvu omítky, říms a plechu v shaderu, cihla a plech na nástavbě se kreslí podle polohy. Volba se pamatuje v prohlížeči. Porovnání používá stejnou čáru jako Dnes a nástavba.
-- Společné schodiště: `schodiste.js`. Stupně, podesty a soklíky mají materiál `int_schod`, povrch se mění v shaderu. Textury bere z bytu přes `mapa()` v `kuchyn.js`, terrazzo a žulu kreslí `kamen()` do plátna, nic navíc se nestahuje. Kartu otevře Chůze → Interiér → Dveře a vybavení nebo pravé tlačítko na schodech, volba se pamatuje v prohlížeči.
+- Společné schodiště: `schodiste.js`. Stupně, podesty a soklíky mají materiál `int_schod`, povrch se mění v shaderu. Textury bere z bytu přes `mapa()` v `kuchyn.js`, terrazzo a žulu kreslí `kamen()` do plátna, nic navíc se nestahuje. Kartu otevře Konfigurátor → Společné schodiště, volba se pamatuje v prohlížeči. Nové odstíny terrazza se přidávají na konec `POVRCHY` a jejich kresba do `KAMEN`. Barva obložení (`OBLOZENI`, materiál `int_oblozeni`) se pamatuje v `jug115_oblozeni`.
+- Obložení stěn na společném schodišti staví `zdroje/interier/oblozeni.py` podle stěn a ramen, která si `schody.py` uloží do `RAMENA`. Hlavní rozvaděč na vstupní podestě, zrcadlo v hale 3. NP s rozvaděčem bytu a podlahovky a iPad mini ve zdi staví `zdroje/interier/rozvadece.py`; výklenky do zdí vyřezává `vyrez()`. Klepnutí na iPad řeší `IPAD` v `index.html`. Hloubka výklenků 12 cm je předpoklad, musí ji potvrdit statik.
 - Kuchyň: `kuchyn.js`. Každá plocha má v interiéru vlastní materiál `int_kuchyn_` a písmeno: `d` spodní skříňky, `h` horní a vysoké, `o` ostrůvek, `p` deska linky, `q` deska ostrůvku, `z` obklad, `s` dřez, `b` baterie, `k` sedáky a `n` nohy barových židlí. Rozděluje je `deleni` v `detaily.py`. Barva a vzor se mění v shaderu, vzory dřeva a kamene se berou z textur interiéru a kladou se podle polohy v metrech, mramor a žulu kreslí modul. Pravé tlačítko obsluhuje `kuPrav` v `index.html`: funguje v domě a v řezu po patrech, na telefonu podržením prstu na místě (550 ms). Volba se pamatuje v prohlížeči.
 
 ## Instalace a provoz bez připojení

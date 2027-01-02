@@ -1,6 +1,7 @@
 // Jednodušší úrovně postav, psa a koček (modely/postavy_lod.bin) a velkých sítí domu a interiéru (modely/dum_lod.bin):
 // jen kratší seznamy trojúhelníků nad stejnými vrcholy. Po každé změně domu, interiéru nebo postav spustit znovu.
 // Prohlížeč je přiřadí podle otisku původního seznamu, modely samotné se nemění. Spuštění: node lod_postavy.mjs /cesta/k/repozitari
+// Dřevo v zahradě (drevo: kládové lavičky, pergola) se nezjednodušuje, zblízka by lavičky u ohniště vypadaly jinak než přední.
 import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptDecoder,MeshoptSimplifier as S} from 'meshoptimizer';import fs from 'fs';import zlib from 'zlib';
 const K=process.argv[2]+'/modely/';await MeshoptDecoder.ready;await S.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
 const otisk=a=>{let h=2166136261;for(let i=0;i<a.length;i+=7){h^=a[i];h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'_'+a.length;};
@@ -10,6 +11,6 @@ for(const f of ['lide/pan1','lide/pan2','lide/pan3','lide/pani1','lide/pani2','l
 for(const f of ['kocka','pes']){const u=zlib.gunzipSync(fs.readFileSync(K+f+'.bin')),n=u.readUInt32LE(0),h=JSON.parse(u.subarray(4,4+n).toString());let q=4+n;const v=h.v,vez=b=>{const a=u.subarray(q,q+b);q+=b;q+=(4-q%4)%4;return a;};const p=vez(v*6);vez(v*6);vez(v*3);vez(v*3);vez(v*4);vez(v*4);vez(v);const ix=vez(h.f*6),P=new Float32Array(v*3);for(let i=0;i<v*3;i++)P[i]=p.readInt16LE(i*2)/20000;pridej(f,P,new Uint16Array(ix.buffer.slice(ix.byteOffset,ix.byteOffset+ix.length)),[[.22,.02],[.05,.06]]);}
 function uloz(jm){const hl=Buffer.from(JSON.stringify(H)),del=Buffer.alloc(4),pad=Buffer.alloc((4-hl.length%4)%4,32);del.writeUInt32LE(hl.length+pad.length);const out=zlib.gzipSync(Buffer.concat([del,hl,pad,...B]),{level:9});fs.writeFileSync(K+jm,out);console.log(jm,out.length);H=[];B=[];o=0;}
 uloz('postavy_lod.bin');
-for(const [f,mez] of [['dum_detail',15000],['interier',5000]]){const d=await io.read(K+f+'.glb');for(const m of d.getRoot().listNodes())for(const p of m.getMesh()?m.getMesh().listPrimitives():[]){const I=p.getIndices();if(!I||I.getCount()/3<mez)continue;const jm=m.getName();if(/stena|strop|podlaha|rimsa|^d[vp]\d/.test(jm))continue;
+for(const [f,mez] of [['dum_detail',15000],['interier',5000]]){const d=await io.read(K+f+'.glb');for(const m of d.getRoot().listNodes())for(const p of m.getMesh()?m.getMesh().listPrimitives():[]){const I=p.getIndices();if(!I||I.getCount()/3<mez)continue;const jm=m.getName();if(/stena|strop|podlaha|rimsa|^drevo$|^d[vp]\d/.test(jm))continue;
   const A=p.getAttribute('POSITION'),P=new Float32Array(A.getCount()*3),e=[];for(let i=0;i<A.getCount();i++)P.set(A.getElement(i,e),i*3);pridej(f+' '+jm,P,I.getArray(),f==='interier'?[[.25,.0016]]:/zabrad|kvet|truhl|mriz/.test(jm)?[[.30,.0004],[.07,.002]]:[[.22,.0003],[.10,.0011]]);}}
 uloz('dum_lod.bin');

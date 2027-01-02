@@ -25,7 +25,7 @@ R=[ # (vzor, materiál)
 R=[(re.compile(a,re.I),b) for a,b in R]
 M={'int_pracka':([.89,.89,.90],.22,0),'int_gumove':([.10,.10,.105],.7,0),'int_nerez':([.52,.51,.50],.32,.55),'int_lednice':([.90,.91,.92],.35,0),'int_kuchyn_v':([.70,.67,.61],.5,0),'int_sklo_n':([.86,.90,.91],.05,0),'int_robot':([.735,.640,.500],.22,0),'int_drevo_t':([.40,.24,.13],.7,0),
  'int_omitka':([.90,.885,.855],.95,0),'int_strop':([.93,.93,.92],.95,0),'int_sklep_z':([.90,.895,.88],.95,0),
- 'int_podlaha':(None,.42,0),'int_dlazba':(None,.5,0),'int_schod':(None,.5,0),'int_podlaha_s':(None,.42,0),'int_beton':(None,.24,0),'int_beton_s':(None,.32,0),'int_teraco_t':(None,.22,0),'int_stul':(None,.42,0),'int_rohoz':(None,.9,0),'int_dub':(None,.45,0),
+ 'int_podlaha':(None,.42,0),'int_dlazba':(None,.5,0),'int_tablet':(None,.25,0),'int_oblozeni':([.80,.775,.715],.72,0),'int_schod':(None,.5,0),'int_podlaha_s':(None,.42,0),'int_beton':(None,.24,0),'int_beton_s':(None,.32,0),'int_teraco_t':(None,.22,0),'int_stul':(None,.42,0),'int_rohoz':(None,.9,0),'int_dub':(None,.45,0),
  'int_obklad_s':(None,.35,0),'int_zelene':(None,.10,0),'int_kremove':(None,.10,0),'int_travertin':(None,.5,0),'int_stuk':(None,.75,0),'int_obklad_v':(None,.55,0),'int_dlazba_v':(None,.42,0),'int_joy_m':([.055,.30,.46],.45,0),'int_joy_c':([.72,.13,.075],.45,0),'int_sokl':([.84,.83,.80],.5,0),'int_ocel':([.021,.022,.024],.58,.5),'int_bronz':([.33,.185,.085],.34,1),'int_bronz_s':([.40,.235,.115],.40,.45),'int_mosaz':([0.612,0.388,0.133],.28,1),
  'int_svetlo':([.98,.93,.84],.4,0),'int_zrcadlo':([.82,.85,.87],.04,1),'int_zelen':([0.148,0.190,0.082],.8,0),'int_keramika':([.66,.585,.485],.7,0),
  'int_zaves':([0.699,0.629,0.516],.95,0),'int_koberec':(None,1,0),'int_textil_s':([0.793,0.745,0.646],.95,0),'int_textil_b':([.80,.75,.67],.95,0),'int_textil_w':([.86,.85,.83],.95,0),'int_textil_t':([0.516,0.442,0.337],.9,0),
@@ -147,7 +147,8 @@ for t in S_:
     for q in D_.komp(t):
         v_=np.ptp(q.reshape(-1,3),axis=0);B['int_svetlo_h' if q[...,1].max()<2150 and v_[1]<40 and v_.max()>400 else 'int_svetlo'].append(q)
 for u,k,t in UZ: B[u]=[t]
-for k in [k for k in B if k.startswith(('lv0~','bz'))]: B[k]=[vysky.uvnitr(np.concatenate(B[k])/1000)*1000]      # stojací lampa v obýváku, místo ní může stát vánoční stromeček (stromecek.js)
+import rozvadece;rozvadece.vyrez(B,D_.rez)      # zapuštěné skříně (#383, #391)
+for k in [k for k in B if k.startswith(('lv0~','bz','zz~'))]: B[k]=[vysky.uvnitr(np.concatenate(B[k])/1000)*1000]      # stojací lampa v obýváku, místo ní může stát vánoční stromeček (stromecek.js)
 for i,q in doplnky3.VAR.items():
     for k,t in q.items(): B[f'st{i}~{k}']=[vysky.uvnitr(t/1000)*1000]      # varianty konferenčního stolku (#283)
 for u,k,t in UZ:
@@ -207,6 +208,7 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
     for b in ([] if '~' in k else OT): c=T.mean(1);T=T[~((c>np.array(b[:3])).all(1)&(c<np.array(b[3:])).all(1))]
     q=DV_.D[int(re.match(r'd[vo](\d+)~',k)[1])] if re.match(r'd[vo]\d+~',k) else None
     if q and q['p'] and q['t0'] and len(T): p=[q['p'][0]/1000,float(T[...,1].mean()),q['p'][1]/1000-.3];T[...,0]+=sirka.bod(p)[0]-p[0]   # otevřené křídlo se posune celé, zmáčknutím do šířky by se zkrátilo a po zavření vznikla mezera (#310)
+    elif k.startswith('dp') and int(k[2:].split('~')[0]) in rozvadece.ZED: T=T+[.01,0,0]
     else: T=sirka.uvnitr(T)   # šířka podle pasportu
     if k.startswith('dup_') and len(T):   # ostění střešního okna: jedna čistá šachta místo stěn rozdělených na dva materiály (#243)
         T=T[~((T[:,:,1].min(1)>14.335)&(T[:,:,0].min(1)>2.86)&(T[:,:,0].max(1)<4.9)&(T[:,:,2].min(1)>3.3)&(T[:,:,2].max(1)<4.14))]
@@ -235,7 +237,8 @@ for k,L in sorted(B.items(),key=lambda i:'int_stena_s' not in i[0]):
         if E: T=np.concatenate([T]+[t for t,_ in E]);uv=np.concatenate([uv]+[u for _,u in E])
         if not len(T): continue
         uv=uv-np.floor(uv.mean(1,keepdims=True)*0);uv[...,1]=1-uv[...,1]
-    if '~' not in k0 or k0.startswith(('st0~','lv0~','bz')) or k0.startswith('dv') and DV_.D[int(k0[2:].split('~')[0])].get('pec'): PEC.append((k0.split('~')[-1],T.astype('f4'),textury.prumer(k) if k in textury.VSE else np.array(c)))
+    if '~' not in k0 or k0.startswith(('st0~','lv0~','bz','zz~')) or k0.startswith('dv') and DV_.D[int(k0[2:].split('~')[0])].get('pec'): PEC.append((k0.split('~')[-1],T.astype('f4'),textury.prumer(k) if k in textury.VSE else np.array(c)))
+    if k0.startswith('zz~'): continue      # zazdívka zapuštěných skříní je jen ve výpočtu světla
     if ROVNE: m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False,vertex_normals=hladke(T) if k=='int_vzor' else obly(T) if k=='int_mahagon' else None)
     else:
         m=trimesh.Trimesh(T.reshape(-1,3),np.arange(len(T)*3).reshape(-1,3),process=False);m.merge_vertices(digits_vertex=5);m.update_faces(m.nondegenerate_faces());m=trimesh.graph.smooth_shade(m,angle=np.radians(32))

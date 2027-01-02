@@ -172,7 +172,7 @@ def classify(path, V, F):
             return m
         if "KOTVA" in nm and 42.8 < V[:, 2].mean() < 43.2 and V[:, 1].min() > 3.1: return one("_drop")      # post base left hanging in the air (#346)
         if len(path) > 3 and path[3] == "NAUO795": return one("kov_pozink" if "KOTVA" in nm else "drevo")
-        if "LAVICE" in nm: return one("_drop")      # block bench by the fire, four log benches stand there instead (#374)
+        if "LAVICE" in nm: return one("_drop")      # block bench by the fire, copies of the front log bench stand there instead (#374)
         if len(path) > 3 and path[3] == "NAUO801": return one("drevo")
         if "OHNI" in nm: return one("kov_cerny")
         if "WORKER" in nm: return one("_drop")      # postavu kreslí prohlížeč z modely/clovek.glb
@@ -244,7 +244,7 @@ def slice_axis(mesh, axis, val):
     a = trimesh.intersections.slice_mesh_plane(mesh, nrm, org, cap=False)
     b = trimesh.intersections.slice_mesh_plane(mesh, -nrm, org, cap=False)
     return trimesh.util.concatenate([m for m in (a, b) if m is not None and len(m.faces)])
-CIH = []; CARS = {}; OPEN = [(mn_, mx_) for path_, V_, F_ in P if len(F_) and "OKNO" in path_[-1].upper() for mn_, mx_ in [(V_.astype(float).min(0) / 1000, V_.astype(float).max(0) / 1000)]]
+ZED113 = .40; CIH = []; CARS = {}; OPEN = [(mn_, mx_) for path_, V_, F_ in P if len(F_) and "OKNO" in path_[-1].upper() for mn_, mx_ in [(V_.astype(float).min(0) / 1000, V_.astype(float).max(0) / 1000)]]
 OPEN.append((np.array([5.39, 0.0, -0.3]), np.array([7.98, 1.89, -0.15])))
 def drop_over(V, F, back=0.12):
     """faces of non-window parts lying across a window/door opening (within the window depth)"""
@@ -345,6 +345,10 @@ for path, V, F in P:
     if not any(k in nmU for k in ("OKNO", "PALETY", "FAS", "ZÁBRADL", "Z\x02RADL")) and "BALK" not in nmU: F = drop_over(V, F)
     if len(F) == 0: continue
     if "EDDOM" in nmU: V, F = najezd(V, F); forecourt = (V, F)
+    if nmU.startswith("PL") and nmU.endswith("EK") and mn[0] > 8.4 and mx[2] < 0: V = V + [0, ZED113, 0]
+    if "EDDOM" in nmU:                                                 # our wall towards 113 rises above the neighbour's raised yard (1.355), which was seen from below (#399)
+        k_ = (V[:, 0] > 8.3) & (V[:, 0] < 8.65) & (V[:, 2] < -.2) & (np.abs(V[:, 1] - 1.1) < .012)
+        if k_.any(): V = V.copy(); V[k_, 1] += ZED113; print("wall to 113 raised", nmU, int(k_.sum()))
     if "SUPERB BODY" in nmU or "JANT" in nmU:
         CARS.setdefault(path[-3] if len(path) > 2 else "car", {"body": None, "wheels": []})
         if "SUPERB BODY" in nmU: CARS[path[-3]]["body"] = (V, F)
@@ -585,7 +589,7 @@ extra.append(("tasky", _roofplane(41.2, 4.73, 46.12, 5.32, -0.05, 8.5)))
 _vx0, _vx1, _vz = pergola.VYREZ; _yv = float(np.interp(_vz + .3, [46.1, 47.6], [5.32, 4.84]))      # opening for the walnut (#351)
 extra += [("tasky", _roofplane(46.1, 5.32, 47.6, 4.84, -0.05, _vx0)), ("tasky", _roofplane(46.1, 5.32, _vz + .3, _yv, _vx0, _vx1)), ("tasky", _roofplane(46.1, 5.32, 47.6, 4.84, _vx1, 8.5))]
 _per, PER_T, PER_UV = pergola.vse(); MAT.update(pergola.MAT); PER_T = PER_T + [0, 0, .3]             # pergola furniture, walls and shed (#343 to #353), scene z = model z - 0.30
-import lavicky; _lt, _lu = lavicky.vse(); PER_T = np.concatenate([PER_T, _lt + [0, 0, .3]]); PER_UV = np.concatenate([PER_UV, _lu])      # log benches around the fire (#374)
+import lavicky
 for _n, _m in _per: _m.apply_translation([0, 0, .3]); extra.append((_n, _m))
 extra.append(("drevo_per", trimesh.Trimesh(PER_T.reshape(-1, 3), np.arange(len(PER_T) * 3).reshape(-1, 3), process=False)))
 extra.append(("plech", box(-0.05, 8.5, 5.33, 5.40, 46.0, 46.22)))                       # ridge tile row
@@ -763,6 +767,8 @@ for name, parts in buckets.items():
             c_, s_ = np.cos(MUST_UH), np.sin(MUST_UH); a_ = (Ts[..., 0] - 4.3) * c_ + (Ts[..., 2] - 22.3) * s_; b_ = 22.3 - (Ts[..., 0] - 4.3) * s_ + (Ts[..., 2] - 22.3) * c_
             k_ = np.floor((b_.mean(1) - _v0) / .146)[:, None]; UV = np.stack([(k_ * 5 % 12 + .5) / 12 + (b_ - _v0 - k_ * .146 - .07) / .14 / 12 * .8, a_ / 1.5 + k_ * .37], -1).reshape(-1, 2)
         if name == "dlazba": UV = naj_uv(Ts, UV)
+        if name == "drevo":                             # four copies of the front log bench around the fire (#374)
+            Ts, UV = lavicky.kopie(Ts, UV.reshape(-1, 3, 2), DZ_HOUSE); UV = UV.reshape(-1, 2)
         if name == "drevo_per": UV = PER_UV.reshape(-1, 2)      # every board has its own plank of the texture, grain along the board
         mesh = trimesh.Trimesh(Ts.reshape(-1, 3), np.arange(len(Ts) * 3).reshape(-1, 3), process=False)
         if name == "sloup_zb":                          # the texture is wrapped once around the column, each column turned and shifted; smooth normals (#257)

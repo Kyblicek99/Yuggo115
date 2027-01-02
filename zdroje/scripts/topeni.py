@@ -52,12 +52,13 @@ def had(b, s):
 def smycka(k, b, s, cesta, nab=None):
     r = had(b, s); del_ = sum(math.dist(p, q) for p, q in zip(r, r[1:])); priv = 2 * sum(math.dist(p, q) for p, q in zip(cesta, cesta[1:])) + 2 * math.dist(cesta[-1], r[0]); S = (b[2] - b[0]) * (b[3] - b[1])
     SM.append(dict(k=k, S=round(S, 1), s=s, L=round(del_ + priv), l=[[round(x, 3), round(z, 3)] for x, z in r], c=[[round(x, 3), round(z, 3)] for x, z in cesta]))
-H = (1.65, 4.18)      # rozdělovač ve stěně s průduchy, hala 3. NP a chodba 4. NP
-dv = [H, (1.65, 3.7), (2.45, 3.7)]
+H = (1.65, 4.18)      # rozdělovač 4. NP ve stěně s průduchy v chodbě
+HC = (.22, 3.7)       # rozdělovač 3. NP ve štítové stěně haly za zrcadlem (#391), hned vedle stoupaček
+dv = [HC, (2.45, 3.7)]
 smycka("C1", (3.05, -.2, 8.15, 1.75), .15, dv + [(2.95, 3.7), (2.95, .0)]); smycka("C1", (3.05, 1.85, 8.15, 3.8), .15, dv + [(3.0, 3.7), (3.0, 2.0)]); smycka("C1", (3.05, 3.9, 7.95, 5.9), .15, dv + [(3.0, 3.7), (3.0, 4.1)])
 chod = dv + [(2.7, 3.7), (2.7, 6.5), (2.9, 6.6), (2.9, 7.1)]
 smycka("C2", (2.45, 7.05, 6.5, 9.35), .15, chod); smycka("C3", (6.75, 6.9, 7.65, 9.35), .15, chod + [(2.9, 6.95), (6.55, 6.95)])
-smycka("C4", (.9, 5.95, 2.1, 9.3), .10, dv + [(2.6, 3.7), (2.6, 6.2), (2.0, 6.2)]); smycka("C5", (.32, 3.15, 2.1, 4.0), .15, [H, (1.65, 4.05), (.35, 4.05)])
+smycka("C4", (.9, 5.95, 2.1, 9.3), .10, dv + [(2.6, 3.7), (2.6, 6.2), (2.0, 6.2)]); smycka("C5", (.32, 3.15, 2.1, 4.0), .15, [HC, (.35, 3.6)])
 ch4 = [H, (1.65, 3.9)]
 smycka("D1", (4.75, .75, 8.2, 2.7), .15, ch4 + [(5.0, 3.9), (6.0, 3.6), (6.3, 3.6), (6.3, 2.75)]); smycka("D1", (6.35, 2.85, 8.2, 4.2), .15, ch4 + [(6.2, 3.9), (6.3, 3.6)])
 smycka("D2", (.32, 4.95, 3.5, 7.1), .15, ch4 + [(2.95, 3.9), (2.95, 4.85)]); smycka("D2", (.32, 7.2, 3.5, 9.35), .15, ch4 + [(2.95, 3.9), (2.95, 4.85), (3.52, 4.85), (3.52, 7.15)])
@@ -104,6 +105,9 @@ def vedeni(p, z, x, y1, r=.011):
     tr(p, (x[0], RY + .1, 4.1), (x[0], ST, 4.1), (x[0], ST, q), (x[1], ST, q), (x[1], ST, ZS), (x[1], y1, ZS), r=r); tr(z, (x[0] + .06, RY - .15, 4.1), (x[0] + .06, ST - .07, 4.1), (x[0] + .06, ST - .07, q), (x[2], ST - .07, q), (x[2], ST - .07, ZS), (x[2], y1 - .08, ZS), r=r)
 vedeni("priv", "zpet", (RX[0], F["p1"], F["z1"]), Y["A"] + .1); vedeni("priv", "zpet", (RX[1], F["p2"], F["z2"]), Y["B"] + .1); vedeni("ppriv", "pzpet", (RX[2], F["p34"], F["z34"]), Y["D"] + .1, .014)
 for p in "CD":      # ze šachty v podlaze k rozdělovačům
+    if p == "C":      # krátká přípojka od stoupaček přímo do výklenku za zrcadlem
+        for d, x, o in (("ppriv", F["p34"], 0.), ("pzpet", F["z34"], .06)): tr(d, (x, Y[p] - .05, ZS), (x, Y[p] - .05, 3.86 - o), (.11, Y[p] - .05, 3.86 - o), (.11, Y[p] + .5, 3.86 - o), r=.014)
+        continue
     for d, x, o in (("ppriv", F["p34"], 0.), ("pzpet", F["z34"], .06)): tr(d, (x, Y[p] - .05, ZS), (x, Y[p] - .05, 4.12 - o), (1.36 + o, Y[p] - .05, 4.12 - o), (1.36 + o, Y[p] - .05, 4.25), (1.36 + o, Y[p] + .34, 4.25), r=.014)
 ZT = ZS
 tr("tv", (.62, 1.72, 3.9), (.62, ST + .06, 3.9), (F["tv"], ST + .06, 3.9), (F["tv"], ST + .06, ZT), (F["tv"], Y["D"] + .4, ZT), r=.011); tr("cirk", (.8, 1.2, 3.85), (.95, 1.2, 3.85), (.95, ST, 3.85), (F["cirk"], ST, 3.85), (F["cirk"], ST, ZT), (F["cirk"], Y["D"] + .4, ZT), r=.007); tr("sv", (.62, .2, 3.6), (.62, .2, 3.35), (1.9, .2, 3.35), (1.9, .2, 3.0), r=.011)
@@ -121,7 +125,7 @@ for s in SM:
 # zařízení: kvádry [x0,y0,z0,x1,y1,z1], válce [x,y0,z,r,h]
 Z = [dict(d="kotel", kv=[KX - .22, 1.0, 3.93, KX + .22, 1.75, 4.25]), dict(d="zasobnik", va=[.68, .08, 3.88, .31, 1.62]), dict(d="rozdelovac", kv=[1.66, RY - .3, 4.0, 2.14, RY - .22, 4.08]), dict(d="rozdelovac", kv=[1.66, RY, 4.0, 2.14, RY + .08, 4.08]), dict(d="expanze", va=[1.98, .1, 3.98, .17, .42]), dict(d="expanze", va=[1.62, .1, 4.03, .13, .36])]
 Z.append(dict(d="sachta", kv=[SACHTA[0], ST + .1, SACHTA[1], SACHTA[2], Y["D"] + .75, SACHTA[3]]))
-for p in "CD": Z.append(dict(d="rozpodl", kv=[1.28, Y[p] + .3, 4.27, 2.03, Y[p] + .95, 4.38]))
+Z.append(dict(d="rozpodl", kv=[.065, Y["C"] + .42, 3.25, .17, Y["C"] + 1.0, 3.95])); Z.append(dict(d="rozpodl", kv=[1.28, Y["D"] + .3, 4.27, 2.03, Y["D"] + .95, 4.38]))
 for x in RX: Z.append(dict(d="cerpadlo", va=[x, RY + .2, 4.1, .05, .13]))
 # ---- studie: tepelné čerpadlo místo plynového kotle (#253) ----
 # z="k" je jen u kotle, z="t" jen u čerpadla; jednotka stojí v kačírku u zahradní fasády mezi sloupem a zídkou rampy, pod balkonem 1. NP (spodek +2,20 scény)

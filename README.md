@@ -59,7 +59,7 @@ a otevři http://localhost:8000.
 | `vypinace.js`, `rez.js`, `fasada.js` | rozsvěcení a scény po místnostech, kliknutí na lampu, řez po patrech, barvy a materiál fasády |
 | `parkovani.js` | vlastní auto přeparkuje ze stání před garáž nebo do garáže |
 | `kuchyn.js` | barvy a materiály kuchyně po plochách (pravé tlačítko na kuchyni) |
-| `schodiste.js` | povrchy společného schodiště (pravé tlačítko na schodech) |
+| `schodiste.js` | povrchy společného schodiště a barva obložení stěn (pravé tlačítko na schodech nebo na obložení) |
 | `topeni.js`, `modely/topeni.json` | návrh vytápění celého domu a okna nabídky Topení, popis v [TOPENI.md](dokumentace/TOPENI.md) |
 | `klima.js`, `modely/klima.json` | studie klimatizace bytů: teploty, proudění vzduchu a okna nabídky Klimatizace, popis v [KLIMATIZACE.md](dokumentace/KLIMATIZACE.md) |
 | `stehovani.js`, `stehovani.texty.js`, `modely/stehovani.json` | studie stěhování: které předměty projdou od vchodu do bytu č. 3 a po jaké cestě |
@@ -111,8 +111,10 @@ Do té doby je doplnění vidět na kartě v tvém prohlížeči se stavem „č
 
 ## Nabídka
 Dole vpravo se volí Pohledy shora, nebo Chůze. Obě nabídky vyjedou po najetí myší. Dole vlevo je brouček pro hlášení, pravítko a reproduktor, který zapne zvuky okolí.
-Na počítači je hlavní nabídka vpravo nahoře stále vidět, na telefonu ji vysune tlačítko. Je v ní: denní doba, roční období, počasí, osvětlení, studie oslunění, zahrada, fotovoltaika, statická studie, topení, klimatizace, vrstvy a o modelu.
-V Osvětlení se volí scéna pro dům, patro nebo místnost, lampa v obýváku se tam přepne na vánoční stromeček a pod Návrhem svítidel je přehled. V chůzi přepíná místnost klávesa L.
+Na počítači je hlavní nabídka vpravo nahoře stále vidět, na telefonu ji vysune tlačítko. Je v ní: denní doba, roční období, počasí, osvětlení, konfigurátor, studie oslunění, zahrada, fotovoltaika, statická studie, topení, klimatizace, vrstvy a o modelu.
+V Osvětlení se volí scéna pro dům, patro nebo místnost, pod Návrhem svítidel je přehled. V chůzi přepíná místnost klávesa L.
+V Konfigurátoru je všechno, co jde v domě přebarvit nebo vyměnit: fasáda, povrch a obložení společného schodiště, kuchyň, konferenční stolek, jídelní stůl, gauč na spaní a lampa nebo vánoční stromeček u televize. Tlačítkem „Uložit výběr jako výchozí“ si prohlížeč výběr zapamatuje pro příště. Zpátky vede „Vrátit uložený výchozí výběr“ a „Vrátit původní podobu domu“. Počítač a telefon si výběr pamatují každý zvlášť.
+Nastavení výšky a výhledu a myš jako ve hře jsou ikonky ve stejné bublině jako Chůze. Exteriér a Interiér jsou nad ní pod sebou a odsunou se, když se vedle otevře jejich nabídka.
 Studie a návrhy mají jeden hlavní vypínač. Když je studie zapnutá, objeví se u něj dvě ikonky: posuvníky otevřou úpravy (díly, varianty, okolí), „i“ podrobnosti.
 Když na položku najedeš myší (na telefonu klepneš), vysunou se z ní další. Vrstvy jsou ve čtyřech skupinách s přepínači. Kliknutím zůstanou otevřené. Okna mají jen věci, které ikonou nejdou, a vejdou se celá na obrazovku; delší obsah se listuje po stránkách.
 Vysvětlení barev jsou bubliny vlevo nahoře, podrobnosti se ukážou najetím nebo klepnutím. Tečka u položky znamená, že je její výsledek zobrazený ve scéně.

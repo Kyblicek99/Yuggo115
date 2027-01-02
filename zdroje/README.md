@@ -74,12 +74,14 @@ Obsah `viz/vystup` zkopíruj do `../modely/` a `viz/trees_real.json` jako `../mo
 | `kamera.py` | jakou část předprostoru vidí kamera z různých míst fasády; čte `viz/house_v6.glb` |
 | `kamera_cely.py` | místo pro kameru Tapo C530WS, odkud je v jednom pevném záběru vidět celý prostor před domem |
 | `pergola.py` | vybavení pergoly: stěny, kuchyň, stůl, dřevo, křeslo, pisoár, kůlnička, kompost, výřez pro strom; volá ho `build_house_v6.py` |
-| `lavicky.py` | čtyři kládové lavičky u ohniště a místa k sezení pro `sezeni.js`; volá ho `build_house_v6.py` a `build_v4.py` |
+| `lavicky.py` | čtyři kopie přední kládové lavičky u ohniště a místa k sezení pro `sezeni.js`; volá ho `build_house_v6.py` a `build_v4.py` |
 | `najezd.py` | světlá výška pod autem na nájezdu do garáže pro tvar v modelu a další varianty; parametr je cesta ke grafu |
 | `akustika.py` | akustika obýváku: úhly reproduktorů, dozvuk a basy podle místa subwooferu; parametr je cesta ke grafu |
 | `stehovani/` | studie stěhování: překážky z modelu, hledání cesty předmětu domem a složení `modely/stehovani.json`; postup je v `dokumentace/DOKUMENTACE.md` |
 | `../interier/jidelna.py` | rozkládací jídelní stůl, šest židlí, prostírání a zaoblený konec ostrůvku ve 3. NP |
 | `../interier/stolek.py` | toaletní stolek do L se zrcadlem, regálem, zásuvkou na fén a pufem v ložnici ve 3. NP |
+| `../interier/oblozeni.py` | obložení stěn společného schodiště s rámečky, 1 m nad stupni |
+| `../interier/rozvadece.py` | hlavní rozvaděč u vchodu, zrcadlo s rozvaděčem bytu a podlahovky, iPad mini ve zdi |
 | `../interier/lampy.py` | stropní svítidla do místností, které je v modelu nemají |
 | `../interier/lampy.py` | návrh svítidel: typy, místa, světelný tok a skupina; skládá se do interiéru a čte ho `svetlo.py`, které zapíše i `modely/osvetleni.json` |
 | `../interier/pruhledy.py` | které otvory jsou vidět ze které místnosti (`mistnosti.json`) do `modely/pruhledy.json`; spustit po změně oken, příček a dveří |

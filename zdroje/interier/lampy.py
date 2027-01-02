@@ -93,5 +93,6 @@ def vse(B, schody):
     [stena('S', 0, 1, .9, z, 1600, 380) for z in (5.6, 7.3)]; stena('S', 0, -1, 3.0, .9, 1600, 350, 'koupelnove', kov='int_med')
     # ---- společné schodiště: nástěnná svítidla s čidlem pohybu
     for y0 in (2400., 5500.): stena('A', 2, -1, 1.15, 2.5, lm=800, hlavni=True, y=y0 + 1950); stena('A', 0, 1, .6, 1.2, lm=800, hlavni=True, y=schod(.5, 1.2, y0 + 1900))
-    stena('A', 0, 1, .6, .15, lm=800, hlavni=True, y=schod(.6, .15, 2600.)); [stena('A', 0, s, x, 1.2, lm=500, hlavni=True, y=12450.) for s, x in ((1, .6), (-1, 1.8))]
+    stena('A', 0, 1, .6, .15, lm=800, hlavni=True, y=schod(.6, .15, 2600.)); [stena('A', 0, s, x, z, lm=380, hlavni=True, y=y) for s, x, z, y in ((1, .6, .628, 12060.), (1, .6, 1.765, 12710.), (-1, 1.8, .628, 12110.), (-1, 1.8, 1.765, 12110.))]      # na střed polí obložení, proti sobě (#388)
+    import rozvadece; zapis('obraz', rozvadece.svetlo_zrcadla(), 420, h=0, R=60); pocitej('obraz')
     print('svítidla', POCET)

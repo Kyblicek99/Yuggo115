@@ -126,6 +126,18 @@ def polstar2(m, x, y, z, sx, sy, tl, ry=0, rx=0):
 def zaves(x0, x1, z, y0, y1, hl=46, sir=95, m='int_zaves'):
     """rovně visící závěs s hustými záhyby"""
     n = max(2, int((x1 - x0) / sir * 1.6)); s = np.linspace(0, 1, n * 8 + 1); f = s * n * 2 * np.pi; P = np.array([[[x0 + (x1 - x0) * t + 9 * np.sin(2 * g), y, z + hl * k * np.sin(g) * (1 + .12 * np.sin(t * 23))] for t, g in zip(s, f)] for y, k in ((y1, .72), (y1 - 260, .92), ((y0 + y1) / 2, 1.), (y0, 1.04))]); plocha(m, P)
+def zaves_svazany(x0, c, z, y0, y1, m='int_zaves'):
+    """neprůsvitný závěs od kraje okna x0 ke středu c, v dolní třetině stažený šňůrou se střapcem k boku a pod ní volně rozevřený"""
+    S = 1 if c > x0 else -1; W = abs(c - x0); yt = y0 + .36 * (y1 - y0); G = 104.; n = 9; s = np.linspace(0, 1, n * 10 + 1); R = []
+    for t in np.r_[np.linspace(1, 0, 23), -np.linspace(.03, 1, 14)]:
+        if t >= 0: w = G + (W - G) * np.sin(np.pi / 2 * t) ** .8; y = yt + (y1 - yt) * t - 90 * np.sin(np.pi * t) ** 1.2 * (1 - t) * s ** 1.5; h = 21 + 15 * (1 - t) ** 2
+        else: w = G + 128 * np.sin(np.pi / 2 * -t) ** .75; y = yt + (yt - y0) * t + 0 * s; h = 36 - 6 * np.sin(np.pi / 2 * -t)
+        R.append(np.stack([x0 + S * (w * s + 3 * np.sin(4 * np.pi * n * s)), y, z + h * np.sin(2 * np.pi * n * s + .5 * np.sin(5 * s)) * (1 + .15 * np.sin(23 * s))], 1))
+    plocha(m, np.array(R)); xs = x0 + S * (G / 2 + 2)
+    K = [[xs + 62 * np.cos(a), yt + 10 * np.cos(a) * -S, z + 47 * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 25)]
+    for d in (-7, 7):
+        for p, q in zip(K[:-1], K[1:]): D.tyc('int_mosaz', [p[0], p[1] + d, p[2]], [q[0], q[1] + d, q[2]], 7.5, 7)
+    xt = x0 + S * (G - 18); D.tyc('int_mosaz', [xt, yt, z + 42], [xt, yt - 70, z + 46], 4, 6); D.soust('int_mosaz', xt, z + 46, [(0, -250), (23, -248), (17, -130), (12, -112), (17, -102), (17, -86), (9, -74), (0, -68)], 14, yt)
 # ---------------------------------------------------------------- stěny a nábytek
 def lista(osa, w, sm, a, b, prof, m):
     """profil [(výška nad stěnou, posun napříč)] natažený mezi body a, b (podél, y); napříč je kolmo k tahu v ploše stěny"""
@@ -241,6 +253,8 @@ def pokoj():
     for a, b in ((5140, 5900), (9070, 9660)): panel(0, 166, 1, a, b, yd, yr - 90, m)
     rimsa(0, 166, 1, 5045, 9749, yr, m); rimsa(2, 5045, 1, 166, 2166, yr, m); [panel(2, 5045, 1, a, b, yr + 110, yh, m) for a, b in ((270, 1110), (1210, 2060))]; [panel(2, 5045, 1, a, b, yd, yr - 90, m) for a, b in ((270, 1110), (1210, 2060))]
     [panel(2, z, -1, a, b, yd, 11810, m) for a, b in ((960, 2020), (2120, 3200))]
+    for a, c in ((516, 1172), (1814, 1158)): zaves_svazany(a, c, -14, 10428, 12392)      # závěsy v nice okna na schodišti, svázané do stran (#389)
+    D.tyc('int_mosaz', [510, 12400, -14], [1820, 12400, -14], 9, 12); [D.tyc('int_mosaz', [x_, 12400, -14], [x_ + s_ * 14, 12400, -14], 15, 14) for x_, s_ in ((512, -1), (1818, 1))]
     zaves(560, 930, z - 95, N4 + 12, 13780); zaves(3190, 3585, z - 95, N4 + 12, 13780); D.tyc('int_mosaz', [520, 13800, z - 95], [3586, 13800, z - 95], 11, 12)
     D.ram(2, 5045, 690, 13060, 380, 500, 1, 'int_drevo', 8); D.ram(2, 5045, 1635, 13060, 380, 500, 1, 'int_drevo', 9)
     # vestavba se zásuvkami a otevřenými policemi

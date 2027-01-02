@@ -189,7 +189,7 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Koupelny mají velkoformátový obklad a dlažbu s viditelnou spárou, na záchodě ve 3. NP je stejná dlažba. Zelený obklad na záchodě končí všude v jedné rovině, na horní hraně boxu s nádržkou.
 - Skříňky v koupelně jdou otevřít: nad žehlicím prknem mycí prostředky a kbelík, pod ním robotický vysavač, nad sušákem kosmetika, pod sušákem klasický vysavač.
 - Spodní část knihovny má poklopy, pod kterými jsou přihrádky. U televize stojí Nintendo Switch 2.
-- V obýváku je souprava Samsung HW-Q930D: soundbar pod televizí, satelity za pohovkou, subwoofer v rohu za jídelním stolem u okna do ulice.
+- V obýváku je souprava Samsung HW-Q930D: soundbar pod televizí, satelity za pohovkou co nejníž (horní hrana metr nad podlahou), subwoofer v rohu za jídelním stolem u okna do ulice.
 - Vlastní auto má při parkování do garáže absolutní přednost, ostatní auta zastaví dostatečně daleko.
 - Rohy a hrany obkladů jsou všude na kamenický roh, bez lišt.
 - Čelo vany kopíruje tvar vany a láme se po šířce obkladaček.
@@ -221,11 +221,22 @@ Co platí pro každou další úpravu. Nové rozhodnutí se dopíše sem, zruše
 - Schody v bytě jsou ze stejného vinylu jako podlaha.
 - Chodba ve 4. NP má mít teplejší barvu, nástěnné lampy na schodech jsou symetrické a střešní okno je nad středem chodby.
 - Deska ostrůvku má přesah kolem 29 cm, aby se u ní pohodlně sedělo.
-- Kolem ohniště jsou kládové lavičky jako v přední části zahrady.
+- Kolem ohniště jsou přesně stejné kládové lavičky jako v přední části zahrady, tvar ani rozměry se neupravují.
 - Přívod vody v kotelně vede asi metr nad podlahou a dveře do kotelny se otevírají na druhou stranu.
 - Baterie k fotovoltaice má být jen tak velká, jak je potřeba.
 - Dlažba na společném schodišti asi nebude: na točitých stupních se nelíbí spárořez. Povrch se vybírá v aplikaci.
 - Jídelní stůl je rozkládací, po rozložení se k němu vejde šest židlí.
 - Kolem zaobleného konce ostrůvku se musí dát pohodlně projít. Oblouk desky je plynulý, bez zlomu.
-- Zadní reproduktory stojí na stojanech ve výšce uší.
+- Zadní reproduktory stojí na stojanech co nejníž, těsně nad opěradlem pohovky, aby nezasahovaly do prostoru.
 - V kotelně je všechna technika k fotovoltaice na jedné straně, ulička zůstává volná.
+- Hlavní rozvaděč domu je na vstupní podestě, rozvaděč bytu a rozdělovač podlahovky jsou v hale 3. NP schované za zrcadlem.
+- V obýváku je ve zdi zabudovaný iPad mini na ovládání domácnosti.
+- Obrazy, lampy i nástěnná svítidla jsou symetricky v polích panelování a nikde ho nekříží.
+- Světla nesmí kolidovat s otevíráním dveří.
+- Spodní stěny celého společného schodiště mají obložení s omyvatelnou matnou barvou, na okně do ulice jsou závěsy.
+- Všechno, co se dá vybírat, je v jednom menu Konfigurátor, ne v nabídce chůze. Výběr jde uložit jako výchozí i do budoucna. Pro schodiště má být na výběr víc odstínů terrazza.
+- Myš jako ve hře a výška s výhledem jsou jen ikonky vysunuté z bublinky Chůze a stejně vysoké. Musí být jasné, že patří k chůzi, a ne k Pohledům.
+- Exteriér a Interiér jsou nad sebou a odsunou se, když je vedle nich otevřená nabídka.
+- Panelování má být souměrné a geometricky čisté: stejně široká pole, na schodech jediný sklon, žádné šikmé trojúhelníky ani úzké zbytky v rozích.
+- Závěsy na schodišti jsou neprůsvitné, v neoklasicistním stylu svázané k bokům.
+- Ikonky myši a výšky patří do jedné bubliny s Chůzí, oddělené od Pohledů.

@@ -2,6 +2,28 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.101 · 2. 1. 2027
+- Lavičky kolem ohniště jsou přesné kopie kládové lavičky z přední části zahrady: stejný tvar, délka 2 m, výška i dřevo. Vejdou se čtyři, vstup od dlažby zůstal volný (#374).
+- Na vstupní podestě je v označené zdi zapuštěný hlavní rozvaděč s elektroměry a jističi. Dvířka jdou otevřít. Hloubku výklenku 12 cm musí potvrdit statik. (#383)
+- Ve zdi mezi dveřmi je zabudovaný iPad mini v mosazném rámečku. Klepnutím se otevře nabídka Osvětlení. (#384)
+- Obrazy na chodbě ve 4. NP jsou uprostřed polí panelování a nic nekříží. (#385)
+- Lampy na chodbě ve 4. NP jsou symetricky podle panelování. (#386)
+- Zábradlí končí v rohovém sloupku a už nepřesahuje. (#387)
+- Nástěnná světla na schodech do 4. NP jsou symetricky v polích panelování. (#388)
+- Okno na schodišti má neprůsvitné závěsy svázané k bokům šňůrou se střapcem, na mosazné tyči. (#389)
+- Lampu u dveří nahradilo vodorovné světlo nad zrcadlem, do dráhy dveří už nezasahuje. (#390)
+- V hale 3. NP je zrcadlo na pantech. Za ním je nahoře rozvaděč bytu a dole rozdělovač podlahovky. Hloubku výklenku 12 cm musí potvrdit statik. (#391)
+- Spodní stěny celého schodiště mají metr vysoké obložení s rámečky v omyvatelné matné barvě. Pole jsou na každé stěně stejně široká s jediným sklonem podle schodů, na stěně s oknem jsou pravoúhlá a souměrná kolem okna. Barva se vybírá v Konfigurátoru. (#392)
+- Přibylo deset odstínů terrazza: bílé, medové, pískové, terakotové, růžové, šalvějové, olivové, modrošedé, černé a velké zrno. (#393)
+- Hlavní nabídka má Konfigurátor s fasádou, schodištěm, kuchyní, nábytkem a stromečkem. Z nabídky chůze jsou tyto položky pryč. (#394)
+- Myš a výška jsou stejně vysoké ikonky ve společné bublině s Chůzí. Exteriér a Interiér jsou nad sebou a odsunou se, když se otevře jejich nabídka. (#395)
+- Zbytek starého modelu u posuvných dveří je pryč, hrana křídla je nová. (#396)
+- Rozdělovač podlahovky pro 3. NP je i v návrhu topení za zrcadlem v hale. Délky smyček a výkony jsou přepočítané.
+- V Konfigurátoru jde celý výběr uložit jako výchozí, v tomto prohlížeči se pak načte sám. Jde se vrátit k uloženému výběru i k původní podobě domu. Neuložené změny platí do zavření stránky.
+- Satelity za pohovkou jsou o 25 cm níž, horní hrana je metr nad podlahou. (#397)
+- Dvorek domu č. 113 je užší, zídka vede u branky. Na širším stání parkuje Octavia 4. (#398)
+- Zídka k č. 113 je i s plůtkem o 40 cm vyšší, pod sousedův dvorek už není vidět. (#399)
+
 ## 1.0.100 · 2. 1. 2027
 - Nová studie Stěhování v hlavním menu: 11 předmětů projede domem od vchodu až do pokoje a u každého je vidět, kolik místa v nejužším bodě zbývá. Okna pod „i“ říkají, co projde, co ne, jak věci nést a co ověřit (#372).
 - Ostrůvek v kuchyni má nový konec: plynulý oblouk desky a stejně tvarované police (#377). Je o 20 cm kratší, takže mezi ním a rohem pohovky zbývá asi 75 cm (#380).

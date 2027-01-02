@@ -52,6 +52,8 @@ def z_modelu(T, casti):
             m = {k: np.concatenate(v) for k, v in m.items()}
             if i == 0:
                 m = {('int_cerna' if k == 'int_bronz' else k): v for k, v in m.items()}; q = m['int_drevo'].reshape(-1, 3); m['int_drevo'] = trimesh.creation.box(bounds=[q.min(0) + [2, 4, 0], q.max(0) - [2, 2, 0]]).triangles      # vchod do bytu má tmavé kování, ostatní dveře bronzové (#241)
+            if n == 'posuv':      # pod novou mušlí zůstal v dřevě vykrojený ovál starého madla: hrana křídla se nahradí plným vlysem (#396)
+                import detaily; q = m['int_drevo']; a, b = q.reshape(-1, 3).min(0), q.reshape(-1, 3).max(0); h = b[2] - 65.5; q = detaily.rez(q, 2, h); q = q[q.mean(1)[:, 2] < h]; l = q.reshape(-1, 3); m['int_drevo'] = np.concatenate([q, trimesh.creation.box(bounds=[[l[:, 0].min(), a[1], h], [l[:, 0].max(), b[1], b[2]]]).triangles])
             if i in OPACNE: (m, p, c), t0 = opacne(m, p, c, o, t0), 0
             if i in FUTRA: m, p = do_futer(m, p, c, o, t0, *FUTRA[i])
             pridej('Dveře', p, c, o, t0, m, posun=[0, 0, -.56] if n == 'posuv' else None)['mi'] = i; return

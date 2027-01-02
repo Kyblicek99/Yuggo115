@@ -3,7 +3,7 @@
 Výpočet pro soupravu Samsung HW-Q930D: soundbar pod televizí, satelity za pohovkou (#309). Subwoofer stál původně za pohovkou, podle výpočtu se přesunul. Je to odhad na zjednodušeném modelu, ne měření. Skript je `zdroje/scripts/akustika.py`.
 
 ## Závěr
-- Soundbar a satelity stojí dobře. Satelity jsou na vyšších stojanech, ozvučnice mají střed 1,15 m nad podlahou, tedy nad opěradlem a zhruba ve výšce uší (#379).
+- Soundbar a satelity stojí dobře. Satelity jsou tak nízko, jak to jde: ozvučnice stojí těsně nad opěradlem pohovky, střed mají 0,90 m a horní hranu 1,0 m nad podlahou (#397). Níž by je opěradlo stínilo.
 - Místnost není ozvěnová, s kobercem, závěsy, pohovkou a knihovnou je příjemně tlumená.
 - **Subwoofer je v rohu za jídelním stolem u okna do ulice.** Je to stejná stěna jako u knihovny, asi o 2,5 m dál od pohovky. Na původním místě hned za pohovkou by na jejím středu kolem 44 Hz skoro nehrál a kolem 76 Hz by duněl. Druhá možnost je vedle televizní skříňky na opačné straně, než je knihovna.
 
@@ -13,11 +13,11 @@ Místnost má 6,0 × 6,35 × 2,5 m. Posluchač sedí uprostřed pohovky, uši m�
 | Reproduktor | Vzdálenost | Úhel od osy televize | Výška | Hodnocení |
 | --- | --- | --- | --- | --- |
 | soundbar | 2,4 m | 0° | 0,53 m | na středu televize i pohovky |
-| satelit dál od knihovny | 1,0 m | 128° | 1,15 m | o něco víc vzadu, než se doporučuje, kvůli průchodu kolem ostrůvku (#380); je blíž než druhý |
-| satelit u knihovny | 1,5 m | 114° | 1,15 m | úhel dobrý |
+| satelit dál od knihovny | 1,0 m | 128° | 0,90 m | o něco víc vzadu, než se doporučuje, kvůli průchodu kolem ostrůvku (#380); je blíž než druhý |
+| satelit u knihovny | 1,5 m | 114° | 0,90 m | úhel dobrý |
 
 - Pro zadní reproduktory se běžně doporučuje úhel 100 až 120°.
-- Opěrák pohovky je asi 0,8 m vysoký. Dřív byly satelity ve stejné výšce a opěrák je stínil.
+- Opěrák pohovky je asi 0,8 m vysoký. Spojnice horního měniče a uší vede nad ním.
 - Rozdíl vzdáleností 50 cm vyrovná nastavení hlasitosti zadních reproduktorů v soundbaru.
 - Strop je rovný a ve výšce 2,5 m, takže se od něj reproduktory mířené nahoru mají jak odrazit.
 

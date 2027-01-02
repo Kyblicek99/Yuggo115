@@ -3,7 +3,7 @@
 export const DILY={
   baterie:['Baterie','Stačí asi 5 kWh, typ LiFePO4. Příklad z trhu má 67 × 15 × 60 cm a 64 kg. Stojí u stěny pod schody na soklu 10 cm kvůli vodě, průchod kolem ní zůstává asi půl metru. Kdyby časem nestačila, druhý stejný modul se vejde vedle.'],
   stridac:['Střídač','Hybridní, asi 5 až 6 kW. Příklad z trhu má 42 × 52 × 18 cm, 24 kg a je slyšet méně než 30 dB. Mění proud z panelů na běžné napětí a nabíjí baterii. Visí na stěně pod schody 40 cm nad baterií, na pružných podložkách. Uličkou vedle něj se dá projít, zbývá v ní asi půl metru.'],
-  rozvadec:['Rozvaděč fotovoltaiky','Jištění, přepěťové ochrany a odpojovače panelů, baterie a sítě. Visí hned vedle střídače. Odtud vede kabel do hlavního rozvaděče domu.'],
+  rozvadec:['Rozvaděč fotovoltaiky','Jištění, přepěťové ochrany a odpojovače panelů, baterie a sítě. Visí hned vedle střídače. Odtud vede kabel do hlavního rozvaděče domu na vstupní podestě.'],
   lista:['Kabely od panelů','Ze střechy volným průduchem ve střední zdi přímo do kotelny, v ocelové trubce. Dál v kovové liště pod stropem. Jinde ve sklepě se nic neseká ani nevrtá. Prostup se utěsní protipožární ucpávkou.'],
   hlasic:['Hlásič kouře','Propojený s hlásiči na schodišti a v bytech, aby bylo slyšet i nahoře.'],
   rezerva:['Místo pro další zařízení','Volný pruh u stěny pod schody asi 0,7 m. Vejde se sem druhý modul baterie nebo jiná skříň do výšky asi 1,2 m, směrem k ulici schody klesají.'],

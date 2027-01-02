@@ -1,5 +1,6 @@
 // Barvy a materiály fasády: přepínají se přímo v shaderu omítky, říms a plechu domu, geometrie se nemění.
 // Cihlový pásek a plech na nástavbě se kreslí podle polohy v metrech, takže sedí v rozích i kolem oken.
+import {VYCH} from './vychozi.js';
 export const OMITKY=[['Současná',null],['Bílá','#ece9e2'],['Smetanová','#e6d9bd'],['Pískově béžová','#cdb795'],['Světle šedá','#c3c3bf'],['Šedozelená','#a3ab98'],['Terakota','#b9745a'],['Antracit','#4b4d50']];
 export const NASTAVBY=[['Stejná jako dům','stejna'],['Bílá','#ece9e2'],['Světle šedá','#c3c3bf'],['Antracit','#4b4d50'],['Cihlový pásek červený','cihla#9a5140'],['Cihlový pásek šedý','cihla#8d8780'],['Plech s drážkou, šedý','plech#75797c'],['Plech s drážkou, měděný','plech#9a6648']];
 export const RIMSY=[['Současné',null],['Bílé','#efede8'],['Pískovec','#c9b28c'],['Světle šedé','#b9b9b6'],['Antracit','#46484b']];
@@ -25,10 +26,10 @@ export function vytvorFasadu(THREE,{materialy,zmena}){
   F.pouzij=()=>{const v=F.volba,o=OMITKY[v.omitka][1],n=NASTAVBY[v.nastavba][1],a=U.omitka;F.on=Object.values(v).some(x=>x);if(F.on)navaz();uOn.value=F.on?1:0;
     a.uFaA.value=o?vek(o):NIC();const [dr,b]=n==='stejna'?['',null]:n[0]==='#'?['',n]:n.split('#');a.uFaM.value=n==='stejna'?0:dr==='cihla'?2:dr==='plech'?3:1;a.uFaN.value=b?vek('#'+b.replace('#','')):NIC();
     for(const [k,L] of [['rimsa',RIMSY],['plech',STRECHY]]){const c=L[v[k]][1];U[k].uFaA.value=c?vek(c):NIC();}
-    try{F.on?localStorage.setItem('jug115_fasada',JSON.stringify(v)):localStorage.removeItem('jug115_fasada');}catch(e){}zmena();};
+    VYCH.pis('jug115_fasada',F.on?JSON.stringify(v):null);zmena();};
   F.znovu=()=>{if(F.on)navaz();};
   F.nastav=(k,i)=>{F.volba[k]=i;F.pouzij();};F.vrat=()=>{for(const k in F.volba)F.volba[k]=0;F.pouzij();};
-  try{const v=JSON.parse(localStorage.getItem('jug115_fasada')||'null');if(v)for(const [k,,L] of VYB)if(L[v[k]])F.volba[k]=v[k];}catch(e){}
+  const nacti=q=>{for(const k in F.volba)F.volba[k]=0;try{const v=JSON.parse(q||'null');if(v)for(const [k,,L] of VYB)if(L[v[k]])F.volba[k]=v[k];}catch(e){}};nacti(VYCH.cti('jug115_fasada'));F.obnov=q=>{nacti(q);F.pouzij();};
   const vzor=c=>!c||c==='stejna'?'linear-gradient(135deg,#d9d3c5 50%,#b9b4a8 50%)':c[0]==='#'?c:c.startsWith('cihla')?`repeating-linear-gradient(0deg,#0000 0 5px,#d8d2c8 5px 6px),repeating-linear-gradient(90deg,#${c.split('#')[1]} 0 11px,#d8d2c8 11px 12px)`:`repeating-linear-gradient(90deg,#${c.split('#')[1]} 0 7px,#0005 7px 8px)`;
   F.karta=()=>VYB.map(([k,t,L])=>`<div class="faR"><b>${t}</b><span>${L[F.volba[k]][0]}</span><div>${L.map(([n,c],i)=>`<button type="button" data-fa="${k}" data-i="${i}" aria-label="${t}: ${n}" aria-pressed="${F.volba[k]===i}" style="background:${vzor(c)}"></button>`).join('')}</div></div>`).join('');
   return F;}

@@ -22,7 +22,7 @@ export const DILY={
   cirk:{s:'rozvody',b:'#b583d6',t:'Cirkulace teplé vody',d:'Tenké potrubí, díky kterému teče teplá voda i ve 4. NP hned. Spíná se podle času.'},
   sv:{s:'rozvody',b:'#35b6c9',t:'Studená voda',d:'Přívod do zásobníku přes pojistný ventil.'},
   radiator:{s:'radiatory',b:'#f4f1ea',t:'Radiátor',d:''},
-  rozpodl:{s:'podlaha',b:'#9aa0a8',t:'Rozdělovač podlahového topení',d:'Skříňka ve stěně u schodiště. Každá místnost má vlastní smyčku, ventil a termostat.'},
+  rozpodl:{s:'podlaha',b:'#9aa0a8',t:'Rozdělovač podlahového topení',d:'Ve 3. NP je za zrcadlem v hale, ve 4. NP ve skříňce ve stěně u schodiště. Každá místnost má vlastní smyčku, ventil a termostat.'},
   smycka:{s:'podlaha',b:'#e8743a',t:'Smyčka podlahového topení',d:''}};
 const PORADI=['kotel','zasobnik','rozdelovac','kour','priv','zpet','ppriv','pzpet','tv','radiator'],cz=(v,d=0)=>v.toFixed(d).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' '),PATRO={S:'Sklep',A:'1. NP',B:'2. NP',C:'3. NP',D:'4. NP'};
 export function vytvorTopeni(THREE,D){

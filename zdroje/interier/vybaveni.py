@@ -157,4 +157,4 @@ def voda(P, norm):
     V = [dict(n='vanu', druh='kohoutek', p=S(float(koupelna.zpet(1950)), 9300, 9232), do=0, dno=9.06), dict(n='vodu', druh='kohoutek', p=S(1962, 9642, 7568), do=1, dno=9.445), dict(n='vodu', druh='kohoutek', p=S(1962, 9642, 8138), do=1, dno=9.445),
          dict(n='vodu', druh='kohoutek', p=S(1489, 9612, 5170), do=2, dno=9.442), dict(n='vodu', druh='kohoutek', p=S(2620, 12442, 1839), do=3, dno=12.243), dict(n='sprchu', druh='sprcha', p=S(2801, 13138, 2726), r=.10, do=-1, dno=11.418), dict(n='vodu', druh='kohoutek', p=S(2582, 9723, 959), do=4, dno=9.341)]
     return dict(nadoby=N, vytoky=V)
-def vse(): import koupelna, knihovna, skrinky; skrine(); kuchyn(); prkno(); koupelna.skrin(); knihovna.vse(); skrinky.vse()
+def vse(): import koupelna, knihovna, skrinky, rozvadece; skrine(); kuchyn(); prkno(); koupelna.skrin(); knihovna.vse(); skrinky.vse(); rozvadece.vse()

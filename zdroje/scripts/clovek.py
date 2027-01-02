@@ -225,6 +225,7 @@ def pohyb(jm, f, t0, t1, fps=30, smyc=None, predklon=0., m=5, ruce=0.):
 ZEM = min(parts.get('boty', parts['odev'])['P'][:, 1]); POS0Z = (KY['L'][0][2] + KY['R'][0][2]) / 2 + .4 * SC
 if DITE: pohyb('chuze', '08_04.bvh', .2, 3.8, smyc=(.9, 1.4)); pohyb('beh', '16_35.bvh', 0, 1.3, smyc=(.55, .9), predklon=5, m=4); pohyb('skok', '49_02.bvh', 1., 4.2, smyc=(.6, 1.6)); pohyb('radost', '79_69.bvh', .3, 6.5, m=12)
 else: pohyb('chuze', OS.get('chuze', '07_04.bvh'), .2, 3.6, smyc=(.9, 1.5))
+if KDO == 'muz': pohyb('beh', '09_01.bvh', 0, 9, smyc=(.55, .95), m=4)      # běh vlastního těla (telo.js)
 # ---- atlas 1024 ----
 def img(p, s, m='RGBA'): return Image.open(p).convert(m).resize((s, s), Image.LANCZOS)
 AT = Image.new('RGBA', (1024, 1024), (128, 110, 100, 255)); C = {}

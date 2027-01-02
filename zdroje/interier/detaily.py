@@ -98,7 +98,7 @@ def skrinka_um(T, y0):
         return np.concatenate([np.array(t, float), c]), np.concatenate([np.array(u, float), c[:, :, [0, 2]] / 1200])
     for a, b in ((170, 278), (281, 576), (579, 812)) if P.bounds[3] - P.bounds[1] > 1000 else ((170, 812),): t, u = plast(P, y0 + a, y0 + b); UVO.append(('int_drevo', t, u))      # u velkého umyvadla jsou spáry zásuvek
     if P.bounds[3] - P.bounds[1] > 1000: t, u = plast(P.buffer(-9), y0 + 200, y0 + 800); UVO.append(('int_drevo', t, u))
-SAT_Y = 380.
+SAT_Y = 130.                 # ozvučnice stojí těsně nad opěradlem pohovky (80 cm), střed 90 cm nad podlahou, horní hrana v metru: nejníž, kde je opěrák nestíní (#397)
 def deleni(n, full, T):
     n = ''.join(c for c in n if c.isprintable())
     # [(materiál, trojúhelníky)] pro díly složené z více materiálů, None = platí obecná pravidla
@@ -170,7 +170,7 @@ def deleni(n, full, T):
         return o
     if n.startswith('CHAIR') and y0 < 9000: import jidelna; jidelna.zidle(T, c, y0); return []      # u jídelního stolu (#378)
     if n.startswith('ST') and 'TIMBER' in n and y0 < 9000: return []               # rozkládací stůl dělá jidelna.py (#378)
-    if n.startswith('ZADN') and 'REPRODUKTOR' in n:                                # satelity: ozvučnice ve výšce uší nad opěradlem (#379), levý dál od průchodu kolem ostrůvku (#380)
+    if n.startswith('ZADN') and 'REPRODUKTOR' in n:                                # satelity: ozvučnice těsně nad opěradlem (#379, #397), levý dál od průchodu kolem ostrůvku (#380)
         T = T.copy(); T[..., 1][T[..., 1] > y0 + 200] += SAT_Y; T += [250. if b[:, 0].mean() < 6000 else 0., 0, -72. if b[:, 0].mean() < 6000 else -40.]; return [('int_cerna', T)]
     if n.startswith('CHAIR'): s = c[:, 1] > y0 + 330; return [('int_textil_t', T[s]), ('int_drevo', T[~s])]
     if n.startswith('BAROVA'): i = int(round((b[:, 2].min() - 144) / 665)); return [(f'bz{i}~int_kuchyn_' + ('n' if len(k) > 2500 else 'k'), k) for k in komp(T)]      # samostatné díly: při sednutí se židle odsune od ostrůvku (#337)
@@ -350,11 +350,10 @@ def doplnky(casti):
     vaza(420, 9238, 9860, 200, 75, 300, 8)
     # ---- 4NP: chodba
     box('int_koberec', 600, 5750, N4 + 1, N4 + 11, 3560, 4260)
-    for u, i in ((1500, 2), (4250, 3)): ram(2, 4576, u, 12950, 430, 600, -1, 'int_mosaz', i)
-    for u, i in ((2720, 4), (4700, 5)): ram(2, 3264, u, 12950, 430, 600, 1, 'int_mosaz', i)
-    for w, s, L in ((4576, -1, (2280, 3850, 4880)), (3264, 1, (3080, 4180, 5500))):
-        for u in L: svitnik(2, w, u, 13100, s)
-    svitnik(0, 182, 3700, 10350, 1); svitnik(0, 182, 480, 11900, 1); svitnik(0, 2150, 480, 11900, -1)      # po stranách schodů vždy dvojice proti sobě, horní dvojici dělá lampy.py (#369)
+    for u, i in ((1400, 2), (3879, 3), (4614, 6)): ram(2, 4576, u, 13065, 400, 560, -1, 'int_mosaz', i)      # obrazy i lampy jsou vždy na střed pole obložení (#385, #386)
+    for u, i in ((2696, 4), (4990, 5)): ram(2, 3264, u, 13065, 400, 560, 1, 'int_mosaz', i)
+    for w, s, L in ((4576, -1, (580, 2220)), (3264, 1, (4334, 5644))):
+        for u in L: svitnik(2, w, u, 13065, s)
     # ---- pracovna v podkroví
     global POHOVKA; pohovka('int_textil_k', 4920, 5760, 1130, 3010, N4); POHOVKA = len(OUT['int_textil_k']); box('int_koberec', 5000, 7250, N4 + 1, N4 + 12, 1050, 3150)
     x, z = 6200., 2050.
@@ -367,7 +366,7 @@ def doplnky(casti):
     # ---- domovní schodiště: dveře bytů, elektroměry, parapety s květináči
     byt_zaruben(2, 3197, 3347, 241, 1041, 8980, 10980, nove=True)                      # vchody do všech tří bytů jsou stejné: hranatá dubová zárubeň, rovné křídlo a černá klika (#278)
     for y in (2400, 5500): dvere(0, 2166, 2316, 2230, 3010, y, 1980, 'int_drevo', None, 0, 1, 'int_cerna'); box('int_omitka', 2166, 2316, y + 1990, y + 2202, 2205, 3015)      # otvor ve zdi je o 15 cm vyšší než dveře, nad zárubní se zazdí
-    box('int_bila', 170, 192, 2000, 2850, 230, 880); box('int_sokl', 192, 195, 2020, 2830, 250, 552); box('int_sokl', 192, 195, 2020, 2830, 558, 860); box('int_cerna', 2157, 2167, 2150, 2230, 1100, 1180)
+    box('int_cerna', 2157, 2167, 2150, 2230, 1100, 1180)
     for y in (4500, 7520):
         box('int_bila', 500, 1870, y - 26, y + 2, -205, 75)
         for x in (900, 1350): soust('int_zluta', x, -60, [(0, 0), (52, 0), (70, 125), (74, 125), (74, 140), (62, 140), (60, 110), (0, 108)], 24, y + 2); vaza_l = [[np.array([x, y + 105, -60]), np.array([x, y + 105, -60]) + d * RNG.uniform(120, 210), np.array([x, y + 105, -60]) + d * 90 + np.cross(d, [0, 1, 0]) * 16] for d in (lambda q: q / np.linalg.norm(q, axis=1)[:, None])(np.abs(RNG.normal(size=(26, 3))) * np.stack([RNG.choice([-1, 1], 26), np.ones(26) * 1.3, RNG.choice([-1, 1], 26)], 1))]; add('int_zelen', vaza_l)

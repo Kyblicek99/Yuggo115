@@ -1,6 +1,7 @@
 // Barvy a materiály kuchyně: každá plocha má v modelu bytu vlastní materiál int_kuchyn_* a tady se přebarvuje v shaderu.
 // Vzory dřeva, kamene a obkladů se berou z textur, které byt už má nahrané, a kladou se podle polohy v metrech. Mramor a žula se kreslí tady.
 // Volba: [název, {t: textura nebo kámen, s: velikost v metrech, c: barva, r: drsnost, k: kovovost}, skupina]. Barvy jsou o něco světlejší než vzorník, osvětlený byt je ztmaví.
+import {VYCH} from './vychozi.js';
 const N='Neoklasicistní',MO='Moderní',DR='Dřevo',D='Další',vz=(sk,L,r)=>L.map(([n,c])=>[n,{c,...(r?{r}:{})},sk]),ze=(sk,...L)=>L.map(([n,o])=>[n,o,sk]);
 const DREVO={dub:['Světlý dub',{t:'int_dub',s:1.2,r:.45}],dubo:['Olejovaný dub',{t:'int_stul',s:1.2,r:.42}],orech:['Ořech',{t:'int_dub',s:1.2,c:'#a4938c',r:.42}],mor:['Tmavě mořený dub',{t:'int_dub',s:1.2,c:'#716866',r:.5}]};
 const KAMEN={mramor:['Mramor Carrara',{t:'mramor',s:1.6,r:.16}],zlaty:['Mramor Calacatta',{t:'calacatta',s:1.7,r:.16}],mzel:['Zelený mramor',{t:'mzeleny',s:1.6,r:.14}],mcer:['Černý mramor',{t:'mcerny',s:1.6,r:.14}],zula:['Černá žula',{t:'zula',s:.7,r:.16}],travertin:['Travertin',{t:'int_travertin',s:1.6,r:.5}],beton:['Beton',{t:'int_beton',s:1,r:.45}],terazo:['Terazzo',{t:'int_terazo',s:.8,r:.3}]};
@@ -34,7 +35,7 @@ export function vytvorKuchyn(THREE,{zmena}={}){
   const mapa=t=>MAPY[t]||(MRAMOR[t]||t==='zula'?MAPY[t]=kamen(t):null);
   function pouzij(){K.on=false;for(const [k] of PLOCHY){const o=K.volba[k]?L(k)[K.volba[k]-1][1]:null,u=K.U[k];if(!o){u.uKuM.value=0;continue;}K.on=true;const t=o.t&&mapa(o.t);
       u.uKuM.value=t?2:1;u.uKuB.value.set(o.c||(o.t&&!t?'#b9a68c':'#ffffff'));u.uKuT.value=t||bila;u.uKuS.value=1/(o.s||1);u.uKuR.value=o.r??.4;u.uKuK.value=o.k||0;}
-    try{K.on?localStorage.setItem('jug115_kuchyn',JSON.stringify(K.volba)):localStorage.removeItem('jug115_kuchyn');}catch(e){}zmena?.();}
+    VYCH.pis('jug115_kuchyn',K.on?JSON.stringify(K.volba):null);zmena?.();}
   K.mapa=mapa;
   // napojení na načtený byt; volá se po načtení interiéru
   K.navaz=obj=>{obj.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(m.map&&/^int_/.test(m.name)&&!MAPY[m.name])MAPY[m.name]=m.map;const k=/^int_kuchyn_([a-z])$/.exec(m.name)?.[1];if(!K.U[k]||M.has(m))return;M.add(m);
@@ -53,7 +54,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.62,.25),uKuZ);`)
   let b=0;K.blikni=v=>{const t0=performance.now(),i=++b,J=klice(v);for(const [k] of PLOCHY)K.U[k].uKuZ.value=0;const f=()=>{if(i!==b)return;const t=(performance.now()-t0)/700,z=t<1?.55*Math.sin(Math.PI*t):0;for(const k of J)K.U[k].uKuZ.value=z;if(t<1)requestAnimationFrame(f);};f();};
   K.vyberPlochu=v=>{if(SKUP[v]||K.U[v]){K.vyber=v;K.skupina=null;K.blikni(v);}};
   K.nastav=i=>{for(const k of klice(K.vyber))K.volba[k]=i;pouzij();};K.vrat=()=>{for(const k in K.volba)K.volba[k]=0;pouzij();};
-  try{const v=JSON.parse(localStorage.getItem('jug115_kuchyn')||'null');if(v)for(const [k,,O] of PLOCHY)if(Number.isInteger(v[k])&&v[k]>0&&v[k]<=O.length){K.volba[k]=v[k];K.on=true;}}catch(e){}
+  const nacti=q=>{for(const k in K.volba)K.volba[k]=0;K.on=false;try{const v=JSON.parse(q||'null');if(v)for(const [k,,O] of PLOCHY)if(Number.isInteger(v[k])&&v[k]>0&&v[k]<=O.length){K.volba[k]=v[k];K.on=true;}}catch(e){}};nacti(VYCH.cti('jug115_kuchyn'));K.obnov=q=>{nacti(q);pouzij();};
   const NAH={};function nahled(o){const id=(o.t||'')+(o.c||'');if(!o.t)return o.k>.5?`linear-gradient(135deg,#fff8,#0000 45%,#0003),${o.c}`:o.c;if(NAH[id])return NAH[id];const t=mapa(o.t);if(!t||!t.image)return '#b9a68c';
     try{const c=document.createElement('canvas');c.width=c.height=72;const g=c.getContext('2d'),i=t.image,q=Math.min(i.width,i.height)*.45;g.drawImage(i,0,0,q,q,0,0,72,72);if(o.c){g.globalCompositeOperation='multiply';g.fillStyle=o.c;g.fillRect(0,0,72,72);}return NAH[id]=`url(${c.toDataURL('image/jpeg',.8)}) center/cover`;}catch(e){return '#b9a68c';}}
   const SOUC={d:'#d5cdbe',h:'#d5cdbe',o:'#d5cdbe',p:{t:'int_stul'},q:{t:'int_stul'},z:{t:'int_travertin'},s:'#c3c5c8',b:'#a3806a',k:'#bfb29d',n:{t:'int_dub'}};
