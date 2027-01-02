@@ -130,14 +130,14 @@ CELA = {}
 def skrin():
     """otevírací dvířka: pod prknem robot, nad ním úklid, pod sušákem vysavač, nad ním kosmetika, úplně nahoře ručníky"""
     B = lambda *q: trimesh.creation.box(bounds=[[q[0], q[2], q[4]], [q[1], q[3], q[5]]]).triangles; F = CELA; f = 681.
-    for n, T, z0, z1, y0, y1, pant, fn in (('Robotický vysavač', F['robot'], 6775, 7264, 8645, 9409, 7264, None), ('Úklid', B(666, f, 9631, 11098, 6775, 7264), 6775, 7264, 9631, 11098, 7264, uklid), ('Vysavač', F['vysavac'], 7266, 7945, 8645, 9489, 7945, vysavac),
+    for n, T, z0, z1, y0, y1, pant, fn in (('Robotický vysavač', F['robot'], 6775, 7264, 8645, 9409, 6775, None), ('Úklid', B(666, f, 9631, 11098, 6775, 7264), 6775, 7264, 9631, 11098, 6775, uklid), ('Vysavač', F['vysavac'], 7266, 7945, 8645, 9489, 7945, vysavac),
                                           ('Kosmetika', F['kosmetika'], 7266, 7945, 9631, 10349, 7945, kosmetika), ('Ručníky', B(666, f, 10351, 11098, 7266, 7945), 7266, 7945, 10351, 11098, 7945, rucniky)):
         o = None
         if fn:
             with K.sber() as o: fn()
         else:
             with K.sber() as o: bx('int_drevo', 176, 640, 9215, 9231, 6795, 7255); [K.krabice(300 + 150 * i, 7025, 9231, 110, 300, 120 + 20 * i, m) for i, m in enumerate(('int_kniha0', 'int_kuchyn_v', 'int_oliva'))]      # nad dokem sáčky a náhradní kartáče
-        K.dvirka(n, T, 'int_drevo', 1, y0, y1, z0, z1, pant, uvnitr=o, x=f, uhel=1.60)
+        K.dvirka(n, T, 'int_drevo', 1, y0, y1, z0, z1, pant, uvnitr=o, x=f, uhel=1.60 if pant > 7000 else 1.55)      # dvojice se otevírá od středu, pravé křídlo se opře před bok věže (#401)
     with K.sber() as o: nad_susickou()
-    K.dvirka('Skříňka nad sušičkou', B(966, 981, 10282, 11097, 6098, 6772), 'int_drevo', 1, 10282, 11097, 6098, 6772, 6772, uvnitr=o, x=981., uhel=1.62)      # plné čelo nad věží LG se otevírá (#328)
+    K.dvirka('Skříňka nad sušičkou', B(966, 981, 10282, 11097, 6098, 6772), 'int_drevo', 1, 10282, 11097, 6098, 6772, 6098, uvnitr=o, x=981., uhel=1.54)      # plné čelo nad věží LG se otevírá ke zdi (#328, #402)
     D.add('int_drevo', np.concatenate([B(167, 175, 8650, 11080, 6795, 7925)]))                                       # záda skříně

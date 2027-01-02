@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Jednotlivá hlášení s odpověďmi jsou v `hlaseni.json` a na kartě Testování.
 
+## 1.0.103 · 2. 1. 2027
+- Okna okolních domů mají stejné sklo jako dům 115. Zrcadlí protější stranu ulice a oblohu (#400).
+- Koupelna ve 3. NP: dvířka úklidu a skříňky pod ním mají panty vpravo, takže se vedlejší skříně otevírají od středu (#401).
+- Skříňka nad sušičkou se otevírá ke zdi (#402).
+
 ## 1.0.102 · 2. 1. 2027
 - **Expozice:** obraz se sám přizpůsobuje světlu jako oko, například po příchodu ze slunce do domu. Noc zůstává nocí. Převod barev je dál ACES, běží až po expozici.
 - **Záře:** nový výpočet v pěti velikostech, měkčí a širší kolem lamp, ohně a slunce. V noci je citlivější. Na telefonu není.
